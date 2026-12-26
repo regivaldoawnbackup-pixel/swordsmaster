@@ -138,6 +138,7 @@ public class TesteNovidades implements FabricGameTest {
 		int t = 5;
 		List<String> l = Monstros.TIPOS.keySet().stream().filter(n -> Monstros.ESPECIES.get(n).chefe()).toList();
 		PlayerEntity p = jogador(c);
+		p.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(400);
 		c.getWorld().spawnEntity(p);
 		for (String n : l) for (int furia = 0; furia < 2; furia++) {
 			boolean f = furia == 1;
@@ -205,7 +206,7 @@ public class TesteNovidades implements FabricGameTest {
 			for (int n = 0; n < 9; n++) p.getInventory().insertStack(new ItemStack(moeda, 64));
 			c.assertTrue(!Loja.comprar(p, i), "passou do limite do dia: " + o.item());
 		}
-		for (var o : Loja.OFERTAS) if (!o.item().equals("artefato")) item(o.item());
+		for (var o : Loja.OFERTAS) if (!o.item().equals("artefato")) c.assertTrue(Loja.item(o.item()) != net.minecraft.item.Items.AIR, "oferta sem item: " + o.item());
 		for (var v : Loja.VENDAS) item(v.gema());
 		c.assertTrue(Niveis.de(p).fez.contains("comprou"), "missão da compra");
 		e.damage(p.getDamageSources().playerAttack(p), 9999);

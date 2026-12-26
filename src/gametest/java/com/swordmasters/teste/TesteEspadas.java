@@ -201,10 +201,12 @@ public class TesteEspadas implements FabricGameTest {
 			c.assertTrue(e.getKey().equals("soberano") || Niveis.de(p).nivel > 1, "não deu XP");
 		}
 		for (var a : Bonus.ARTEFATOS.values()) for (String m : a.mobs()) c.assertTrue(Registries.ENTITY_TYPE.containsId(Identifier.of(m)) || m.contains("conde") || m.startsWith("minecraft:"), "monstro inexistente: " + m);
-		var forma = c.getWorld().getEntitiesByType(Monstros.TIPOS.get("soberano_2"), new net.minecraft.util.math.Box(c.getAbsolutePos(new BlockPos(3, 2, 3))).expand(5), x -> x.isAlive());
-		c.assertTrue(!forma.isEmpty(), "o Soberano não voltou na segunda forma");
-		forma.forEach(net.minecraft.entity.Entity::discard);
-		c.complete();
+		c.runAtTick(120, () -> {
+			var forma = c.getWorld().getEntitiesByType(Monstros.TIPOS.get("soberano_2"), new net.minecraft.util.math.Box(c.getAbsolutePos(new BlockPos(3, 2, 3))).expand(5), x -> x.isAlive());
+			c.assertTrue(!forma.isEmpty(), "o Soberano não voltou na segunda forma");
+			forma.forEach(net.minecraft.entity.Entity::discard);
+			c.complete();
+		});
 	}
 
 	private interface Acao { void fazer(PlayerEntity p, ItemStack s, LivingEntity alvo); }
