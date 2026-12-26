@@ -6,7 +6,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        modo: [P1, P2, P3, P4, P5, P6, P7, P8, P9, P0]
+        modo: [R1, R2, R3, R4, R5, R6, R7, R8, S1, S2, S3, S4, S5, S6, S7, S8, S9, SA, SB, SC]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -21,6 +21,7 @@ jobs:
           SM_MODO: ${{ matrix.modo }}
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
+          case $SM_MODO in R*) rm -r src/main/resources/data/swordmasters/worldgen/structure_set; sed -i 's/"FecharMundoMixin", //' src/main/resources/swordmasters.mixins.json;; esac
           mkdir -p build/capturas && printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nrenderDistance:4\nsimulationDistance:5\nmaxFps:60\nlang:pt_br\n' > build/capturas/options.txt
           LIBGL_ALWAYS_SOFTWARE=1 timeout 560 xvfb-run -a -s '-screen 0 1280x720x24' gradle runCapturas > cliente.log 2>&1 || true
           grep -E 'error:|MODO|PRESO|Saving|All dim|Stopping' cliente.log | cut -c1-6000 | sed "s/^/RES $SM_MODO /" | grep -v ALSA
