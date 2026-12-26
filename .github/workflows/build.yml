@@ -14,6 +14,13 @@ jobs:
           gradle-version: 9.8.2
       - run: gradle build --stacktrace
       - run: gradle runGametest --stacktrace
+      - name: Abre o jogo e confere modelos e texturas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 200 xvfb-run -a gradle runClient > cliente.log 2>&1 || true
+          grep -E 'Created: .*atlas|Backend library|swordmasters|ERROR|Exception|Missing' cliente.log | head -60
+          grep -q 'textures/atlas/blocks.png' cliente.log
+          ! grep -E 'swordmasters.*(Missing|Unable|Failed|Exception)|(Missing|Unable|Failed).*swordmasters|crash report' cliente.log
       - uses: actions/upload-artifact@v7
         with:
           name: SwordMasters-mod

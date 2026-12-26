@@ -1,8 +1,14 @@
 # SwordMasters
 
-Mod Fabric para Minecraft Java 1.21.1 com 8 espadas elementais: Fogo, Gelo, Raio, Água, Vento, Terra, Luz e Sombra.
-Cada uma tem um efeito ao acertar e uma habilidade no botão direito. Requer Fabric API.
+Versão Fabric (Minecraft Java 1.21.1) do addon SwordMasters. Requer Fabric API.
+
+- 15 armas elementais em 5 níveis, 572 espadas de fusão e a Espada do Vazio
+- 13 minérios, 80 fusões, 80 núcleos e a Bancada de Fusão
+- Poder no botão direito, superpoder agachado, passivas, mana e recargas
+
+`ferramentas/porta.py` converte os dados do addon (itens, receitas, textos e texturas) para o formato do Java.
 
 ## Versões
+- **1.0.2**: espadas, minérios, fusões, receitas e poderes do addon original.
 - **1.0.1**: espadas de Luz e Sombra, conquistas e testes automáticos.
 - **1.0.0**: primeira versão, com 6 espadas.
