@@ -6,7 +6,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        modo: [V1, V2, E1, E2, L1, L2, M1]
+        modo: [F1, F2, N1, P1, D1, I1, G1]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
@@ -22,5 +22,5 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 > /dev/null
           mkdir -p build/capturas && printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nrenderDistance:4\nsimulationDistance:5\nmaxFps:60\nlang:pt_br\n' > build/capturas/options.txt
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 500 xvfb-run -a -s '-screen 0 1280x720x24' gradle runCapturas > cliente.log 2>&1 || true
-          grep -E 'error:|MODO|PRESO|Saving|All dim|Stopping' cliente.log | cut -c1-6000 | sed "s/^/RES $SM_MODO /"
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 560 xvfb-run -a -s '-screen 0 1280x720x24' gradle runCapturas > cliente.log 2>&1 || true
+          grep -E 'error:|MODO|PRESO|Saving|All dim|Stopping' cliente.log | cut -c1-6000 | sed "s/^/RES $SM_MODO /" | grep -v ALSA

@@ -108,7 +108,12 @@ public class Capturas implements ClientModInitializer {
 			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
 			t++;
 			if (t == 5) System.out.println("MODO " + MODO);
-			if (!MODO.equals("null")) {
+			char o = MODO.charAt(0);
+			if (o == 'N' && t == 1322) t = 1898; // sem masmorra
+			if (o == 'P' && t == 330) t = 1898; // sem nada antes
+			if (o == 'D' && t == 1900) t = 3168; // sem viagens
+			if (t == 3168) vigiar(mc.getServer());
+			if ("VELM".indexOf(o) >= 0) {
 				int[][] l = {{-496, 544}, {192, 448}, {624, -560}};
 				for (int k = 0; k < 3; k++) if (t == 100 + k * 400) {
 					int[] q = l[k];
@@ -381,14 +386,14 @@ public class Capturas implements ClientModInitializer {
 					var e = w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).getEntry(SwordMasters.id(l)).orElseThrow();
 					var r = w.getChunkManager().getChunkGenerator().locateStructure(w, net.minecraft.registry.entry.RegistryEntryList.of(e), new net.minecraft.util.math.BlockPos(0, 64, 0), 8, false);
 					long t0 = System.currentTimeMillis();
-					com.swordmasters.mundo.Lugares.indicar(p, w, "mestre");
+					if (!MODO.startsWith("I")) com.swordmasters.mundo.Lugares.indicar(p, w, "mestre");
 					System.out.println("CERTO selo levou " + (System.currentTimeMillis() - t0) + " ms");
 					exige(r != null, "estrutura " + l + ": " + (r == null ? "nenhuma" : r.getFirst()));
 					if (r == null) return;
 					var q = r.getFirst();
 					p.changeGameMode(GameMode.SPECTATOR);
-					w.getChunk(q);
-					int y = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, q.getX() + 8, q.getZ() + 8);
+					if (!MODO.startsWith("G")) w.getChunk(q);
+					int y = MODO.startsWith("G") ? 90 : w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, q.getX() + 8, q.getZ() + 8);
 					p.teleport(w, q.getX() + 8, y + 9, q.getZ() - 22, 0, 24);
 				});
 				if (t == de + 400) foto(mc, "996-" + l);
