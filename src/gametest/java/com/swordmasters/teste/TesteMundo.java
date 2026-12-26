@@ -54,7 +54,7 @@ public class TesteMundo implements FabricGameTest {
 		Masmorra.entrar(p, 2);
 		c.assertTrue(!Masmorra.dentro(p), "entrou num andar fechado");
 		Masmorra.entrar(p, 1);
-		c.assertTrue(Masmorra.dentro(p) && p.getServerWorld().getRegistryKey() == Masmorra.MUNDO, "não entrou");
+		c.assertTrue(Masmorra.dentro(p) && p.getServerWorld().getRegistryKey() == Masmorra.MUNDO, "não entrou: " + Masmorra.dentro(p) + " " + p.getServerWorld().getRegistryKey().getValue() + " " + p.getServer().getWorld(Masmorra.MUNDO) + " " + p.getServerWorld().getDifficulty() + " " + p.getServer().getWorldRegistryKeys());
 		ServerWorld m = p.getServerWorld();
 		c.assertTrue(!m.getBlockState(p.getBlockPos().down()).isAir(), "sem chão");
 		int[] ondas = {0};
