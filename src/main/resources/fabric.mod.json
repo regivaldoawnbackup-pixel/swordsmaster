@@ -1,0 +1,18 @@
+{
+  "schemaVersion": 1,
+  "id": "swordmasters",
+  "version": "${version}",
+  "name": "SwordMasters",
+  "description": "Espadas elementais com poderes ao acertar e habilidades no botão direito.",
+  "authors": ["SwordMasters"],
+  "license": "All-Rights-Reserved",
+  "icon": "assets/swordmasters/icon.png",
+  "environment": "*",
+  "entrypoints": { "main": ["com.swordmasters.SwordMasters"] },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.1",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "itemGroup.swordmasters": "SwordMasters",
+  "item.swordmasters.espada_fogo": "Fire Sword",
+  "tooltip.swordmasters.espada_fogo.golpe": "Hit: burns the target",
+  "tooltip.swordmasters.espada_fogo.habilidade": "Right-click: flame burst",
+  "item.swordmasters.espada_gelo": "Ice Sword",
+  "tooltip.swordmasters.espada_gelo.golpe": "Hit: slows the target",
+  "tooltip.swordmasters.espada_gelo.habilidade": "Right-click: freezes nearby monsters",
+  "item.swordmasters.espada_raio": "Lightning Sword",
+  "tooltip.swordmasters.espada_raio.golpe": "Hit: 25% lightning chance",
+  "tooltip.swordmasters.espada_raio.habilidade": "Right-click: strikes up to 3 monsters",
+  "item.swordmasters.espada_agua": "Water Sword",
+  "tooltip.swordmasters.espada_agua.golpe": "Hit: heals half a heart",
+  "tooltip.swordmasters.espada_agua.habilidade": "Right-click: heals 3 hearts",
+  "item.swordmasters.espada_vento": "Wind Sword",
+  "tooltip.swordmasters.espada_vento.golpe": "Hit: launches the target",
+  "tooltip.swordmasters.espada_vento.habilidade": "Right-click: dash forward",
+  "item.swordmasters.espada_terra": "Earth Sword",
+  "tooltip.swordmasters.espada_terra.golpe": "Hit: weakens the target",
+  "tooltip.swordmasters.espada_terra.habilidade": "Right-click: quake and resistance"
+}

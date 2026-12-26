@@ -1,0 +1,21 @@
+{
+  "itemGroup.swordmasters": "SwordMasters",
+  "item.swordmasters.espada_fogo": "Espada de Fogo",
+  "tooltip.swordmasters.espada_fogo.golpe": "Golpe: queima o alvo",
+  "tooltip.swordmasters.espada_fogo.habilidade": "Botão direito: explosão de chamas",
+  "item.swordmasters.espada_gelo": "Espada de Gelo",
+  "tooltip.swordmasters.espada_gelo.golpe": "Golpe: deixa o alvo lento",
+  "tooltip.swordmasters.espada_gelo.habilidade": "Botão direito: congela monstros em volta",
+  "item.swordmasters.espada_raio": "Espada de Raio",
+  "tooltip.swordmasters.espada_raio.golpe": "Golpe: 25% de chance de raio",
+  "tooltip.swordmasters.espada_raio.habilidade": "Botão direito: raios em até 3 monstros",
+  "item.swordmasters.espada_agua": "Espada de Água",
+  "tooltip.swordmasters.espada_agua.golpe": "Golpe: recupera meio coração",
+  "tooltip.swordmasters.espada_agua.habilidade": "Botão direito: cura 3 corações",
+  "item.swordmasters.espada_vento": "Espada de Vento",
+  "tooltip.swordmasters.espada_vento.golpe": "Golpe: joga o alvo para cima",
+  "tooltip.swordmasters.espada_vento.habilidade": "Botão direito: impulso para frente",
+  "item.swordmasters.espada_terra": "Espada de Terra",
+  "tooltip.swordmasters.espada_terra.golpe": "Golpe: enfraquece o alvo",
+  "tooltip.swordmasters.espada_terra.habilidade": "Botão direito: tremor e resistência"
+}
