@@ -320,7 +320,8 @@ public class Capturas implements ClientModInitializer {
 					p.changeGameMode(GameMode.SPECTATOR);
 					w.getChunk(q);
 					int y = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, q.getX() + 8, q.getZ() + 8);
-					p.teleport(w, q.getX() + 8, y + 9, q.getZ() - 22, 0, 24);
+					boolean alto = l.equals("gargula");
+					p.teleport(w, q.getX() + 8, y + (alto ? 26 : 9), q.getZ() - 22, 0, alto ? 48 : 24);
 				});
 				if (t == de + 400) foto(mc, "996-" + l);
 			}
