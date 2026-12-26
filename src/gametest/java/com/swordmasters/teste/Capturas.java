@@ -280,11 +280,33 @@ public class Capturas implements ClientModInitializer {
 				servidor(mc, p -> exige(p.getServerWorld().getRegistryKey() == com.swordmasters.mundo.Masmorra.MUNDO && com.swordmasters.mundo.Masmorra.estado(p)[1] == 2, "masmorra: " + p.getServerWorld().getRegistryKey().getValue()));
 				foto(mc, "995-masmorra");
 			}
-			if (t == 1477) servidor(mc, p -> com.swordmasters.mundo.Masmorra.sair(p, null));
+			if (t > 1480 && t < 1850 && t % 10 == 0) servidor(mc, p -> {
+				int[] s = com.swordmasters.mundo.Masmorra.estado(p);
+				if (s == null || s[1] == com.swordmasters.mundo.Masmorra.FIM || s[1] == com.swordmasters.mundo.Masmorra.PAUSA) return;
+				for (var e : p.getServerWorld().getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, p.getBoundingBox().expand(40), x -> x.isAlive())) {
+					e.timeUntilRegen = 0;
+					e.damage(p.getDamageSources().playerAttack(p), 9_000_000);
+				}
+			});
+			if (t == 1852) aba(mc, PainelScreen.Aba.MASMORRA, null);
+			if (t == 1885) {
+				foto(mc, "9951-vencido");
+				servidor(mc, p -> {
+					int[] s = com.swordmasters.mundo.Masmorra.estado(p);
+					Ficha f = Niveis.de(p);
+					exige(s != null && s[1] == com.swordmasters.mundo.Masmorra.FIM && s[2] == 3 && f.andar == 1 && f.fez.contains("andar1"), "andar 1 vencido: " + java.util.Arrays.toString(s));
+					exige(p.getInventory().count(com.swordmasters.mundo.Masmorra.chave) > 0, "a chave voltou");
+					com.swordmasters.mundo.Masmorra.subir(p);
+					exige(com.swordmasters.mundo.Masmorra.estado(p)[0] == 2, "subir de andar");
+					exige(!com.swordmasters.mundo.Masmorra.podeMorrer(p), "cair na masmorra não mata");
+				});
+				mc.setScreen(null);
+			}
+			if (t == 1898) servidor(mc, p -> exige(p.getServerWorld() == p.getServer().getOverworld() && !com.swordmasters.mundo.Masmorra.dentro(p), "voltar para casa"));
 			String[] lugares = {"mestre", "moinho", "gargula"};
 			for (int k = 0; k < 3; k++) {
 				String l = lugares[k];
-				int de = 1490 + k * 170;
+				int de = 1900 + k * 170;
 				if (t == de) servidor(mc, p -> {
 					var w = p.getServer().getOverworld();
 					var e = w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).getEntry(SwordMasters.id(l)).orElseThrow();
@@ -299,7 +321,7 @@ public class Capturas implements ClientModInitializer {
 				});
 				if (t == de + 160) foto(mc, "996-" + l);
 			}
-			if (t == 2010) mc.scheduleStop();
+			if (t == 2420) mc.scheduleStop();
 		});
 	}
 }
