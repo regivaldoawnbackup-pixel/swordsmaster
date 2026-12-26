@@ -19,12 +19,12 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick > /dev/null
           mkdir -p build/capturas && printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nrenderDistance:4\nsimulationDistance:5\nmaxFps:60\nfov:0.0\nlang:pt_br\n' > build/capturas/options.txt
           LIBGL_ALWAYS_SOFTWARE=1 timeout 900 xvfb-run -a -s '-screen 0 1280x720x24' gradle runCapturas > cliente.log 2>&1 || true
-          grep -E 'FOTO|CERTO|PAINEL_ERRO|swordmasters|Exception|Caused|at com.sword|error:' cliente.log | head -80
+          grep -E 'FOTO|CERTO|LUGAR|NASCEU|PAINEL_ERRO|swordmasters|Exception|Caused|at com.sword|error:' cliente.log | head -200
           tail -5 cliente.log
           for f in build/capturas/screenshots/*.png; do echo "IMAGEM $(basename $f)"; convert "$f" -quality 82 jpg:- | base64 -w 2000 > /tmp/b; for v in 1 2; do awk '{print "B64 " NR " " $0}' /tmp/b; done; done
           if grep -E 'PAINEL_ERRO|crash report' cliente.log; then exit 1; fi
           grep 'All dimensions are saved' cliente.log # o mundo tem de fechar
-          test $(ls build/capturas/screenshots/*.png | wc -l) -eq 60
+          test $(ls build/capturas/screenshots/*.png | wc -l) -eq 64
       - uses: actions/upload-artifact@v7
         with:
           name: SwordMasters-mod

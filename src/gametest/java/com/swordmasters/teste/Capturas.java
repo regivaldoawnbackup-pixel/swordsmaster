@@ -505,6 +505,91 @@ public class Capturas implements ClientModInitializer {
 		if (k == 1162) chefe(mc, "conde", 9);
 		if (k == 1230) foto(mc, "H2-conde");
 		if (k == 1240) servidor(mc, p -> limpar(p.getServerWorld()));
-		if (k == 1250) mc.scheduleStop();
+		if (k >= 1250) mundos(mc, k - 1250);
+	}
+
+	private static net.minecraft.util.math.BlockPos achar(net.minecraft.server.world.ServerWorld w, String l, int raio) {
+		var e = w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).getEntry(SwordMasters.id(l)).orElseThrow();
+		var r = w.getChunkManager().getChunkGenerator().locateStructure(w, net.minecraft.registry.entry.RegistryEntryList.of(e), new net.minecraft.util.math.BlockPos(0, 64, 0), raio, false);
+		return r == null ? null : r.getFirst();
+	}
+
+	private static net.minecraft.server.world.ServerWorld de(net.minecraft.server.MinecraftServer s, String l) {
+		if (java.util.List.of("cao_infernal", "fenix", "forte", "colosso").contains(l)) return s.getWorld(net.minecraft.world.World.NETHER);
+		if (java.util.List.of("vigia", "arco", "soberano").contains(l)) return s.getWorld(net.minecraft.world.World.END);
+		return s.getOverworld();
+	}
+
+	/** Procura todas as estruturas, confere os blocos e conta os monstros que nascem sozinhos. */
+	private void mundos(MinecraftClient mc, int k) {
+		var ids = mc.getServer().getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).getIds().stream().filter(i -> i.getNamespace().equals("swordmasters")).map(net.minecraft.util.Identifier::getPath).sorted().toList();
+		if (k < ids.size() * 4) {
+			if (k % 4 == 0) servidor(mc, p -> {
+				String l = ids.get(k / 4);
+				var w = de(p.getServer(), l);
+				long t0 = System.currentTimeMillis();
+				var q = achar(w, l, 40);
+				long t1 = System.currentTimeMillis();
+				if (q == null) {
+					System.out.println("PAINEL_ERRO estrutura não existe no mundo: " + l);
+					return;
+				}
+				var e = w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).get(SwordMasters.id(l));
+				var c = w.getChunk(q.getX() >> 4, q.getZ() >> 4);
+				var ini = c.getStructureStart(e);
+				if (ini == null || !ini.hasChildren()) {
+					System.out.println("PAINEL_ERRO estrutura vazia: " + l);
+					return;
+				}
+				var b = ini.getBoundingBox();
+				for (int x = b.getMinX() >> 4; x <= b.getMaxX() >> 4; x++) for (int z = b.getMinZ() >> 4; z <= b.getMaxZ() >> 4; z++) w.getChunk(x, z);
+				int n = 0, baus = 0;
+				for (var v : net.minecraft.util.math.BlockPos.iterate(b.getMinX(), b.getMinY(), b.getMinZ(), b.getMaxX(), b.getMaxY(), b.getMaxZ())) {
+					var bs = w.getBlockState(v);
+					if (!bs.isAir()) n++;
+					if (bs.isOf(net.minecraft.block.Blocks.CHEST) || bs.isOf(net.minecraft.block.Blocks.BARREL)) baus++;
+				}
+				System.out.println("LUGAR " + l + " em " + q.getX() + "," + b.getMinY() + "," + q.getZ() + " tamanho " + b.getBlockCountX() + "x" + b.getBlockCountY() + "x" + b.getBlockCountZ() + " blocos " + n + " baus " + baus + " achou em " + (t1 - t0) + " ms");
+			});
+			return;
+		}
+		int j = k - ids.size() * 4;
+		String[] fotos = {"colosso", "forte", "soberano", "cripta"};
+		for (int i = 0; i < 4; i++) {
+			String l = fotos[i];
+			if (j == 5 + i * 130) servidor(mc, p -> {
+				var w = de(p.getServer(), l);
+				var q = achar(w, l, 40);
+				p.changeGameMode(GameMode.SPECTATOR);
+				var b = w.getChunk(q.getX() >> 4, q.getZ() >> 4).getStructureStart(w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).get(SwordMasters.id(l))).getBoundingBox();
+				boolean longe = l.equals("soberano");
+				p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 99999, 0));
+				p.teleport(w, b.getCenter().getX(), b.getMinY() + (longe ? 22 : Math.min(9, b.getBlockCountY() - 2)), longe ? b.getMinZ() - 14 : b.getMinZ() + 1.5, 0, longe ? 30 : 22);
+			});
+			if (j == 5 + i * 130 + 122) foto(mc, "I" + i + "-" + l);
+		}
+		// uma noite no mundo e um tempo no Nether: quem nasce sozinho?
+		for (int i = 0; i < 2; i++) {
+			int de = 540 + i * 620;
+			boolean inferno = i == 1;
+			if (j == de) servidor(mc, p -> {
+				var s = p.getServer();
+				var w = inferno ? s.getWorld(net.minecraft.world.World.NETHER) : s.getOverworld();
+				s.getOverworld().setTimeOfDay(24000 * 30 + 15000);
+				w.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(true, s);
+				p.changeGameMode(GameMode.CREATIVE);
+				p.getAbilities().flying = true;
+				p.sendAbilitiesUpdate();
+				p.teleport(w, 300, inferno ? 60 : w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, 300, 300) + 6, 300, 0, 40);
+			});
+			if (j > de && j < de + 600 && j % 100 == 0) servidor(mc, p -> {
+				var c = new java.util.TreeMap<String, Integer>();
+				p.getServerWorld().iterateEntities().forEach(e -> {
+					if (e instanceof net.minecraft.entity.mob.MobEntity) c.merge(net.minecraft.registry.Registries.ENTITY_TYPE.getId(e.getType()).toShortTranslationKey(), 1, Integer::sum);
+				});
+				System.out.println("NASCEU " + (inferno ? "nether " : "noite ") + c);
+			});
+		}
+		if (j == 1790) mc.scheduleStop();
 	}
 }

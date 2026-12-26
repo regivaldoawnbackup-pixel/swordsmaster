@@ -89,7 +89,8 @@ VAN={'elmo':'head','peitoral':'chest','calcas':'leg','botas':'foot'}
 La=[];Lf=[];Lr=[]
 def simples(i,pai='generated'):
     pt[f'item.{M}.{i}']=re.sub(r'\t.*','',LP[f'item.elementais:{i}']);en[f'item.{M}.{i}']=re.sub(r'\t.*','',LE[f'item.elementais:{i}'])
-    cp(RP+f'textures/items/{i}.png',f'item/{i}.png');w(f'assets/{M}/models/item/{i}.json',{'parent':'minecraft:item/'+pai,'textures':{'layer0':f'{M}:item/{i}'}})
+    if i not in EM_CUBOS:cp(RP+f'textures/items/{i}.png',f'item/{i}.png') # as armas em cubos já têm o ícone novo
+    w(f'assets/{M}/models/item/{i}.json',{'parent':'minecraft:item/'+pai,'textures':{'layer0':f'{M}:item/{i}'}})
 for i in itens:
     m=re.fullmatch(r'(traje_)?(elmo|peitoral|calcas|botas)_([a-z]+?)(?:_([2-5]))?',i)
     f=re.fullmatch(r'(picareta|machado|pa|enxada)_([a-z]+)',i)

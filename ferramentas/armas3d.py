@@ -126,3 +126,4 @@ for q,e,n in VOX:
     png(girado(ic,64,0,i,0 if q=='escudo' else 45),f'textures/item/{i}.png')
 json.dump(CORDA,open(AS+'cordas.json','w'),separators=(',',':'))
 print(len(VOX),'armas em cubos')
+EM_CUBOS={f'{q}_{e}'+('_2' if n==2 else '') for q,e,n in VOX}
