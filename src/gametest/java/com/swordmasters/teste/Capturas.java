@@ -101,6 +101,7 @@ public class Capturas implements ClientModInitializer {
 			t++;
 			mc.getToastManager().clear();
 			mc.inGameHud.getChatHud().clear(false);
+			if (t == 40) t = 3170 + 1250 + 140 + 535; //DIAG
 			if (t == 40) servidor(mc, p -> {
 				p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Registries.ITEM.get(SwordMasters.id("espada_fogo_5"))));
 				Ficha f = Niveis.de(p);
@@ -588,6 +589,9 @@ public class Capturas implements ClientModInitializer {
 					if (e instanceof net.minecraft.entity.mob.MobEntity) c.merge(net.minecraft.registry.Registries.ENTITY_TYPE.getId(e.getType()).toShortTranslationKey(), 1, Integer::sum);
 				});
 				System.out.println("NASCEU " + (inferno ? "nether " : "noite ") + c);
+				var w = p.getServerWorld();
+				var inf = w.getChunkManager().getSpawnInfo();
+				System.out.println("NASCEU regra " + w.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING) + " " + w.getDifficulty() + " chunks " + (inf == null ? "-" : inf.getSpawningChunkCount() + " " + inf.getGroupToCount()) + " tempo " + w.getTime() + " " + w.getTimeOfDay() + " pos " + p.getBlockPos() + " carregados " + w.getChunkManager().getLoadedChunkCount() + " luz " + w.getAmbientDarkness());
 			});
 		}
 		if (j == 1790) mc.scheduleStop();
