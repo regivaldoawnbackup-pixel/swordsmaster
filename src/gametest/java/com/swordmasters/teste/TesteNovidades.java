@@ -234,6 +234,43 @@ public class TesteNovidades implements FabricGameTest {
 		c.complete();
 	}
 
+	private static PlayerEntity outro(TestContext c, String nome) {
+		PlayerEntity q = new PlayerEntity(c.getWorld(), BlockPos.ORIGIN, 0, new com.mojang.authlib.GameProfile(java.util.UUID.randomUUID(), nome)) {
+			@Override
+			public boolean isSpectator() {
+				return false;
+			}
+
+			@Override
+			public boolean isCreative() {
+				return false;
+			}
+		};
+		q.setPosition(c.getAbsolutePos(new BlockPos(4, 1, 4)).toBottomCenterPos());
+		c.getWorld().spawnEntity(q);
+		return q;
+	}
+
+	/** O poder da espada pega o clã rival e poupa quem não tem clã ou é do mesmo. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "guerra", tickLimit = 200)
+	public void guerraDeClas(TestContext c) {
+		PlayerEntity p = jogador(c), rival = outro(c, "rival"), livre = outro(c, "livre");
+		c.getWorld().getServer().setPvpEnabled(true);
+		Clas.agir(p, "criar", "Azuis");
+		Clas.agir(rival, "criar", "Vermelhos");
+		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("espada_fogo_5")));
+		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+		c.runAtTick(60, () -> {
+			c.assertTrue(rival.getHealth() < 20, "o poder não pegou o rival");
+			c.assertTrue(livre.getHealth() == 20, "o poder pegou quem não tem clã: " + livre.getHealth());
+			Clas.agir(p, "sair", "");
+			Clas.agir(rival, "sair", "");
+			rival.discard();
+			livre.discard();
+			c.complete();
+		});
+	}
+
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "lua", tickLimit = 100)
 	public void luaDeSangue(TestContext c) {
 		var w = c.getWorld();

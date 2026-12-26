@@ -140,12 +140,12 @@ public final class Arma3D {
 		float meio = (c.baixo + c.cima) / 2, x = c.x + puxa * 6.5f;
 		VertexConsumer v = vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(BRANCO));
 		MatrixStack.Entry e = p.peek();
-		tira(e, v, c.x, c.baixo, x, meio, 0.17f, c.cor, luz, sobre);
-		tira(e, v, x, meio, c.x, c.cima, 0.17f, c.cor, luz, sobre);
+		tira(e, v, c.x, c.baixo, x, meio, 0.1f, c.cor, luz, sobre);
+		tira(e, v, x, meio, c.x, c.cima, 0.1f, c.cor, luz, sobre);
 		if (puxa > 0) {
 			tira(e, v, x, meio, x - 14, meio, 0.24f, 0xFF8A5A33, luz, sobre);
 			tira(e, v, x - 14, meio, x - 15.6f, meio, 0.6f, 0xFFD8DEE6, luz, sobre);
-			tira(e, v, x - 0.4f, meio, x - 2.2f, meio, 0.62f, 0xFFF0F0F0, luz, sobre);
+			tira(e, v, x - 0.4f, meio, x - 2.2f, meio, 0.42f, 0xFFF0F0F0, luz, sobre);
 		}
 		p.pop();
 	}

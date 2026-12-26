@@ -7,7 +7,7 @@ import java.util.function.IntConsumer;
 
 /** Tarefas para daqui a alguns ticks. Só roda no servidor. */
 public final class Agenda {
-	private record Tarefa(long quando, Runnable acao) {}
+	private record Tarefa(long quando, Runnable acao, net.minecraft.entity.player.PlayerEntity dono) {}
 
 	private static final List<Tarefa> TAREFAS = new ArrayList<>();
 	private static long tick;
@@ -19,7 +19,7 @@ public final class Agenda {
 	}
 
 	public static void depois(int ticks, Runnable acao) {
-		TAREFAS.add(new Tarefa(tick + Math.max(1, ticks), acao));
+		TAREFAS.add(new Tarefa(tick + Math.max(1, ticks), acao, com.swordmasters.vila.Guerra.autor));
 	}
 
 	/** Repete a ação: a primeira vez agora, as outras a cada intervalo. */
@@ -41,7 +41,7 @@ public final class Agenda {
 				it.remove();
 			}
 		}
-		prontas.forEach(t -> t.acao.run());
+		prontas.forEach(t -> com.swordmasters.vila.Guerra.como(t.dono, t.acao));
 	}
 
 	static void limpar() {

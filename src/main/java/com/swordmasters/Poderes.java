@@ -187,7 +187,7 @@ public final class Poderes {
 			}
 			case LUZ -> {
 				onda(m, LUZ, pos, 7);
-				for (PlayerEntity q : m.getPlayers(x -> x.squaredDistanceTo(pos) <= 49)) curarCom(q, m);
+				for (PlayerEntity q : m.getPlayers(x -> x.squaredDistanceTo(pos) <= 49 && !com.swordmasters.vila.Guerra.outroCla(p, x))) curarCom(q, m);
 				if (!m.getPlayers().contains(p)) curarCom(p, m);
 				for (LivingEntity e : inimigos(m, pos, 7)) if (mortoVivo(e)) ferir(p, e, 8);
 				som(m, "entity.player.levelup", pos, 1.4, 1);

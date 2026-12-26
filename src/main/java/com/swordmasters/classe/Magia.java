@@ -495,7 +495,7 @@ public final class Magia {
 				Agenda.repetir(8, 20, i -> {
 					onda(m, LUZ, o, 6);
 					roda(m, LUZ, o, 5, 10, i * 0.3, 0.3);
-					for (PlayerEntity q : m.getPlayers(q -> vale(q) && q.getPos().squaredDistanceTo(o) < 36)) {
+					for (PlayerEntity q : m.getPlayers(q -> vale(q) && q.getPos().squaredDistanceTo(o) < 36 && !com.swordmasters.vila.Guerra.outroCla(p, q))) {
 						q.heal(2);
 						efeito(q, StatusEffects.RESISTANCE, 2, 0);
 					}

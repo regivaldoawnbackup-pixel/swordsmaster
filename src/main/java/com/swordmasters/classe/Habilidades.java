@@ -27,6 +27,10 @@ public final class Habilidades {
 
 	// ---------- Usar e trocar ----------
 	public static void usar(PlayerEntity p) {
+		com.swordmasters.vila.Guerra.como(p, () -> soltar(p));
+	}
+
+	private static void soltar(PlayerEntity p) {
 		Ficha f = Niveis.de(p);
 		Classes.Ativa a = Classes.escolhida(f);
 		if (!vale(p) || p.isSpectator() || !(p.getWorld() instanceof ServerWorld m)) return;

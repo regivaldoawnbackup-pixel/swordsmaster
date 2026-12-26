@@ -403,7 +403,7 @@ public class Capturas implements ClientModInitializer {
 				p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 5);
 			});
 		}
-		String[][] m = {{"martelo_raio_2", null}, {"cajado_vento_2", null}, {"adaga_sangue_2", "escudo_gelo_2"}, {"fusao_fogo_luz", "escudo_dragao_2"}};
+		String[][] m = {{"martelo_raio_2", null}, {"cajado_vento_2", null}, {"adaga_sangue_2", "escudo_gelo_2"}, {"espada_fogo_5_luz", "escudo_dragao_2"}};
 		for (int i = 0; i < 4; i++) {
 			if (k == 130 + i * 40) maos(mc, m[i][0], m[i][1]);
 			if (k == 157 + i * 40) foto(mc, "B" + i + "-mao");

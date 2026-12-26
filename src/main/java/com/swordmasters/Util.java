@@ -51,7 +51,7 @@ public final class Util {
 	/** Seres em volta, poupando jogadores, aldeões, suportes e bichos domados. */
 	public static List<LivingEntity> inimigos(ServerWorld m, Vec3d pos, double raio) {
 		return m.getEntitiesByClass(LivingEntity.class, Box.of(pos, raio * 2, raio * 2, raio * 2), e ->
-				vale(e) && !(e instanceof PlayerEntity) && !(e instanceof com.swordmasters.monstro.Soldado) && !(e instanceof ArmorStandEntity) && !(e instanceof MerchantEntity)
+				vale(e) && (!(e instanceof PlayerEntity) || com.swordmasters.vila.Guerra.rival(e)) && !(e instanceof com.swordmasters.monstro.Soldado) && !(e instanceof ArmorStandEntity) && !(e instanceof MerchantEntity)
 						&& !(e instanceof TameableEntity t && t.isTamed()) && !(e instanceof AbstractHorseEntity h && h.isTame())
 						&& e.getPos().squaredDistanceTo(pos) <= raio * raio);
 	}

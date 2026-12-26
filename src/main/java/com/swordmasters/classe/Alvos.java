@@ -66,12 +66,12 @@ final class Alvos {
 	/** Escolhe monstros; só mira bichos se não houver nenhum. */
 	static List<LivingEntity> preferir(List<LivingEntity> l) {
 		List<LivingEntity> so = new java.util.ArrayList<>(l);
-		so.removeIf(e -> !(e instanceof Monster));
+		so.removeIf(e -> !(e instanceof Monster || e instanceof PlayerEntity));
 		return so.isEmpty() ? l : so;
 	}
 
 	static List<PlayerEntity> aliados(PlayerEntity p, double raio) {
-		return p.getWorld().getEntitiesByClass(PlayerEntity.class, p.getBoundingBox().expand(raio), q -> vale(q) && !q.isSpectator() && q.squaredDistanceTo(p) <= raio * raio);
+		return p.getWorld().getEntitiesByClass(PlayerEntity.class, p.getBoundingBox().expand(raio), q -> vale(q) && !q.isSpectator() && !com.swordmasters.vila.Guerra.outroCla(p, q) && q.squaredDistanceTo(p) <= raio * raio);
 	}
 
 	/** Inimigos à frente e à vista, do mais alinhado com a mira para o menos. */

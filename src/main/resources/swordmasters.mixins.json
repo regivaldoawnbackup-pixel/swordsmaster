@@ -2,7 +2,7 @@
   "required": true,
   "package": "com.swordmasters.mixin",
   "compatibilityLevel": "JAVA_21",
-  "mixins": ["FecharMundoMixin", "LivingEntityMixin", "PuloAccessor", "PlayerEntityMixin"],
+  "mixins": ["AutorMixin", "FecharMundoMixin", "LivingEntityMixin", "PuloAccessor", "PlayerEntityMixin"],
   "client": ["cliente.CameraMixin", "cliente.CeuMixin", "cliente.NevoaMixin", "cliente.InGameHudMixin", "cliente.ItemRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }
