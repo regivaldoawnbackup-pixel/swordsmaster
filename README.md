@@ -2,13 +2,16 @@
 
 Versão Fabric (Minecraft Java 1.21.1) do addon SwordMasters. Requer Fabric API.
 
-- 15 armas elementais em 5 níveis, 572 espadas de fusão e a Espada do Vazio
+- 15 armas elementais em 5 níveis, 572 espadas de fusão, 160 armas elementais e a Espada do Vazio
 - 13 minérios, 80 fusões, 80 núcleos e a Bancada de Fusão
 - Poder no botão direito, superpoder agachado, passivas, mana e recargas
 
 `ferramentas/porta.py` converte os dados do addon (itens, receitas, textos e texturas) para o formato do Java.
 
 ## Versões
+- **1.2.0**: clãs com guerra entre rivais, Runas de Saque, Barril de XP, nascimentos de monstros iguais aos da addon e guia completo.
+- **1.1.0**: Lua de Sangue, Conde Rubro, Mercador das Almas, 3 dificuldades, nível 150 e habilidades até 15.
+- **1.0.8**: 160 armas em 3D com as artes novas (adagas, martelos, arcos, cajados e escudos, versões I e II), Trindade das Lâminas, chefes com fúria e ritual, painel com cara de Minecraft.
 - **1.0.7**: 148 símbolos de magia, círculos mágicos, 32 estruturas, 3 arenas com pedestal, Masmorra das Almas, X no painel e janela do mod no criativo.
 - **1.0.6**: 15 arcos, 15 escudos em 3D com bloqueio perfeito, 4 companheiros que evoluem até o nível 50 e o dragão que dá para montar.
 - **1.0.5**: 6 classes, 6 monarcas, 48 habilidades, segunda classe, armas de classe, 15 cajados e 4 livros de magia; aba Classe no painel.

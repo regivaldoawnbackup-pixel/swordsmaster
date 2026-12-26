@@ -919,7 +919,7 @@ public class PainelScreen extends Screen {
 	}
 
 	// ---------- Guia ----------
-	private static final String[][] TEMAS = {{"armas", "espada_fogo"}, {"bancada", "bancada_fusao"}, {"nivel", "coracao_vida"}, {"classes", "calice_graal"}, {"aliados", "arco_fogo"}, {"mundo", "pedestal_soberano"}};
+	private static final String[][] TEMAS = {{"armas", "espada_fogo"}, {"bancada", "bancada_fusao"}, {"nivel", "coracao_vida"}, {"classes", "calice_graal"}, {"aliados", "arco_fogo"}, {"mundo", "pedestal_soberano"}, {"lendas", "trindade_fogo"}, {"lua", "orbe_lunar"}, {"clas", "sino_mercador"}};
 	private static final String[] ORDEM = {"terra", "vento", "agua", "veneno", "gelo", "fogo", "raio", "sangue", "luz", "sombra", "astral", "vazio", "caos", "wither", "dragao", "supremo"};
 
 	private void guia() {

@@ -523,6 +523,10 @@ public class Capturas implements ClientModInitializer {
 		return r == null ? null : r.getFirst();
 	}
 
+	private static double i4(String l, net.minecraft.util.math.BlockBox b) {
+		return b.getMinY() + b.getBlockCountY() * (l.equals("colosso") ? 0.62 : 0.55);
+	}
+
 	private static net.minecraft.server.world.ServerWorld de(net.minecraft.server.MinecraftServer s, String l) {
 		if (java.util.List.of("cao_infernal", "fenix", "forte", "colosso").contains(l)) return s.getWorld(net.minecraft.world.World.NETHER);
 		if (java.util.List.of("vigia", "arco", "soberano").contains(l)) return s.getWorld(net.minecraft.world.World.END);
@@ -573,7 +577,7 @@ public class Capturas implements ClientModInitializer {
 				var b = w.getChunk(q.getX() >> 4, q.getZ() >> 4).getStructureStart(w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).get(SwordMasters.id(l))).getBoundingBox();
 				boolean longe = l.equals("soberano");
 				p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 99999, 0));
-				p.teleport(w, b.getCenter().getX(), b.getMinY() + (longe ? 22 : Math.min(9, b.getBlockCountY() - 2)), longe ? b.getMinZ() - 14 : b.getMinZ() + 1.5, 0, longe ? 30 : 22);
+				p.teleport(w, b.getCenter().getX(), longe ? b.getMinY() + 22 : i4(l, b), longe ? b.getMinZ() - 14 : b.getMinZ() + 3.5, 0, longe ? 30 : 15);
 			});
 			if (j == 5 + i * 130 + 122) foto(mc, "I" + i + "-" + l);
 		}
