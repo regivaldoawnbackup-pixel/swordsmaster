@@ -115,7 +115,12 @@ public final class Util {
 	}
 
 	public static void explosao(ServerWorld m, Vec3d p) {
-		m.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, p.x, p.y + 1, p.z, 1, 0, 0, 0, 0);
+		// sem a nuvem branca do jogo, que tampa a visão
+		int n = Efeitos.nivel() == 0 ? 1 : 2;
+		m.spawnParticles(ParticleTypes.EXPLOSION, p.x, p.y + 0.6, p.z, 1, 0.3, 0.2, 0.3, 0);
+		m.spawnParticles(ParticleTypes.FLAME, p.x, p.y + 0.5, p.z, 36 / n, 0.4, 0.4, 0.4, 0.16);
+		m.spawnParticles(ParticleTypes.LAVA, p.x, p.y + 0.4, p.z, 10 / n, 0.8, 0.2, 0.8, 0);
+		m.spawnParticles(ParticleTypes.CRIT, p.x, p.y + 0.8, p.z, 14 / n, 0.6, 0.5, 0.6, 0.5);
 	}
 
 	public static void som(ServerWorld m, String id, Vec3d p, double tom, double volume) {
