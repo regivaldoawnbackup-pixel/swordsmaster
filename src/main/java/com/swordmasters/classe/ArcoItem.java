@@ -53,8 +53,8 @@ public class ArcoItem extends BowItem {
 	}
 
 	@Override
-	public boolean canRepair(ItemStack s, ItemStack com) {
-		return com.isOf(Registries.ITEM.get(com.swordmasters.SwordMasters.id(Arsenal.de(tipo).reparo())));
+	public boolean canRepair(ItemStack s, ItemStack gema) {
+		return gema.isOf(Registries.ITEM.get(com.swordmasters.SwordMasters.id(Arsenal.de(tipo).reparo())));
 	}
 
 	@Override
