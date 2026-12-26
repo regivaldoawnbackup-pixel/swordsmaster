@@ -1,13 +1,1 @@
-{
-  "replace": false,
-  "values": [
-    "swordmasters:espada_fogo",
-    "swordmasters:espada_gelo",
-    "swordmasters:espada_raio",
-    "swordmasters:espada_agua",
-    "swordmasters:espada_vento",
-    "swordmasters:espada_terra",
-    "swordmasters:espada_luz",
-    "swordmasters:espada_sombra"
-  ]
-}
+{"values":["#swordmasters:espadas"]}

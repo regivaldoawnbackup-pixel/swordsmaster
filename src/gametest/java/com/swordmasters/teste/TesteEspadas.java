@@ -1,73 +1,400 @@
 package com.swordmasters.teste;
 
+import com.swordmasters.Combate;
 import com.swordmasters.Elemento;
+import com.swordmasters.EspadaItem;
 import com.swordmasters.SwordMasters;
+import com.swordmasters.fusao.FusaoScreenHandler;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.block.Block;
+import net.minecraft.enchantment.Enchantments;
 import net.minecraft.entity.EntityType;
-import net.minecraft.entity.mob.ZombieEntity;
-import net.minecraft.entity.passive.CowEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.passive.VillagerEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.recipe.RecipeEntry;
 import net.minecraft.registry.Registries;
-import net.minecraft.registry.tag.ItemTags;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.screen.ScreenHandlerContext;
+import net.minecraft.screen.slot.SlotActionType;
+import net.minecraft.server.world.ServerWorld;
 import net.minecraft.test.GameTest;
 import net.minecraft.test.TestContext;
 import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
 import net.minecraft.util.math.BlockPos;
 import net.minecraft.world.GameMode;
 
-import java.util.EnumSet;
+import java.util.HashSet;
+import java.util.List;
 import java.util.Set;
 
 public class TesteEspadas implements FabricGameTest {
-	private static final Set<Elemento> FEREM_EM_AREA =
-			EnumSet.of(Elemento.FOGO, Elemento.GELO, Elemento.RAIO, Elemento.TERRA, Elemento.LUZ);
-
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
-	public void dadosCarregam(TestContext contexto) {
-		var servidor = contexto.getWorld().getServer();
-		for (Elemento e : Elemento.values()) {
-			contexto.assertTrue(Registries.ITEM.containsId(SwordMasters.id(e.id)), "item ausente: " + e.id);
-			contexto.assertTrue(servidor.getRecipeManager().get(SwordMasters.id(e.id)).isPresent(), "receita ausente: " + e.id);
-			contexto.assertTrue(new ItemStack(espada(e)).isIn(ItemTags.SWORDS), "fora da tag de espadas: " + e.id);
-		}
-		for (String nome : new String[]{"primeira", "todas"}) {
-			contexto.assertTrue(servidor.getAdvancementLoader().get(SwordMasters.id(nome)) != null, "conquista ausente: " + nome);
-		}
-		contexto.complete();
+	private static Item item(String nome) {
+		Identifier id = SwordMasters.id(nome);
+		if (!Registries.ITEM.containsId(id)) throw new IllegalStateException("item ausente: " + nome);
+		return Registries.ITEM.get(id);
 	}
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
-	public void poderesFuncionam(TestContext contexto) {
-		for (Elemento e : Elemento.values()) {
-			PlayerEntity jogador = contexto.createMockPlayer(GameMode.SURVIVAL);
-			BlockPos centro = contexto.getAbsolutePos(new BlockPos(3, 2, 3));
-			jogador.setPosition(centro.toCenterPos());
-			ZombieEntity zumbi = contexto.spawnEntity(EntityType.ZOMBIE, new BlockPos(4, 2, 3));
-			CowEntity vaca = contexto.spawnEntity(EntityType.COW, new BlockPos(2, 2, 3));
-
-			ItemStack stack = new ItemStack(espada(e));
-			jogador.setStackInHand(Hand.MAIN_HAND, stack);
-			stack.getItem().postHit(stack, zumbi, jogador);
-			if (e == Elemento.LUZ) {
-				contexto.assertTrue(zumbi.getHealth() < zumbi.getMaxHealth(), "luz sem dano extra em zumbi");
-			}
-
-			zumbi.setHealth(zumbi.getMaxHealth());
-			stack.use(contexto.getWorld(), jogador, Hand.MAIN_HAND);
-			contexto.assertTrue(jogador.getItemCooldownManager().isCoolingDown(stack.getItem()), "sem recarga: " + e.id);
-			contexto.assertTrue(stack.getDamage() == 2, "desgaste errado: " + e.id);
-			contexto.assertTrue(vaca.getHealth() == vaca.getMaxHealth(), "feriu animal: " + e.id);
-			contexto.assertTrue((zumbi.getHealth() < zumbi.getMaxHealth()) == FEREM_EM_AREA.contains(e), "dano em area errado: " + e.id);
-
-			zumbi.discard();
-			vaca.discard();
+	public void dadosCarregam(TestContext c) {
+		ServerWorld m = c.getWorld();
+		c.assertTrue(SwordMasters.ESPADAS.size() == 657, "espadas: " + SwordMasters.ESPADAS.size());
+		Set<Item> fabricaveis = new HashSet<>();
+		int receitas = 0;
+		for (RecipeEntry<?> r : m.getRecipeManager().values()) {
+			if (!r.id().getNamespace().equals("swordmasters")) continue;
+			receitas++;
+			fabricaveis.add(r.value().getResult(m.getRegistryManager()).getItem());
 		}
-		contexto.complete();
+		c.assertTrue(receitas == RECEITAS, "receitas: " + receitas);
+		for (EspadaItem e : SwordMasters.ESPADAS) c.assertTrue(fabricaveis.contains(e) || e.par == Elemento.TRINDADE, "sem receita: " + e);
+		for (String t : List.of("terra", "vento", "agua", "veneno", "gelo", "fogo", "raio", "sangue", "luz", "sombra", "astral", "vazio", "caos")) {
+			c.assertTrue(m.getRegistryManager().get(RegistryKeys.PLACED_FEATURE).containsId(SwordMasters.id("veio_" + t)), "veio ausente: " + t);
+			Block b = Registries.BLOCK.get(SwordMasters.id("minerio_" + t));
+			var pos = c.getAbsolutePos(new BlockPos(1, 1, 1));
+			var drops = Block.getDroppedStacks(b.getDefaultState(), m, pos, null, null, new ItemStack(Items.NETHERITE_PICKAXE));
+			c.assertTrue(drops.size() == 1 && drops.get(0).isOf(item("gema_" + t)), "drop errado: " + t + " " + drops);
+		}
+		for (String nome : new String[]{"primeira", "todas"})
+			c.assertTrue(m.getServer().getAdvancementLoader().get(SwordMasters.id(nome)) != null, "conquista ausente: " + nome);
+		for (String s : SONS) c.assertTrue(Registries.SOUND_EVENT.containsId(Identifier.ofVanilla(s)), "som ausente: " + s);
+		c.complete();
 	}
 
-	private static Item espada(Elemento e) {
-		return Registries.ITEM.get(SwordMasters.id(e.id));
+	private static final int RECEITAS = 1456;
+	private static final String[] SONS = {"block.beacon.activate", "block.fire.extinguish", "block.glass.break", "block.portal.travel", "block.respawn_anchor.deplete", "entity.blaze.shoot", "entity.ender_dragon.flap", "entity.ender_dragon.growl", "entity.enderman.teleport", "entity.experience_orb.pickup", "entity.firework_rocket.large_blast", "entity.firework_rocket.twinkle", "entity.generic.explode", "entity.lightning_bolt.thunder", "entity.player.levelup", "entity.player.splash.high_speed", "entity.ravager.roar", "entity.shulker.shoot", "entity.warden.sonic_boom", "entity.wither.shoot", "entity.wither.spawn", "item.totem.use"};
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+	public void bancadaDeFusao(TestContext c) {
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		BlockPos pos = c.getAbsolutePos(new BlockPos(2, 2, 2));
+		var tela = new FusaoScreenHandler(1, p.getInventory(), ScreenHandlerContext.create(c.getWorld(), pos));
+		ItemStack velha = new ItemStack(item("espada_fogo"));
+		velha.addEnchantment(c.getWorld().getRegistryManager().get(RegistryKeys.ENCHANTMENT).getEntry(Enchantments.SHARPNESS).orElseThrow(), 5);
+		velha.setDamage(100);
+		tela.getSlot(1).setStack(new ItemStack(item("fusao_fogo_agua"), 2));
+		tela.getSlot(2).setStack(velha);
+		tela.getSlot(3).setStack(new ItemStack(Items.NETHERITE_INGOT));
+		ItemStack nova = tela.getSlot(0).getStack().copy();
+		c.assertTrue(nova.isOf(item("espada_fogo_2_agua")), "fusão errada: " + nova);
+		c.assertTrue(nova.hasEnchantments() && nova.getDamage() == 100, "perdeu encantamento ou desgaste");
+		c.assertTrue(nova.getMaxDamage() == 7280, "durabilidade errada: " + nova.getMaxDamage());
+		tela.onSlotClick(0, 0, SlotActionType.QUICK_MOVE, p);
+		c.assertTrue(p.getInventory().contains(new ItemStack(item("fusao_fogo_agua"))) == false, "devolveu material");
+		c.assertTrue(p.getInventory().containsAny(s -> s.isOf(item("espada_fogo_2_agua"))), "espada não chegou");
+		c.assertTrue(tela.getSlot(1).getStack().getCount() == 1 && tela.getSlot(2).getStack().isEmpty() && tela.getSlot(0).getStack().isEmpty(), "grade errada depois da fusão");
+		c.complete();
+	}
+
+	private interface Acao { void fazer(PlayerEntity p, ItemStack s, LivingEntity alvo); }
+
+	/** Prepara jogador e alvo, age e confere 130 ticks depois. */
+	private void ensaio(TestContext c, String espada, boolean deveFerir, Acao acao) {
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		p.setPosition(c.getAbsolutePos(new BlockPos(2, 1, 4)).toBottomCenterPos());
+		p.setYaw(-90);
+		p.setPitch(10);
+		LivingEntity alvo = c.spawnEntity(EntityType.HUSK, new BlockPos(4, 1, 4));
+		VillagerEntity aldeao = c.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 1, 6));
+		alvo.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(1000);
+		alvo.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE).setBaseValue(1);
+		alvo.setHealth(1000);
+		((net.minecraft.entity.mob.MobEntity) alvo).setAiDisabled(true);
+		aldeao.setAiDisabled(true);
+		ItemStack s = new ItemStack(item(espada));
+		p.setStackInHand(Hand.MAIN_HAND, s);
+		acao.fazer(p, s, alvo);
+		c.runAtTick(130, () -> {
+			c.assertTrue(!deveFerir || alvo.getHealth() < 1000, espada + " não feriu");
+			c.assertTrue(aldeao.isAlive() && aldeao.getHealth() == aldeao.getMaxHealth(), espada + " feriu aldeão");
+			c.complete();
+		});
+	}
+
+	private void usar(TestContext c, Elemento e, boolean ehSuper) {
+		boolean fere = !(ehSuper ? e == Elemento.SANGUE : e == Elemento.SOMBRA);
+		ensaio(c, "espada_" + e.id() + "_5", fere, (p, s, alvo) -> {
+			p.setSneaking(ehSuper);
+			double x = p.getX();
+			s.use(c.getWorld(), p, Hand.MAIN_HAND);
+			c.assertTrue(Combate.falta(p, e, ehSuper) > 0, "sem recarga: " + e + (ehSuper ? " super" : ""));
+			c.assertTrue(e != Elemento.SOMBRA || ehSuper || p.getX() != x, "não teleportou");
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pFOGO", tickLimit = 200)
+	public void poderFogo(TestContext c) {
+		usar(c, Elemento.FOGO, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sFOGO", tickLimit = 200)
+	public void superFogo(TestContext c) {
+		usar(c, Elemento.FOGO, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gFOGO", tickLimit = 200)
+	public void golpeFogo(TestContext c) {
+		ensaio(c, "espada_fogo_5", false, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pGELO", tickLimit = 200)
+	public void poderGelo(TestContext c) {
+		usar(c, Elemento.GELO, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sGELO", tickLimit = 200)
+	public void superGelo(TestContext c) {
+		usar(c, Elemento.GELO, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gGELO", tickLimit = 200)
+	public void golpeGelo(TestContext c) {
+		ensaio(c, "espada_gelo_5", false, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pRAIO", tickLimit = 200)
+	public void poderRaio(TestContext c) {
+		usar(c, Elemento.RAIO, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sRAIO", tickLimit = 200)
+	public void superRaio(TestContext c) {
+		usar(c, Elemento.RAIO, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gRAIO", tickLimit = 200)
+	public void golpeRaio(TestContext c) {
+		ensaio(c, "espada_raio_5", false, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pVENENO", tickLimit = 200)
+	public void poderVeneno(TestContext c) {
+		usar(c, Elemento.VENENO, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sVENENO", tickLimit = 200)
+	public void superVeneno(TestContext c) {
+		usar(c, Elemento.VENENO, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gVENENO", tickLimit = 200)
+	public void golpeVeneno(TestContext c) {
+		ensaio(c, "espada_veneno_5", true, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pVENTO", tickLimit = 200)
+	public void poderVento(TestContext c) {
+		usar(c, Elemento.VENTO, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sVENTO", tickLimit = 200)
+	public void superVento(TestContext c) {
+		usar(c, Elemento.VENTO, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gVENTO", tickLimit = 200)
+	public void golpeVento(TestContext c) {
+		ensaio(c, "espada_vento_5", false, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pTERRA", tickLimit = 200)
+	public void poderTerra(TestContext c) {
+		usar(c, Elemento.TERRA, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sTERRA", tickLimit = 200)
+	public void superTerra(TestContext c) {
+		usar(c, Elemento.TERRA, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gTERRA", tickLimit = 200)
+	public void golpeTerra(TestContext c) {
+		ensaio(c, "espada_terra_5", false, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pAGUA", tickLimit = 200)
+	public void poderAgua(TestContext c) {
+		usar(c, Elemento.AGUA, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sAGUA", tickLimit = 200)
+	public void superAgua(TestContext c) {
+		usar(c, Elemento.AGUA, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gAGUA", tickLimit = 200)
+	public void golpeAgua(TestContext c) {
+		ensaio(c, "espada_agua_5", false, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pSOMBRA", tickLimit = 200)
+	public void poderSombra(TestContext c) {
+		usar(c, Elemento.SOMBRA, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sSOMBRA", tickLimit = 200)
+	public void superSombra(TestContext c) {
+		usar(c, Elemento.SOMBRA, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gSOMBRA", tickLimit = 200)
+	public void golpeSombra(TestContext c) {
+		ensaio(c, "espada_sombra_5", true, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pLUZ", tickLimit = 200)
+	public void poderLuz(TestContext c) {
+		usar(c, Elemento.LUZ, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sLUZ", tickLimit = 200)
+	public void superLuz(TestContext c) {
+		usar(c, Elemento.LUZ, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gLUZ", tickLimit = 200)
+	public void golpeLuz(TestContext c) {
+		ensaio(c, "espada_luz_5", false, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pSANGUE", tickLimit = 200)
+	public void poderSangue(TestContext c) {
+		usar(c, Elemento.SANGUE, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sSANGUE", tickLimit = 200)
+	public void superSangue(TestContext c) {
+		usar(c, Elemento.SANGUE, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gSANGUE", tickLimit = 200)
+	public void golpeSangue(TestContext c) {
+		ensaio(c, "espada_sangue_5", false, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pASTRAL", tickLimit = 200)
+	public void poderAstral(TestContext c) {
+		usar(c, Elemento.ASTRAL, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sASTRAL", tickLimit = 200)
+	public void superAstral(TestContext c) {
+		usar(c, Elemento.ASTRAL, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gASTRAL", tickLimit = 200)
+	public void golpeAstral(TestContext c) {
+		ensaio(c, "espada_astral_5", false, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pVAZIO", tickLimit = 200)
+	public void poderVazio(TestContext c) {
+		usar(c, Elemento.VAZIO, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sVAZIO", tickLimit = 200)
+	public void superVazio(TestContext c) {
+		usar(c, Elemento.VAZIO, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gVAZIO", tickLimit = 200)
+	public void golpeVazio(TestContext c) {
+		ensaio(c, "espada_vazio_5", false, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pWITHER", tickLimit = 200)
+	public void poderWither(TestContext c) {
+		usar(c, Elemento.WITHER, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sWITHER", tickLimit = 200)
+	public void superWither(TestContext c) {
+		usar(c, Elemento.WITHER, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gWITHER", tickLimit = 200)
+	public void golpeWither(TestContext c) {
+		ensaio(c, "espada_wither_5", false, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pDRAGAO", tickLimit = 200)
+	public void poderDragao(TestContext c) {
+		usar(c, Elemento.DRAGAO, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sDRAGAO", tickLimit = 200)
+	public void superDragao(TestContext c) {
+		usar(c, Elemento.DRAGAO, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gDRAGAO", tickLimit = 200)
+	public void golpeDragao(TestContext c) {
+		ensaio(c, "espada_dragao_5", false, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pCAOS", tickLimit = 200)
+	public void poderCaos(TestContext c) {
+		usar(c, Elemento.CAOS, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sCAOS", tickLimit = 200)
+	public void superCaos(TestContext c) {
+		usar(c, Elemento.CAOS, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gCAOS", tickLimit = 200)
+	public void golpeCaos(TestContext c) {
+		ensaio(c, "espada_caos_5", false, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "pSUPREMO", tickLimit = 200)
+	public void poderSupremo(TestContext c) {
+		usar(c, Elemento.SUPREMO, false);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "sSUPREMO", tickLimit = 200)
+	public void superSupremo(TestContext c) {
+		usar(c, Elemento.SUPREMO, true);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gSUPREMO", tickLimit = 200)
+	public void golpeSupremo(TestContext c) {
+		ensaio(c, "espada_supremo_5", false, (p, s, alvo) -> {
+			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+		});
 	}
 }

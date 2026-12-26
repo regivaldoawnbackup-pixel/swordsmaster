@@ -1,46 +1,187 @@
 package com.swordmasters;
 
+import com.swordmasters.fusao.BancadaFusaoBlock;
+import com.swordmasters.fusao.Fusao;
 import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
+import net.minecraft.block.AbstractBlock;
+import net.minecraft.block.Block;
+import net.minecraft.block.ExperienceDroppingBlock;
+import net.minecraft.block.MapColor;
+import net.minecraft.entity.ItemEntity;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.boss.WitherEntity;
+import net.minecraft.entity.boss.dragon.EnderDragonEntity;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.BlockItem;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemGroup;
+import net.minecraft.item.ItemConvertible;
 import net.minecraft.item.ItemStack;
-import net.minecraft.item.SwordItem;
-import net.minecraft.item.ToolMaterials;
+import net.minecraft.recipe.Ingredient;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.text.Text;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.util.math.intprovider.UniformIntProvider;
+import net.minecraft.world.gen.GenerationStep;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.io.UncheckedIOException;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.UUID;
 
 public class SwordMasters implements ModInitializer {
 	public static final String MOD_ID = "swordmasters";
-	private static final List<Item> ESPADAS = new ArrayList<>();
+	public static final List<EspadaItem> ESPADAS = new ArrayList<>();
+	private static final List<EspadaItem> PRINCIPAIS = new ArrayList<>();
+	private static final List<ItemConvertible> MATERIAIS = new ArrayList<>();
+	/** Elemento -> nível mínimo da picareta, que também define a experiência. */
+	private static final Map<String, Integer> MINERIOS = new java.util.LinkedHashMap<>();
+	private static final List<String> SEM_ARDOSIA = List.of("astral", "vazio", "caos");
+
+	static {
+		String[] tipos = {"terra", "vento", "agua", "veneno", "gelo", "fogo", "raio", "sangue", "luz", "sombra", "astral", "vazio", "caos"};
+		int[] niveis = {0, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3};
+		for (int i = 0; i < tipos.length; i++) MINERIOS.put(tipos[i], niveis[i]);
+	}
 
 	@Override
 	public void onInitialize() {
-		for (Elemento elemento : Elemento.values()) {
-			ESPADAS.add(registrar(elemento));
-		}
-
-		ItemGroup aba = FabricItemGroup.builder()
-				.icon(() -> new ItemStack(ESPADAS.get(0)))
-				.displayName(Text.translatable("itemGroup.swordmasters"))
-				.entries((contexto, itens) -> ESPADAS.forEach(itens::add))
-				.build();
-		Registry.register(Registries.ITEM_GROUP, id("espadas"), aba);
+		blocos();
+		for (String nome : linhas("materiais.txt")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new Item(new Item.Settings())));
+		espadas();
+		Fusao.registrar();
+		abas();
+		geracao();
+		eventos();
 	}
 
-	private static Item registrar(Elemento elemento) {
-		// Dano mostrado no jogo = 1 (base) + 3 (diamante) + danoBase
-		Item.Settings config = new Item.Settings()
-				.rarity(Rarity.RARE)
-				.attributeModifiers(SwordItem.createAttributeModifiers(
-						ToolMaterials.DIAMOND, elemento.danoBase, elemento.velocidade));
-		return Registry.register(Registries.ITEM, id(elemento.id), new EspadaElemental(elemento, config));
+	private static void blocos() {
+		Block bancada = new BancadaFusaoBlock(AbstractBlock.Settings.create().mapColor(MapColor.PURPLE).strength(2.5f, 1200)
+				.requiresTool().sounds(BlockSoundGroup.STONE).luminance(s -> 8));
+		bloco("bancada_fusao", bancada);
+		MINERIOS.forEach((tipo, nivel) -> {
+			boolean longe = SEM_ARDOSIA.contains(tipo);
+			var xp = UniformIntProvider.create(nivel, nivel * 2 + 1);
+			AbstractBlock.Settings s = AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(3, 1200).requiresTool();
+			if (longe) s.luminance(x -> 6);
+			bloco("minerio_" + tipo, new ExperienceDroppingBlock(xp, s));
+			if (!longe) bloco("minerio_" + tipo + "_profundo", new ExperienceDroppingBlock(xp, AbstractBlock.Settings.create()
+					.mapColor(MapColor.DEEPSLATE_GRAY).strength(4.5f, 1200).requiresTool().sounds(BlockSoundGroup.DEEPSLATE)));
+		});
+	}
+
+	private static void bloco(String nome, Block b) {
+		Registry.register(Registries.BLOCK, id(nome), b);
+		MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new BlockItem(b, new Item.Settings())));
+	}
+
+	private static void espadas() {
+		for (String linha : linhas("espadas.txt")) {
+			// id dano durabilidade encantamento reparo raridade brilho principal
+			String[] c = linha.split(" ");
+			String[] n = c[0].split("_");
+			Elemento tipo = Elemento.de(n[1]);
+			int nivel = n.length > 2 ? Integer.parseInt(n[2]) - 1 : 0;
+			Elemento par = n.length > 3 ? Elemento.de(n[3]) : tipo.parceiro();
+			String reparo = c[4];
+			var material = new EspadaItem.Material(Integer.parseInt(c[2]), Integer.parseInt(c[1]), Integer.parseInt(c[3]),
+					() -> reparo.equals("-") ? Ingredient.EMPTY : Ingredient.ofItems(Registries.ITEM.get(id(reparo))));
+			EspadaItem e = Registry.register(Registries.ITEM, id(c[0]), new EspadaItem(tipo, nivel, par, material,
+					Rarity.valueOf(c[5].toUpperCase(Locale.ROOT)), c[6].equals("1")));
+			ESPADAS.add(e);
+			if (c[7].equals("1")) PRINCIPAIS.add(e);
+		}
+	}
+
+	private static void abas() {
+		aba("espadas", "espada_fogo", PRINCIPAIS);
+		aba("fusoes", "espada_fogo_5_agua", ESPADAS.stream().filter(e -> !PRINCIPAIS.contains(e)).toList());
+		aba("materiais", "bancada_fusao", MATERIAIS);
+	}
+
+	private static void aba(String nome, String icone, List<? extends ItemConvertible> itens) {
+		Registry.register(Registries.ITEM_GROUP, id(nome), FabricItemGroup.builder()
+				.icon(() -> new ItemStack(Registries.ITEM.get(id(icone))))
+				.displayName(Text.translatable("swordmasters.aba." + nome))
+				.entries((contexto, lista) -> itens.forEach(lista::add)).build());
+	}
+
+	private static void geracao() {
+		for (String tipo : MINERIOS.keySet()) {
+			var onde = switch (tipo) {
+				case "caos" -> BiomeSelectors.foundInTheNether();
+				case "astral", "vazio" -> BiomeSelectors.foundInTheEnd();
+				default -> BiomeSelectors.foundInOverworld();
+			};
+			BiomeModifications.addFeature(onde, GenerationStep.Feature.UNDERGROUND_ORES,
+					RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("veio_" + tipo)));
+		}
+	}
+
+	private static void eventos() {
+		ServerTickEvents.END_SERVER_TICK.register(servidor -> {
+			Agenda.passar();
+			for (var p : servidor.getPlayerManager().getPlayerList()) Combate.cuidar(p, Agenda.agora());
+		});
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register(Combate::podeFerir);
+		ServerLivingEntityEvents.ALLOW_DEATH.register((vitima, fonte, dano) -> Combate.podeMorrer(vitima, fonte));
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((vitima, fonte, base, dano, bloqueado) -> Combate.aoSerFerido(vitima, fonte));
+		ServerLivingEntityEvents.AFTER_DEATH.register((morto, fonte) -> {
+			Combate.aoMorrer(morto, fonte);
+			saqueDeChefe(morto, fonte);
+			if (morto instanceof PlayerEntity) Mana.esquecer(morto.getUuid());
+		});
+		ServerPlayConnectionEvents.DISCONNECT.register((rede, servidor) -> {
+			UUID quem = rede.player.getUuid();
+			Combate.esquecer(quem);
+			Mana.esquecer(quem);
+			Barra.esquecer(quem);
+		});
+		ServerLifecycleEvents.SERVER_STOPPED.register(servidor -> {
+			Agenda.limpar();
+			Combate.limpar();
+		});
+	}
+
+	/** Dragão e Wither soltam de 12 a 26 materiais; o do dragão cai junto do jogador. */
+	private static void saqueDeChefe(LivingEntity morto, DamageSource fonte) {
+		boolean dragao = morto instanceof EnderDragonEntity;
+		if (!dragao && !(morto instanceof WitherEntity) || !(morto.getWorld() instanceof ServerWorld m)) return;
+		Vec3d pos = morto.getPos();
+		if (dragao) {
+			PlayerEntity p = fonte.getAttacker() instanceof PlayerEntity a ? a : m.getClosestPlayer(morto, 256);
+			if (p != null && p.getWorld() == m) pos = p.getPos();
+		}
+		Item item = Registries.ITEM.get(id(dragao ? "dragonita" : "fragmento_wither"));
+		m.spawnEntity(new ItemEntity(m, pos.x, pos.y + 0.5, pos.z, new ItemStack(item, 12 + m.getRandom().nextInt(15))));
+	}
+
+	private static List<String> linhas(String arquivo) {
+		try (var r = new BufferedReader(new InputStreamReader(SwordMasters.class.getResourceAsStream("/" + arquivo), StandardCharsets.UTF_8))) {
+			return r.lines().filter(l -> !l.isBlank()).toList();
+		} catch (IOException e) {
+			throw new UncheckedIOException(e);
+		}
 	}
 
 	public static Identifier id(String caminho) {
