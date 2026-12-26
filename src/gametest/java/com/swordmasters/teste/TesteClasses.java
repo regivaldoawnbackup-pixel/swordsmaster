@@ -360,12 +360,12 @@ public class TesteClasses implements FabricGameTest {
 	}
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "livros", tickLimit = 1400)
-	public void livros(TestContext c) {
+	public void todosOsLivros(TestContext c) {
 		livros(c);
 	}
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "cajados", tickLimit = 2400)
-	public void cajados(TestContext c) {
+	public void todosOsCajados(TestContext c) {
 		cajados(c);
 	}
 }
