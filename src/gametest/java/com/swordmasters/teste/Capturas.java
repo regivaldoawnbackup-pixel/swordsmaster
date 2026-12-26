@@ -118,12 +118,12 @@ public class Capturas implements ClientModInitializer {
 			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
 			t++;
 			if (t == 5) System.out.println("MODO " + MODO);
-			char o = MODO.charAt(0);
-			if (o == 'N' && t == 1322) t = 1898; // sem masmorra
-			if ((o == 'P' || o == 'Q') && t == 330) t = 1898; // sem nada antes
-			if (o == 'D' && t == 1900) t = 3168; // sem viagens
+			char modo = MODO.charAt(0);
+			if (modo == 'N' && t == 1322) t = 1898; // sem masmorra
+			if ((modo == 'P' || modo == 'Q') && t == 330) t = 1898; // sem nada antes
+			if (modo == 'D' && t == 1900) t = 3168; // sem viagens
 			if (t == 3168) vigiar(mc.getServer());
-			if ("VELM".indexOf(o) >= 0) {
+			if ("VELM".indexOf(modo) >= 0) {
 				int[][] l = {{-496, 544}, {192, 448}, {624, -560}};
 				for (int k = 0; k < 3; k++) if (t == 100 + k * 400) {
 					int[] q = l[k];
@@ -219,7 +219,7 @@ public class Capturas implements ClientModInitializer {
 			for (int g = 0; g < 4; g++) {
 				int de = 540 + g * 60;
 				int grupo = g;
-				if (o == 'Q' && t == de) {
+				if (modo == 'Q' && t == de) {
 					int[] q = new int[][]{{-496, 544}, {192, 448}, {624, -560}}[k];
 					servidor(mc, p -> {
 						var w = p.getServer().getOverworld();
@@ -400,7 +400,7 @@ public class Capturas implements ClientModInitializer {
 			for (int k = 0; k < 3; k++) {
 				String l = lugares[k];
 				int de = 1900 + k * 420;
-				if (o == 'Q' && t == de) {
+				if (modo == 'Q' && t == de) {
 					int[] q = new int[][]{{-496, 544}, {192, 448}, {624, -560}}[k];
 					servidor(mc, p -> {
 						var w = p.getServer().getOverworld();
