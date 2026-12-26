@@ -56,6 +56,7 @@ public class Capturas implements ClientModInitializer {
 				}
 				pilhas.entrySet().stream().filter(e -> e.getKey().startsWith("FECH") || e.getKey().contains("sword")).limit(40).forEach(e -> System.out.println("PRESO pilha " + e.getValue() + e.getKey()));
 				for (Object r : (java.util.Collection<?>) ler(ler(s.getOverworld().getChunkManager(), "chunkLoadingManager"), "unloadTaskQueue")) System.out.println("PRESO fila " + r.getClass());
+				Pedidos.mostrar();
 				System.out.println("PRESO bilhetes " + String.valueOf(ler(ler(ler(s.getOverworld().getChunkManager(), "chunkLoadingManager"), "ticketManager"), "ticketsByPosition")).replaceAll("(.{1500}).*", "$1"));
 				for (var w : s.getWorlds()) {
 					Object g = ler(w.getChunkManager(), "chunkLoadingManager");
