@@ -306,7 +306,7 @@ public class Capturas implements ClientModInitializer {
 			String[] lugares = {"mestre", "moinho", "gargula"};
 			for (int k = 0; k < 3; k++) {
 				String l = lugares[k];
-				int de = 1900 + k * 170;
+				int de = 1900 + k * 420;
 				if (t == de) servidor(mc, p -> {
 					var w = p.getServer().getOverworld();
 					var e = w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).getEntry(SwordMasters.id(l)).orElseThrow();
@@ -322,9 +322,9 @@ public class Capturas implements ClientModInitializer {
 					int y = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, q.getX() + 8, q.getZ() + 8);
 					p.teleport(w, q.getX() + 8, y + 9, q.getZ() - 22, 0, 24);
 				});
-				if (t == de + 160) foto(mc, "996-" + l);
+				if (t == de + 400) foto(mc, "996-" + l);
 			}
-			if (t == 2420) mc.scheduleStop();
+			if (t == 3170) mc.scheduleStop();
 		});
 	}
 }
