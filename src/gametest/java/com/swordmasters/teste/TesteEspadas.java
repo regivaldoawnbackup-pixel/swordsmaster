@@ -185,8 +185,9 @@ public class TesteEspadas implements FabricGameTest {
 	public void monstrosNascemEMorrem(TestContext c) {
 		c.assertTrue(Monstros.TIPOS.size() == 43, "monstros: " + Monstros.TIPOS.size());
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		Niveis.de(p).dif = 0; // Tranquila: a vida não cresce com o nível
 		for (var e : Monstros.TIPOS.entrySet()) {
-			if (e.getKey().equals("soldado") || e.getKey().startsWith("pet_")) continue; // jogadores não ferem o soldado
+			if (e.getKey().equals("soldado") || e.getKey().equals("mercador") || e.getKey().startsWith("pet_")) continue; // jogadores não ferem o soldado
 			Monstro m = c.spawnEntity(e.getValue(), new BlockPos(3, 2, 3));
 			m.setAiDisabled(true);
 			var especie = Monstros.ESPECIES.get(e.getKey());

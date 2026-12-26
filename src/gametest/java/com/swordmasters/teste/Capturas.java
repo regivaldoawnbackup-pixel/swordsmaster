@@ -39,6 +39,44 @@ public class Capturas implements ClientModInitializer {
 		ScreenshotRecorder.saveScreenshot(mc.runDirectory, nome + ".png", mc.getFramebuffer(), x -> System.out.println("FOTO " + nome));
 	}
 
+	private static void comando(MinecraftClient mc, String c) {
+		var s = mc.getServer();
+		s.execute(() -> s.getCommandManager().executeWithPrefix(s.getCommandSource().withSilent(), c));
+	}
+
+	private static ItemStack item(String n) {
+		return new ItemStack(Registries.ITEM.get(SwordMasters.id(n)));
+	}
+
+	private static void maos(MinecraftClient mc, String a, String b) {
+		servidor(mc, p -> {
+			p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, item(a));
+			p.setStackInHand(net.minecraft.util.Hand.OFF_HAND, b == null ? ItemStack.EMPTY : item(b));
+		});
+	}
+
+	/** Só monstros parados na frente do jogador. */
+	private static void chefe(MinecraftClient mc, String n, double z) {
+		servidor(mc, p -> {
+			var w = p.getServerWorld();
+			limpar(w);
+			p.teleport(w, 0.5, 201, 0.5, 0, 0);
+			p.clearStatusEffects();
+			p.setHealth(p.getMaxHealth());
+			var m = com.swordmasters.monstro.Monstros.TIPOS.get(n).create(w);
+			m.refreshPositionAndAngles(0.5, 201, z, 180, 0);
+			w.spawnEntity(m);
+			m.setTarget(p);
+		});
+	}
+
+	private static void limpar(net.minecraft.server.world.ServerWorld w) {
+		var velhos = new java.util.ArrayList<net.minecraft.entity.Entity>();
+		w.iterateEntities().forEach(velhos::add);
+		velhos.removeIf(e -> e instanceof net.minecraft.entity.player.PlayerEntity);
+		velhos.forEach(net.minecraft.entity.Entity::discard);
+	}
+
 	private static void aba(MinecraftClient mc, PainelScreen.Aba a, Hab h) {
 		PainelScreen.irPara(a, h);
 		mc.setScreen(new PainelScreen());
@@ -325,7 +363,145 @@ public class Capturas implements ClientModInitializer {
 				});
 				if (t == de + 400) foto(mc, "996-" + l);
 			}
-			if (t == 3170) mc.scheduleStop();
+			novidades(mc);
 		});
+	}
+
+	/** Armas novas, Trindade, chefes, mercador, clã e Lua de Sangue. */
+	private void novidades(MinecraftClient mc) {
+		final int o = 3170;
+		if (t < o) return;
+		var frente = net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT;
+		var costas = net.minecraft.client.option.Perspective.THIRD_PERSON_BACK;
+		var olhos = net.minecraft.client.option.Perspective.FIRST_PERSON;
+		int k = t - o;
+		if (k == 0) servidor(mc, p -> {
+			var w = p.getServer().getOverworld();
+			p.changeGameMode(GameMode.SURVIVAL);
+			p.getInventory().clear();
+			w.setTimeOfDay(6000);
+			p.teleport(w, 0.5, 201, -13.5, 0, 0);
+			String[] el = {"fogo", "gelo", "raio", "veneno", "vento", "terra", "agua", "sombra", "luz", "sangue", "astral", "vazio", "wither", "dragao", "caos", "supremo"}, tipo = {"adaga", "arco", "martelo", "cajado", "escudo"};
+			var s = p.getServer();
+			for (int i = 0; i < 16; i++) for (int j = 0; j < 5; j++) for (int v = 0; v < 2; v++)
+				s.getCommandManager().executeWithPrefix(s.getCommandSource().withSilent(), String.format(java.util.Locale.ROOT, "execute in minecraft:overworld run summon item_display %.2f %.2f %.2f {item:{id:'swordmasters:%s_%s%s',count:1},item_display:'gui',brightness:{sky:15,block:15},Rotation:[0f,0f],transformation:{left_rotation:[0f,1f,0f,0f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[1f,1f,1f]}}", 8.75 - i * 1.1, 206.2 - j * 1.15, v == 0 ? 60.0 : -3.0, tipo[j], el[i], v == 0 ? "" : "_2"));
+		});
+		if (k == 70) mc.options.hudHidden = true;
+		if (k == 75) mc.player.setPitch(-10);
+		if (k == 80) foto(mc, "A0-armas2");
+		if (k == 82) servidor(mc, p -> p.teleport(p.getServerWorld(), 0.5, 201, -13.5 + 63, 0, -10));
+		if (k == 84) servidor(mc, p -> p.getAbilities().flying = p.getAbilities().allowFlying = true);
+		if (k == 85) servidor(mc, p -> {
+			for (var q : net.minecraft.util.math.BlockPos.iterate(-3, 200, 45, 3, 200, 53)) p.getServerWorld().setBlockState(q, net.minecraft.block.Blocks.SMOOTH_STONE.getDefaultState());
+			p.teleport(p.getServerWorld(), 0.5, 201, 49.5, 0, -10);
+		});
+		if (k == 125) foto(mc, "A1-armas1");
+		if (k == 127) {
+			mc.options.hudHidden = false;
+			servidor(mc, p -> {
+				limpar(p.getServerWorld());
+				p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 5);
+			});
+		}
+		String[][] m = {{"martelo_raio_2", null}, {"cajado_vento_2", null}, {"adaga_sangue_2", "escudo_gelo_2"}, {"fusao_fogo_luz_5", "escudo_dragao_2"}};
+		for (int i = 0; i < 4; i++) {
+			if (k == 130 + i * 40) maos(mc, m[i][0], m[i][1]);
+			if (k == 145 + i * 40) foto(mc, "B" + i + "-mao");
+			if (k == 147 + i * 40) {
+				mc.options.setPerspective(frente);
+				mc.player.setPitch(0);
+			}
+			if (k == 160 + i * 40) foto(mc, "B" + i + "-corpo");
+			if (k == 162 + i * 40) mc.options.setPerspective(olhos);
+		}
+		if (k == 292) servidor(mc, p -> {
+			p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, item("arco_agua_2"));
+			p.setStackInHand(net.minecraft.util.Hand.OFF_HAND, ItemStack.EMPTY);
+			p.giveItemStack(new ItemStack(net.minecraft.item.Items.ARROW, 16));
+		});
+		if (k == 305) mc.options.useKey.setPressed(true);
+		if (k == 332) {
+			foto(mc, "C0-arco");
+			mc.options.setPerspective(frente);
+		}
+		if (k == 336) foto(mc, "C1-arco");
+		if (k == 338) {
+			mc.options.useKey.setPressed(false);
+			mc.options.setPerspective(costas);
+			maos(mc, "trindade_fogo", null);
+			servidor(mc, p -> {
+				com.swordmasters.Mana.somar(p, 999);
+				for (int i = -2; i < 3; i++) {
+					var z = net.minecraft.entity.EntityType.HUSK.create(p.getServerWorld());
+					z.refreshPositionAndAngles(i * 1.8 + 0.5, 201, 6, 180, 0);
+					z.setAiDisabled(true);
+					z.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(1024);
+					z.setHealth(1024);
+					p.getServerWorld().spawnEntity(z);
+				}
+			});
+		}
+		if (k == 390) foto(mc, "D0-trindade");
+		if (k == 392) servidor(mc, com.swordmasters.lendario.Trindade::danca);
+		if (k == 412) foto(mc, "D1-danca");
+		if (k == 460) {
+			mc.options.setPerspective(olhos);
+			servidor(mc, p -> {
+				limpar(p.getServerWorld());
+				p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 0);
+				p.changeGameMode(GameMode.SURVIVAL);
+			});
+		}
+		String[] ch = {"mestre", "colosso", "arauto", "soberano_2"};
+		for (int i = 0; i < 4; i++) {
+			if (k == 470 + i * 110) chefe(mc, ch[i], i == 1 ? 13 : 10);
+			for (int q = 0; q < 2; q++) if (k == 470 + i * 110 + 62 + q * 34) foto(mc, "E" + i + q + "-" + ch[i]);
+			if (k > 470 + i * 110 && k < 470 + i * 110 + 108 && k % 5 == 0) servidor(mc, p -> {
+				p.setHealth(p.getMaxHealth());
+				if (Math.hypot(p.getX(), p.getZ()) > 5 || p.getY() < 200) p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 0);
+			});
+		}
+		if (k == 915) servidor(mc, p -> {
+			limpar(p.getServerWorld());
+			p.clearStatusEffects();
+			p.extinguish();
+			p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 0);
+			var e = com.swordmasters.monstro.Monstros.TIPOS.get("mercador").create(p.getServerWorld());
+			e.refreshPositionAndAngles(0.5, 201, 4, 180, 0);
+			p.getServerWorld().spawnEntity(e);
+			p.getInventory().clear();
+			var moeda = item("moeda_alma");
+			moeda.setCount(40);
+			p.giveItemStack(moeda);
+			var gema = item("gema_fogo");
+			gema.setCount(30);
+			p.giveItemStack(gema);
+		});
+		if (k == 945) foto(mc, "F0-mercador");
+		if (k == 947) servidor(mc, p -> p.getServerWorld().getEntitiesByClass(com.swordmasters.vila.Mercador.class, p.getBoundingBox().expand(9), e -> true).forEach(e -> com.swordmasters.vila.Loja.abrir(p, e)));
+		if (k == 980) {
+			exige(mc.currentScreen instanceof com.swordmasters.cliente.LojaScreen, "a loja abriu: " + mc.currentScreen);
+			foto(mc, "F1-loja");
+		}
+		if (k == 982) aba(mc, PainelScreen.Aba.CLA, null);
+		if (k == 1015) foto(mc, "G0-cla");
+		if (k == 1017) servidor(mc, p -> com.swordmasters.vila.Clas.agir(p, "criar", "Lobos do Norte"));
+		if (k == 1050) foto(mc, "G1-cla");
+		if (k == 1052) {
+			mc.setScreen(null);
+			servidor(mc, p -> {
+				limpar(p.getServerWorld());
+				p.getServerWorld().setTimeOfDay(24000 * 20 + 18000);
+				com.swordmasters.mundo.LuaDeSangue.comecar(p.getServerWorld());
+				p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 90, -45);
+			});
+		}
+		if (k == 1085) foto(mc, "H0-lua");
+		if (k == 1087) mc.player.setPitch(-80);
+		if (k == 1160) foto(mc, "H1-lua");
+		if (k == 1162) chefe(mc, "conde", 9);
+		if (k == 1230) foto(mc, "H2-conde");
+		if (k == 1240) servidor(mc, p -> limpar(p.getServerWorld()));
+		if (k == 1250) mc.scheduleStop();
 	}
 }
