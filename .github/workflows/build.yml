@@ -18,7 +18,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick > /dev/null
           mkdir -p build/capturas && printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nrenderDistance:4\nsimulationDistance:5\nmaxFps:60\nfov:0.0\nlang:pt_br\n' > build/capturas/options.txt
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 420 xvfb-run -a -s '-screen 0 1280x720x24' gradle runCapturas > cliente.log 2>&1 || true
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 480 xvfb-run -a -s '-screen 0 1280x720x24' gradle runCapturas > cliente.log 2>&1 || true
           grep -E 'FOTO|CERTO|PAINEL_ERRO|swordmasters|Exception|Caused|at com.sword|error:' cliente.log | head -80
           tail -5 cliente.log
           for f in build/capturas/screenshots/*.png; do echo "IMAGEM $(basename $f)"; convert "$f" -quality 82 jpg:- | base64 -w 2000 | sed 's/^/B64 /'; done

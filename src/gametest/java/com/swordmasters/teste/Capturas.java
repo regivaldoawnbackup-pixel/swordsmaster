@@ -119,33 +119,35 @@ public class Capturas implements ClientModInitializer {
 					p.giveItemStack(new ItemStack(Registries.ITEM.get(SwordMasters.id("art_teia_umbral"))));
 				});
 			}
-			if (t == 380) {
+			if (t == 460) {
 				foto(mc, "8-espada");
 				mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
+				mc.player.setPitch(-5);
 			}
-			if (t == 400) foto(mc, "9-armadura");
-			if (t == 402) {
+			if (t == 490) foto(mc, "9-armadura");
+			if (t == 492) {
 				mc.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);
 				aba(mc, PainelScreen.Aba.ARTEFATOS, null);
 			}
-			if (t == 440) foto(mc, "91-artefatos");
-			if (t == 442) mc.setScreen(null);
+			if (t == 530) foto(mc, "91-artefatos");
+			if (t == 532) mc.setScreen(null);
 			var nomes = new java.util.ArrayList<>(com.swordmasters.monstro.Monstros.TIPOS.keySet());
 			for (int g = 0; g < 4; g++) {
-				int de = 450 + g * 50;
+				int de = 540 + g * 60;
 				int grupo = g;
 				if (t == de) servidor(mc, p -> {
 					var w = p.getServerWorld();
-					w.iterateEntities().forEach(e -> {
-						if (e instanceof com.swordmasters.monstro.Monstro) e.discard();
-					});
+					var velhos = new java.util.ArrayList<net.minecraft.entity.Entity>();
+					w.iterateEntities().forEach(velhos::add);
+					velhos.removeIf(e -> !(e instanceof com.swordmasters.monstro.Monstro));
+					velhos.forEach(net.minecraft.entity.Entity::discard);
 					var l = nomes.stream().filter(n -> com.swordmasters.monstro.Monstros.ESPECIES.get(n).chefe() == (grupo > 1)).toList();
 					int metade = (l.size() + 1) / 2, a = grupo % 2 * metade, b = Math.min(l.size(), a + metade);
 					double passo = grupo > 1 ? 4.6 : 2.3;
 					for (int k = a; k < b; k++) {
 						var m = com.swordmasters.monstro.Monstros.TIPOS.get(l.get(k)).create(w);
 						double x = (k - a - (b - a - 1) / 2.0) * passo;
-						m.refreshPositionAndAngles(x, 201, grupo > 1 ? 15 : 10, 180, 0);
+						m.refreshPositionAndAngles(x, 201, grupo > 1 ? 17 : 10, 180, 0);
 						m.setHeadYaw(180);
 						m.setBodyYaw(180);
 						m.setAiDisabled(true);
@@ -153,9 +155,9 @@ public class Capturas implements ClientModInitializer {
 					}
 					p.teleport(w, 0, grupo > 1 ? 203 : 202, 0.5, 0, 4);
 				});
-				if (t == de + 40) foto(mc, "92-monstros" + g);
+				if (t == de + 50) foto(mc, "92-monstros" + g);
 			}
-			if (t == 660) mc.scheduleStop();
+			if (t == 800) mc.scheduleStop();
 		});
 	}
 }
