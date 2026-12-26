@@ -22,7 +22,7 @@ esp=[i for i in itens if i.startswith('espada_')]
 mats=[i for i in itens if re.match('(gema|fusao|nucleo)_',i)]+['dragonita','fragmento_wither','essencia','laminita','primordita','soberanita','lamina_vazio','punhal_primordial','cabo_mestre']
 usaveis=['elixir_vida','elixir_mana','coracao_vida','cristal_mana','pergaminho_xp']
 mats+=['moeda_alma']+usaveis+['orbe_xp','aro_encantado']
-blocos=sorted(p.split('/')[-1][:-5] for p in glob.glob(BP+'blocks/minerio_*.json'))+['bancada_fusao']
+blocos=sorted(p.split('/')[-1][:-5] for p in glob.glob(BP+'blocks/minerio_*.json'))+['bancada_fusao','barril_xp']
 tags={}
 linhas=[]
 for i in esp+mats:
@@ -57,6 +57,11 @@ for b in blocos:
         t=lambda l:f'{M}:block/bancada_{l}'
         w(f'assets/{M}/models/block/{b}.json',{'parent':'minecraft:block/cube','textures':{'particle':t('lado'),'north':t('frente'),'south':t('frente'),'east':t('lado'),'west':t('lado'),'up':t('cima'),'down':t('baixo')}})
         drop={'type':'minecraft:item','name':f'{M}:{b}'}
+    elif b=='barril_xp':
+        for l in ('baixo','cima','lado'):cp(RP+f'textures/blocks/barril_xp_{l}.png',f'block/barril_xp_{l}.png')
+        t=lambda l:f'{M}:block/barril_xp_{l}'
+        w(f'assets/{M}/models/block/{b}.json',{'parent':'minecraft:block/cube_bottom_top','textures':{'side':t('lado'),'top':t('cima'),'bottom':t('baixo')}})
+        drop={'type':'minecraft:item','name':f'{M}:{b}'}
     else:
         cp(RP+f'textures/blocks/{b}.png',f'block/{b}.png')
         w(f'assets/{M}/models/block/{b}.json',{'parent':'minecraft:block/cube_all','textures':{'all':f'{M}:block/{b}'}})
@@ -65,7 +70,7 @@ for b in blocos:
         silk={'type':'minecraft:item','name':f'{M}:{b}','conditions':[{'condition':'minecraft:match_tool','predicate':{'predicates':{'minecraft:enchantments':[{'enchantments':'minecraft:silk_touch','levels':{'min':1}}]}}}]}
         drop={'type':'minecraft:alternatives','children':[silk,{'type':'minecraft:item','name':f'{M}:gema_{e}','functions':[{'function':'minecraft:apply_bonus','enchantment':'minecraft:fortune','formula':'minecraft:ore_drops'}]}]}
     w(f'data/{M}/loot_table/blocks/{b}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[drop]}]})
-w('data/minecraft/tags/block/mineable/pickaxe.json',{'values':[f'{M}:{b}' for b in blocos]})
+w('data/minecraft/tags/block/mineable/pickaxe.json',{'values':[f'{M}:{b}' for b in blocos if b!='barril_xp']})
 for n,t in ((1,'needs_stone_tool'),(2,'needs_iron_tool'),(3,'needs_diamond_tool')):w(f'data/minecraft/tags/block/{t}.json',{'values':tool[n]})
 # geracao: veios, tamanho, y
 G=dict(terra=(8,9,-20,56),vento=(6,8,0,56),agua=(5,7,-40,56),veneno=(4,6,-60,16),gelo=(2.5,6,-60,30),fogo=(2,6,-60,10),raio=(1.3,5,-60,0),sangue=(1,4,-60,-10),luz=(.7,3,-60,-10),sombra=(.5,3,-60,-35),astral=(1.6,4,10,60),vazio=(.8,3,10,60),caos=(.7,2,8,22))

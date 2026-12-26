@@ -37,6 +37,7 @@ public class Monstro extends HostileEntity {
 	private Vec3d casa;
 	/** Quantas vezes mais aguenta; cresce com o andar da masmorra. */
 	public float resiste = 1;
+	private PlayerEntity premiado;
 	/** Só no cliente: animação especial em andamento. */
 	public String especial = "";
 	public int especialDesde;
@@ -148,15 +149,22 @@ public class Monstro extends HostileEntity {
 	@Override
 	protected void dropLoot(DamageSource fonte, boolean porJogador) {
 		if (!porJogador) return;
+		PlayerEntity p = fonte.getAttacker() instanceof PlayerEntity a ? a : null;
+		// cada nível de Pilhagem rende 25% a mais; o saque dos chefes cai perto de quem venceu
+		float vezes = p == null ? 1 : 1 + 0.25f * com.swordmasters.equipamento.Bonus.pilhagem(p);
+		premiado = especie.chefe() && p != null && p.squaredDistanceTo(this) < 6400 ? p : null;
 		for (Especie.Saque s : especie.saque()) {
-			int n = s.min() + random.nextInt(s.max() - s.min() + 1);
+			int n = Math.round((s.min() + random.nextInt(s.max() - s.min() + 1)) * vezes);
 			if (s.itens().size() == 1) soltar(s.itens().get(0), n);
 			else for (int i = 0; i < n; i++) soltar(s.itens().get(random.nextInt(s.itens().size())), 1);
 		}
 	}
 
 	private void soltar(String item, int n) {
-		if (n > 0) dropStack(new ItemStack(Registries.ITEM.get(SwordMasters.id(item)), n));
+		if (n <= 0) return;
+		ItemStack s = new ItemStack(Registries.ITEM.get(SwordMasters.id(item)), n);
+		if (premiado != null) premiado.dropStack(s, 0.5f);
+		else dropStack(s);
 	}
 
 	/** O Soberano volta na forma verdadeira. */

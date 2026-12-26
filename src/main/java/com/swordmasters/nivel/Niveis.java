@@ -112,6 +112,19 @@ public final class Niveis {
 		Monarcas.subiu(p, f, antes);
 	}
 
+	/** Dá níveis inteiros. Devolve quantos couberam. */
+	public static int darNiveis(PlayerEntity p, int n) {
+		Ficha f = de(p);
+		int antes = f.nivel;
+		f.nivel = Math.min(Ficha.NIVEL_MAX, f.nivel + n);
+		if (f.nivel >= Ficha.NIVEL_MAX) f.xp = 0;
+		salvar(p);
+		if (f.nivel == antes) return 0;
+		comemorar(p, f, antes);
+		Monarcas.subiu(p, f, antes);
+		return f.nivel - antes;
+	}
+
 	private static void comemorar(PlayerEntity p, Ficha f, int antes) {
 		p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 1, 1.2f);
 		if (p.getWorld() instanceof ServerWorld m) m.spawnParticles(ParticleTypes.END_ROD, p.getX(), p.getBodyY(0.5), p.getZ(), 30, 0.5, 0.8, 0.5, 0.05);

@@ -124,6 +124,8 @@ public class SwordMasters implements ModInitializer {
 		Block bancada = new BancadaFusaoBlock(AbstractBlock.Settings.create().mapColor(MapColor.PURPLE).strength(2.5f, 1200)
 				.requiresTool().sounds(BlockSoundGroup.STONE).luminance(s -> 8));
 		bloco("bancada_fusao", bancada);
+		bloco("barril_xp", new com.swordmasters.nivel.BarrilXpBlock(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).strength(1, 1200).sounds(BlockSoundGroup.WOOD).luminance(s -> 10)));
+		for (int n = 4; n < 6; n++) MATERIAIS.add(Registry.register(Registries.ITEM, id("runa_saque_" + n), new com.swordmasters.equipamento.RunaSaqueItem(n)));
 		MINERIOS.forEach((tipo, nivel) -> {
 			boolean longe = SEM_ARDOSIA.contains(tipo);
 			var xp = UniformIntProvider.create(nivel, nivel * 2 + 1);

@@ -243,13 +243,18 @@ public final class Bonus {
 		if (f.bonus("roubo") > 0) p.heal(f.bonus("roubo"));
 	}
 
+	/** Nível de Pilhagem da arma na mão; as Runas de Saque levam até V. */
+	public static int pilhagem(PlayerEntity p) {
+		for (var e : p.getMainHandStack().getEnchantments().getEnchantmentEntries()) if (e.getKey().matchesKey(net.minecraft.enchantment.Enchantments.LOOTING)) return e.getIntValue();
+		return 0;
+	}
+
 	/** Bônus por derrotar e a chance de cair um artefato. */
 	public static void aoDerrotar(PlayerEntity p, LivingEntity morto) {
 		if (b(p, "matarCura") > 0) p.heal(b(p, "matarCura"));
 		if (b(p, "matarMana") > 0) Mana.somar(p, b(p, "matarMana"));
 		String id = Registries.ENTITY_TYPE.getId(morto.getType()).toString();
-		int saque = 0;
-		for (var e : p.getMainHandStack().getEnchantments().getEnchantmentEntries()) if (e.getKey().matchesKey(net.minecraft.enchantment.Enchantments.LOOTING)) saque = e.getIntValue();
+		int saque = pilhagem(p);
 		for (Artefato a : ARTEFATOS.values()) {
 			if (!a.mobs.contains(id) || p.getRandom().nextFloat() * 100 >= a.chance * (1 + 0.25f * saque)) continue;
 			ItemStack s = new ItemStack(Registries.ITEM.get(SwordMasters.id("art_" + a.id)));

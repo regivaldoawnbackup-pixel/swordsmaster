@@ -29,7 +29,9 @@ import net.minecraft.util.Rarity;
 import net.minecraft.util.TypedActionResult;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.Heightmap;
+import net.minecraft.world.ServerWorldAccess;
 import net.minecraft.world.World;
+import net.minecraft.world.biome.BiomeKeys;
 import net.minecraft.world.biome.Biome;
 
 import java.util.ArrayList;
@@ -118,23 +120,37 @@ public final class Monstros {
 		BiomeModifications.addSpawn(onde, SpawnGroup.MONSTER, TIPOS.get(id), peso, 1, max);
 	}
 
-	/** Nas cavernas só abaixo da altura dada; os de fora, só a céu aberto; no Nether e no End, sem exigir escuro. */
-	private static void regra(String id, int alturaMax, boolean escuro, boolean aberto) {
-		SpawnRestriction.register(TIPOS.get(id), SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (t, m, motivo, pos, r) ->
-				pos.getY() <= alturaMax && (!aberto || m.getLightLevel(net.minecraft.world.LightType.SKY, pos) > 4) && m.getDifficulty() != Difficulty.PEACEFUL && (!escuro || HostileEntity.isSpawnDark(m, pos, r)) && HostileEntity.canMobSpawn(t, m, motivo, pos, r));
+	private interface Lugar {
+		boolean serve(ServerWorldAccess m, net.minecraft.util.math.BlockPos q, int ceu);
+	}
+
+	/** No mundo normal, só no escuro; no Nether e no End, em qualquer lugar. */
+	private static void regra(String id, Lugar l) {
+		SpawnRestriction.register(TIPOS.get(id), SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (t, m, motivo, pos, r) -> {
+			if (m.getDifficulty() == Difficulty.PEACEFUL || !HostileEntity.canMobSpawn(t, m, motivo, pos, r)) return false;
+			var onde = m.toServerWorld().getRegistryKey();
+			if (onde == World.NETHER || onde == World.END) return true;
+			return l.serve(m, pos, m.getLightLevel(net.minecraft.world.LightType.SKY, pos)) && HostileEntity.isSpawnDark(m, pos, r);
+		});
+	}
+
+	/** Confere se o monstro aceita nascer ali, para os testes. */
+	public static boolean aceita(String id, ServerWorld m, net.minecraft.util.math.BlockPos pos) {
+		return SpawnRestriction.canSpawn(TIPOS.get(id), m, net.minecraft.entity.SpawnReason.NATURAL, pos, m.random);
 	}
 
 	private static void nascer() {
-		var mundo = BiomeSelectors.foundInOverworld();
+		// como na addon, os cogumelos e a cidade antiga ficam sem monstros
+		Predicate<BiomeSelectionContext> mundo = BiomeSelectors.foundInOverworld().and(BiomeSelectors.excludeByKey(BiomeKeys.MUSHROOM_FIELDS, BiomeKeys.DEEP_DARK));
 		for (String id : TIPOS.keySet()) {
 			if (ESPECIES.get(id).chefe() || aliado(id)) continue;
 			switch (id) {
-				case "basilisco" -> regra(id, 30, true, false);
-				case "viuva" -> regra(id, 55, true, false);
-				case "golem" -> regra(id, 20, true, false);
-				case "golem_cristal" -> regra(id, 10, true, false);
-				case "cao_infernal", "fenix", "espectro", "vigia" -> regra(id, 320, false, false);
-				default -> regra(id, 320, true, true); // só a céu aberto
+				case "basilisco" -> regra(id, (m, q, ceu) -> q.getY() <= 30 && ceu < 5);
+				case "golem" -> regra(id, (m, q, ceu) -> q.getY() <= 20 && ceu < 5);
+				case "golem_cristal" -> regra(id, (m, q, ceu) -> q.getY() <= 10 && ceu < 5);
+				case "mimico" -> regra(id, (m, q, ceu) -> ceu > 4 || q.getY() <= 50);
+				case "viuva" -> regra(id, (m, q, ceu) -> ceu > 4 ? m.getBiome(q).isIn(BiomeTags.IS_FOREST) : q.getY() <= 55);
+				default -> regra(id, (m, q, ceu) -> ceu > 4); // só a céu aberto
 			}
 		}
 		nasce("basilisco", 7, 2, mundo);
@@ -149,6 +165,8 @@ public final class Monstros {
 		nasce("vigia", 3, 2, BiomeSelectors.foundInTheEnd());
 		nasce("caranguejo", 12, 2, em(BiomeTags.IS_BEACH));
 		nasce("cavaleiro_fogo", 14, 2, em(ConventionalBiomeTags.IS_DESERT, BiomeTags.IS_SAVANNA, BiomeTags.IS_BADLANDS));
+		nasce("cavaleiro_fogo", 4, 2, em(ConventionalBiomeTags.IS_PLAINS, BiomeTags.IS_FOREST));
+		nasce("cavaleiro_veneno", 4, 2, em(ConventionalBiomeTags.IS_PLAINS, BiomeTags.IS_FOREST));
 		nasce("cavaleiro_gelo", 14, 2, em(ConventionalBiomeTags.IS_SNOWY, ConventionalBiomeTags.IS_ICY));
 		nasce("cavaleiro_veneno", 14, 2, em(ConventionalBiomeTags.IS_SWAMP, BiomeTags.IS_JUNGLE));
 		nasce("corvo", 7, 2, em(ConventionalBiomeTags.IS_PLAINS, BiomeTags.IS_FOREST));
@@ -157,9 +175,9 @@ public final class Monstros {
 		nasce("farao", 6, 2, em(ConventionalBiomeTags.IS_DESERT));
 		nasce("gargula", 9, 2, em(BiomeTags.IS_MOUNTAIN, BiomeTags.IS_HILL));
 		nasce("lobo_gelo", 10, 2, em(ConventionalBiomeTags.IS_SNOWY, ConventionalBiomeTags.IS_ICY, BiomeTags.IS_TAIGA));
-		nasce("medusa", 9, 2, em(ConventionalBiomeTags.IS_PLAINS, ConventionalBiomeTags.IS_DESERT, BiomeTags.IS_BEACH, BiomeTags.IS_SAVANNA, BiomeTags.IS_MOUNTAIN));
-		nasce("necromante", 5, 2, em(ConventionalBiomeTags.IS_SWAMP, BiomeTags.IS_TAIGA));
-		nasce("planta", 9, 2, em(BiomeTags.IS_JUNGLE, ConventionalBiomeTags.IS_SWAMP));
-		nasce("samurai", 6, 2, em(ConventionalBiomeTags.IS_PLAINS, BiomeTags.IS_FOREST));
+		nasce("medusa", 9, 2, em(ConventionalBiomeTags.IS_PLAINS, ConventionalBiomeTags.IS_DESERT, BiomeTags.IS_BEACH, BiomeTags.IS_SAVANNA, BiomeTags.IS_MOUNTAIN, BiomeTags.IS_BADLANDS));
+		nasce("necromante", 5, 2, em(ConventionalBiomeTags.IS_SWAMP, BiomeTags.IS_TAIGA, BiomeTags.IS_FOREST));
+		nasce("planta", 9, 2, em(BiomeTags.IS_JUNGLE, ConventionalBiomeTags.IS_SWAMP).or(BiomeSelectors.includeByKey(BiomeKeys.FLOWER_FOREST)));
+		nasce("samurai", 6, 2, em(ConventionalBiomeTags.IS_PLAINS, BiomeTags.IS_FOREST).or(BiomeSelectors.includeByKey(BiomeKeys.CHERRY_GROVE)));
 	}
 }

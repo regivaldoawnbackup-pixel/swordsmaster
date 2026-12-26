@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":["AOA","OBO","AOA"],"key":{"A":{"item":"swordmasters:aro_encantado"},"O":{"item":"swordmasters:orbe_xp"},"B":{"item":"minecraft:barrel"}},"result":{"id":"swordmasters:barril_xp","count":1},"category":"misc"}

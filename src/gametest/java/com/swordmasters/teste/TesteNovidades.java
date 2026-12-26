@@ -251,6 +251,56 @@ public class TesteNovidades implements FabricGameTest {
 		c.complete();
 	}
 
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "runas", tickLimit = 40)
+	public void runasEBarril(TestContext c) {
+		PlayerEntity p = jogador(c);
+		var pilhagem = c.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.ENCHANTMENT).getEntry(net.minecraft.enchantment.Enchantments.LOOTING).orElseThrow();
+		ItemStack s = new ItemStack(item("espada_fogo_5"));
+		s.addEnchantment(pilhagem, 3);
+		p.getInventory().setStack(5, s);
+		for (int n = 5; n > 3; n--) {
+			p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("runa_saque_" + n)));
+			p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+			c.assertTrue(net.minecraft.enchantment.EnchantmentHelper.getLevel(pilhagem, s) == (n == 5 ? 3 : 4), "runa " + n);
+		}
+		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("runa_saque_5")));
+		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+		p.setStackInHand(Hand.MAIN_HAND, s);
+		c.assertTrue(com.swordmasters.equipamento.Bonus.pilhagem(p) == 5, "pilhagem V");
+		BlockPos q = new BlockPos(3, 2, 3);
+		c.setBlockState(q, Registries.BLOCK.get(SwordMasters.id("barril_xp")).getDefaultState());
+		c.useBlock(q, p);
+		c.assertTrue(Niveis.de(p).nivel == 6 && p.experienceLevel == 5, "barril: " + Niveis.de(p).nivel);
+		c.assertTrue(c.getBlockState(q).isAir(), "o barril devia sumir");
+		c.complete();
+	}
+
+	/** Cada monstro tem de conseguir nascer no lugar certo. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "nascer", tickLimit = 100)
+	public void nascimentos(TestContext c) {
+		var s = c.getWorld().getServer();
+		var faltam = new java.util.TreeSet<String>();
+		for (var e : Monstros.TIPOS.entrySet()) if (!Monstros.ESPECIES.get(e.getKey()).chefe() && !e.getKey().startsWith("pet_") && !List.of("soldado", "mercador").contains(e.getKey())) faltam.add(e.getKey());
+		var biomas = s.getRegistryManager().get(net.minecraft.registry.RegistryKeys.BIOME);
+		var com = new java.util.TreeMap<String, Integer>();
+		for (var b : biomas) for (var x : b.getSpawnSettings().getSpawnEntries(net.minecraft.entity.SpawnGroup.MONSTER).getEntries()) {
+			var id = Registries.ENTITY_TYPE.getId(x.type);
+			if (id.getNamespace().equals("swordmasters")) com.merge(id.getPath(), 1, Integer::sum);
+		}
+		System.out.println("BIOMAS " + com);
+		faltam.removeAll(com.keySet());
+		c.assertTrue(faltam.isEmpty(), "sem bioma: " + faltam);
+		// Nether e End de verdade
+		for (var par : List.of(new Object[]{net.minecraft.world.World.NETHER, List.of("cao_infernal", "fenix", "cavaleiro_fogo")}, new Object[]{net.minecraft.world.World.END, List.of("espectro", "vigia")})) {
+			@SuppressWarnings("unchecked") var w = s.getWorld((net.minecraft.registry.RegistryKey<net.minecraft.world.World>) par[0]);
+			BlockPos q = new BlockPos(3, 90, 3);
+			w.getChunk(q);
+			for (BlockPos b : BlockPos.iterate(1, 89, 1, 5, 94, 5)) w.setBlockState(b, (b.getY() == 89 ? net.minecraft.block.Blocks.NETHERRACK : net.minecraft.block.Blocks.AIR).getDefaultState());
+			for (Object n : (List<?>) par[1]) c.assertTrue(Monstros.aceita((String) n, w, q), n + " não nasce em " + w.getRegistryKey().getValue());
+		}
+		c.complete();
+	}
+
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "limites", tickLimit = 40)
 	public void limites(TestContext c) {
 		PlayerEntity p = jogador(c);
