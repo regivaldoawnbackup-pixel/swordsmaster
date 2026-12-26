@@ -1,0 +1,6 @@
+{
+  "parent": "swordmasters:item/base/agua",
+  "textures": {
+    "t": "swordmasters:item/agua_5"
+  }
+}

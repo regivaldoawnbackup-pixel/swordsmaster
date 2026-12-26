@@ -1,0 +1,6 @@
+{
+  "parent": "swordmasters:item/base/unicornio",
+  "textures": {
+    "t": "swordmasters:item/unicornio_1"
+  }
+}

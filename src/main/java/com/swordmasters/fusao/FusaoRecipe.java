@@ -4,6 +4,9 @@ import com.mojang.serialization.MapCodec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import com.swordmasters.EspadaItem;
 import com.swordmasters.SwordMasters;
+import com.swordmasters.equipamento.ArmaduraItem;
+import com.swordmasters.equipamento.Bonus;
+import com.swordmasters.equipamento.Equipamentos;
 import net.minecraft.item.ItemStack;
 import net.minecraft.network.RegistryByteBuf;
 import net.minecraft.network.codec.PacketCodec;
@@ -31,7 +34,21 @@ public record FusaoRecipe(RawShapedRecipe formato, ItemStack resultado) implemen
 		if (resultado.getItem() instanceof EspadaItem)
 			for (ItemStack s : entrada.getStacks())
 				if (s.getItem() instanceof EspadaItem) return s.copyComponentsToNewStack(resultado.getItem(), resultado.getCount());
+		if (resultado.getItem() instanceof ArmaduraItem a) return armadura(entrada, a);
 		return resultado.copy();
+	}
+
+	/** A peça guarda o que tinha e passa a lembrar com que elemento foi fundida. */
+	private ItemStack armadura(CraftingRecipeInput entrada, ArmaduraItem a) {
+		ItemStack r = resultado.copy();
+		String par = "";
+		for (ItemStack s : entrada.getStacks()) {
+			if (s.getItem() instanceof ArmaduraItem) r = s.copyComponentsToNewStack(a, 1);
+			String q = Bonus.parDaFusao(s, a.grupo);
+			if (!q.isEmpty()) par = q;
+		}
+		if (!par.isEmpty()) r.set(Equipamentos.PAR, par);
+		return r;
 	}
 
 	@Override

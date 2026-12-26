@@ -1,0 +1,6 @@
+{
+  "parent": "swordmasters:item/base/dragao",
+  "textures": {
+    "t": "swordmasters:item/dragao_5"
+  }
+}

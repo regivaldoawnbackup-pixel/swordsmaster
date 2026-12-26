@@ -1,0 +1,6 @@
+{
+  "parent": "swordmasters:item/base/gelo",
+  "textures": {
+    "t": "swordmasters:item/gelo_3"
+  }
+}

@@ -32,17 +32,16 @@ public class EspadaItem extends SwordItem {
 	public final int nivel;
 	public final Elemento par;
 
-	public EspadaItem(Elemento tipo, int nivel, Elemento par, Material material, Rarity raridade, boolean brilho) {
-		super(material, config(material, raridade, brilho));
+	public EspadaItem(Elemento tipo, int nivel, Elemento par, Material material, Rarity raridade) {
+		super(material, config(material, raridade));
 		this.tipo = tipo;
 		this.nivel = nivel;
 		this.par = par;
 	}
 
-	private static Item.Settings config(Material m, Rarity raridade, boolean brilho) {
+	private static Item.Settings config(Material m, Rarity raridade) {
 		Item.Settings s = new Item.Settings().rarity(raridade)
 				.attributeModifiers(SwordItem.createAttributeModifiers(m, 0, -2.4f));
-		if (brilho) s.component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
 		if (m.inquebravel()) s.component(DataComponentTypes.UNBREAKABLE, new UnbreakableComponent(false)).fireproof();
 		return s;
 	}
@@ -86,7 +85,7 @@ public class EspadaItem extends SwordItem {
 		linhas.add(Text.translatable("swordmasters.dica.passiva", Text.translatable(chave + "passiva")).formatted(Formatting.AQUA));
 	}
 
-	public record Material(int durabilidade, float dano, int encantamento, Supplier<Ingredient> reparo) implements ToolMaterial {
+	public record Material(int durabilidade, float dano, int encantamento, Supplier<Ingredient> reparo, float velocidade) implements ToolMaterial {
 		boolean inquebravel() {
 			return durabilidade == 0;
 		}
@@ -98,7 +97,7 @@ public class EspadaItem extends SwordItem {
 
 		@Override
 		public float getMiningSpeedMultiplier() {
-			return 9;
+			return velocidade;
 		}
 
 		@Override

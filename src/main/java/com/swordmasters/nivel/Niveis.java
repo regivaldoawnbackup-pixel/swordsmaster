@@ -2,6 +2,8 @@ package com.swordmasters.nivel;
 
 import com.swordmasters.Agenda;
 import com.swordmasters.SwordMasters;
+import com.swordmasters.equipamento.Bonus;
+import com.swordmasters.monstro.Monstro;
 import com.swordmasters.rede.Rede;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -95,7 +97,7 @@ public final class Niveis {
 	public static void darXp(PlayerEntity p, double base) {
 		Ficha f = de(p);
 		if (f.nivel >= Ficha.NIVEL_MAX) return;
-		f.xp += (int) Math.round(base * (1 + 0.1 * f.hab(Hab.CACADOR)) * (f.minutosTurbo() > 0 ? 2 : 1));
+		f.xp += (int) Math.round(base * (1 + 0.1 * f.hab(Hab.CACADOR) + f.bonus("xp") / 100) * (f.minutosTurbo() > 0 ? 2 : 1));
 		int antes = f.nivel;
 		while (f.nivel < Ficha.NIVEL_MAX && f.xp >= Ficha.custo(f.nivel)) f.xp -= Ficha.custo(f.nivel++);
 		if (f.nivel >= Ficha.NIVEL_MAX) f.xp = 0;
@@ -125,7 +127,7 @@ public final class Niveis {
 		if (!(morto.getWorld() instanceof ServerWorld m)) return;
 		Map<UUID, Long> luta = LUTARAM.remove(morto.getUuid());
 		Identifier id = Registries.ENTITY_TYPE.getId(morto.getType());
-		int xp = id.getNamespace().equals("minecraft") ? XP.getOrDefault(id.getPath(), 0) : 0;
+		int xp = id.getNamespace().equals("minecraft") ? XP.getOrDefault(id.getPath(), 0) : morto instanceof Monstro x ? x.especie.xpHabilidade() : 0;
 		if (luta == null || xp == 0) return;
 		boolean chefe = xp >= CHEFE;
 		PlayerEntity ultimo = null;
@@ -146,6 +148,8 @@ public final class Niveis {
 		}
 		if (ultimo == null) return;
 		if (!chefe) darXp(ultimo, xp);
+		if (!chefe && morto instanceof Monstro) Missoes.anotar(ultimo, id.getPath());
+		Bonus.aoDerrotar(ultimo, morto);
 		if (ultimo.getRandom().nextFloat() < 0.04f * hab(ultimo, Hab.CACADOR))
 			morto.dropStack(new ItemStack(Registries.ITEM.get(SwordMasters.id("gema_" + GEMAS.get(ultimo.getRandom().nextInt(GEMAS.size()))))));
 	}
@@ -155,7 +159,7 @@ public final class Niveis {
 	public static float danoCausado(LivingEntity alvo, DamageSource fonte, float dano) {
 		if (!(fonte.getAttacker() instanceof PlayerEntity p) || p == alvo || !(alvo.getWorld() instanceof ServerWorld m)) return dano;
 		Ficha f = de(p);
-		dano *= 1 + 0.06f * f.hab(Hab.FORCA);
+		dano = Bonus.danoCausado(p, alvo, dano) * (1 + 0.06f * f.hab(Hab.FORCA));
 		if (alvo.getHealth() < alvo.getMaxHealth() * 0.3f) dano *= 1 + 0.1f * f.hab(Hab.EXECUCAO);
 		if (p.getRandom().nextFloat() < 0.04f * f.hab(Hab.CRITICO)) {
 			dano *= 2;
@@ -175,7 +179,7 @@ public final class Niveis {
 	/** Corações extras e velocidade. */
 	public static void aplicarCorpo(PlayerEntity p) {
 		Ficha f = de(p);
-		int v = f.hab(Hab.VIDA) + f.frutoVida;
+		int v = f.hab(Hab.VIDA) + f.frutoVida + (int) f.bonus("vida");
 		var vida = p.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH);
 		if (vida != null) {
 			var tem = vida.getModifier(VIDA_EXTRA);

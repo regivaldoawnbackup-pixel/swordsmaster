@@ -1,0 +1,161 @@
+package com.swordmasters.monstro;
+
+import com.swordmasters.SwordMasters;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.ai.goal.ActiveTargetGoal;
+import net.minecraft.entity.ai.goal.LookAroundGoal;
+import net.minecraft.entity.ai.goal.LookAtEntityGoal;
+import net.minecraft.entity.ai.goal.MeleeAttackGoal;
+import net.minecraft.entity.ai.goal.RevengeGoal;
+import net.minecraft.entity.ai.goal.SwimGoal;
+import net.minecraft.entity.ai.goal.WanderAroundFarGoal;
+import net.minecraft.entity.attribute.DefaultAttributeContainer;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.boss.BossBar;
+import net.minecraft.entity.boss.ServerBossBar;
+import net.minecraft.entity.damage.DamageSource;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.world.World;
+
+/** Qualquer monstro ou chefe do SwordMasters; o que muda entre eles está na espécie. */
+public class Monstro extends HostileEntity {
+	/** Avisos do servidor para o modelo levantar os braços. */
+	private static final byte GOLPE = 80, INVOCAR = 81;
+	public final Especie especie;
+	private final ServerBossBar barra;
+	private int espera = 60;
+	/** Só no cliente: animação especial em andamento. */
+	public String especial = "";
+	public int especialDesde;
+
+	public Monstro(EntityType<? extends Monstro> tipo, World mundo, Especie especie) {
+		super(tipo, mundo);
+		this.especie = especie;
+		this.experiencePoints = especie.xp();
+		this.barra = especie.chefe() ? new ServerBossBar(getType().getName(), BossBar.Color.PURPLE, BossBar.Style.NOTCHED_10) : null;
+		if (especie.chefe()) setPersistent();
+	}
+
+	static DefaultAttributeContainer.Builder atributos(Especie e) {
+		return HostileEntity.createHostileAttributes().add(EntityAttributes.GENERIC_MAX_HEALTH, e.vidaNoJogo()).add(EntityAttributes.GENERIC_ATTACK_DAMAGE, e.dano())
+				.add(EntityAttributes.GENERIC_MOVEMENT_SPEED, e.velocidade()).add(EntityAttributes.GENERIC_FOLLOW_RANGE, e.chefe() ? 48 : 32)
+				.add(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, Math.min(1, e.firmeza())).add(EntityAttributes.GENERIC_STEP_HEIGHT, e.altura() > 2.5 ? 1.1 : 0.6);
+	}
+
+	@Override
+	protected void initGoals() {
+		goalSelector.add(0, new SwimGoal(this));
+		goalSelector.add(2, new MeleeAttackGoal(this, 1.2, false));
+		goalSelector.add(6, new WanderAroundFarGoal(this, 0.8));
+		goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 12));
+		goalSelector.add(8, new LookAroundGoal(this));
+		targetSelector.add(1, new RevengeGoal(this));
+		targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
+	}
+
+	@Override
+	protected void mobTick() {
+		super.mobTick();
+		if (barra == null) return;
+		barra.setPercent(getHealth() / getMaxHealth());
+		if (getTarget() == null || --espera > 0 || !(getWorld() instanceof ServerWorld m)) return;
+		boolean furia = getHealth() < getMaxHealth() / 2;
+		espera = Ataques.atacar(this, m, furia);
+	}
+
+	void animar(boolean invocar) {
+		getWorld().sendEntityStatus(this, invocar ? INVOCAR : GOLPE);
+	}
+
+	@Override
+	public void handleStatus(byte s) {
+		if (s != GOLPE && s != INVOCAR) {
+			super.handleStatus(s);
+			return;
+		}
+		especial = s == GOLPE ? "golpe" : "invocar";
+		especialDesde = age;
+	}
+
+	@Override
+	public boolean damage(DamageSource fonte, float dano) {
+		if (fonte.getAttacker() instanceof Monstro) return false; // os ataques em área não ferem os outros monstros
+		return super.damage(fonte, dano * especie.fatorDano());
+	}
+
+	@Override
+	public boolean isFireImmune() {
+		return especie.semFogo() || super.isFireImmune();
+	}
+
+	@Override
+	protected void dropLoot(DamageSource fonte, boolean porJogador) {
+		if (!porJogador) return;
+		for (Especie.Saque s : especie.saque()) {
+			int n = s.min() + random.nextInt(s.max() - s.min() + 1);
+			if (s.itens().size() == 1) soltar(s.itens().get(0), n);
+			else for (int i = 0; i < n; i++) soltar(s.itens().get(random.nextInt(s.itens().size())), 1);
+		}
+	}
+
+	private void soltar(String item, int n) {
+		if (n > 0) dropStack(new ItemStack(Registries.ITEM.get(SwordMasters.id(item)), n));
+	}
+
+	/** O Soberano volta na forma verdadeira. */
+	@Override
+	public void onDeath(DamageSource fonte) {
+		super.onDeath(fonte);
+		if (!especie.id().equals("soberano") || !(getWorld() instanceof ServerWorld m)) return;
+		LivingEntity forma = Monstros.TIPOS.get("soberano_2").create(m);
+		if (forma == null) return;
+		forma.refreshPositionAndAngles(getX(), getY(), getZ(), getYaw(), 0);
+		m.spawnEntity(forma);
+	}
+
+	@Override
+	public void onStartedTrackingBy(ServerPlayerEntity p) {
+		super.onStartedTrackingBy(p);
+		if (barra != null) barra.addPlayer(p);
+	}
+
+	@Override
+	public void onStoppedTrackingBy(ServerPlayerEntity p) {
+		super.onStoppedTrackingBy(p);
+		if (barra != null) barra.removePlayer(p);
+	}
+
+	@Override
+	public boolean canImmediatelyDespawn(double d) {
+		return !especie.chefe();
+	}
+
+	@Override
+	public boolean handleFallDamage(float altura, float vezes, DamageSource fonte) {
+		return false;
+	}
+
+	@Override
+	protected SoundEvent getHurtSound(DamageSource fonte) {
+		return switch (especie.id()) {
+			case "golem", "golem_cristal", "colosso", "guarda_cinzas" -> SoundEvents.ENTITY_IRON_GOLEM_HURT;
+			case "lobo_gelo", "cao_infernal", "guarda_lua" -> SoundEvents.ENTITY_WOLF_HURT;
+			case "viuva", "escorpiao", "caranguejo" -> SoundEvents.ENTITY_SPIDER_HURT;
+			case "ent", "planta", "mimico" -> SoundEvents.BLOCK_WOOD_HIT;
+			default -> especie.chefe() ? SoundEvents.ENTITY_WITHER_HURT : SoundEvents.ENTITY_WITHER_SKELETON_HURT;
+		};
+	}
+
+	@Override
+	protected SoundEvent getDeathSound() {
+		return especie.chefe() ? SoundEvents.ENTITY_WITHER_DEATH : SoundEvents.ENTITY_WITHER_SKELETON_DEATH;
+	}
+}

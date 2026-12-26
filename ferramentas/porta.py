@@ -1,7 +1,8 @@
 import json,os,glob,shutil,re
-A='/home/claude/addon/';BP=A+'SwordMastersBP/';RP=A+'SwordMastersRP/'
+import sys
+A=os.environ.get('ADDON','/home/claude/addon/');BP=A+'SwordMastersBP/';RP=A+'SwordMastersRP/'
 P='/home/claude/swordsmaster/';R=P+'src/main/resources/';M='swordmasters'
-for d in ('assets/swordmasters/models','assets/swordmasters/textures','assets/swordmasters/lang','assets/swordmasters/blockstates','data'):
+for d in ('assets/swordmasters/malhas','assets/swordmasters/models','assets/swordmasters/textures','assets/swordmasters/lang','assets/swordmasters/blockstates','data'):
     shutil.rmtree(R+d,ignore_errors=True)
 def w(p,o):
     p=R+p;os.makedirs(os.path.dirname(p),exist_ok=True)
@@ -20,7 +21,7 @@ itens=sorted(p.split('/')[-1][:-5] for p in glob.glob(BP+'items/*.json'))
 esp=[i for i in itens if i.startswith('espada_')]
 mats=[i for i in itens if re.match('(gema|fusao|nucleo)_',i)]+['dragonita','fragmento_wither','essencia','laminita','primordita','soberanita','lamina_vazio','punhal_primordial','cabo_mestre']
 usaveis=['elixir_vida','elixir_mana','coracao_vida','cristal_mana','pergaminho_xp']
-mats+=['moeda_alma']+usaveis
+mats+=['moeda_alma']+usaveis+['orbe_xp','aro_encantado']
 blocos=sorted(p.split('/')[-1][:-5] for p in glob.glob(BP+'blocks/minerio_*.json'))+['bancada_fusao']
 tags={}
 linhas=[]
@@ -35,9 +36,14 @@ for i in esp+mats:
         linhas.append(' '.join(map(str,(i,k['minecraft:damage'],du,k['minecraft:enchantable']['value'],rep,k['minecraft:rarity'],int(k['minecraft:glint']),int(c['description']['menu_category']['category']!='none')))))
         for t in k['minecraft:tags']['tags']:
             if t.startswith('elementais:'):tags.setdefault(t[11:],[]).append(f'{M}:{i}')
+novos=set();tags_mc={}
+LOC=os.path.dirname(os.path.abspath(__file__))+'/'
+def arr(n):return json.loads(re.search(r'export const '+n+r' ?= ?(\[.*?\]);?\n?(?=export|$)',tx,re.S).group(1))
+exec(open(LOC+'porta3d.py',encoding='utf-8').read())
 open(R+'espadas.txt','w').write('\n'.join(linhas)+'\n');open(R+'materiais.txt','w').write('\n'.join(m for m in mats if m not in usaveis)+'\n')
 for t,v in tags.items():w(f'data/{M}/tags/item/{t}.json',{'values':v})
 w(f'data/{M}/tags/item/espadas.json',{'values':[f'{M}:{i}' for i in esp]})
+for t,v in tags_mc.items():w(f'data/minecraft/tags/item/{t}.json',{'values':v})
 w('data/minecraft/tags/item/swords.json',{'values':[f'#{M}:espadas']})
 # blocos
 nivel=dict(terra=0,vento=1,agua=1,veneno=2,gelo=2,fogo=2,raio=2,sangue=2,luz=3,sombra=3,astral=3,vazio=3,caos=3)
@@ -73,7 +79,7 @@ for e,(v,t,a,b) in G.items():
     cnt=i if not f else {'type':'minecraft:weighted_list','distribution':[{'weight':100-f,'data':i},{'weight':f,'data':i+1}]}
     w(f'data/{M}/worldgen/placed_feature/veio_{e}.json',{'feature':f'{M}:veio_{e}','placement':[{'type':'minecraft:count','count':cnt},{'type':'minecraft:in_square'},{'type':'minecraft:height_range','height':{'type':'minecraft:uniform','min_inclusive':{'absolute':a},'max_inclusive':{'absolute':b}}},{'type':'minecraft:biome'}]})
 # receitas
-tem=set(esp+mats+blocos)
+tem=set(esp+mats+blocos)|novos
 def ing(x):
     x=x['item'] if isinstance(x,dict) and 'item' in x else ('#'+x['tag'] if isinstance(x,dict) else x)
     if x.startswith('#elementais:') or (x.startswith('elementais:') and x[11:] in tags and x[11:] not in tem):return {'tag':f'{M}:'+x.split(':')[1]}
@@ -126,7 +132,7 @@ for e,v in ele.items():
 for k,a,b in (('dica.golpe','Golpe: %s','Hit: %s'),('dica.poder','Botão direito: %s','Right-click: %s'),('dica.super','Agachado + botão direito: %s','Sneak + right-click: %s'),('dica.passiva','Passiva: %s','Passive: %s'),
  ('aviso.mana','Mana insuficiente (precisa de %s)','Not enough mana (needs %s)'),('aviso.mira','Mire em um inimigo ou bloco','Aim at an enemy or block'),('aviso.perto','Nenhum inimigo por perto','No enemies nearby'),('aviso.sem_espaco','Sem espaço para pousar','No room to land'),('aviso.lava','Destino perigoso: lava','Dangerous destination: lava'),
  ('aviso.retorno','Retorno!','Return!'),('aviso.esquiva','Esquiva!','Dodged!'),('aviso.chance','Segunda Chance!','Second Chance!'),('aviso.ascensao','Ascensão!','Ascension!'),('barra.pronto','pronto','ready'),('barra','Poder %s  Super %s  Mana %s','Power %s  Super %s  Mana %s'),
- ('aba.espadas','SwordMasters: Espadas','SwordMasters: Swords'),('aba.fusoes','SwordMasters: Espadas de Fusão','SwordMasters: Fusion Swords'),('aba.materiais','SwordMasters: Materiais','SwordMasters: Materials')):
+ ('aba.espadas','SwordMasters: Espadas','SwordMasters: Swords'),('aba.fusoes','SwordMasters: Espadas de Fusão','SwordMasters: Fusion Swords'),('aba.materiais','SwordMasters: Materiais e selos','SwordMasters: Materials')):
     pt[f'{M}.{k}']=a;en[f'{M}.{k}']=b
 for k,(a,b,c,d) in {'primeira':('Mestre Iniciante','Consiga sua primeira espada elemental','Novice Master','Get your first elemental sword'),'todas':('SwordMaster','Tenha as 15 armas elementais ao mesmo tempo','SwordMaster','Hold all 15 elemental weapons at once')}.items():
     t=f'advancement.{M}.{k}';pt[t+'.titulo'],pt[t+'.desc'],en[t+'.titulo'],en[t+'.desc']=a,b,c,d

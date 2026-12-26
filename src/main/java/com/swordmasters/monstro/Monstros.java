@@ -1,0 +1,151 @@
+package com.swordmasters.monstro;
+
+import com.swordmasters.Dados;
+import com.swordmasters.SwordMasters;
+import com.swordmasters.Barra;
+import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectionContext;
+import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
+import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
+import net.fabricmc.fabric.api.tag.convention.v2.ConventionalBiomeTags;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.SpawnLocationTypes;
+import net.minecraft.entity.SpawnRestriction;
+import net.minecraft.entity.mob.HostileEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.SpawnEggItem;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.registry.RegistryKey;
+import net.minecraft.registry.tag.BiomeTags;
+import net.minecraft.registry.tag.TagKey;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.Hand;
+import net.minecraft.util.Rarity;
+import net.minecraft.util.TypedActionResult;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.Heightmap;
+import net.minecraft.world.World;
+import net.minecraft.world.biome.Biome;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Predicate;
+
+/** Registro, lugares onde nascem, ovos e selos que chamam os chefes. */
+public final class Monstros {
+	public static final Map<String, EntityType<Monstro>> TIPOS = new LinkedHashMap<>();
+	public static final Map<String, Especie> ESPECIES = new LinkedHashMap<>();
+	public static final List<Item> OVOS = new ArrayList<>();
+	public static final List<Item> SELOS = new ArrayList<>();
+
+	private Monstros() {}
+
+	public static void registrar() {
+		for (String l : Dados.linhas("monstros.txt")) {
+			Especie e = Especie.ler(l);
+			EntityType.Builder<Monstro> b = EntityType.Builder.<Monstro>create((t, m) -> new Monstro(t, m, e), SpawnGroup.MONSTER).dimensions(e.largura(), e.altura()).maxTrackingRange(e.chefe() ? 12 : 8);
+			if (e.semFogo()) b.makeFireImmune();
+			EntityType<Monstro> t = Registry.register(Registries.ENTITY_TYPE, SwordMasters.id(e.id()), b.build());
+			ESPECIES.put(e.id(), e);
+			TIPOS.put(e.id(), t);
+			FabricDefaultAttributeRegistry.register(t, Monstro.atributos(e));
+			OVOS.add(Registry.register(Registries.ITEM, SwordMasters.id("ovo_" + e.id()), new SpawnEggItem(t, e.cor1(), e.cor2(), new Item.Settings())));
+		}
+		selo("selo_mestre", "mestre", World.OVERWORLD);
+		selo("selo_colosso", "colosso", World.NETHER);
+		selo("selo_soberano", "soberano", World.END);
+		nascer();
+	}
+
+	private static void selo(String nome, String chefe, RegistryKey<World> onde) {
+		SELOS.add(Registry.register(Registries.ITEM, SwordMasters.id(nome), new Item(new Item.Settings().rarity(Rarity.EPIC).maxCount(16)) {
+			@Override
+			public TypedActionResult<ItemStack> use(World m, PlayerEntity p, Hand h) {
+				ItemStack s = p.getStackInHand(h);
+				if (!(m instanceof ServerWorld w)) return TypedActionResult.success(s, true);
+				if (m.getRegistryKey() != onde) {
+					Barra.avisar(p, Text.translatable("swordmasters.aviso.selo." + chefe));
+					return TypedActionResult.fail(s);
+				}
+				if (w.getDifficulty() == Difficulty.PEACEFUL || !w.getEntitiesByType(TIPOS.get(chefe), p.getBoundingBox().expand(80), e -> true).isEmpty()) {
+					Barra.avisar(p, Text.translatable("swordmasters.aviso.selo.agora_nao"));
+					return TypedActionResult.fail(s);
+				}
+				Monstro e = TIPOS.get(chefe).create(w);
+				if (e == null) return TypedActionResult.fail(s);
+				var v = p.getRotationVec(1).multiply(1, 0, 1).normalize().multiply(8);
+				var topo = w.getRegistryKey() == World.NETHER ? p.getBlockPos().add((int) v.x, 0, (int) v.z) : w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, p.getBlockPos().add((int) v.x, 0, (int) v.z));
+				if (Math.abs(topo.getY() - p.getY()) > 8) topo = p.getBlockPos();
+				e.refreshPositionAndAngles(topo.getX() + 0.5, topo.getY(), topo.getZ() + 0.5, p.getYaw() + 180, 0);
+				w.spawnEntity(e);
+				w.playSound(null, topo, net.minecraft.sound.SoundEvents.ENTITY_WITHER_SPAWN, net.minecraft.sound.SoundCategory.HOSTILE, 2, 0.8f);
+				s.decrementUnlessCreative(1, p);
+				return TypedActionResult.success(s, false);
+			}
+		}));
+	}
+
+	// ---------- Onde cada um nasce ----------
+	@SafeVarargs
+	private static Predicate<BiomeSelectionContext> em(TagKey<Biome>... tags) {
+		return c -> {
+			for (var t : tags) if (c.hasTag(t)) return true;
+			return false;
+		};
+	}
+
+	private static void nasce(String id, int peso, int max, Predicate<BiomeSelectionContext> onde) {
+		BiomeModifications.addSpawn(onde, SpawnGroup.MONSTER, TIPOS.get(id), peso, 1, max);
+	}
+
+	/** Nas cavernas só abaixo da altura dada; no Nether e no End, sem exigir escuro. */
+	private static void regra(String id, int alturaMax, boolean escuro) {
+		SpawnRestriction.register(TIPOS.get(id), SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (t, m, motivo, pos, r) ->
+				pos.getY() <= alturaMax && m.getDifficulty() != Difficulty.PEACEFUL && (!escuro || HostileEntity.isSpawnDark(m, pos, r)) && HostileEntity.canMobSpawn(t, m, motivo, pos, r));
+	}
+
+	private static void nascer() {
+		var mundo = BiomeSelectors.foundInOverworld();
+		for (String id : TIPOS.keySet()) {
+			if (ESPECIES.get(id).chefe()) continue;
+			switch (id) {
+				case "basilisco" -> regra(id, 30, true);
+				case "golem" -> regra(id, 20, true);
+				case "golem_cristal" -> regra(id, 10, true);
+				case "cao_infernal", "fenix", "espectro", "vigia" -> regra(id, 320, false);
+				default -> regra(id, 320, true);
+			}
+		}
+		nasce("basilisco", 7, 2, mundo);
+		nasce("golem", 7, 1, mundo);
+		nasce("golem_cristal", 6, 2, mundo);
+		nasce("viuva", 9, 2, mundo);
+		nasce("mimico", 6, 2, mundo);
+		nasce("cao_infernal", 8, 2, BiomeSelectors.foundInTheNether());
+		nasce("cavaleiro_fogo", 6, 2, BiomeSelectors.foundInTheNether());
+		nasce("fenix", 5, 2, BiomeSelectors.foundInTheNether());
+		nasce("espectro", 3, 2, BiomeSelectors.foundInTheEnd());
+		nasce("vigia", 3, 2, BiomeSelectors.foundInTheEnd());
+		nasce("caranguejo", 12, 2, em(BiomeTags.IS_BEACH));
+		nasce("cavaleiro_fogo", 14, 2, em(ConventionalBiomeTags.IS_DESERT, BiomeTags.IS_SAVANNA, BiomeTags.IS_BADLANDS));
+		nasce("cavaleiro_gelo", 14, 2, em(ConventionalBiomeTags.IS_SNOWY, ConventionalBiomeTags.IS_ICY));
+		nasce("cavaleiro_veneno", 14, 2, em(ConventionalBiomeTags.IS_SWAMP, BiomeTags.IS_JUNGLE));
+		nasce("corvo", 7, 2, em(ConventionalBiomeTags.IS_PLAINS, BiomeTags.IS_FOREST));
+		nasce("ent", 9, 2, em(BiomeTags.IS_FOREST, BiomeTags.IS_JUNGLE, BiomeTags.IS_TAIGA, ConventionalBiomeTags.IS_SWAMP));
+		nasce("escorpiao", 9, 2, em(ConventionalBiomeTags.IS_DESERT, BiomeTags.IS_BADLANDS, BiomeTags.IS_SAVANNA));
+		nasce("farao", 6, 2, em(ConventionalBiomeTags.IS_DESERT));
+		nasce("gargula", 9, 2, em(BiomeTags.IS_MOUNTAIN, BiomeTags.IS_HILL));
+		nasce("lobo_gelo", 10, 2, em(ConventionalBiomeTags.IS_SNOWY, ConventionalBiomeTags.IS_ICY, BiomeTags.IS_TAIGA));
+		nasce("medusa", 9, 2, em(ConventionalBiomeTags.IS_PLAINS, ConventionalBiomeTags.IS_DESERT, BiomeTags.IS_BEACH, BiomeTags.IS_SAVANNA, BiomeTags.IS_MOUNTAIN));
+		nasce("necromante", 5, 2, em(ConventionalBiomeTags.IS_SWAMP, BiomeTags.IS_TAIGA));
+		nasce("planta", 9, 2, em(BiomeTags.IS_JUNGLE, ConventionalBiomeTags.IS_SWAMP));
+		nasce("samurai", 6, 2, em(ConventionalBiomeTags.IS_PLAINS, BiomeTags.IS_FOREST));
+	}
+}

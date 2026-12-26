@@ -88,9 +88,30 @@ public final class Missoes {
 			case "nivel100" -> f.nivel >= 100;
 			case "fruto" -> f.frutoVida + f.frutoMana > 0;
 			case "bancada", "wither" -> f.fez.contains(id);
+			case "ferramenta" -> p.getInventory().containsAny(s -> com.swordmasters.equipamento.Equipamentos.PASSIVAS.containsKey(s.getItem()));
+			case "peca" -> pecas(p) > 0;
+			case "conjunto" -> f.conjunto >= 1;
+			case "conjunto5" -> f.conjunto >= 5;
+			case "artefato" -> !f.artefatos.isEmpty();
+			case "colecao" -> f.artefatos.size() >= 8;
+			case "mimico", "mestre", "colosso" -> f.fez.contains(id);
+			case "soberano" -> f.fez.contains("soberano_2");
+			case "cinco" -> tipos(f) >= 5;
+			case "quinze" -> tipos(f) >= 15;
 			case "dragao" -> f.fez.contains("ender_dragon");
 			default -> false;
 		};
+	}
+
+	private static int pecas(PlayerEntity p) {
+		int n = 0;
+		for (ItemStack s : p.getArmorItems()) if (s.getItem() instanceof com.swordmasters.equipamento.ArmaduraItem a && !a.traje) n++;
+		return n;
+	}
+
+	/** Quantos tipos de monstros do SwordMasters o jogador já derrotou. */
+	private static int tipos(Ficha f) {
+		return (int) f.fez.stream().filter(com.swordmasters.monstro.Monstros.ESPECIES::containsKey).count();
 	}
 
 	/** Entrega no máximo uma por vez, para os avisos não se atropelarem. */

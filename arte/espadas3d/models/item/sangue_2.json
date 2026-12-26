@@ -1,0 +1,6 @@
+{
+  "parent": "swordmasters:item/base/sangue",
+  "textures": {
+    "t": "swordmasters:item/sangue_2"
+  }
+}

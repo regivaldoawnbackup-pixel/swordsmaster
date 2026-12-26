@@ -6,7 +6,10 @@ import net.minecraft.nbt.NbtList;
 import net.minecraft.nbt.NbtString;
 import net.minecraft.text.Text;
 
+import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashSet;
+import java.util.Map;
 import java.util.Set;
 
 /** Nível, pontos e missões de um jogador. O servidor guarda; o painel recebe uma cópia. */
@@ -24,8 +27,17 @@ public class Ficha {
 	/** Quantidade de partículas do mundo; só viaja para o painel, não é salva aqui. */
 	public int efeitos;
 	private final int[] hab = new int[Hab.values().length];
+	/** Soma de artefatos e armaduras, refeita a cada segundo no servidor. */
+	public Map<String, Float> bonus = new HashMap<>();
+	public Set<String> artefatos = new HashSet<>();
+	/** Menor nível do conjunto elemental vestido; 0 sem conjunto. */
+	public int conjunto;
 	public final Set<String> feitas = new LinkedHashSet<>();
 	public final Set<String> fez = new LinkedHashSet<>();
+
+	public float bonus(String k) {
+		return bonus.getOrDefault(k, 0f);
+	}
 
 	/** XP que falta para sair do nível n. */
 	public static int custo(int n) {
@@ -81,19 +93,19 @@ public class Ficha {
 	}
 
 	public int manaMax() {
-		return 100 + 20 * (hab(Hab.MANA) + frutoMana);
+		return 100 + 20 * (hab(Hab.MANA) + frutoMana) + (int) bonus("mana");
 	}
 
 	public double manaPorSegundo() {
-		return 2 + 0.6 * hab(Hab.REGEN);
+		return 2 + 0.6 * hab(Hab.REGEN) + bonus("regenMana");
 	}
 
 	public float fatorCusto() {
-		return 1 - 0.05f * hab(Hab.ECONOMIA);
+		return (1 - 0.05f * hab(Hab.ECONOMIA)) * (1 - bonus("custo") / 100);
 	}
 
 	public float fatorRecarga() {
-		return 1 - 0.04f * hab(Hab.RECARGA);
+		return (1 - 0.04f * hab(Hab.RECARGA)) * (1 - bonus("recarga") / 100);
 	}
 
 	public NbtCompound gravar() {
@@ -108,6 +120,11 @@ public class Ficha {
 		for (Hab h : Hab.values()) if (hab(h) > 0) n.putInt("hab_" + h.id(), hab(h));
 		n.put("feitas", lista(feitas));
 		n.put("fez", lista(fez));
+		n.put("artefatos", lista(artefatos));
+		n.putInt("conjunto", conjunto);
+		NbtCompound b = new NbtCompound();
+		bonus.forEach(b::putFloat);
+		n.put("bonus", b);
 		return n;
 	}
 
@@ -124,6 +141,10 @@ public class Ficha {
 		for (Hab h : Hab.values()) f.hab[h.ordinal()] = Math.max(0, Math.min(Hab.MAX, n.getInt("hab_" + h.id())));
 		n.getList("feitas", NbtElement.STRING_TYPE).forEach(e -> f.feitas.add(e.asString()));
 		n.getList("fez", NbtElement.STRING_TYPE).forEach(e -> f.fez.add(e.asString()));
+		n.getList("artefatos", NbtElement.STRING_TYPE).forEach(e -> f.artefatos.add(e.asString()));
+		f.conjunto = n.getInt("conjunto");
+		NbtCompound b = n.getCompound("bonus");
+		for (String k : b.getKeys()) f.bonus.put(k, b.getFloat(k));
 		return f;
 	}
 

@@ -1,7 +1,11 @@
 package com.swordmasters;
 
+import com.swordmasters.equipamento.Bonus;
+import com.swordmasters.equipamento.Equipamentos;
+import com.swordmasters.equipamento.Mineracao;
 import com.swordmasters.fusao.BancadaFusaoBlock;
 import com.swordmasters.fusao.Fusao;
+import com.swordmasters.monstro.Monstros;
 import com.swordmasters.nivel.ConsumivelItem;
 import com.swordmasters.nivel.Missoes;
 import com.swordmasters.nivel.Niveis;
@@ -47,11 +51,6 @@ import net.minecraft.util.math.Vec3d;
 import net.minecraft.util.math.intprovider.UniformIntProvider;
 import net.minecraft.world.gen.GenerationStep;
 
-import java.io.BufferedReader;
-import java.io.IOException;
-import java.io.InputStreamReader;
-import java.io.UncheckedIOException;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
@@ -76,11 +75,15 @@ public class SwordMasters implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		blocos();
-		for (String nome : linhas("materiais.txt")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new Item(new Item.Settings())));
+		for (String nome : Dados.linhas("materiais.txt")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new Item(new Item.Settings())));
 		for (String nome : List.of("elixir_vida", "elixir_mana", "pergaminho_xp", "coracao_vida", "cristal_mana"))
 			MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new ConsumivelItem(nome)));
-		Missoes.carregar(linhas("missoes.txt"));
+		Missoes.carregar(Dados.linhas("missoes.txt"));
 		espadas();
+		Bonus.carregar();
+		Equipamentos.registrar();
+		Monstros.registrar();
+		Mineracao.registrar();
 		Fusao.registrar();
 		Niveis.registrar();
 		Efeitos.nivel();
@@ -111,7 +114,7 @@ public class SwordMasters implements ModInitializer {
 	}
 
 	private static void espadas() {
-		for (String linha : linhas("espadas.txt")) {
+		for (String linha : Dados.linhas("espadas.txt")) {
 			// id dano durabilidade encantamento reparo raridade brilho principal
 			String[] c = linha.split(" ");
 			String[] n = c[0].split("_");
@@ -120,9 +123,9 @@ public class SwordMasters implements ModInitializer {
 			Elemento par = n.length > 3 ? Elemento.de(n[3]) : tipo.parceiro();
 			String reparo = c[4];
 			var material = new EspadaItem.Material(Integer.parseInt(c[2]), Integer.parseInt(c[1]), Integer.parseInt(c[3]),
-					() -> reparo.equals("-") ? Ingredient.EMPTY : Ingredient.ofItems(Registries.ITEM.get(id(reparo))));
+					() -> reparo.equals("-") ? Ingredient.EMPTY : Ingredient.ofItems(Registries.ITEM.get(id(reparo))), 9);
 			EspadaItem e = Registry.register(Registries.ITEM, id(c[0]), new EspadaItem(tipo, nivel, par, material,
-					Rarity.valueOf(c[5].toUpperCase(Locale.ROOT)), c[6].equals("1")));
+					Rarity.valueOf(c[5].toUpperCase(Locale.ROOT))));
 			ESPADAS.add(e);
 			if (c[7].equals("1")) PRINCIPAIS.add(e);
 		}
@@ -131,7 +134,13 @@ public class SwordMasters implements ModInitializer {
 	private static void abas() {
 		aba("espadas", "espada_fogo", PRINCIPAIS);
 		aba("fusoes", "espada_fogo_5_agua", ESPADAS.stream().filter(e -> !PRINCIPAIS.contains(e)).toList());
-		aba("materiais", "bancada_fusao", MATERIAIS);
+		aba("armaduras", "peitoral_dragao", Equipamentos.ARMADURAS);
+		aba("ferramentas", "picareta_raio", Equipamentos.FERRAMENTAS);
+		aba("artefatos", "art_pena_fenix", Equipamentos.ARTEFATOS);
+		List<ItemConvertible> resto = new ArrayList<>(MATERIAIS);
+		resto.addAll(Monstros.SELOS);
+		aba("materiais", "bancada_fusao", resto);
+		aba("monstros", "ovo_escorpiao", Monstros.OVOS);
 	}
 
 	private static void aba(String nome, String icone, List<? extends ItemConvertible> itens) {
@@ -158,12 +167,14 @@ public class SwordMasters implements ModInitializer {
 			Agenda.passar();
 			for (var p : servidor.getPlayerManager().getPlayerList()) {
 				Combate.cuidar(p, Agenda.agora());
+				if (Agenda.agora() % 10 == 0) Mineracao.cuidar(p);
+				if (Agenda.agora() % 20 == 0 && p.isAlive()) Bonus.cuidar(p);
 				if (Agenda.agora() % 50 == 0 && p.isAlive()) Missoes.conferir(p);
 			}
 			Niveis.passar(servidor, Agenda.agora());
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(Combate::podeFerir);
-		ServerLivingEntityEvents.ALLOW_DEATH.register((vitima, fonte, dano) -> Combate.podeMorrer(vitima, fonte));
+		ServerLivingEntityEvents.ALLOW_DEATH.register((vitima, fonte, dano) -> Combate.podeMorrer(vitima, fonte) && (!(vitima instanceof PlayerEntity p) || Bonus.podeMorrer(p, fonte)));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((vitima, fonte, base, dano, bloqueado) -> {
 			Combate.aoSerFerido(vitima, fonte);
 			Niveis.anotarGolpe(vitima, fonte);
@@ -180,6 +191,7 @@ public class SwordMasters implements ModInitializer {
 			Combate.esquecer(quem);
 			Mana.esquecer(quem);
 			Niveis.esquecer(quem);
+			Bonus.esquecer(quem);
 			Rede.esquecer(quem);
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(servidor -> {
@@ -199,7 +211,10 @@ public class SwordMasters implements ModInitializer {
 			Niveis.salvar(novo);
 		});
 		AttackEntityCallback.EVENT.register((p, mundo, mao, alvo, hit) -> {
-			if (!mundo.isClient && !p.isSpectator() && alvo instanceof LivingEntity e && e.isAlive()) Niveis.roubarVida(p);
+			if (!mundo.isClient && !p.isSpectator() && alvo instanceof LivingEntity e && e.isAlive()) {
+				Niveis.roubarVida(p);
+				Bonus.aoAcertar(p, e);
+			}
 			return ActionResult.PASS;
 		});
 	}
@@ -215,14 +230,6 @@ public class SwordMasters implements ModInitializer {
 		}
 		Item item = Registries.ITEM.get(id(dragao ? "dragonita" : "fragmento_wither"));
 		m.spawnEntity(new ItemEntity(m, pos.x, pos.y + 0.5, pos.z, new ItemStack(item, 12 + m.getRandom().nextInt(15))));
-	}
-
-	private static List<String> linhas(String arquivo) {
-		try (var r = new BufferedReader(new InputStreamReader(SwordMasters.class.getResourceAsStream("/" + arquivo), StandardCharsets.UTF_8))) {
-			return r.lines().filter(l -> !l.isBlank()).toList();
-		} catch (IOException e) {
-			throw new UncheckedIOException(e);
-		}
 	}
 
 	public static Identifier id(String caminho) {

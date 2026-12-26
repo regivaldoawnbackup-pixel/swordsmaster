@@ -32,43 +32,43 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
-final class Util {
+public final class Util {
 	private Util() {}
 
-	static boolean vale(Entity e) {
+	public static boolean vale(Entity e) {
 		return e != null && e.isAlive() && !e.isRemoved();
 	}
 
-	static boolean mortoVivo(Entity e) {
+	public static boolean mortoVivo(Entity e) {
 		return e.getType().isIn(EntityTypeTags.UNDEAD);
 	}
 
 	/** Para onde o jogador olha, sem a inclinação. */
-	static Vec3d plana(Entity e) {
+	public static Vec3d plana(Entity e) {
 		return Vec3d.fromPolar(0, e.getYaw());
 	}
 
 	/** Seres em volta, poupando jogadores, aldeões, suportes e bichos domados. */
-	static List<LivingEntity> inimigos(ServerWorld m, Vec3d pos, double raio) {
+	public static List<LivingEntity> inimigos(ServerWorld m, Vec3d pos, double raio) {
 		return m.getEntitiesByClass(LivingEntity.class, Box.of(pos, raio * 2, raio * 2, raio * 2), e ->
 				vale(e) && !(e instanceof PlayerEntity) && !(e instanceof ArmorStandEntity) && !(e instanceof MerchantEntity)
 						&& !(e instanceof TameableEntity t && t.isTamed()) && !(e instanceof AbstractHorseEntity h && h.isTame())
 						&& e.getPos().squaredDistanceTo(pos) <= raio * raio);
 	}
 
-	static void efeito(LivingEntity e, RegistryEntry<StatusEffect> id, double segundos, int nivel) {
+	public static void efeito(LivingEntity e, RegistryEntry<StatusEffect> id, double segundos, int nivel) {
 		if (vale(e)) e.addStatusEffect(new StatusEffectInstance(id, (int) Math.round(segundos * 20), nivel));
 	}
 
-	static void efeitoOculto(LivingEntity e, RegistryEntry<StatusEffect> id, double segundos, int nivel) {
+	public static void efeitoOculto(LivingEntity e, RegistryEntry<StatusEffect> id, double segundos, int nivel) {
 		if (vale(e)) e.addStatusEffect(new StatusEffectInstance(id, (int) Math.round(segundos * 20), nivel, true, false, true));
 	}
 
-	static void queimar(LivingEntity e, int segundos) {
+	public static void queimar(LivingEntity e, int segundos) {
 		if (vale(e)) e.setOnFireForTicks(segundos * 20);
 	}
 
-	static void empurrar(LivingEntity e, double x, double z, double cima) {
+	public static void empurrar(LivingEntity e, double x, double z, double cima) {
 		if (!vale(e)) return;
 		double k = e instanceof PlayerEntity ? 1 : 1 - e.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE);
 		if (k <= 0) return;
@@ -77,7 +77,7 @@ final class Util {
 	}
 
 	/** Força positiva afasta do centro; negativa puxa. */
-	static void empurrarDe(LivingEntity e, Vec3d centro, double forca, double cima) {
+	public static void empurrarDe(LivingEntity e, Vec3d centro, double forca, double cima) {
 		double dx = e.getX() - centro.x;
 		double dz = e.getZ() - centro.z;
 		double d = Math.hypot(dx, dz);
@@ -85,15 +85,15 @@ final class Util {
 		empurrar(e, dx / d * forca, dz / d * forca, cima);
 	}
 
-	static DustParticleEffect po(Elemento e, float tamanho) {
+	public static DustParticleEffect po(Elemento e, float tamanho) {
 		return new DustParticleEffect(new Vector3f((e.cor >> 16 & 255) / 255f, (e.cor >> 8 & 255) / 255f, (e.cor & 255) / 255f), tamanho);
 	}
 
-	static void faisca(ServerWorld m, Elemento tipo, Vec3d p) {
+	public static void faisca(ServerWorld m, Elemento tipo, Vec3d p) {
 		if (Efeitos.passa()) m.spawnParticles(po(tipo, 1.2f), p.x, p.y, p.z, 5, 0.25, 0.25, 0.25, 0);
 	}
 
-	static void circulo(ServerWorld m, Elemento tipo, Vec3d p, double raio, int pontos, double giro) {
+	public static void circulo(ServerWorld m, Elemento tipo, Vec3d p, double raio, int pontos, double giro) {
 		for (int i = 0; i < pontos; i++) {
 			double a = (double) i / pontos * Math.PI * 2 + giro;
 			faisca(m, tipo, p.add(Math.cos(a) * raio, 0.4, Math.sin(a) * raio));
@@ -101,7 +101,7 @@ final class Util {
 	}
 
 	/** Anel que se abre no chão até o raio dado. */
-	static void onda(ServerWorld m, Elemento tipo, Vec3d p, double raio) {
+	public static void onda(ServerWorld m, Elemento tipo, Vec3d p, double raio) {
 		Agenda.repetir(4, 2, i -> {
 			double r = raio * (i + 1) / 4;
 			int pontos = Math.min(64, (int) (r * 7) + 6);
@@ -114,25 +114,25 @@ final class Util {
 		});
 	}
 
-	static void explosao(ServerWorld m, Vec3d p) {
+	public static void explosao(ServerWorld m, Vec3d p) {
 		m.spawnParticles(ParticleTypes.EXPLOSION_EMITTER, p.x, p.y + 1, p.z, 1, 0, 0, 0, 0);
 	}
 
-	static void som(ServerWorld m, String id, Vec3d p, double tom, double volume) {
+	public static void som(ServerWorld m, String id, Vec3d p, double tom, double volume) {
 		SoundEvent s = Registries.SOUND_EVENT.get(Identifier.ofVanilla(id));
 		if (s != null) m.playSound(null, p.x, p.y, p.z, s, SoundCategory.PLAYERS, (float) volume, (float) tom);
 	}
 
-	static void avisar(PlayerEntity p, String chave, Object... args) {
+	public static void avisar(PlayerEntity p, String chave, Object... args) {
 		Barra.avisar(p, Text.translatable("swordmasters.aviso." + chave, args));
 	}
 
-	static BlockHitResult bloco(PlayerEntity p, Vec3d de, Vec3d dir, double alcance, boolean liquidos) {
+	public static BlockHitResult bloco(PlayerEntity p, Vec3d de, Vec3d dir, double alcance, boolean liquidos) {
 		return p.getWorld().raycast(new RaycastContext(de, de.add(dir.multiply(alcance)), RaycastContext.ShapeType.OUTLINE,
 				liquidos ? RaycastContext.FluidHandling.ANY : RaycastContext.FluidHandling.NONE, p));
 	}
 
-	static LivingEntity naMira(PlayerEntity p, double alcance) {
+	public static LivingEntity naMira(PlayerEntity p, double alcance) {
 		Vec3d olho = p.getEyePos();
 		Vec3d dir = p.getRotationVector();
 		BlockHitResult b = bloco(p, olho, dir, alcance, false);
@@ -153,7 +153,7 @@ final class Util {
 	}
 
 	/** Mob ou bloco na mira; avisa e devolve null se não houver. */
-	static Vec3d mirar(PlayerEntity p, double alcance) {
+	public static Vec3d mirar(PlayerEntity p, double alcance) {
 		LivingEntity e = naMira(p, alcance);
 		if (e != null) return e.getPos();
 		BlockHitResult b = bloco(p, p.getEyePos(), p.getRotationVector(), alcance, false);
@@ -166,7 +166,7 @@ final class Util {
 	 * Relâmpago do poder: o clarão é visual e o dano é aplicado só nos inimigos,
 	 * para não incendiar o cenário nem ferir aliados.
 	 */
-	static void relampago(PlayerEntity p, ServerWorld m, Vec3d pos) {
+	public static void relampago(PlayerEntity p, ServerWorld m, Vec3d pos) {
 		LightningEntity r = EntityType.LIGHTNING_BOLT.create(m);
 		if (r != null) {
 			r.refreshPositionAfterTeleport(pos);
@@ -181,7 +181,7 @@ final class Util {
 		onda(m, Elemento.RAIO, pos, 3);
 	}
 
-	static <T> List<T> primeiros(List<T> l, int n) {
+	public static <T> List<T> primeiros(List<T> l, int n) {
 		return new ArrayList<>(l.subList(0, Math.min(n, l.size())));
 	}
 }

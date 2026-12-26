@@ -3,6 +3,7 @@ package com.swordmasters.cliente;
 import com.swordmasters.Elemento;
 import com.swordmasters.EspadaItem;
 import com.swordmasters.SwordMasters;
+import com.swordmasters.equipamento.Bonus;
 import com.swordmasters.nivel.Ficha;
 import com.swordmasters.nivel.Hab;
 import com.swordmasters.nivel.Missoes;
@@ -30,7 +31,7 @@ public class PainelScreen extends Screen {
 	static final int OURO = 0xFFF2B632, ROXO = 0xFFA64DFF, BRANCO = 0xFFF4F2FA, CINZA = 0xFFA09CB0, APAGADO = 0xFF5D5A6B, VERDE = 0xFF63E07F;
 
 	public enum Aba {
-		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), MISSOES("pergaminho_xp"), GUIA(null), OPCOES(null), BREVE(null);
+		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), ARTEFATOS("art_pena_fenix"), MISSOES("pergaminho_xp"), GUIA(null), OPCOES(null), BREVE(null);
 
 		final String icone;
 
@@ -190,6 +191,7 @@ public class PainelScreen extends Screen {
 		switch (aba) {
 			case STATUS -> status(f, entra);
 			case HABILIDADES -> habilidades(f);
+			case ARTEFATOS -> artefatos(f);
 			case MISSOES -> missoes(f);
 			case GUIA -> guia();
 			case OPCOES -> opcoes(f);
@@ -330,11 +332,11 @@ public class PainelScreen extends Screen {
 		d.barra(sx + 7, y + 29, sw - 14, 5, cresce("r:mana", (float) Estado.mana / f.manaMax()), 0xFF8CC2FF, 0xFF2467E8);
 		y += 43;
 		String[][] linhas = {
-				{"st.dano", "+" + 6 * f.hab(Hab.FORCA) + "%"}, {"st.critico", 4 * f.hab(Hab.CRITICO) + "%"},
-				{"st.execucao", "+" + 10 * f.hab(Hab.EXECUCAO) + "%"}, {"st.roubo", decimal(0.4 * f.hab(Hab.ROUBO))},
-				{"st.regen", decimal(f.manaPorSegundo())}, {"st.custo", "-" + 5 * f.hab(Hab.ECONOMIA) + "%"},
-				{"st.recarga", "-" + 4 * f.hab(Hab.RECARGA) + "%"}, {"st.defesa", "-" + 4 * f.hab(Hab.DEFESA) + "%"},
-				{"st.desvio", 2 * Math.max(0, f.hab(Hab.AGIL) - 5) + "%"}, {"st.xp", "+" + 10 * f.hab(Hab.CACADOR) + "%"},
+				{"st.dano", "+" + Math.round(6 * f.hab(Hab.FORCA) + f.bonus("dano")) + "%"}, {"st.critico", Math.round(4 * f.hab(Hab.CRITICO) + f.bonus("critico")) + "%"},
+				{"st.execucao", "+" + 10 * f.hab(Hab.EXECUCAO) + "%"}, {"st.roubo", decimal(0.4 * f.hab(Hab.ROUBO) + f.bonus("roubo"))},
+				{"st.regen", decimal(f.manaPorSegundo())}, {"st.custo", "-" + Math.round(100 * (1 - f.fatorCusto())) + "%"},
+				{"st.recarga", "-" + Math.round(100 * (1 - f.fatorRecarga())) + "%"}, {"st.defesa", "-" + Math.round(100 * (1 - (1 - 0.04 * f.hab(Hab.DEFESA)) * (1 - f.bonus("defesa") / 100))) + "%"},
+				{"st.desvio", Math.round(2 * Math.max(0, f.hab(Hab.AGIL) - 5) + f.bonus("desvio")) + "%"}, {"st.xp", "+" + Math.round(10 * f.hab(Hab.CACADOR) + f.bonus("xp")) + "%"},
 				{"st.frutos", f.frutoVida + "/" + Ficha.MAX_FRUTO}, {"st.cristais", f.frutoMana + "/" + Ficha.MAX_FRUTO}};
 		float altura = ch - 43 - 37, passo = Math.min(11, (altura - 8) / linhas.length), e = Math.min(0.8f, passo / 9.5f);
 		cartao(sx, y, sw, passo * linhas.length + 8, 0, OURO);
@@ -534,6 +536,48 @@ public class PainelScreen extends Screen {
 		}
 	}
 
+	// ---------- Artefatos ----------
+	private static final String[][] BONUS = {{"dano", "%"}, {"critico", "%"}, {"danoNoite", "%"}, {"danoMorto", "%"}, {"danoChefe", "%"}, {"defesa", "%"}, {"desvio", "%"}, {"projetil", "%"}, {"explosao", "%"}, {"queda", "%"},
+			{"espinhos", "%"}, {"vida", ""}, {"regen", "/s"}, {"roubo", ""}, {"mana", ""}, {"regenMana", "/s"}, {"recarga", "%"}, {"custo", "%"}, {"xp", "%"}};
+
+	private void artefatos(Ficha f) {
+		lista(() -> {
+			float y = cy - rolagem;
+			List<String> l = new ArrayList<>();
+			for (String[] b : BONUS) if (f.bonus(b[0]) != 0) l.add(tr("bn." + b[0]).getString() + " +" + decimal(f.bonus(b[0])).replace(".0", "") + b[1]);
+			Text soma = l.isEmpty() ? tr("arte.nada") : Text.literal(String.join("   ", l));
+			float ah = 21 + Desenho.altura(soma, cw - 24, 0.8f);
+			cartao(cx, y, cw - 4, ah, l.isEmpty() ? 0 : 0.6f, OURO);
+			d.texto(tr("arte.soma"), cx + 10, y + 6, 0.65f, OURO);
+			d.direita(tr("mis.feitas", f.artefatos.size(), Bonus.ARTEFATOS.size()), cx + cw - 14, y + 6, 0.75f, CINZA);
+			d.paragrafo(soma, cx + 10, y + 15, cw - 24, 0.8f, l.isEmpty() ? CINZA : BRANCO);
+			y += ah + 6;
+			int col = cw >= 330 ? 2 : 1;
+			float bw = (cw - 4 - (col - 1) * 4) / col;
+			List<String> ordem = new ArrayList<>(Bonus.ARTEFATOS.keySet());
+			ordem.sort((a, b) -> Boolean.compare(f.artefatos.contains(b), f.artefatos.contains(a)));
+			for (int i = 0; i < ordem.size(); i++) {
+				String k = ordem.get(i);
+				boolean tem = f.artefatos.contains(k);
+				float x = cx + i % col * (bw + 4), bh = 38;
+				if (y + bh > cy && y < cy + ch) {
+					float a = suave("ar" + k, sobre(x, y, bw, bh) ? 1 : tem ? 0.5f : 0, 12);
+					cartao(x, y, bw, bh, a, tem ? VERDE : ROXO);
+					d.item(item("art_" + k), x + 5, y + 8, 22);
+					c().draw();
+					Text n = item("art_" + k).getName();
+					d.texto(n, x + 32, y + 5, Math.min(0.85f, (bw - 38) / Desenho.largura(n, 1)), tem ? VERDE : BRANCO);
+					Text z = tr("art." + k);
+					d.paragrafo(z, x + 32, y + 14, bw - 38, Desenho.altura(z, bw - 38, 0.68f) > 15 ? 0.56f : 0.68f, CINZA);
+					Text o = tr("arte.cai", tr("art." + k + ".onde"));
+					d.texto(o, x + 32, y + bh - 8, Math.min(0.6f, (bw - 38) / Desenho.largura(o, 1)), APAGADO);
+				}
+				if (i % col == col - 1 || i == ordem.size() - 1) y += bh + 4;
+			}
+			alturaLista = y + rolagem - cy;
+		});
+	}
+
 	private void missoes(Ficha f) {
 		lista(() -> {
 			float y = cy - rolagem;
@@ -704,7 +748,7 @@ public class PainelScreen extends Screen {
 	}
 
 	private void breve() {
-		String[][] l = {{"classes", "espada_caos"}, {"artefatos", "essencia"}, {"companheiros", "dragonita"}, {"masmorra", "bancada_fusao"}, {"cla", "moeda_alma"}, {"estruturas", "soberanita"}};
+		String[][] l = {{"classes", "espada_caos"}, {"companheiros", "dragonita"}, {"masmorra", "bancada_fusao"}, {"cla", "moeda_alma"}, {"estruturas", "soberanita"}, {"magias", "essencia"}};
 		d.centro(tr("breve.titulo"), cx + cw / 2, cy + 4, 1, OURO);
 		float bw = (cw - 8) / 3, bh = (ch - 26) / 2;
 		for (int i = 0; i < l.length; i++) {

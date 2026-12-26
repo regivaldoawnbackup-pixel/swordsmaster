@@ -1,0 +1,6 @@
+{
+  "parent": "swordmasters:item/base/vento",
+  "textures": {
+    "t": "swordmasters:item/vento_5"
+  }
+}

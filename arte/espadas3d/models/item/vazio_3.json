@@ -1,0 +1,6 @@
+{
+  "parent": "swordmasters:item/base/vazio",
+  "textures": {
+    "t": "swordmasters:item/vazio_3"
+  }
+}

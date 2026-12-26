@@ -9,6 +9,7 @@ Versão Fabric (Minecraft Java 1.21.1) do addon SwordMasters. Requer Fabric API.
 `ferramentas/porta.py` converte os dados do addon (itens, receitas, textos e texturas) para o formato do Java.
 
 ## Versões
+- **1.0.4**: espadas em 3D com as artes novas, 324 armaduras, 60 ferramentas, 55 artefatos, 23 monstros e 13 chefes.
 - **1.0.3**: painel (tecla K, editável) com status, 12 habilidades, missões, guia e opções; níveis 1 a 100; barras de vida e mana.
 - **1.0.2**: espadas, minérios, fusões, receitas e poderes do addon original.
 - **1.0.1**: espadas de Luz e Sombra, conquistas e testes automáticos.

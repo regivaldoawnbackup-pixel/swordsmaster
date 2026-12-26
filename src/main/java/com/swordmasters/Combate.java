@@ -313,6 +313,7 @@ public final class Combate {
 			avisar(p, "esquiva");
 			return false;
 		}
+		if (!com.swordmasters.equipamento.Bonus.podeFerir(p, fonte)) return false;
 		if (espada == null) return true;
 
 		Set<Elemento> tem = espada.passivas();
@@ -349,6 +350,7 @@ public final class Combate {
 		if (p.getWorld().isClient() || fonte.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return dano;
 		if (fonte.isIn(DamageTypeTags.IS_FALL)) dano *= Math.max(0, 1 - 0.2f * Niveis.hab(p, Hab.AGIL));
 		dano *= 1 - 0.04f * Niveis.hab(p, Hab.DEFESA);
+		dano = com.swordmasters.equipamento.Bonus.danoRecebido(p, fonte, dano);
 		EspadaItem e = EspadaItem.naMao(p);
 		if (e == null) return dano;
 		Set<Elemento> tem = e.passivas();

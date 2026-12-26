@@ -1,0 +1,6 @@
+{
+  "parent": "swordmasters:item/base/raio",
+  "textures": {
+    "t": "swordmasters:item/raio_1"
+  }
+}

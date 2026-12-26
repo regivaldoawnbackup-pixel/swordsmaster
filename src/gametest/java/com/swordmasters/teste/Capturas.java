@@ -56,7 +56,7 @@ public class Capturas implements ClientModInitializer {
 				criou = true;
 				mc.options.pauseOnLostFocus = false;
 				mc.getTutorialManager().setStep(net.minecraft.client.tutorial.TutorialStep.NONE);
-				mc.createIntegratedServerLoader().createAndStart("capturas", new LevelInfo("capturas", GameMode.SURVIVAL, false, Difficulty.PEACEFUL, true, new GameRules(), DataConfiguration.SAFE_MODE),
+				mc.createIntegratedServerLoader().createAndStart("capturas", new LevelInfo("capturas", GameMode.SURVIVAL, false, Difficulty.EASY, true, new GameRules(), DataConfiguration.SAFE_MODE),
 						new GeneratorOptions(7, false, false), WorldPresets::createDemoOptions, mc.currentScreen);
 			}
 			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
@@ -103,7 +103,59 @@ public class Capturas implements ClientModInitializer {
 			if (t == 285) foto(mc, "6-opcoes");
 			if (t == 287) aba(mc, PainelScreen.Aba.BREVE, null);
 			if (t == 320) foto(mc, "7-breve");
-			if (t == 340) mc.scheduleStop();
+			if (t == 322) {
+				mc.setScreen(null);
+				servidor(mc, p -> {
+					var w = p.getServerWorld();
+					w.setTimeOfDay(6000);
+					w.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, w.getServer());
+					for (var q : net.minecraft.util.math.BlockPos.iterate(-24, 200, -24, 24, 200, 24)) w.setBlockState(q, net.minecraft.block.Blocks.SMOOTH_STONE.getDefaultState());
+					p.teleport(w, 0.5, 201, 0.5, 0, 5);
+					p.setInvulnerable(true);
+					String[] l = {"botas", "calcas", "peitoral", "elmo"};
+					for (int k = 0; k < 4; k++) p.getInventory().armor.set(k, new ItemStack(Registries.ITEM.get(SwordMasters.id(l[k] + "_dragao_5"))));
+					p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Registries.ITEM.get(SwordMasters.id("espada_luz_5"))));
+					p.giveItemStack(new ItemStack(Registries.ITEM.get(SwordMasters.id("art_pena_fenix"))));
+					p.giveItemStack(new ItemStack(Registries.ITEM.get(SwordMasters.id("art_teia_umbral"))));
+				});
+			}
+			if (t == 380) {
+				foto(mc, "8-espada");
+				mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
+			}
+			if (t == 400) foto(mc, "9-armadura");
+			if (t == 402) {
+				mc.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);
+				aba(mc, PainelScreen.Aba.ARTEFATOS, null);
+			}
+			if (t == 440) foto(mc, "91-artefatos");
+			if (t == 442) mc.setScreen(null);
+			var nomes = new java.util.ArrayList<>(com.swordmasters.monstro.Monstros.TIPOS.keySet());
+			for (int g = 0; g < 4; g++) {
+				int de = 450 + g * 50;
+				int grupo = g;
+				if (t == de) servidor(mc, p -> {
+					var w = p.getServerWorld();
+					w.iterateEntities().forEach(e -> {
+						if (e instanceof com.swordmasters.monstro.Monstro) e.discard();
+					});
+					var l = nomes.stream().filter(n -> com.swordmasters.monstro.Monstros.ESPECIES.get(n).chefe() == (grupo > 1)).toList();
+					int metade = (l.size() + 1) / 2, a = grupo % 2 * metade, b = Math.min(l.size(), a + metade);
+					double passo = grupo > 1 ? 4.6 : 2.3;
+					for (int k = a; k < b; k++) {
+						var m = com.swordmasters.monstro.Monstros.TIPOS.get(l.get(k)).create(w);
+						double x = (k - a - (b - a - 1) / 2.0) * passo;
+						m.refreshPositionAndAngles(x, 201, grupo > 1 ? 15 : 10, 180, 0);
+						m.setHeadYaw(180);
+						m.setBodyYaw(180);
+						m.setAiDisabled(true);
+						w.spawnEntity(m);
+					}
+					p.teleport(w, 0, grupo > 1 ? 203 : 202, 0.5, 0, 4);
+				});
+				if (t == de + 40) foto(mc, "92-monstros" + g);
+			}
+			if (t == 660) mc.scheduleStop();
 		});
 	}
 }

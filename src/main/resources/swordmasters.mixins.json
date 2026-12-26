@@ -3,6 +3,6 @@
   "package": "com.swordmasters.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["LivingEntityMixin", "PlayerEntityMixin"],
-  "client": ["cliente.InGameHudMixin"],
+  "client": ["cliente.InGameHudMixin", "cliente.ItemRendererMixin"],
   "injectors": { "defaultRequire": 1 }
 }

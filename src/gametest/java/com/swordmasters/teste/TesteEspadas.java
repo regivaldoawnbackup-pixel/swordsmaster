@@ -4,7 +4,11 @@ import com.swordmasters.Combate;
 import com.swordmasters.Elemento;
 import com.swordmasters.EspadaItem;
 import com.swordmasters.SwordMasters;
+import com.swordmasters.equipamento.Bonus;
+import com.swordmasters.equipamento.Equipamentos;
 import com.swordmasters.fusao.FusaoScreenHandler;
+import com.swordmasters.monstro.Monstro;
+import com.swordmasters.monstro.Monstros;
 import com.swordmasters.nivel.Ficha;
 import com.swordmasters.nivel.Hab;
 import com.swordmasters.nivel.Missoes;
@@ -70,7 +74,7 @@ public class TesteEspadas implements FabricGameTest {
 		c.complete();
 	}
 
-	private static final int RECEITAS = 1456;
+	private static final int RECEITAS = 1963;
 	private static final String[] SONS = {"block.beacon.activate", "block.fire.extinguish", "block.glass.break", "block.portal.travel", "block.respawn_anchor.deplete", "entity.blaze.shoot", "entity.ender_dragon.flap", "entity.ender_dragon.growl", "entity.enderman.teleport", "entity.experience_orb.pickup", "entity.firework_rocket.large_blast", "entity.firework_rocket.twinkle", "entity.generic.explode", "entity.lightning_bolt.thunder", "entity.player.levelup", "entity.player.splash.high_speed", "entity.ravager.roar", "entity.shulker.shoot", "entity.warden.sonic_boom", "entity.wither.shoot", "entity.wither.spawn", "item.totem.use"};
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
@@ -126,6 +130,78 @@ public class TesteEspadas implements FabricGameTest {
 		Missoes.conferir(p);
 		c.assertTrue(f.feitas.contains("gema") && p.getInventory().containsAny(s -> s.isOf(item("moeda_alma"))), "missão não entregou");
 		for (var m : Missoes.TODAS) for (var q : m.premios()) if (m.pronta()) c.assertTrue(!q.pilha().isEmpty(), "prêmio inexistente: " + q.item());
+		c.complete();
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+	public void armadurasEArtefatos(TestContext c) {
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		Ficha f = Niveis.de(p);
+		c.assertTrue(Equipamentos.ARMADURAS.size() == 324 && Equipamentos.FERRAMENTAS.size() == 60 && Equipamentos.ARTEFATOS.size() == 55, "faltam itens");
+		String[] lugar = {"botas", "calcas", "peitoral", "elmo"};
+		for (int i = 0; i < 4; i++) {
+			ItemStack s = new ItemStack(item(lugar[i] + "_terra_3"));
+			s.set(Equipamentos.PAR, "agua");
+			p.getInventory().armor.set(i, s);
+		}
+		Bonus.contar(p);
+		// 4 x 3,0 + conjunto 8,0 da Terra, e o conjunto da Água pela metade (2,5)
+		c.assertTrue(f.conjunto == 3 && Math.abs(f.bonus("defesa") - 22.5f) < 0.01, "defesa errada: " + f.bonus("defesa"));
+		c.assertTrue(f.bonus("queda") == 80 && f.bonus("mana") == 20 && f.manaMax() == 120, "conjunto errado: " + f.bonus);
+		p.giveItemStack(new ItemStack(item("art_ferrao_magma")));
+		p.giveItemStack(new ItemStack(item("art_ferrao_magma")));
+		Bonus.contar(p);
+		c.assertTrue(f.bonus("dano") == 5 && f.artefatos.size() == 1, "artefato errado: " + f.bonus("dano"));
+		for (String k : f.artefatos) c.assertTrue(Bonus.ARTEFATOS.containsKey(k), k);
+		BlockPos pos = c.getAbsolutePos(new BlockPos(2, 2, 2));
+		var tela = new FusaoScreenHandler(1, p.getInventory(), ScreenHandlerContext.create(c.getWorld(), pos));
+		tela.getSlot(1).setStack(new ItemStack(item("fusao_fogo_agua")));
+		tela.getSlot(2).setStack(new ItemStack(item("peitoral_fogo")));
+		tela.getSlot(3).setStack(new ItemStack(Items.NETHERITE_INGOT));
+		ItemStack r = tela.getSlot(0).getStack();
+		c.assertTrue(r.isOf(item("peitoral_fogo_2")) && "agua".equals(r.get(Equipamentos.PAR)), "armadura não guardou a fusão: " + r);
+		c.complete();
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 100)
+	public void ferramentaCavaEmArea(TestContext c) {
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		p.setPosition(c.getAbsolutePos(new BlockPos(3, 2, 0)).toBottomCenterPos());
+		p.setYaw(0);
+		p.setPitch(0);
+		for (int x = 2; x <= 4; x++) for (int y = 2; y <= 4; y++) c.setBlockState(new BlockPos(x, y, 3), net.minecraft.block.Blocks.STONE.getDefaultState());
+		ItemStack s = new ItemStack(item("picareta_terra"));
+		p.setStackInHand(Hand.MAIN_HAND, s);
+		BlockPos meio = c.getAbsolutePos(new BlockPos(3, 3, 3));
+		var antes = c.getWorld().getBlockState(meio);
+		c.getWorld().breakBlock(meio, false, p);
+		net.fabricmc.fabric.api.event.player.PlayerBlockBreakEvents.AFTER.invoker().afterBlockBreak(c.getWorld(), p, meio, antes, null);
+		for (int x = 2; x <= 4; x++) for (int y = 2; y <= 4; y++) c.expectBlock(net.minecraft.block.Blocks.AIR, new BlockPos(x, y, 3));
+		c.assertTrue(s.getDamage() == 8, "desgaste errado: " + s.getDamage());
+		c.complete();
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "monstros", tickLimit = 200)
+	public void monstrosNascemEMorrem(TestContext c) {
+		c.assertTrue(Monstros.TIPOS.size() == 36, "monstros: " + Monstros.TIPOS.size());
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		for (var e : Monstros.TIPOS.entrySet()) {
+			Monstro m = c.spawnEntity(e.getValue(), new BlockPos(3, 2, 3));
+			m.setAiDisabled(true);
+			var especie = Monstros.ESPECIES.get(e.getKey());
+			c.assertTrue(m.getHealth() == especie.vidaNoJogo(), "vida de " + e.getKey() + ": " + m.getHealth());
+			m.damage(p.getDamageSources().playerAttack(p), 20);
+			c.assertTrue(Math.abs(m.getMaxHealth() - m.getHealth() - 20 * especie.fatorDano()) < 0.01, "dano em " + e.getKey());
+			for (var s : especie.saque()) for (String i : s.itens()) item(i);
+			m.timeUntilRegen = 0;
+			m.damage(p.getDamageSources().playerAttack(p), 1_000_000);
+			c.assertTrue(m.isDead(), "não morreu: " + e.getKey());
+			c.assertTrue(e.getKey().equals("soberano") || Niveis.de(p).nivel > 1, "não deu XP");
+		}
+		for (var a : Bonus.ARTEFATOS.values()) for (String m : a.mobs()) c.assertTrue(Registries.ENTITY_TYPE.containsId(Identifier.of(m)) || m.contains("conde") || m.startsWith("minecraft:"), "monstro inexistente: " + m);
+		var forma = c.getWorld().getEntitiesByType(Monstros.TIPOS.get("soberano_2"), new net.minecraft.util.math.Box(c.getAbsolutePos(new BlockPos(3, 2, 3))).expand(5), x -> x.isAlive());
+		c.assertTrue(!forma.isEmpty(), "o Soberano não voltou na segunda forma");
+		forma.forEach(net.minecraft.entity.Entity::discard);
 		c.complete();
 	}
 

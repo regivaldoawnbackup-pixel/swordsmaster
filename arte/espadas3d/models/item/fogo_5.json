@@ -1,0 +1,6 @@
+{
+  "parent": "swordmasters:item/base/fogo",
+  "textures": {
+    "t": "swordmasters:item/fogo_5"
+  }
+}

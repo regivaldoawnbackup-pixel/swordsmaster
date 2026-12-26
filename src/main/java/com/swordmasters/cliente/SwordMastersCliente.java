@@ -1,6 +1,8 @@
 package com.swordmasters.cliente;
 
+import com.swordmasters.equipamento.Equipamentos;
 import com.swordmasters.fusao.Fusao;
+import com.swordmasters.monstro.Monstros;
 import com.swordmasters.nivel.Ficha;
 import com.swordmasters.rede.Rede;
 import net.fabricmc.api.ClientModInitializer;
@@ -8,9 +10,15 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
+import net.fabricmc.fabric.api.client.rendering.v1.ArmorRenderer;
+import net.fabricmc.fabric.api.client.rendering.v1.ColorProviderRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
+import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
+import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.resource.ResourceType;
 import org.lwjgl.glfw.GLFW;
 
 public class SwordMastersCliente implements ClientModInitializer {
@@ -20,6 +28,21 @@ public class SwordMastersCliente implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		HandledScreens.register(Fusao.TELA, FusaoScreen::new);
+		ArmorRenderer.register(new ArmaduraRenderer(), Equipamentos.ARMADURAS.toArray(new net.minecraft.item.Item[0]));
+		Monstros.TIPOS.forEach((id, t) -> EntityRendererRegistry.register(t, c -> new MonstroRenderer(c, Monstros.ESPECIES.get(id))));
+		for (net.minecraft.item.Item o : Monstros.OVOS) ColorProviderRegistry.ITEM.register((s, camada) -> 0xFF000000 | ((net.minecraft.item.SpawnEggItem) o).getColor(camada), o);
+		ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {
+			@Override
+			public net.minecraft.util.Identifier getFabricId() {
+				return com.swordmasters.SwordMasters.id("malhas");
+			}
+
+			@Override
+			public void reload(net.minecraft.resource.ResourceManager m) {
+				Malha.limpar();
+				Animacao.limpar();
+			}
+		});
 		KeyBindingHelper.registerKeyBinding(PAINEL);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (PAINEL.wasPressed()) if (mc.player != null && mc.currentScreen == null) mc.setScreen(new PainelScreen());

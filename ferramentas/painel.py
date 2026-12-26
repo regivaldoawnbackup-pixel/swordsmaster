@@ -22,6 +22,12 @@ T={
 'op.barra':('Barra de vida','Health bar'),'op.barra.diz':('Troca os corações por uma barra. Desligada, voltam os corações.','Replaces hearts with a bar. Turn off to get hearts back.'),'op.efeitos':('Efeitos','Effects'),'op.efeitos.diz':('Quantidade de partículas dos poderes. Vale para o mundo todo.','Amount of power particles. Applies to the whole world.'),'op.efeitos.0':('Completos','Full'),'op.efeitos.1':('Reduzidos','Reduced'),'op.efeitos.2':('Mínimos','Minimal'),
 'op.tecla':('Tecla do painel','Panel key'),'op.tecla.diz':('Escolha a tecla que abre esta tela.','Choose the key that opens this screen.'),'op.aperte':('Aperte uma tecla','Press a key'),'op.idioma':('O idioma segue o do Minecraft.','Language follows your Minecraft setting.'),'ligada':('Ligada','On'),'desligada':('Desligada','Off'),
 'guia.elementos':('Elementos','Elements'),'guia.minerio':('Minério: %s','Ore: %s'),'guia.golpe':('Golpe','Hit'),'guia.poder':('Poder','Power'),'guia.super':('Superpoder','Superpower'),'guia.passiva':('Passiva','Passive'),
+'aba.artefatos':('Artefatos','Artifacts'),'arte.soma':('ARTEFATOS E ARMADURA','ARTIFACTS AND ARMOR'),'arte.nada':('Carregue artefatos ou vista armaduras elementais para ganhar bônus. Repetidos não somam.','Carry artifacts or wear elemental armor to gain bonuses. Duplicates do not stack.'),'arte.cai':('Cai de: %s','Dropped by: %s'),
+'bn.dano':('Dano','Damage'),'bn.critico':('Crítico','Critical'),'bn.danoNoite':('À noite','At night'),'bn.danoMorto':('Mortos-vivos','Undead'),'bn.danoChefe':('Chefes','Bosses'),'bn.defesa':('Defesa','Defense'),'bn.desvio':('Desvio','Dodge'),'bn.projetil':('Projéteis','Projectiles'),'bn.explosao':('Explosões','Explosions'),'bn.queda':('Queda','Falls'),'bn.espinhos':('Espinhos','Thorns'),'bn.vida':('Vida extra','Extra health'),'bn.regen':('Regeneração','Regeneration'),'bn.roubo':('Roubo de vida','Life steal'),'bn.mana':('Mana','Mana'),'bn.regenMana':('Fluxo de mana','Mana flow'),'bn.recarga':('Recarga','Recharge'),'bn.custo':('Economia','Thrift'),'bn.xp':('XP','XP'),
+'dica.conjunto':('Conjunto: %s','Set: %s'),'dica.fusao':('Fusão %s: %s','%s fusion: %s'),'dica.artefato':('Vale enquanto estiver no inventário','Works while in your inventory'),
+'aviso.conjunto':('Conjunto %s completo!','%s set complete!'),'aviso.fenix':('A Pena da Fênix salvou você!','The Phoenix Feather saved you!'),'aviso.artefato':('Artefato! %s: %s','Artifact! %s: %s'),'aviso.eclipse':('Eclipse! Corra para perto dele!','Eclipse! Run close to him!'),
+'aviso.selo.mestre':('Este selo só funciona no mundo normal','This seal only works in the Overworld'),'aviso.selo.colosso':('Este selo só funciona no Nether','This seal only works in the Nether'),'aviso.selo.soberano':('Este selo só funciona no End','This seal only works in the End'),'aviso.selo.agora_nao':('Não dá para chamar o chefe agora','The boss cannot be summoned now'),
+'breve.magias':('Magias, arcos e escudos','Magic, bows and shields'),'aba.armaduras':('SwordMasters: Armaduras','SwordMasters: Armor'),'aba.ferramentas':('SwordMasters: Ferramentas','SwordMasters: Tools'),'aba.monstros':('SwordMasters: Monstros','SwordMasters: Monsters'),
 'breve.titulo':('Chegando nas próximas versões','Coming in the next versions'),'breve.classes':('Classes e monarcas','Classes and monarchs'),'breve.artefatos':('Artefatos','Artifacts'),'breve.companheiros':('Companheiros','Companions'),'breve.masmorra':('Masmorra','Dungeon'),'breve.cla':('Clã','Clan'),'breve.estruturas':('Estruturas','Structures'),
 'aviso.vida_cheia':('Vida cheia!','Health full!'),'aviso.mana_cheia':('Mana cheia!','Mana full!'),'aviso.turbo':('XP dos monstros em dobro por %s minutos','Double monster XP for %s minutes'),'aviso.limite':('Você já está no limite (%s/%s)','You already reached the limit (%s/%s)'),'aviso.coracao':('+2 corações para sempre! (%s/%s)','+2 hearts forever! (%s/%s)'),'aviso.cristal':('+20 de mana máxima para sempre! (%s/%s)','+20 max mana forever! (%s/%s)'),
 }
@@ -46,10 +52,10 @@ for k,(a,b) in T.items():
     pt[q],en[q]=a,b
 # missoes
 js=open(BP+'scripts/missoes.js',encoding='utf-8').read();tx=open(BP+'scripts/textos.js',encoding='utf-8').read()
-arr=lambda n:json.loads(re.search(r'export const '+n+r' ?= ?(\[.*?\]);?\n?(?=export|$)',tx,re.S).group(1))
-Tp,Te=arr('PT'),arr('EN')
+
+
 cod=lambda s:int(re.search(r'\\u000e([0-9a-z]+)',s).group(1),36)
-prontas=set('gema arma nivel5 bancada arma2 arma3 fruto wither dragao nivel50 vazio arma5 nivel100'.split())
+prontas=set('gema arma nivel5 bancada arma2 arma3 fruto wither dragao nivel50 vazio arma5 nivel100 ferramenta peca conjunto conjunto5 artefato colecao mimico mestre colosso soberano cinco quinze'.split())
 bloco=js[js.index('const CAPITULOS'):js.index('const TODAS')]
 cap=-1;L=[]
 for l in bloco.split('\n'):
