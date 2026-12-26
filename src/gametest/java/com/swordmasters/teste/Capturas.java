@@ -157,7 +157,49 @@ public class Capturas implements ClientModInitializer {
 				});
 				if (t == de + 50) foto(mc, "92-monstros" + g);
 			}
-			if (t == 800) mc.scheduleStop();
+			if (t == 800) aba(mc, PainelScreen.Aba.CLASSE, null);
+			if (t == 835) foto(mc, "93-classes");
+			if (t == 837) ClientPlayNetworking.send(new Rede.AcaoPayload("classe", 2, 0));
+			if (t == 845) servidor(mc, p -> {
+				Ficha f = Niveis.de(p);
+				exige(f.classe.equals("arcano"), "escolher classe: " + f.classe);
+				f.nivel = 42;
+				f.monarca = "";
+				Niveis.salvar(p);
+			});
+			if (t == 850) PainelScreen.verClasse(0, "");
+			if (t == 885) foto(mc, "94-classe");
+			if (t == 887) servidor(mc, p -> {
+				Ficha f = Niveis.de(p);
+				f.nivel = 100;
+				f.monarca = "cinzas";
+				f.fez.add("guarda_cinzas");
+				Niveis.salvar(p);
+			});
+			if (t == 890) PainelScreen.verClasse(2, "");
+			if (t == 925) foto(mc, "95-monarca");
+			if (t == 927) {
+				mc.setScreen(null);
+				servidor(mc, p -> {
+					var w = p.getServerWorld();
+					var velhos = new java.util.ArrayList<net.minecraft.entity.Entity>();
+					w.iterateEntities().forEach(velhos::add);
+					velhos.removeIf(e -> !(e instanceof com.swordmasters.monstro.Monstro));
+					velhos.forEach(net.minecraft.entity.Entity::discard);
+					p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Registries.ITEM.get(SwordMasters.id("cajado_fogo"))));
+					for (int k = -2; k < 3; k++) {
+						var z = net.minecraft.entity.EntityType.HUSK.create(w);
+						z.refreshPositionAndAngles(k * 1.6 + 0.5, 201, 10, 180, 0);
+						z.setAiDisabled(true);
+						w.spawnEntity(z);
+					}
+					p.teleport(w, 0.5, 201, 0.5, 0, 5);
+				});
+				ClientPlayNetworking.send(new Rede.AcaoPayload("escolher", 6, 0));
+			}
+			if (t == 965) ClientPlayNetworking.send(new Rede.AcaoPayload("usar", 0, 0));
+			if (t == 982) foto(mc, "96-habilidade");
+			if (t == 1010) mc.scheduleStop();
 		});
 	}
 }

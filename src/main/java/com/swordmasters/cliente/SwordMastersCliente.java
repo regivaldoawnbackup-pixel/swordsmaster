@@ -25,6 +25,9 @@ public class SwordMastersCliente implements ClientModInitializer {
 	/** Aparece em Opções > Controles, onde o jogador escolhe outra tecla. */
 	public static final KeyBinding PAINEL = new KeyBinding("key.swordmasters.painel", GLFW.GLFW_KEY_K, "key.categories.swordmasters");
 
+	public static final KeyBinding HABILIDADE = new KeyBinding("key.swordmasters.habilidade", GLFW.GLFW_KEY_R, "key.categories.swordmasters");
+	public static final KeyBinding TROCAR = new KeyBinding("key.swordmasters.trocar", GLFW.GLFW_KEY_G, "key.categories.swordmasters");
+
 	@Override
 	public void onInitializeClient() {
 		HandledScreens.register(Fusao.TELA, FusaoScreen::new);
@@ -43,9 +46,11 @@ public class SwordMastersCliente implements ClientModInitializer {
 				Animacao.limpar();
 			}
 		});
-		KeyBindingHelper.registerKeyBinding(PAINEL);
+		for (KeyBinding k : new KeyBinding[]{PAINEL, HABILIDADE, TROCAR}) KeyBindingHelper.registerKeyBinding(k);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (PAINEL.wasPressed()) if (mc.player != null && mc.currentScreen == null) mc.setScreen(new PainelScreen());
+			while (HABILIDADE.wasPressed()) if (mc.player != null) pedir("usar", 0, 0);
+			while (TROCAR.wasPressed()) if (mc.player != null) pedir("trocar", 0, 0);
 		});
 		HudRenderCallback.EVENT.register((c, t) -> Hud.desenhar(c));
 		ClientPlayNetworking.registerGlobalReceiver(Rede.FichaPayload.ID, (a, x) -> x.client().execute(() -> Estado.ficha(Ficha.ler(a.dados()))));

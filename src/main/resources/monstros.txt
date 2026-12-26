@@ -32,5 +32,6 @@ planta 120 12 0.12 1.2 1.9 0.95 0 0 0 0 30 45 #40782a #f04ab8 olhar,planta_parad
 samurai 150 14 0.31 0.8 2.2 1.05 1 0 0 0 40 70 #281a24 #c02030 olhar,humano_parado,humano_andar,atacar gema_sangue*1*3
 soberano 5000 28 0.32 1.8 5 2 1 0 1 1.0 0 1000 #0a0718 #37e0c8 olhar,flutuar,atacar,halo -
 soberano_2 8000 36 0.36 2.4 6 2.1 1 0 1 1.0 6000 5000 #1a1436 #d48aff olhar,flutuar,atacar,asas,halo_so soberanita*4*12,gema_vazio*12*26,gema_astral*12*26,essencia*4*6
+soldado 120 8 0.34 0.7 2 1 1 0 0 0 0 0 #1c1534 #8a5cf0 olhar,humano_parado,humano_andar,atacar -
 vigia 160 14 0.29 1.2 2.3 0.95 1 0 0 0 50 90 #272244 #3ce0cc olhar,flutuar,atacar,halo_so gema_vazio*1*3
 viuva 90 10 0.31 1.5 1.3 0.95 0 0 0 0 30 45 #221a36 #d83cff olhar,pata_andar,pata_atacar gema_sombra*1*2

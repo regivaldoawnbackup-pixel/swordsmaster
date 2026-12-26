@@ -24,7 +24,7 @@ import static com.swordmasters.Elemento.*;
 import static com.swordmasters.Util.*;
 
 /** Os 16 poderes e os 16 superpoderes. Devolvem true quando funcionam (e aí começa a recarga). */
-final class Poderes {
+public final class Poderes {
 	private Poderes() {}
 
 	private static Vec3d ate(Vec3d p, Vec3d dir, double d) {
@@ -323,7 +323,7 @@ final class Poderes {
 	}
 
 	// ---------- Teleporte ----------
-	private static boolean irPara(PlayerEntity p, ServerWorld m, Vec3d q) {
+	public static boolean irPara(PlayerEntity p, ServerWorld m, Vec3d q) {
 		if (q.y <= m.getBottomY() || !m.isSpaceEmpty(p, p.getDimensions(EntityPose.STANDING).getBoxAt(q))) return false;
 		if (m.getBlockState(BlockPos.ofFloored(q)).isOf(Blocks.LAVA)) return false;
 		p.requestTeleport(q.x, q.y, q.z);

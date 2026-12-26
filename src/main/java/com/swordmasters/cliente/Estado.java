@@ -7,8 +7,8 @@ import com.swordmasters.rede.Rede;
 public final class Estado {
 	public static Ficha ficha = new Ficha();
 	static int mana = 100;
-	private static long poderAte, superAte;
-	private static int poderTotal, superTotal;
+	private static long poderAte, superAte, habAte;
+	private static int poderTotal, superTotal, habTotal;
 	static int xpGanho;
 	static long xpQuando;
 
@@ -42,6 +42,16 @@ public final class Estado {
 		superAte = agora() + b.superp() * 50L;
 		poderTotal = b.poderTotal();
 		superTotal = b.superTotal();
+		habAte = agora() + b.hab() * 50L;
+		habTotal = b.habTotal();
+	}
+
+	static float faltaHab() {
+		return Math.max(0, habAte - agora()) / 1000f;
+	}
+
+	static float totalHab() {
+		return Math.max(1, habTotal) / 20f;
 	}
 
 	/** Segundos que faltam para o poder ou o superpoder voltar. */
@@ -57,7 +67,7 @@ public final class Estado {
 		ficha = new Ficha();
 		iniciada = false;
 		mana = 100;
-		poderAte = superAte = 0;
+		poderAte = superAte = habAte = 0;
 		xpQuando = 0;
 	}
 }

@@ -87,7 +87,11 @@ public class Monstro extends HostileEntity {
 
 	@Override
 	public boolean damage(DamageSource fonte, float dano) {
-		if (fonte.getAttacker() instanceof Monstro) return false; // os ataques em área não ferem os outros monstros
+		if (fonte.getAttacker() instanceof Monstro && !(fonte.getAttacker() instanceof Soldado)) return false; // os ataques em área não ferem os outros monstros
+		return aplicarDano(fonte, dano);
+	}
+
+	protected final boolean aplicarDano(DamageSource fonte, float dano) {
 		return super.damage(fonte, dano * especie.fatorDano());
 	}
 

@@ -87,7 +87,11 @@ public final class Missoes {
 			case "nivel50" -> f.nivel >= 50;
 			case "nivel100" -> f.nivel >= 100;
 			case "fruto" -> f.frutoVida + f.frutoMana > 0;
-			case "bancada", "wither" -> f.fez.contains(id);
+			case "classe" -> !f.classe.isEmpty();
+			case "segunda" -> !f.segunda.isEmpty();
+			case "graal" -> com.swordmasters.classe.Classes.graal(f);
+			case "monarca" -> com.swordmasters.classe.Classes.venceu(f) && f.nivel >= com.swordmasters.classe.Classes.MONARCA;
+			case "bancada", "wither", "magia", "arma_classe", "arma_classe2", "traje", "arauto" -> f.fez.contains(id);
 			case "ferramenta" -> p.getInventory().containsAny(s -> com.swordmasters.equipamento.Equipamentos.PASSIVAS.containsKey(s.getItem()));
 			case "peca" -> pecas(p) > 0;
 			case "conjunto" -> f.conjunto >= 1;

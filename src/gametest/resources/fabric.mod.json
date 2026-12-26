@@ -6,7 +6,7 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "com.swordmasters.teste.TesteEspadas"
+      "com.swordmasters.teste.TesteEspadas", "com.swordmasters.teste.TesteClasses"
     ],
     "client": [
       "com.swordmasters.teste.Capturas"

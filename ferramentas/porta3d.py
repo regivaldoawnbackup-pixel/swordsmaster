@@ -153,7 +153,7 @@ for i in mats:
     for t in c.get('minecraft:tags',{}).get('tags',[]):
         if t.startswith('elementais:'):tags.setdefault(t[11:],[]).append(f'{M}:{i}')
 # ---------- monstros ----------
-FORA=('mochila','pet','fenda','orbita','mercador','soldado');Lm=[]
+FORA=('mochila','pet','fenda','orbita','mercador');Lm=[]
 cr=js('criaturas.js');dr=cr[cr.index('const DROPS'):cr.index('// Drop ultra raro')]
 hb=js('habilidades.js');XM={a:int(b) for a,b in re.findall(r'(\w+): (\d+)',hb[hb.index('const XP_MOD'):hb.index('const REPARTE')])}
 NORM='terra vento agua veneno gelo fogo raio sangue luz sombra'.split()
@@ -179,7 +179,10 @@ for p in sorted(glob.glob(BP+'entities/*.json')):
     chefe=int('swordmasters_chefe' in fam);kb=c.get('minecraft:knockback_resistance',{}).get('value',0)
     Lm.append(' '.join(map(str,(n,c['minecraft:health']['max'],c['minecraft:attack']['damage'],c['minecraft:movement']['value'],b['width'],b['height'],d['scripts'].get('scale',1),int('minecraft:fire_immune' in c),int('undead' in fam),chefe,kb,max(map(int,xp or [0])),XM.get(n,0),cor.get('base_color','#222222'),cor.get('overlay_color','#aa44ff'),','.join(an),drops(n)))))
     pt[f'entity.{M}.{n}']=LP.get(f'entity.elementais:{n}.name',n);en[f'entity.{M}.{n}']=LE.get(f'entity.elementais:{n}.name',n)
+    if n=='soldado':continue
     ovo=f'ovo_{n}';pt[f'item.{M}.{ovo}']='Ovo de '+pt[f'entity.{M}.{n}'];en[f'item.{M}.{ovo}']=en[f'entity.{M}.{n}']+' Spawn Egg';w(f'assets/{M}/models/item/{ovo}.json',{'parent':'minecraft:item/template_spawn_egg'})
 open(R+'monstros.txt','w').write('\n'.join(Lm)+'\n')
 json.dump({k[21:]:v['bones'] for k,v in AN.items() if k[21:] in usa|{'golpe','invocar'}},open(AS+'animacoes.json','w'),separators=(',',':'))
 print(len(La),'armaduras',len(Lf),'ferramentas',len(Lr),'artefatos',len(Lm),'monstros')
+
+exec(open(LOC+'classes.py',encoding='utf-8').read())

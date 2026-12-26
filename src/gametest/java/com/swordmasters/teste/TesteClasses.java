@@ -1,0 +1,371 @@
+package com.swordmasters.teste;
+
+import com.swordmasters.Mana;
+import com.swordmasters.SwordMasters;
+import com.swordmasters.classe.Classes;
+import com.swordmasters.classe.Estados;
+import com.swordmasters.classe.Habilidades;
+import com.swordmasters.classe.MagicoItem;
+import com.swordmasters.classe.Monarcas;
+import com.swordmasters.classe.Passivas;
+import com.swordmasters.equipamento.Bonus;
+import com.swordmasters.monstro.Monstro;
+import com.swordmasters.monstro.Monstros;
+import com.swordmasters.nivel.Ficha;
+import com.swordmasters.nivel.Niveis;
+import com.swordmasters.rede.Rede;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.mob.MobEntity;
+import net.minecraft.entity.passive.VillagerEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameMode;
+
+import java.util.List;
+import java.util.Set;
+
+/** Classes, monarcas, armas de classe, cajados e livros. */
+public class TesteClasses implements FabricGameTest {
+	private static final Set<String> SEM_DANO = Set.of("guerreiro2", "assassino1", "guardiao1", "guardiao2", "guardiao3", "sanguinario2", "crepusculo0", "crepusculo3", "lua1", "lua3");
+
+	private static Item item(String nome) {
+		return Registries.ITEM.get(SwordMasters.id(nome));
+	}
+
+	private static PlayerEntity jogador(TestContext c) {
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		arrumar(c, p);
+		return p;
+	}
+
+	private static void arrumar(TestContext c, PlayerEntity p) {
+		p.setPosition(c.getAbsolutePos(new BlockPos(2, 1, 4)).toBottomCenterPos());
+		p.setYaw(-90);
+		p.setPitch(10);
+		p.setOnGround(true);
+		p.setHealth(10);
+		Mana.somar(p, 9999);
+		Estados.limpar();
+	}
+
+	private static LivingEntity alvo(TestContext c) {
+		LivingEntity e = c.spawnEntity(EntityType.HUSK, new BlockPos(4, 1, 4));
+		e.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(1000);
+		e.getAttributeInstance(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE).setBaseValue(1);
+		e.setHealth(1000);
+		((MobEntity) e).setAiDisabled(true);
+		return e;
+	}
+
+	private static VillagerEntity aldeao(TestContext c) {
+		VillagerEntity a = c.spawnEntity(EntityType.VILLAGER, new BlockPos(2, 1, 6));
+		a.setAiDisabled(true);
+		return a;
+	}
+
+	private static void poupou(TestContext c, VillagerEntity a, String o) {
+		c.assertTrue(a.isAlive() && a.getHealth() == a.getMaxHealth(), o + " feriu aldeão");
+	}
+
+	private void habilidades(TestContext c, String g) {
+		PlayerEntity p = jogador(c);
+		VillagerEntity a = aldeao(c);
+		Ficha f = Niveis.de(p);
+		f.nivel = 100;
+		boolean m = Classes.ehMonarca(g);
+		f.classe = m ? "guerreiro" : g;
+		if (m) {
+			f.monarca = g;
+			f.fez.add("guarda_" + g);
+		}
+		for (int k = 0; k < 4; k++) {
+			int i = k;
+			LivingEntity[] e = {null};
+			c.runAtTick(2 + i * 160, () -> {
+				arrumar(c, p);
+				e[0] = alvo(c);
+				f.ativa = (m ? 4 : 0) + i;
+				Classes.Ativa x = Classes.escolhida(f);
+				c.assertTrue(x.chave().equals(g + i), "escolhida errada: " + x.chave());
+				Habilidades.usar(p);
+				c.assertTrue(Estados.falta(p, "r:" + g + i) > 0, "não funcionou: " + g + i);
+				if (g.equals("crepusculo") && i == 0) c.assertTrue(Monarcas.soldados(p) == 3, "soldados: " + Monarcas.soldados(p));
+				if (g.equals("crepusculo") && i == 3) c.assertTrue(Monarcas.soldados(p) == 6, "exército: " + Monarcas.soldados(p));
+			});
+			c.runAtTick(150 + i * 160, () -> {
+				c.assertTrue(SEM_DANO.contains(g + i) || e[0].getHealth() < 1000, g + i + " não feriu");
+				poupou(c, a, g + i);
+				e[0].discard();
+				Monarcas.esquecer(p.getUuid());
+				if (i == 3) c.complete();
+			});
+		}
+	}
+
+	private void arma(TestContext c, String nome) {
+		PlayerEntity p = jogador(c);
+		VillagerEntity a = aldeao(c);
+		LivingEntity e = alvo(c);
+		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item(nome)));
+		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+		float[] v = {0};
+		c.runAtTick(60, () -> {
+			v[0] = e.getHealth();
+			c.assertTrue(v[0] < 1000, nome + " não feriu");
+			arrumar(c, p);
+			p.setSneaking(true);
+			p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+			c.assertTrue(com.swordmasters.classe.Magia.falta(p, (MagicoItem) item(nome), true) > 0, nome + " forte não funcionou");
+		});
+		c.runAtTick(200, () -> {
+			c.assertTrue(nome.equals("maca_sagrada") || e.getHealth() < v[0], nome + " forte não feriu");
+			c.assertTrue(Niveis.de(p).fez.contains("arma_classe"), "missão da arma");
+			poupou(c, a, nome);
+			c.complete();
+		});
+	}
+
+	private void livros(TestContext c) {
+		PlayerEntity p = jogador(c);
+		VillagerEntity a = aldeao(c);
+		Ficha f = Niveis.de(p);
+		MagicoItem x = (MagicoItem) item("livro_magia_4");
+		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(x));
+		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+		c.assertTrue(com.swordmasters.classe.Magia.falta(p, x, false) == 0, "só o Arcano lê");
+		f.classe = "arcano";
+		f.nivel = 40;
+		for (int k = 0; k < 9; k++) {
+			int i = k;
+			LivingEntity[] e = {null};
+			c.runAtTick(2 + i * 130, () -> {
+				arrumar(c, p);
+				p.setHealth(5);
+				e[0] = alvo(c);
+				c.assertTrue(f.magia == i, "página: " + f.magia);
+				p.setSneaking(false);
+				p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+				c.assertTrue(com.swordmasters.classe.Magia.falta(p, x, false) > 0 || i == 3, "magia " + i + " não funcionou");
+			});
+			c.runAtTick(120 + i * 130, () -> {
+				c.assertTrue(Set.of(1, 2, 3, 6, 8).contains(i) || e[0].getHealth() < 1000, "magia " + i + " não feriu");
+				poupou(c, a, "magia " + i);
+				e[0].discard();
+				p.setSneaking(true);
+				p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+				if (i == 8) c.complete();
+			});
+		}
+	}
+
+	private void cajados(TestContext c) {
+		PlayerEntity p = jogador(c);
+		VillagerEntity a = aldeao(c);
+		List<MagicoItem> l = com.swordmasters.classe.Magia.ITENS.stream().filter(x -> x.tipo == MagicoItem.Tipo.CAJADO).toList();
+		c.assertTrue(l.size() == 15, "cajados: " + l.size());
+		for (int k = 0; k < l.size(); k++) {
+			MagicoItem x = l.get(k);
+			boolean fim = k == l.size() - 1;
+			LivingEntity[] e = {null};
+			float[] v = {0};
+			c.runAtTick(2 + k * 150, () -> {
+				arrumar(c, p);
+				p.setSneaking(false);
+				e[0] = alvo(c);
+				p.setStackInHand(Hand.MAIN_HAND, new ItemStack(x));
+				p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+			});
+			c.runAtTick(27 + k * 150, () -> {
+				v[0] = e[0].getHealth();
+				c.assertTrue(v[0] < 1000, "cajado " + x.nome + " não feriu");
+				p.setSneaking(true);
+				p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+				c.assertTrue(com.swordmasters.classe.Magia.falta(p, x, true) > 0, "magia maior " + x.nome);
+			});
+			c.runAtTick(145 + k * 150, () -> {
+				c.assertTrue(e[0].getHealth() < v[0], "magia maior " + x.nome + " não feriu");
+				poupou(c, a, x.nome);
+				e[0].discard();
+				if (fim) c.complete();
+			});
+		}
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "caminho", tickLimit = 200)
+	public void caminhoDaClasse(TestContext c) {
+		PlayerEntity p = jogador(c);
+		Ficha f = Niveis.de(p);
+		c.assertTrue(Classes.ativas(f).isEmpty(), "habilidade sem classe");
+		Rede.agir(p, new Rede.AcaoPayload("classe", 2, 0));
+		c.assertTrue(f.classe.equals("arcano") && p.getInventory().containsAny(Set.of(item("livro_magia_1"))), "classe ou presente");
+		Rede.agir(p, new Rede.AcaoPayload("classe", 0, 1));
+		c.assertTrue(f.segunda.isEmpty(), "segunda classe sem a provação");
+		f.monarca = "";
+		f.dom = false;
+		Bonus.contar(p);
+		c.assertTrue(f.manaMax() == 170, "mana do Arcano: " + f.manaMax()); // 100 + 50 da passiva + 20 do livro
+		// provação
+		f.nivel = 25;
+		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("calice_graal")));
+		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+		derrotar(c, p, "arauto");
+		c.assertTrue(Classes.provou(f), "provação não contou");
+		Rede.agir(p, new Rede.AcaoPayload("classe", 2, 1));
+		c.assertTrue(f.segunda.isEmpty(), "repetiu a mesma classe");
+		Rede.agir(p, new Rede.AcaoPayload("classe", 0, 1));
+		c.assertTrue(f.segunda.equals("guerreiro") && Classes.ativas(f).size() == 7, "segunda classe");
+		// monarca
+		f.monarca = "inverno";
+		f.nivel = 50;
+		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("chave_monarca")));
+		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+		c.assertTrue(f.fenda != null && Math.hypot(f.fenda[0] - p.getX(), f.fenda[1] - p.getZ()) > 240, "fenda");
+		f.fenda = new int[]{p.getBlockX() + 3, p.getBlockZ()};
+		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+		c.assertTrue(!Classes.venceu(f), "monarca cedo demais");
+		derrotar(c, p, "guarda_inverno");
+		c.assertTrue(Classes.venceu(f) && Classes.ativas(f).size() == 11 && Classes.passiva(f, "inverno", 0), "monarca");
+		Ficha copia = Ficha.ler(f.gravar());
+		c.assertTrue(copia.classe.equals("arcano") && copia.segunda.equals("guerreiro") && copia.monarca.equals("inverno") && Classes.venceu(copia), "não salvou");
+		Monarcas.esquecer(p.getUuid());
+		c.complete();
+	}
+
+	private static void derrotar(TestContext c, PlayerEntity p, String chefe) {
+		var l = c.getWorld().getEntitiesByType(Monstros.TIPOS.get(chefe), p.getBoundingBox().expand(60), e -> e.isAlive());
+		c.assertTrue(l.size() == 1, chefe + " não apareceu: " + l.size());
+		Monstro e = l.get(0);
+		e.damage(p.getDamageSources().playerAttack(p), 9_000_000);
+		c.assertTrue(e.isDead(), chefe + " não morreu");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "passivas", tickLimit = 200)
+	public void passivasDaClasse(TestContext c) {
+		PlayerEntity p = jogador(c);
+		Ficha f = Niveis.de(p);
+		f.classe = "guardiao";
+		f.nivel = 40;
+		var golpe = p.getDamageSources().generic();
+		float n = Passivas.danoRecebido(p, golpe, 100);
+		c.assertTrue(Math.abs(n - 77.5f) < 0.01f, "defesa do Guardião no auge: " + n);
+		c.assertTrue(!Passivas.podeMorrer(p, golpe) && p.getHealth() == p.getMaxHealth() * 0.4f, "Inabalável");
+		c.assertTrue(Passivas.podeMorrer(p, golpe), "Inabalável repetiu");
+		f.classe = "sanguinario";
+		p.setHealth(20);
+		LivingEntity e = alvo(c);
+		float cheio = Passivas.danoCausado(p, e, p.getDamageSources().playerAttack(p), 100);
+		p.setHealth(2);
+		float baixo = Passivas.danoCausado(p, e, p.getDamageSources().playerAttack(p), 100);
+		c.assertTrue(Math.abs(cheio - 100) < 0.01f && baixo > 140, "fúria do Sanguinário: " + cheio + " " + baixo);
+		f.monarca = "cinzas";
+		f.nivel = 60;
+		c.assertTrue(Passivas.podeFerir(p, p.getDamageSources().lava()), "imune antes de vencer o guardião");
+		f.fez.add("guarda_cinzas");
+		c.assertTrue(!Passivas.podeFerir(p, p.getDamageSources().lava()), "Pele de Cinza");
+		c.complete();
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hguerreiro", tickLimit = 700)
+	public void habilidadesGuerreiro(TestContext c) {
+		habilidades(c, "guerreiro");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hassassino", tickLimit = 700)
+	public void habilidadesAssassino(TestContext c) {
+		habilidades(c, "assassino");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "harcano", tickLimit = 700)
+	public void habilidadesArcano(TestContext c) {
+		habilidades(c, "arcano");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hguardiao", tickLimit = 700)
+	public void habilidadesGuardiao(TestContext c) {
+		habilidades(c, "guardiao");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hsanguinario", tickLimit = 700)
+	public void habilidadesSanguinario(TestContext c) {
+		habilidades(c, "sanguinario");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hinvocador", tickLimit = 700)
+	public void habilidadesInvocador(TestContext c) {
+		habilidades(c, "invocador");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hcrepusculo", tickLimit = 700)
+	public void habilidadesCrepusculo(TestContext c) {
+		habilidades(c, "crepusculo");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hinverno", tickLimit = 700)
+	public void habilidadesInverno(TestContext c) {
+		habilidades(c, "inverno");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hcinzas", tickLimit = 700)
+	public void habilidadesCinzas(TestContext c) {
+		habilidades(c, "cinzas");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "htempestade", tickLimit = 700)
+	public void habilidadesTempestade(TestContext c) {
+		habilidades(c, "tempestade");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hpodridao", tickLimit = 700)
+	public void habilidadesPodridao(TestContext c) {
+		habilidades(c, "podridao");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hlua", tickLimit = 700)
+	public void habilidadesLua(TestContext c) {
+		habilidades(c, "lua");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wmartelo_guerra", tickLimit = 300)
+	public void arma_martelo_guerra(TestContext c) {
+		arma(c, "martelo_guerra");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wkunai_sombria", tickLimit = 300)
+	public void arma_kunai_sombria(TestContext c) {
+		arma(c, "kunai_sombria");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wmaca_sagrada", tickLimit = 300)
+	public void arma_maca_sagrada(TestContext c) {
+		arma(c, "maca_sagrada");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wceifa_rubra", tickLimit = 300)
+	public void arma_ceifa_rubra(TestContext c) {
+		arma(c, "ceifa_rubra");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "worbe_laminas", tickLimit = 300)
+	public void arma_orbe_laminas(TestContext c) {
+		arma(c, "orbe_laminas");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "livros", tickLimit = 1400)
+	public void livros(TestContext c) {
+		livros(c);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "cajados", tickLimit = 2400)
+	public void cajados(TestContext c) {
+		cajados(c);
+	}
+}

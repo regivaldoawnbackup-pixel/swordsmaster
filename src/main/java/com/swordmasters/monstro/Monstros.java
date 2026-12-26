@@ -50,13 +50,13 @@ public final class Monstros {
 	public static void registrar() {
 		for (String l : Dados.linhas("monstros.txt")) {
 			Especie e = Especie.ler(l);
-			EntityType.Builder<Monstro> b = EntityType.Builder.<Monstro>create((t, m) -> new Monstro(t, m, e), SpawnGroup.MONSTER).dimensions(e.largura(), e.altura()).maxTrackingRange(e.chefe() ? 12 : 8);
+			EntityType.Builder<Monstro> b = EntityType.Builder.<Monstro>create((t, m) -> e.id().equals("soldado") ? new Soldado(t, m, e) : new Monstro(t, m, e), e.id().equals("soldado") ? SpawnGroup.MISC : SpawnGroup.MONSTER).dimensions(e.largura(), e.altura()).maxTrackingRange(e.chefe() ? 12 : 8);
 			if (e.semFogo()) b.makeFireImmune();
 			EntityType<Monstro> t = Registry.register(Registries.ENTITY_TYPE, SwordMasters.id(e.id()), b.build());
 			ESPECIES.put(e.id(), e);
 			TIPOS.put(e.id(), t);
 			FabricDefaultAttributeRegistry.register(t, Monstro.atributos(e));
-			OVOS.add(Registry.register(Registries.ITEM, SwordMasters.id("ovo_" + e.id()), new SpawnEggItem(t, e.cor1(), e.cor2(), new Item.Settings())));
+			if (!e.id().equals("soldado")) OVOS.add(Registry.register(Registries.ITEM, SwordMasters.id("ovo_" + e.id()), new SpawnEggItem(t, e.cor1(), e.cor2(), new Item.Settings())));
 		}
 		selo("selo_mestre", "mestre", World.OVERWORLD);
 		selo("selo_colosso", "colosso", World.NETHER);
@@ -78,18 +78,27 @@ public final class Monstros {
 					Barra.avisar(p, Text.translatable("swordmasters.aviso.selo.agora_nao"));
 					return TypedActionResult.fail(s);
 				}
-				Monstro e = TIPOS.get(chefe).create(w);
-				if (e == null) return TypedActionResult.fail(s);
-				var v = p.getRotationVec(1).multiply(1, 0, 1).normalize().multiply(8);
+				var v = com.swordmasters.Util.plana(p).multiply(8);
 				var topo = w.getRegistryKey() == World.NETHER ? p.getBlockPos().add((int) v.x, 0, (int) v.z) : w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, p.getBlockPos().add((int) v.x, 0, (int) v.z));
 				if (Math.abs(topo.getY() - p.getY()) > 8) topo = p.getBlockPos();
-				e.refreshPositionAndAngles(topo.getX() + 0.5, topo.getY(), topo.getZ() + 0.5, p.getYaw() + 180, 0);
-				w.spawnEntity(e);
-				w.playSound(null, topo, net.minecraft.sound.SoundEvents.ENTITY_WITHER_SPAWN, net.minecraft.sound.SoundCategory.HOSTILE, 2, 0.8f);
+				chamar(w, chefe, topo, p.getYaw() + 180);
 				s.decrementUnlessCreative(1, p);
 				return TypedActionResult.success(s, false);
 			}
 		}));
+	}
+
+	public static boolean temPerto(ServerWorld w, String chefe, net.minecraft.util.math.BlockPos pos) {
+		return !w.getEntitiesByType(TIPOS.get(chefe), new net.minecraft.util.math.Box(pos).expand(80), e -> e.isAlive()).isEmpty();
+	}
+
+	public static Monstro chamar(ServerWorld w, String chefe, net.minecraft.util.math.BlockPos pos, float giro) {
+		Monstro e = TIPOS.get(chefe).create(w);
+		if (e == null) return null;
+		e.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, giro, 0);
+		w.spawnEntity(e);
+		w.playSound(null, pos, net.minecraft.sound.SoundEvents.ENTITY_WITHER_SPAWN, net.minecraft.sound.SoundCategory.HOSTILE, 2, 0.8f);
+		return e;
 	}
 
 	// ---------- Onde cada um nasce ----------
@@ -114,7 +123,7 @@ public final class Monstros {
 	private static void nascer() {
 		var mundo = BiomeSelectors.foundInOverworld();
 		for (String id : TIPOS.keySet()) {
-			if (ESPECIES.get(id).chefe()) continue;
+			if (ESPECIES.get(id).chefe() || id.equals("soldado")) continue;
 			switch (id) {
 				case "basilisco" -> regra(id, 30, true);
 				case "golem" -> regra(id, 20, true);

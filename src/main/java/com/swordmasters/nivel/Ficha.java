@@ -26,6 +26,16 @@ public class Ficha {
 	public boolean barra = true;
 	/** Quantidade de partículas do mundo; só viaja para o painel, não é salva aqui. */
 	public int efeitos;
+	/** Classe principal, segunda classe e monarca; vazio enquanto não houver. */
+	public String classe = "", segunda = "", monarca = "";
+	/** Habilidade escolhida, na ordem de Classes.ativas. */
+	public int ativa;
+	/** Magia escolhida no livro. */
+	public int magia;
+	/** Nasceu monarca: ganha atributos e 10 pontos. */
+	public boolean dom;
+	/** Onde a fenda do guardião se abriu; null se ainda não foi procurada. */
+	public int[] fenda;
 	private final int[] hab = new int[Hab.values().length];
 	/** Soma de artefatos e armaduras, refeita a cada segundo no servidor. */
 	public Map<String, Float> bonus = new HashMap<>();
@@ -68,7 +78,7 @@ public class Ficha {
 	}
 
 	public int pontos() {
-		return ganhos(nivel) - gastos();
+		return ganhos(nivel) + (dom ? com.swordmasters.classe.Classes.PONTOS_DOM : 0) - gastos();
 	}
 
 	/** Só melhora se couber e houver pontos. */
@@ -118,6 +128,13 @@ public class Ficha {
 		n.putBoolean("barra", barra);
 		n.putInt("efeitos", efeitos);
 		for (Hab h : Hab.values()) if (hab(h) > 0) n.putInt("hab_" + h.id(), hab(h));
+		n.putString("classe", classe);
+		n.putString("segunda", segunda);
+		n.putString("monarca", monarca);
+		n.putInt("ativa", ativa);
+		n.putInt("magia", magia);
+		n.putBoolean("dom", dom);
+		if (fenda != null) n.putIntArray("fenda", fenda);
 		n.put("feitas", lista(feitas));
 		n.put("fez", lista(fez));
 		n.put("artefatos", lista(artefatos));
@@ -138,6 +155,13 @@ public class Ficha {
 		f.turbo = n.getLong("turbo");
 		f.barra = n.getBoolean("barra");
 		f.efeitos = n.getInt("efeitos");
+		f.classe = n.getString("classe");
+		f.segunda = n.getString("segunda");
+		f.monarca = n.getString("monarca");
+		f.ativa = n.getInt("ativa");
+		f.magia = n.getInt("magia");
+		f.dom = n.getBoolean("dom");
+		if (n.getIntArray("fenda").length == 2) f.fenda = n.getIntArray("fenda");
 		for (Hab h : Hab.values()) f.hab[h.ordinal()] = Math.max(0, Math.min(Hab.MAX, n.getInt("hab_" + h.id())));
 		n.getList("feitas", NbtElement.STRING_TYPE).forEach(e -> f.feitas.add(e.asString()));
 		n.getList("fez", NbtElement.STRING_TYPE).forEach(e -> f.fez.add(e.asString()));

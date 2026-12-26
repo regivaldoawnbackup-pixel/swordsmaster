@@ -8,6 +8,8 @@ import com.swordmasters.Barra;
 import com.swordmasters.Dados;
 import com.swordmasters.Mana;
 import com.swordmasters.SwordMasters;
+import com.swordmasters.classe.Classes;
+import com.swordmasters.classe.Magia;
 import com.swordmasters.nivel.Ficha;
 import com.swordmasters.nivel.Niveis;
 import net.minecraft.entity.LivingEntity;
@@ -41,7 +43,7 @@ import java.util.UUID;
 
 /** Soma o que artefatos e armaduras dão, com os limites do addon, e aplica em combate. */
 public final class Bonus {
-	public record Artefato(String id, float chance, List<String> mobs, Map<String, Float> b) {}
+	public record Artefato(String id, float chance, List<String> mobs, Map<String, Float> b, String classe) {}
 
 	private static final Map<String, Float> LIMITE = Map.ofEntries(Map.entry("dano", 90f), Map.entry("defesa", 60f), Map.entry("critico", 50f), Map.entry("desvio", 30f),
 			Map.entry("projetil", 75f), Map.entry("explosao", 80f), Map.entry("queda", 100f), Map.entry("espinhos", 60f), Map.entry("recarga", 40f), Map.entry("custo", 40f), Map.entry("magia", 60f));
@@ -72,7 +74,7 @@ public final class Bonus {
 			JsonObject o = e.getValue().getAsJsonObject();
 			List<String> mobs = new ArrayList<>();
 			o.getAsJsonArray("mobs").forEach(m -> mobs.add(m.getAsString()));
-			ARTEFATOS.put(e.getKey(), new Artefato(e.getKey(), o.get("chance").getAsFloat(), mobs, Dados.numeros(o.getAsJsonObject("b"))));
+			ARTEFATOS.put(e.getKey(), new Artefato(e.getKey(), o.get("chance").getAsFloat(), mobs, Dados.numeros(o.getAsJsonObject("b")), o.get("classe").getAsString()));
 		}
 	}
 
@@ -91,7 +93,9 @@ public final class Bonus {
 
 	/** Refaz a conta do que o jogador carrega e veste. */
 	public static void contar(PlayerEntity p) {
-		Map<String, Float> soma = new HashMap<>();
+		Ficha f = Niveis.de(p);
+		Map<String, Float> soma = new HashMap<>(Classes.crescimento(f));
+		juntar(soma, Magia.bonus(p, f), 1);
 		Set<String> tem = new HashSet<>();
 		for (int i = 0; i < p.getInventory().size(); i++) {
 			ItemStack s = p.getInventory().getStack(i);
@@ -99,9 +103,8 @@ public final class Bonus {
 			var id = Registries.ITEM.getId(s.getItem());
 			if (!id.getNamespace().equals(SwordMasters.MOD_ID) || !id.getPath().startsWith("art_")) continue;
 			Artefato a = ARTEFATOS.get(id.getPath().substring(4));
-			if (a != null && tem.add(a.id)) juntar(soma, a.b, 1); // repetido não soma
+			if (a != null && tem.add(a.id)) juntar(soma, a.b, a.classe.isEmpty() || !Classes.tem(f, a.classe) ? 1 : 2); // repetido não soma; o da classe certa vale o dobro
 		}
-		Ficha f = Niveis.de(p);
 		List<ArmaduraItem> pecas = new ArrayList<>(), trajes = new ArrayList<>();
 		List<String> pares = new ArrayList<>();
 		float cresce = 1 + f.nivel / 100f;
@@ -109,7 +112,7 @@ public final class Bonus {
 			if (!(s.getItem() instanceof ArmaduraItem a)) continue;
 			if (a.traje) {
 				trajes.add(a);
-				juntar(soma, TRAJES.get(a.grupo + "p"), cresce / 2);
+				juntar(soma, TRAJES.get(a.grupo + "p"), Classes.tem(f, a.grupo) ? cresce : cresce / 2);
 				continue;
 			}
 			pecas.add(a);
@@ -132,7 +135,8 @@ public final class Bonus {
 			f.conjunto = n;
 		} else f.conjunto = 0;
 		if (trajes.size() == 4 && trajes.stream().allMatch(a -> a.grupo.equals(trajes.get(0).grupo))) {
-			juntar(soma, TRAJES.get(trajes.get(0).grupo + "c"), cresce / 2);
+			juntar(soma, TRAJES.get(trajes.get(0).grupo + "c"), Classes.tem(f, trajes.get(0).grupo) ? cresce : cresce / 2);
+			if (Classes.tem(f, trajes.get(0).grupo)) f.fez.add("traje");
 			marca = "traje_" + trajes.get(0).grupo;
 			nome = Text.translatable("swordmasters.traje." + trajes.get(0).grupo);
 		}
@@ -172,7 +176,7 @@ public final class Bonus {
 		if (f.bonus("regen") > 0) p.heal(f.bonus("regen"));
 	}
 
-	private static boolean chefe(LivingEntity e) {
+	public static boolean chefe(LivingEntity e) {
 		return e instanceof WitherEntity || e instanceof EnderDragonEntity || e instanceof WardenEntity || e instanceof com.swordmasters.monstro.Monstro m && m.especie.chefe();
 	}
 

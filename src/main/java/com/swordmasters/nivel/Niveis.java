@@ -3,7 +3,10 @@ package com.swordmasters.nivel;
 import com.swordmasters.Agenda;
 import com.swordmasters.SwordMasters;
 import com.swordmasters.equipamento.Bonus;
+import com.swordmasters.classe.Monarcas;
+import com.swordmasters.classe.Passivas;
 import com.swordmasters.monstro.Monstro;
+import com.swordmasters.monstro.Soldado;
 import com.swordmasters.rede.Rede;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentRegistry;
 import net.fabricmc.fabric.api.attachment.v1.AttachmentType;
@@ -102,7 +105,9 @@ public final class Niveis {
 		while (f.nivel < Ficha.NIVEL_MAX && f.xp >= Ficha.custo(f.nivel)) f.xp -= Ficha.custo(f.nivel++);
 		if (f.nivel >= Ficha.NIVEL_MAX) f.xp = 0;
 		salvar(p);
-		if (f.nivel != antes) comemorar(p, f, antes);
+		if (f.nivel == antes) return;
+		comemorar(p, f, antes);
+		Monarcas.subiu(p, f, antes);
 	}
 
 	private static void comemorar(PlayerEntity p, Ficha f, int antes) {
@@ -128,6 +133,8 @@ public final class Niveis {
 		Map<UUID, Long> luta = LUTARAM.remove(morto.getUuid());
 		Identifier id = Registries.ENTITY_TYPE.getId(morto.getType());
 		int xp = id.getNamespace().equals("minecraft") ? XP.getOrDefault(id.getPath(), 0) : morto instanceof Monstro x ? x.especie.xpHabilidade() : 0;
+		// o soldado matando sozinho não dá XP, mas ergue outros
+		if (luta == null && fonte.getAttacker() instanceof Soldado s && s.dono != null) Passivas.aoDerrotar(s.dono, morto);
 		if (luta == null || xp == 0) return;
 		boolean chefe = xp >= CHEFE;
 		PlayerEntity ultimo = null;
@@ -140,6 +147,7 @@ public final class Niveis {
 			if (chefe) {
 				darXp(p, xp);
 				Missoes.anotar(p, id.getPath());
+				Monarcas.derrotou(p, id.getPath());
 			}
 			if (e.getValue() > quando) {
 				quando = e.getValue();
@@ -150,6 +158,7 @@ public final class Niveis {
 		if (!chefe) darXp(ultimo, xp);
 		if (!chefe && morto instanceof Monstro) Missoes.anotar(ultimo, id.getPath());
 		Bonus.aoDerrotar(ultimo, morto);
+		Passivas.aoDerrotar(ultimo, morto);
 		if (ultimo.getRandom().nextFloat() < 0.04f * hab(ultimo, Hab.CACADOR))
 			morto.dropStack(new ItemStack(Registries.ITEM.get(SwordMasters.id("gema_" + GEMAS.get(ultimo.getRandom().nextInt(GEMAS.size()))))));
 	}
@@ -157,9 +166,10 @@ public final class Niveis {
 	// ---------- Efeitos em combate ----------
 	/** Força, Execução e Golpe Crítico. */
 	public static float danoCausado(LivingEntity alvo, DamageSource fonte, float dano) {
+		if (fonte.getAttacker() instanceof Soldado s) return Monarcas.danoDoSoldado(s);
 		if (!(fonte.getAttacker() instanceof PlayerEntity p) || p == alvo || !(alvo.getWorld() instanceof ServerWorld m)) return dano;
 		Ficha f = de(p);
-		dano = Bonus.danoCausado(p, alvo, dano) * (1 + 0.06f * f.hab(Hab.FORCA));
+		dano = Passivas.danoCausado(p, alvo, fonte, Bonus.danoCausado(p, alvo, dano)) * (1 + 0.06f * f.hab(Hab.FORCA));
 		if (alvo.getHealth() < alvo.getMaxHealth() * 0.3f) dano *= 1 + 0.1f * f.hab(Hab.EXECUCAO);
 		if (p.getRandom().nextFloat() < 0.04f * f.hab(Hab.CRITICO)) {
 			dano *= 2;

@@ -5,6 +5,12 @@ import com.swordmasters.Efeitos;
 import com.swordmasters.EspadaItem;
 import com.swordmasters.Mana;
 import com.swordmasters.SwordMasters;
+import com.swordmasters.classe.Classes;
+import com.swordmasters.classe.Estados;
+import com.swordmasters.classe.Habilidades;
+import com.swordmasters.classe.Magia;
+import com.swordmasters.classe.MagicoItem;
+import com.swordmasters.classe.Monarcas;
 import com.swordmasters.nivel.Ficha;
 import com.swordmasters.nivel.Hab;
 import com.swordmasters.nivel.Niveis;
@@ -39,11 +45,11 @@ public final class Rede {
 	}
 
 	/** Servidor -> tela do jogo: mana e recargas, em ticks. */
-	public record BarraPayload(int mana, int poder, int poderTotal, int superp, int superTotal) implements CustomPayload {
+	public record BarraPayload(int mana, int poder, int poderTotal, int superp, int superTotal, int hab, int habTotal) implements CustomPayload {
 		public static final Id<BarraPayload> ID = new Id<>(SwordMasters.id("barra"));
-		public static final PacketCodec<RegistryByteBuf, BarraPayload> CODEC = PacketCodec.tuple(
-				PacketCodecs.VAR_INT, BarraPayload::mana, PacketCodecs.VAR_INT, BarraPayload::poder, PacketCodecs.VAR_INT, BarraPayload::poderTotal,
-				PacketCodecs.VAR_INT, BarraPayload::superp, PacketCodecs.VAR_INT, BarraPayload::superTotal, BarraPayload::new);
+		public static final PacketCodec<RegistryByteBuf, BarraPayload> CODEC = PacketCodec.ofStatic((b, v) -> {
+			for (int n : new int[]{v.mana, v.poder, v.poderTotal, v.superp, v.superTotal, v.hab, v.habTotal}) b.writeVarInt(n);
+		}, b -> new BarraPayload(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt()));
 
 		@Override
 		public Id<? extends CustomPayload> getId() {
@@ -82,6 +88,18 @@ public final class Rede {
 				if (a.alvo < 0 || a.alvo >= Hab.values().length || !f.melhorar(Hab.values()[a.alvo], a.n)) return;
 				p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.6f, 1.4f);
 			}
+			case "usar" -> {
+				Habilidades.usar(p);
+				return;
+			}
+			case "trocar" -> Habilidades.proxima(p);
+			case "escolher" -> Habilidades.escolher(p, a.alvo);
+			case "classe" -> Monarcas.escolherClasse(p, a.alvo, a.n == 1);
+			case "item" -> {
+				Monarcas.pedirItem(p, a.alvo == 1);
+				return;
+			}
+			case "fenda" -> f.fenda = null;
 			case "redistribuir" -> f.redistribuir();
 			case "recomecar" -> f.recomecar();
 			case "barra" -> f.barra = !f.barra;
@@ -107,8 +125,16 @@ public final class Rede {
 
 	public static void enviarBarra(ServerPlayerEntity p) {
 		EspadaItem e = EspadaItem.naMao(p);
-		BarraPayload b = e == null ? new BarraPayload(Mana.de(p), 0, 0, 0, 0) : new BarraPayload(Mana.de(p),
-				(int) Combate.falta(p, e.tipo, false), Combate.espera(p, e, false), (int) Combate.falta(p, e.tipo, true), Combate.espera(p, e, true));
+		MagicoItem x = MagicoItem.naMao(p);
+		Ficha f = Niveis.de(p);
+		int[] v = new int[4];
+		for (int i = 0; i < 2; i++) {
+			boolean forte = i == 1;
+			v[i * 2] = e != null ? (int) Combate.falta(p, e.tipo, forte) : x != null ? Magia.falta(p, x, forte) : 0;
+			v[i * 2 + 1] = e != null ? Combate.espera(p, e, forte) : x != null ? Magia.espera(f, x, forte) : 0;
+		}
+		Classes.Ativa a = Classes.escolhida(f);
+		BarraPayload b = new BarraPayload(Mana.de(p), v[0], v[1], v[2], v[3], a == null ? 0 : Estados.falta(p, "r:" + a.chave()), a == null ? 0 : Habilidades.espera(f, a));
 		if (b.equals(ULTIMA.get(p.getUuid())) || !ServerPlayNetworking.canSend(p, BarraPayload.ID)) return;
 		ULTIMA.put(p.getUuid(), b);
 		ServerPlayNetworking.send(p, b);

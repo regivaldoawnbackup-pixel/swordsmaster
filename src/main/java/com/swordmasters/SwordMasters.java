@@ -6,6 +6,11 @@ import com.swordmasters.equipamento.Mineracao;
 import com.swordmasters.fusao.BancadaFusaoBlock;
 import com.swordmasters.fusao.Fusao;
 import com.swordmasters.monstro.Monstros;
+import com.swordmasters.classe.Classes;
+import com.swordmasters.classe.Estados;
+import com.swordmasters.classe.Magia;
+import com.swordmasters.classe.Monarcas;
+import com.swordmasters.classe.Passivas;
 import com.swordmasters.nivel.ConsumivelItem;
 import com.swordmasters.nivel.Missoes;
 import com.swordmasters.nivel.Niveis;
@@ -80,7 +85,9 @@ public class SwordMasters implements ModInitializer {
 			MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new ConsumivelItem(nome)));
 		Missoes.carregar(Dados.linhas("missoes.txt"));
 		espadas();
+		Classes.carregar();
 		Bonus.carregar();
+		Magia.registrar();
 		Equipamentos.registrar();
 		Monstros.registrar();
 		Mineracao.registrar();
@@ -139,6 +146,7 @@ public class SwordMasters implements ModInitializer {
 		aba("artefatos", "art_pena_fenix", Equipamentos.ARTEFATOS);
 		List<ItemConvertible> resto = new ArrayList<>(MATERIAIS);
 		resto.addAll(Monstros.SELOS);
+		aba("classes", "cajado_fogo", Magia.ITENS);
 		aba("materiais", "bancada_fusao", resto);
 		aba("monstros", "ovo_escorpiao", Monstros.OVOS);
 	}
@@ -167,6 +175,8 @@ public class SwordMasters implements ModInitializer {
 			Agenda.passar();
 			for (var p : servidor.getPlayerManager().getPlayerList()) {
 				Combate.cuidar(p, Agenda.agora());
+				Passivas.cuidar(p, Agenda.agora());
+				if (Agenda.agora() % 20 == 0) Monarcas.cuidar(p);
 				if (Agenda.agora() % 10 == 0) Mineracao.cuidar(p);
 				if (Agenda.agora() % 20 == 0 && p.isAlive()) Bonus.cuidar(p);
 				if (Agenda.agora() % 50 == 0 && p.isAlive()) Missoes.conferir(p);
@@ -174,9 +184,10 @@ public class SwordMasters implements ModInitializer {
 			Niveis.passar(servidor, Agenda.agora());
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(Combate::podeFerir);
-		ServerLivingEntityEvents.ALLOW_DEATH.register((vitima, fonte, dano) -> Combate.podeMorrer(vitima, fonte) && (!(vitima instanceof PlayerEntity p) || Bonus.podeMorrer(p, fonte)));
+		ServerLivingEntityEvents.ALLOW_DEATH.register((vitima, fonte, dano) -> !(vitima instanceof PlayerEntity p) || Passivas.podeMorrer(p, fonte) && Combate.podeMorrer(vitima, fonte) && Bonus.podeMorrer(p, fonte));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((vitima, fonte, base, dano, bloqueado) -> {
 			Combate.aoSerFerido(vitima, fonte);
+			Passivas.aoSerFerido(vitima, fonte, base);
 			Niveis.anotarGolpe(vitima, fonte);
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((morto, fonte) -> {
@@ -192,12 +203,18 @@ public class SwordMasters implements ModInitializer {
 			Mana.esquecer(quem);
 			Niveis.esquecer(quem);
 			Bonus.esquecer(quem);
+			Estados.esquecer(quem);
+			Passivas.esquecer(quem);
+			Magia.esquecer(quem);
+			Monarcas.esquecer(quem);
 			Rede.esquecer(quem);
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(servidor -> {
 			Agenda.limpar();
 			Combate.limpar();
 			Niveis.limpar();
+			Estados.limpar();
+			Monarcas.limpar();
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(Efeitos::ler);
 		ServerPlayConnectionEvents.JOIN.register((rede, envio, servidor) -> {
@@ -214,6 +231,7 @@ public class SwordMasters implements ModInitializer {
 			if (!mundo.isClient && !p.isSpectator() && alvo instanceof LivingEntity e && e.isAlive()) {
 				Niveis.roubarVida(p);
 				Bonus.aoAcertar(p, e);
+				Passivas.acertar(p, e);
 			}
 			return ActionResult.PASS;
 		});

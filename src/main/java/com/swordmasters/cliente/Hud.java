@@ -1,6 +1,7 @@
 package com.swordmasters.cliente;
 
 import com.swordmasters.EspadaItem;
+import com.swordmasters.classe.Classes;
 import com.swordmasters.nivel.Ficha;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
@@ -99,10 +100,18 @@ public final class Hud {
 			new Desenho(c).pixels(FRASCO, x + 72, y, 1, AZUL);
 			numero(c, Estado.mana + "/" + f.manaMax(), x + 36, y + 1.8f);
 		}
-		if (EspadaItem.naMao(p) != null) {
+		if (EspadaItem.naMao(p) != null || com.swordmasters.classe.MagicoItem.naMao(p) != null) {
 			int x = w / 2 + 91 + (mc.options.getAttackIndicator().getValue() == net.minecraft.client.option.AttackIndicator.HOTBAR ? 30 : 8);
-			relogio(c, x + 9, h - 12, false, 0xFFF2B632, "P");
-			relogio(c, x + 31, h - 12, true, 0xFFA64DFF, "S");
+			relogio(c, x + 9, h - 12, Estado.falta(false), Estado.total(false), 0xFFF2B632, "P");
+			relogio(c, x + 31, h - 12, Estado.falta(true), Estado.total(true), 0xFFA64DFF, "S");
+		}
+		Classes.Ativa a = Classes.escolhida(f);
+		if (a != null) {
+			int cor = 0xFF000000 | Classes.cor(a.grupo()).cor;
+			float x = w / 2f - 91 - (p.getOffHandStack().isEmpty() ? 16 : 45);
+			String tecla = SwordMastersCliente.HABILIDADE.getBoundKeyLocalizedText().getString();
+			relogio(c, x, h - 12, f.nivel >= a.nivel() ? Estado.faltaHab() : 0, Estado.totalHab(), f.nivel >= a.nivel() ? cor : 0xFF77747F, tecla.length() > 2 ? "*" : tecla);
+			new Desenho(c).direita(a.nome(), x + 9, h - 31, 0.7f, cor);
 		}
 		long passou = Estado.agora() - Estado.xpQuando;
 		if (Estado.xpGanho > 0 && passou < 1800) {
@@ -112,9 +121,9 @@ public final class Hud {
 		c.getMatrices().pop();
 	}
 
-	private static void relogio(DrawContext c, float x, float y, boolean ehSuper, int cor, String letra) {
+	private static void relogio(DrawContext c, float x, float y, float falta, float total, int cor, String letra) {
 		Desenho d = new Desenho(c);
-		float falta = Estado.falta(ehSuper), parte = 1 - Math.min(1, falta / Estado.total(ehSuper));
+		float parte = 1 - Math.min(1, falta / total);
 		boolean pronto = falta <= 0;
 		if (pronto) d.luz(x, y, 14, Desenho.alfa(cor, 0.35f + 0.1f * (float) Math.sin(Estado.agora() / 400.0)));
 		d.circulo(x, y, 9, 0xE0181820, 0xE00B0B10);

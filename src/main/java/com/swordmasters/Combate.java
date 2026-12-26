@@ -1,5 +1,6 @@
 package com.swordmasters;
 
+import com.swordmasters.classe.Passivas;
 import com.swordmasters.nivel.Hab;
 import com.swordmasters.nivel.Niveis;
 import com.swordmasters.rede.Rede;
@@ -85,6 +86,11 @@ public final class Combate {
 		for (boolean s : new boolean[]{false, true}) de(p).recargas.computeIfPresent(chave(t, s), (k, v) -> v - ticks);
 	}
 
+	/** Sobrecarga: adianta o poder e o superpoder de todas as espadas. */
+	public static void adiantarTudo(PlayerEntity p, int ticks) {
+		de(p).recargas.replaceAll((k, v) -> v - ticks);
+	}
+
 	// ---------- Dano ----------
 	private static float forca(PlayerEntity p, EspadaItem e) {
 		float f = e.tipo.forca * NIVEL_FORCA[e.nivel];
@@ -109,7 +115,7 @@ public final class Combate {
 		});
 	}
 
-	static void proteger(PlayerEntity p, int segundos) {
+	public static void proteger(PlayerEntity p, int segundos) {
 		Estado s = de(p);
 		s.protegido = Math.max(s.protegido, Agenda.agora() + segundos * 20L);
 	}
@@ -157,6 +163,12 @@ public final class Combate {
 		if (e.nivel >= 4) ascensao(p, alvo, e, m);
 		if (e.passivas().contains(RAIO)) adiantar(p, e.tipo, 10 * (e.nivel + 1));
 		if (e.tipo == CAOS && p.getRandom().nextFloat() < CAOS_ZERAR[e.nivel]) de(p).recargas.remove(chave(CAOS, false));
+	}
+
+	/** O mesmo efeito do golpe da espada, para as magias. */
+	public static void golpear(Elemento tipo, PlayerEntity p, LivingEntity alvo) {
+		de(p).forca = 1;
+		golpe(tipo, p, alvo);
 	}
 
 	private static void golpe(Elemento tipo, PlayerEntity p, LivingEntity alvo) {
@@ -300,6 +312,7 @@ public final class Combate {
 	/** Devolve false para cancelar o dano. */
 	static boolean podeFerir(LivingEntity vitima, DamageSource fonte, float dano) {
 		if (!(vitima instanceof PlayerEntity p) || !(p.getWorld() instanceof ServerWorld m)) return true;
+		if (!Passivas.podeFerir(p, fonte)) return false;
 		Estado s = de(p);
 		EspadaItem espada = EspadaItem.naMao(p);
 		boolean protegido = s.protegido > Agenda.agora();
@@ -350,7 +363,7 @@ public final class Combate {
 		if (p.getWorld().isClient() || fonte.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return dano;
 		if (fonte.isIn(DamageTypeTags.IS_FALL)) dano *= Math.max(0, 1 - 0.2f * Niveis.hab(p, Hab.AGIL));
 		dano *= 1 - 0.04f * Niveis.hab(p, Hab.DEFESA);
-		dano = com.swordmasters.equipamento.Bonus.danoRecebido(p, fonte, dano);
+		dano = Passivas.danoRecebido(p, fonte, com.swordmasters.equipamento.Bonus.danoRecebido(p, fonte, dano));
 		EspadaItem e = EspadaItem.naMao(p);
 		if (e == null) return dano;
 		Set<Elemento> tem = e.passivas();
