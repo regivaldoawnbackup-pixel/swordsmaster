@@ -1,6 +1,0 @@
-{
-  "parent": "swordmasters:item/base/oceano",
-  "textures": {
-    "t": "swordmasters:item/oceano_3"
-  }
-}

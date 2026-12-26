@@ -2,7 +2,7 @@
 import struct,math
 from PIL import Image
 import numpy as np
-N3=P+'arte/espadas3d/'
+N3=P+'arte/espadas/'
 NOVO=dict(agua='agua',caos='cosmo',dragao='dragao',fogo='fogo',vazio='foice',gelo='gelo',luz='luz',supremo='oceano',wither='osso',raio='raio',sangue='sangue',terra='terra',astral='unicornio',sombra='vazio',veneno='veneno',vento='vento')
 AS=R+'assets/swordmasters/'
 def malha(nome,partes):
@@ -26,17 +26,6 @@ def quad(v,uv,gira):
     a=[v[1][i]-v[0][i] for i in range(3)];b=[v[2][i]-v[0][i] for i in range(3)]
     n=[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];d=math.sqrt(sum(k*k for k in n)) or 1
     return [k for p,t in zip(v,uv) for k in (*p,*t)]+[k/d for k in n]
-def espada3d(novo):
-    m=json.load(open(N3+f'models/item/base/{novo}.json'));Q=[]
-    for e in m['elements']:
-        x0,y0,z0=e['from'];x1,y1,z1=e['to'];r=e.get('rotation');g=lambda p:p
-        if r:
-            an={'x':0,'y':1,'z':2}[r['axis']];rr=[0,0,0];rr[an]=r['angle'];g=lambda p,rr=rr,o=r['origin']:rot(p,o,rr)
-        F={'north':[(x1,y1,z0),(x1,y0,z0),(x0,y0,z0),(x0,y1,z0)],'south':[(x0,y1,z1),(x0,y0,z1),(x1,y0,z1),(x1,y1,z1)],'west':[(x0,y1,z0),(x0,y0,z0),(x0,y0,z1),(x0,y1,z1)],'east':[(x1,y1,z1),(x1,y0,z1),(x1,y0,z0),(x1,y1,z0)],'up':[(x0,y1,z0),(x0,y1,z1),(x1,y1,z1),(x1,y1,z0)],'down':[(x0,y0,z1),(x0,y0,z0),(x1,y0,z0),(x1,y0,z1)]}
-        for k,f in e['faces'].items():
-            u0,v0,u1,v1=(t/16 for t in f['uv'])
-            Q.append(quad(F[k],[(u0,v0),(u0,v1),(u1,v1),(u1,v0)],g))
-    return Q,m['display']
 def geo(g):
     """Geometria do Bedrock para o espaço do Java: y para baixo, chão em 24."""
     tw,th=g['description']['texture_width'],g['description']['texture_height'];L=[]
@@ -59,35 +48,7 @@ def geo(g):
     return L
 def png(im,p):
     p=AS+p;os.makedirs(os.path.dirname(p),exist_ok=True);im.save(p)
-# ---------- espadas ----------
-disp=None
-for e,n in NOVO.items():
-    q,disp=espada3d(n);malha('espada/'+e,[('t',None,(0,0,0),(0,0,0),q)])
-img=lambda pasta,n,k:np.array(Image.open(N3+f'textures/item/{pasta}{n}_{k}.png').convert('RGBA')).astype(np.int16)
-def lum(a):return a[...,0]*.3+a[...,1]*.59+a[...,2]*.11
-def zona(pasta,n,k):
-    a,b=img(pasta,n,1),img(pasta,n,k);return (np.abs(a-b).sum(-1)>12)&(a[...,3]>40)&(b[...,3]>40)
-def rampa(n):
-    a=img('',n,1);z=zona('',n,2)
-    if z.sum()<40:z=a[...,3]>40
-    c=a[z][:,:3];o=np.argsort(c[:,0]*.3+c[:,1]*.59+c[:,2]*.11);c=c[o];return c[np.linspace(0,len(c)-1,64).astype(int)]
-RA={e:rampa(n) for e,n in NOVO.items()}
-def fundir(pasta,e,k,par):
-    n=NOVO[e];base=img(pasta,n,1);out=img(pasta,n,k).copy();z=zona(pasta,n,min(k,3))
-    if z.sum()<40:# arte sem parte trocada: usa a metade do cabo
-        h,w=z.shape;yy,xx=np.mgrid[0:h,0:w];z=(base[...,3]>40)&((yy>h*.6) if pasta=='' else (xx+(h-yy)<w*.8))
-    l=lum(base)[z]
-    if len(l):
-        i=((l.argsort().argsort()/max(1,len(l)-1))*63).astype(int);out[...,:3][z]=RA[par][i]
-    return Image.fromarray(out.clip(0,255).astype(np.uint8))
-for i in esp:
-    s=i.split('_');e=s[1];k=int(s[2]) if len(s)>2 else 1;par=s[3] if len(s)>3 else None
-    if par is None or par=='trindade':
-        ic=Image.open(N3+f'textures/item/icon/{NOVO[e]}_{k}.png');tx=Image.open(N3+f'textures/item/{NOVO[e]}_{k}.png')
-    else:
-        ic=fundir('icon/',e,k,par).resize((64,64),Image.LANCZOS);tx=fundir('',e,k,par) if k<=3 else None
-    png(ic,f'textures/item/{i}.png')
-    if tx:png(tx.quantize(200) if par else tx,f'textures/arma/{i}.png')
+exec(open(LOC+'armas3d.py',encoding='utf-8').read())
 # ---------- geometria do Bedrock ----------
 GE={}
 for p in glob.glob(RP+'models/entity/*.json'):
@@ -153,7 +114,7 @@ for i in mats:
     for t in c.get('minecraft:tags',{}).get('tags',[]):
         if t.startswith('elementais:'):tags.setdefault(t[11:],[]).append(f'{M}:{i}')
 # ---------- monstros ----------
-FORA=('mochila','fenda','orbita','mercador');Lm=[]
+FORA=('mochila','fenda','orbita');Lm=[]
 cr=js('criaturas.js');dr=cr[cr.index('const DROPS'):cr.index('// Drop ultra raro')]
 hb=js('habilidades.js');XM={a:int(b) for a,b in re.findall(r'(\w+): (\d+)',hb[hb.index('const XP_MOD'):hb.index('const REPARTE')])}
 NORM='terra vento agua veneno gelo fogo raio sangue luz sombra'.split()

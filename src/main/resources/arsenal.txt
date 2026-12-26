@@ -13,3 +13,4 @@ vazio 80 3.56 1764 1504 epic gema_vazio
 caos 88 3.89 1944 1648 epic gema_caos
 wither 88 4.11 2064 1744 epic fragmento_wither
 dragao 88 4.44 2184 1840 epic dragonita
+supremo 78 4.2 6000 6000 epic soberanita

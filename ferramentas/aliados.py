@@ -23,3 +23,4 @@ for n,q in enumerate(PK):
     for i,(nm,dz) in enumerate(re.findall(r'\{ nome: "([^"]+)",(?: seg: \d+,)? diz: "([^"]+)"',b)):cv(f'pet.{q}.h{i}',nm);cv(f'pet.{q}.h{i}.diz',dz)
 for q in PK+['dragao_alado']:cp(RP+f'textures/items/pet_{q}.png',f'gui/pet_{q}.png')
 print(len(La2),'elementos no arsenal')
+exec(open(LOC+'armas_novas.py',encoding='utf-8').read())

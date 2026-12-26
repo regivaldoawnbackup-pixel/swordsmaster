@@ -1,6 +1,0 @@
-{
-  "parent": "swordmasters:item/base/osso",
-  "textures": {
-    "t": "swordmasters:item/osso_3"
-  }
-}

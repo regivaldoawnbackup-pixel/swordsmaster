@@ -21,16 +21,18 @@ import java.util.List;
 /** Arco elemental: a flecha leva o poder; agachado, saem três. */
 public class ArcoItem extends BowItem {
 	public final Elemento tipo;
+	final Arsenal.Dado dado;
 
 	public ArcoItem(Elemento tipo, Arsenal.Dado d) {
 		super(new Settings().maxCount(1).maxDamage(d.arco()).rarity(d.raridade()));
 		this.tipo = tipo;
+		dado = d;
 	}
 
 	@Override
 	protected ProjectileEntity createArrowEntity(World m, LivingEntity quem, ItemStack arma, ItemStack flecha, boolean critica) {
 		ProjectileEntity e = super.createArrowEntity(m, quem, arma, flecha, critica);
-		Arsenal.lancar(e, tipo);
+		Arsenal.lancar(e, this);
 		return e;
 	}
 
@@ -54,12 +56,12 @@ public class ArcoItem extends BowItem {
 
 	@Override
 	public boolean canRepair(ItemStack s, ItemStack gema) {
-		return gema.isOf(Registries.ITEM.get(com.swordmasters.SwordMasters.id(Arsenal.de(tipo).reparo())));
+		return gema.isOf(Registries.ITEM.get(com.swordmasters.SwordMasters.id(dado.reparo())));
 	}
 
 	@Override
 	public void appendTooltip(ItemStack s, TooltipContext c, List<Text> l, TooltipType t) {
 		l.add(Classes.tr("dica.flecha", Classes.tr("cajado." + tipo.id() + ".flecha")).formatted(Formatting.AQUA));
-		l.add(Classes.tr("dica.arco", Math.round(Arsenal.de(tipo).forca() * 100 - 100)).formatted(Formatting.GRAY));
+		l.add(Classes.tr("dica.arco", Math.round(dado.forca() * 100 - 100)).formatted(Formatting.GRAY));
 	}
 }

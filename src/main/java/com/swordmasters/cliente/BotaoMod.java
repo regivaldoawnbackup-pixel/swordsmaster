@@ -28,9 +28,7 @@ class BotaoMod extends PressableWidget {
 	protected void renderWidget(DrawContext c, int mx, int my, float delta) {
 		Desenho d = new Desenho(c);
 		boolean em = isSelected();
-		if (em) d.brilho(getX(), getY(), 22, 22, 5, 5, 0x66F2B632);
-		d.caixa(getX(), getY(), 22, 22, 5, em ? 0xFF3A2F55 : 0xFF241E33, 0xFF120F1A);
-		d.contorno(getX(), getY(), 22, 22, 5, 0.9f, em ? 0xFFFFE08A : 0xFFF2B632);
+		d.jogo(em ? "widget/button_highlighted" : "widget/button", getX(), getY(), 22, 22);
 		d.item(new ItemStack(Registries.ITEM.get(SwordMasters.id("espada_supremo"))), getX() + 3, getY() + 3, 16);
 	}
 

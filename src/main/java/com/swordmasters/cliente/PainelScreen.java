@@ -31,10 +31,10 @@ import java.util.Map;
 
 /** O painel do SwordMasters: status, habilidades, missões, guia e opções. */
 public class PainelScreen extends Screen {
-	static final int OURO = 0xFFF2B632, ROXO = 0xFFA64DFF, BRANCO = 0xFFF4F2FA, CINZA = 0xFFA09CB0, APAGADO = 0xFF5D5A6B, VERDE = 0xFF63E07F;
+	static final int OURO = 0xFFFFAA00, ROXO = 0xFFD9A86C, BRANCO = 0xFFFFFFFF, CINZA = 0xFFC6B79E, APAGADO = 0xFF85785F, VERDE = 0xFF55FF55;
 
 	public enum Aba {
-		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), CLASSE("calice_graal"), COMPANHEIROS("apito_almas"), ARTEFATOS("art_pena_fenix"), MISSOES("pergaminho_xp"), GUIA(null), MASMORRA("chave_masmorra"), MUNDO("pedestal_mestre"), OPCOES(null);
+		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), CLASSE("calice_graal"), COMPANHEIROS("apito_almas"), ARTEFATOS("art_pena_fenix"), MISSOES("pergaminho_xp"), GUIA(null), MASMORRA("chave_masmorra"), MUNDO("pedestal_mestre"), CLA("moeda_alma"), OPCOES(null);
 
 		final String icone;
 
@@ -151,14 +151,10 @@ public class PainelScreen extends Screen {
 
 	private void botao(String id, float x, float y, float w, float h, Text t, int cor, boolean ligado, Runnable r) {
 		boolean em = ligado && mx >= x && my >= y && mx < x + w && my < y + h;
-		float s = suave("b:" + id, em ? 1 : 0, 14);
-		if (s > 0.02f) d.brilho(x, y, w, h, 4, 5, Desenho.alfa(cor, 0.35f * s));
-		int base = ligado ? Desenho.mistura(0xFF1C1A26, cor, 0.18f + 0.3f * s) : 0xFF17161D;
-		d.caixa(x, y, w, h, 4, Desenho.mistura(base, 0xFFFFFFFF, 0.06f), base);
-		d.contorno(x, y, w, h, 4, 0.6f, ligado ? Desenho.alfa(cor, 0.6f + 0.4f * s) : 0x33FFFFFF);
+		d.jogo(ligado ? em ? "widget/button_highlighted" : "widget/button" : "widget/button_disabled", x, y, w, h);
 		float e = Math.min(1, (w - 6) / Math.max(1, Desenho.largura(t, 1)));
 		e = Math.min(e, h < 14 ? 0.8f : 1);
-		d.centro(t, x + w / 2, y + h / 2 - 3.8f * e, e, ligado ? BRANCO : APAGADO);
+		d.centro(t, x + w / 2, y + h / 2 - 3.8f * e, e, !ligado ? 0xFFA0A0A0 : em ? 0xFFFFFFA0 : cor == CINZA ? BRANCO : Desenho.mistura(cor, 0xFFFFFFFF, 0.55f));
 		if (ligado) zona(x, y, w, h, () -> {
 			clique();
 			r.run();
@@ -166,9 +162,10 @@ public class PainelScreen extends Screen {
 	}
 
 	private void cartao(float x, float y, float w, float h, float realce, int cor) {
-		if (realce > 0.02f) d.brilho(x, y, w, h, 6, 6, Desenho.alfa(cor, 0.25f * realce));
-		d.caixa(x, y, w, h, 6, Desenho.mistura(0xF01D1B27, 0xF02A2638, realce), 0xF0131219);
-		d.contorno(x, y, w, h, 6, 0.6f, Desenho.mistura(0x30FFFFFF, Desenho.alfa(cor, 0.9f), realce));
+		d.caixa(x, y, w, h, 1, 0xFF000000);
+		d.blocos("dark_oak_planks", x + 1, y + 1, w - 2, h - 2, 0.46f + 0.14f * realce);
+		d.relevo(x + 1, y + 1, w - 2, h - 2, 0xFF7A5735, 0xFF24160C);
+		if (realce > 0.3f) d.contorno(x + 1, y + 1, w - 2, h - 2, Desenho.alfa(Desenho.mistura(cor, 0xFFFFFFFF, 0.15f), Math.min(1, realce)));
 	}
 
 	// ---------- Desenho geral ----------
@@ -217,28 +214,38 @@ public class PainelScreen extends Screen {
 			case OPCOES -> opcoes(f);
 			case MASMORRA -> masmorra(f);
 			case MUNDO -> mundo(f);
+			case CLA -> cla(f);
 		}
 		pilha.pop();
 		if (pergunta != null) dialogo();
 		pilha.pop();
 	}
 
+	private static final String[] CANTO = {"kkkkkkk.", "kyoooodk", "kowooddk", "kooodkk.", "koodk...", "koddk...", "kddk....", ".kk....."};
+	private static final Map<Character, Integer> METAL = Map.of('k', 0xFF2A1602, 'y', 0xFFFFF3A8, 'w', 0xFFFFFFFF, 'o', 0xFFF6C033, 'd', 0xFFB06F10);
+
+	/** Janela de madeira e pedra, com cantos de ouro. */
 	private void moldura(float abre) {
-		d.brilho(x0, y0, w, h, 9, 18, Desenho.alfa(0xFF000000, 0.55f * abre));
-		d.caixa(x0, y0, w, h, 9, 0xF4181622, 0xF40B0A10);
-		c().enableScissor((int) x0 + 1, (int) y0 + 1, (int) (x0 + w) - 1, (int) (y0 + h) - 1);
-		// feixes de luz e poeira ao fundo
-		for (int i = 0; i < 4; i++) {
-			float a = x0 + w * (0.55f + i * 0.13f) + (float) Math.sin(tempo() * 0.25 + i) * 8;
-			d.linha(a + 50, y0, a - 70, y0 + h, 5 + i * 4, Desenho.alfa(i % 2 == 0 ? OURO : ROXO, 0.05f), 0);
+		d.caixa(x0 - 1, y0 - 1, w + 2, h + 2, 1, 0xFF000000);
+		d.blocos("stripped_dark_oak_log", x0, y0, w, h, 0.95f);
+		d.relevo(x0, y0, w, h, 0xFF9A7146, 0xFF2A1A0E);
+		d.caixa(x0 + 4, y0 + 4, w - 8, h - 8, 1, 0xFF000000);
+		d.blocos("deepslate_bricks", x0 + 5, y0 + 5, w - 10, h - 10, 0.5f);
+		d.blocos("dark_oak_planks", x0 + 5, y0 + 5, w - 10, 31, 0.62f);
+		d.caixa(x0 + 5, y0 + 36, w - 10, 1, 0, 0xFF000000);
+		d.caixa(x0 + 5, y0 + 37, w - 10, 1, 0, 0xFFB9822B);
+		d.caixa(x0 + 5, y0 + 38, w - 10, 1, 0, 0xFF000000);
+		var p = c().getMatrices();
+		for (int k = 0; k < 4; k++) {
+			p.push();
+			p.translate(k % 2 == 0 ? x0 - 2 : x0 + w + 2, k < 2 ? y0 - 2 : y0 + h + 2, 0);
+			p.scale(k % 2 == 0 ? 1 : -1, k < 2 ? 1 : -1, 1);
+			com.mojang.blaze3d.systems.RenderSystem.disableCull();
+			d.pixels(CANTO, 0, 0, 1, METAL);
+			c().draw();
+			com.mojang.blaze3d.systems.RenderSystem.enableCull();
+			p.pop();
 		}
-		for (int i = 0; i < 22; i++) {
-			float v = (tempo() * (3 + i % 5) + i * 37.7f) % (h + 10);
-			float px = x0 + (i * 97.3f) % w + (float) Math.sin(tempo() * 0.6 + i) * 5;
-			d.circulo(px, y0 + h - v, 0.5f + i % 3 * 0.25f, Desenho.alfa(i % 3 == 0 ? OURO : ROXO, 0.35f), Desenho.alfa(ROXO, 0.2f));
-		}
-		c().disableScissor();
-		d.contorno(x0, y0, w, h, 9, 0.8f, Desenho.alfa(OURO, 0.75f));
 	}
 
 	private DrawContext c() {
@@ -247,34 +254,33 @@ public class PainelScreen extends Screen {
 
 	private void menu() {
 		float y = y0 + 40;
-		float passo = Math.min(33, (h - 46) / Aba.values().length);
+		float passo = Math.min(33, (h - 45) / Aba.values().length);
 		float alvo = y + aba.ordinal() * passo;
 		abaY = abaY < 0 ? alvo : abaY + (alvo - abaY) * (1 - (float) Math.exp(-dt * 16));
-		d.caixa(x0 + 5, abaY, 25, passo - 4, 6, Desenho.alfa(ROXO, 0.45f), Desenho.alfa(ROXO, 0.18f));
-		d.caixa(x0 + 2.5f, abaY + 5, 1.6f, passo - 14, 0.8f, OURO);
 		for (Aba a : Aba.values()) {
 			float ay = y + a.ordinal() * passo;
 			boolean em = sobre(x0 + 4, ay, 28, passo - 3);
 			float s = suave("aba" + a, em || a == aba ? 1 : 0, 14);
-			float t = 14 + 3 * s;
-			d.item(a.pilha(), x0 + 17.5f - t / 2, ay + (passo - 4) / 2 - t / 2, t);
-			if (a == Aba.HABILIDADES && Estado.ficha.pontos() > 0 || a == Aba.CLASSE && (Estado.ficha.classe.isEmpty() || Classes.provou(Estado.ficha) && Estado.ficha.segunda.isEmpty())) {
-				float p = 2.4f + 0.5f * (float) Math.sin(tempo() * 4);
+			float t = Math.min(18, passo - 1), sx = x0 + 9, sy = ay + (passo - 4) / 2 - t / 2;
+			d.slot(sx, sy, t);
+			if (a == aba) d.contorno(sx - 1, sy - 1, t + 2, t + 2, OURO);
+			d.item(a.pilha(), Math.round(sx) + t / 18, Math.round(sy) + t / 18, t * 16 / 18);
+			if (em) {
+				c().draw();
 				c().getMatrices().push();
 				c().getMatrices().translate(0, 0, 200);
-				d.luz(x0 + 27, ay + 4, 7, Desenho.alfa(OURO, 0.6f));
-				d.circulo(x0 + 27, ay + 4, p, 0xFFFFE08A, OURO);
+				d.caixa(sx + 1, sy + 1, t - 2, t - 2, 0, 0x80FFFFFF);
+				c().getMatrices().pop();
+			}
+			if (a == Aba.HABILIDADES && Estado.ficha.pontos() > 0 || a == Aba.CLASSE && (Estado.ficha.classe.isEmpty() || Classes.provou(Estado.ficha) && Estado.ficha.segunda.isEmpty())) {
+				c().getMatrices().push();
+				c().getMatrices().translate(0, 0, 250);
+				d.texto("!", x0 + 25, ay - 1 + (float) Math.abs(Math.sin(tempo() * 3)) * -1.5f, 1, 0xFFFFFF55);
 				c().getMatrices().pop();
 			}
 			if (em) {
 				Text n = a.nome();
-				float lw = Desenho.largura(n, 1) + 10;
-				c().getMatrices().push();
-				c().getMatrices().translate(0, 0, 350);
-				d.caixa(x0 + 34, ay + 5, lw, 15, 4, 0xFF2A2638, 0xFF1A1824);
-				d.contorno(x0 + 34, ay + 5, lw, 15, 4, 0.6f, Desenho.alfa(OURO, 0.8f));
-				d.texto(n, x0 + 39, ay + 9, 1, BRANCO);
-				c().getMatrices().pop();
+				c().drawTooltip(net.minecraft.client.MinecraftClient.getInstance().textRenderer, n, (int) x0 + 26, (int) ay + 14);
 			}
 			zona(x0 + 4, ay, 28, passo - 3, () -> {
 				if (aba == a) return;
@@ -303,56 +309,47 @@ public class PainelScreen extends Screen {
 		if (nivelSuave < 0) nivelSuave = 0;
 		nivelSuave += (parte - nivelSuave) * (1 - (float) Math.exp(-dt * 6));
 		float bw = w - 76;
-		d.barra(bx, y + 12, bw, 6, nivelSuave, 0xFFC98BFF, 0xFF7A22E0);
-		for (int i = 1; i < 4; i++) d.linha(bx + bw * i / 4, y + 13.5f, bx + bw * i / 4, y + 16.5f, 0.5f, 0x55FFFFFF, 0x55FFFFFF);
+		d.barra(bx, y + 12, bw, 6, nivelSuave, 0xFFC8FF8F, 0xFF6FC22E);
 		d.texto(max ? tr("xp_max") : tr("xp", f.xp, Ficha.custo(f.nivel)), bx, y + 21, 0.7f, CINZA);
 		int p = f.pontos();
 		if (f.minutosTurbo() > 0) d.centro(tr("turbo", f.minutosTurbo()), bx + bw / 2, y + 21, 0.7f, VERDE);
 		d.direita(p == 0 ? tr("sem_pontos") : p == 1 ? tr("ponto") : tr("pontos", p), bx + bw, y + 20, p > 0 ? 0.85f : 0.7f, p > 0 ? OURO : APAGADO);
 		boolean em = sobre(x0 + w - 18, y0 + 4, 14, 14);
-		float sx = suave("fechar", em ? 1 : 0, 14), qx = x0 + w - 11, qy = y0 + 11;
-		if (sx > 0.02f) d.luz(qx, qy, 13, Desenho.alfa(0xFFFF4D5E, 0.5f * sx));
-		d.caixa(x0 + w - 18, y0 + 4, 14, 14, 4, Desenho.mistura(0xFF2A2533, 0xFFE23A4C, sx), Desenho.mistura(0xFF17141D, 0xFF9C1F30, sx));
-		d.contorno(x0 + w - 18, y0 + 4, 14, 14, 4, 0.7f, Desenho.mistura(0xFFFF7A86, 0xFFFFFFFF, sx));
-		d.linha(qx - 3, qy - 3, qx + 3, qy + 3, 1.6f, BRANCO, BRANCO);
-		d.linha(qx + 3, qy - 3, qx - 3, qy + 3, 1.6f, BRANCO, BRANCO);
+		d.jogo(em ? "widget/button_highlighted" : "widget/button", x0 + w - 20, y0 + 5, 15, 15);
+		d.pixels(new String[]{"x...x", ".x.x.", "..x..", ".x.x.", "x...x"}, x0 + w - 15, y0 + 10, 1, Map.of('x', em ? 0xFFFFFFA0 : 0xFFFFFFFF));
 		zona(x0 + w - 20, y0 + 2, 18, 18, () -> {
 			clique();
 			close();
 		});
-		d.linha(x0 + 34, y0 + 37, x0 + w - 8, y0 + 37, 0.6f, Desenho.alfa(OURO, 0.6f), Desenho.alfa(OURO, 0.05f));
 	}
 
 	// ---------- Status ----------
 	private static final Hab[][] EIXOS = {{Hab.FORCA, Hab.EXECUCAO}, {Hab.CRITICO, Hab.ROUBO}, {Hab.AGIL, Hab.CACADOR}, {Hab.VIDA, Hab.DEFESA}, {Hab.ECONOMIA, Hab.RECARGA}, {Hab.MANA, Hab.REGEN}};
 	private static final String[] NOMES = {"ataque", "precisao", "agilidade", "corpo", "foco", "magia"};
 
+	private static final net.minecraft.item.Item[] FIGURAS = {Items.IRON_SWORD, Items.TARGET, Items.FEATHER, Items.IRON_CHESTPLATE, Items.CLOCK, Items.ENCHANTED_BOOK};
+	private static final int[] CORES = {0xFFE0413A, 0xFFF0A030, 0xFF8FE3C8, 0xFFB9BEC6, 0xFFE8D44D, 0xFF4F8BFF};
+
 	private void status(Ficha f, float entra) {
 		boolean modelo = cw >= 330 && client != null && client.player != null;
 		float mw = modelo ? 84 : 0;
 		if (modelo) {
 			cartao(cx, cy, mw - 6, ch, 0, OURO);
-			d.luz(cx + mw / 2 - 3, cy + ch - 24, 34, Desenho.alfa(ROXO, 0.35f));
 			var p = client.player;
 			InventoryScreen.drawEntity(c(), (int) cx + 3, (int) cy + 6, (int) (cx + mw) - 9, (int) (cy + ch) - 12, (int) Math.min(52, ch * 0.33f), 0.0625f, (float) mx, (float) my, p);
 			c().draw();
 		}
-		float rw = (cw - mw) * 0.5f, rx = cx + mw + rw / 2, ry = cy + ch / 2, r = Math.min(rw * 0.30f, ch * 0.33f);
-		for (int k = 1; k <= 4; k++) d.tracado(hexagono(rx, ry, r * k / 4), true, k == 4 ? 0.8f : 0.4f, k == 4 ? 0xAAC9C4DA : 0x55C9C4DA);
-		float[] forma = new float[12];
+		float rw = (cw - mw) * 0.5f, rx = cx + mw, linha = (ch - 4) / 6;
+		cartao(rx, cy, rw, ch, 0, OURO);
 		for (int i = 0; i < 6; i++) {
-			double a = Math.toRadians(i * 60 - 90);
-			d.linha(rx, ry, rx + (float) Math.cos(a) * r, ry + (float) Math.sin(a) * r, 0.4f, 0x33FFFFFF, 0x77FFFFFF);
 			int soma = f.hab(EIXOS[i][0]) + f.hab(EIXOS[i][1]);
-			float v = cresce("r:" + i, 0.06f + 0.94f * soma / 20f) * r;
-			forma[i * 2] = rx + (float) Math.cos(a) * v;
-			forma[i * 2 + 1] = ry + (float) Math.sin(a) * v;
-			float lx = rx + (float) Math.cos(a) * (r + 23), ly = ry + (float) Math.sin(a) * (r + 13);
-			d.centro(tr("raio." + NOMES[i]), lx, ly - 7, 0.65f, CINZA);
-			d.centro(Text.literal(soma + "/20"), lx, ly, 0.85f, soma > 0 ? VERDE : APAGADO);
+			float ly = cy + 2 + i * linha, t = Math.min(20, linha - 4), g = Math.max(5, Math.min(9, (rw - t - 18) / 10 - 1));
+			d.slot(rx + 6, ly + linha / 2 - t / 2, t);
+			d.item(new ItemStack(FIGURAS[i]), Math.round(rx + 6) + t / 18, Math.round(ly + linha / 2 - t / 2) + t / 18, t * 16 / 18);
+			d.texto(tr("raio." + NOMES[i]), rx + 11 + t, ly + linha / 2 - 9, 0.8f, soma > 0 ? BRANCO : CINZA);
+			d.direita(Text.literal(soma + "/" + 2 * Hab.MAX), rx + rw - 7, ly + linha / 2 - 9, 0.8f, soma > 0 ? VERDE : APAGADO);
+			d.gomos(rx + 11 + t, ly + linha / 2 + 1, g, Math.round(cresce("r:" + i, 10f * soma / (2 * Hab.MAX))), 10, CORES[i]);
 		}
-		d.luz(rx, ry, r * 1.1f, Desenho.alfa(ROXO, 0.18f + 0.05f * (float) Math.sin(tempo() * 2)));
-		estrela(forma, rx, ry);
 		// atributos
 		float sx = cx + mw + rw + 4, sw = cw - mw - rw - 4, y = cy;
 		var p = client == null ? null : client.player;
@@ -372,6 +369,7 @@ public class PainelScreen extends Screen {
 				{"st.recarga", "-" + Math.round(100 * (1 - f.fatorRecarga())) + "%"}, {"st.defesa", "-" + Math.round(100 * (1 - (1 - 0.04 * f.hab(Hab.DEFESA)) * (1 - f.bonus("defesa") / 100))) + "%"},
 				{"st.desvio", Math.round(2 * Math.max(0, f.hab(Hab.AGIL) - 5) + f.bonus("desvio")) + "%"}, {"st.xp", "+" + Math.round(10 * f.hab(Hab.CACADOR) + f.bonus("xp")) + "%"},
 				{"st.frutos", f.frutoVida + "/" + Ficha.MAX_FRUTO}, {"st.cristais", f.frutoMana + "/" + Ficha.MAX_FRUTO}};
+		c().draw();
 		float altura = ch - 43 - 37, passo = Math.min(11, (altura - 8) / linhas.length), e = Math.min(0.8f, passo / 9.5f);
 		cartao(sx, y, sw, passo * linhas.length + 8, 0, OURO);
 		for (int i = 0; i < linhas.length; i++) {
@@ -399,36 +397,18 @@ public class PainelScreen extends Screen {
 		return String.format(Locale.ROOT, "%.1f", v);
 	}
 
-	private static float[] hexagono(float x, float y, float r) {
-		float[] p = new float[12];
-		for (int i = 0; i < 6; i++) {
-			double a = Math.toRadians(i * 60 - 90);
-			p[i * 2] = x + (float) Math.cos(a) * r;
-			p[i * 2 + 1] = y + (float) Math.sin(a) * r;
-		}
-		return p;
-	}
-
-	/** Forma do radar, que pode ser côncava: um triângulo por eixo. */
-	private void estrela(float[] p, float x, float y) {
-		for (int i = 0; i < 6; i++) {
-			int j = (i + 1) % 6;
-			float[] t = {x, y, p[i * 2], p[i * 2 + 1], p[j * 2], p[j * 2 + 1]};
-			d.triangulo(t, Desenho.alfa(ROXO, 0.35f), Desenho.alfa(ROXO, 0.6f));
-		}
-		d.tracado(p, true, 1.2f, 0xFFC88BFF);
-		for (int i = 0; i < 6; i++) d.circulo(p[i * 2], p[i * 2 + 1], 1.8f, 0xFFFFFFFF, 0xFFD9B3FF);
-	}
-
 	// ---------- Habilidades ----------
-	private static final float[][] LUGAR = {{62, 0}, {112, -24}, {112, 24}, {164, 0}};
+	/** Posição de cada nó no ramo: distância do centro e desvio para o lado. */
+	private static final float[][] LUGAR = {{56, 0}, {104, -34}, {104, 34}, {152, 0}};
 	private static final int[][] FIOS = {{-1, 0}, {0, 1}, {0, 2}, {1, 3}, {2, 3}};
 
 	private static float[] lugar(Hab h) {
-		double giro = Math.toRadians(new int[]{-150, -30, 90}[h.arvore.ordinal()]);
 		float[] q = LUGAR[h.ordinal() % 4];
-		double a = giro + Math.toRadians(q[1]);
-		return new float[]{(float) Math.cos(a) * q[0], (float) Math.sin(a) * q[0] * 0.86f};
+		return switch (h.arvore) {
+			case COMBATE -> new float[]{-q[0], q[1] - 22};
+			case MAGIA -> new float[]{q[0], q[1] - 22};
+			default -> new float[]{q[1] * 1.7f, q[0] * 0.86f - 6};
+		};
 	}
 
 	private float larguraArvore() {
@@ -438,49 +418,54 @@ public class PainelScreen extends Screen {
 	private void habilidades(Ficha f) {
 		float aw = larguraArvore();
 		zoom += (zoomAlvo - zoom) * (1 - (float) Math.exp(-dt * 12));
-		float base = Math.min(aw / 330, ch / 330) * zoom;
-		d.caixa(cx, cy, aw, ch, 6, 0xD00D0C14, 0xD0100D1A);
+		float base = Math.min(aw / 360, ch / 250) * zoom;
+		d.caixa(cx, cy, aw, ch, 1, 0xFF000000);
 		c().enableScissor((int) cx + 1, (int) cy + 1, (int) (cx + aw) - 1, (int) (cy + ch) - 1);
-		float ox = cx + aw / 2 + panX, oy = cy + ch * 0.44f + panY;
-		// malha de fundo, mais lenta que os nós
-		float g = 22 * (0.6f + 0.4f * zoom);
-		for (float x = (ox * 0.6f) % g; x < cx + aw; x += g) if (x > cx) d.linha(x, cy, x, cy + ch, 0.4f, 0x18A64DFF, 0x30A64DFF);
-		for (float y = (oy * 0.6f) % g; y < cy + ch; y += g) if (y > cy) d.linha(cx, y, cx + aw, y, 0.4f, 0x18A64DFF, 0x18A64DFF);
+		float ox = cx + aw / 2 + panX, oy = cy + ch * 0.36f + panY;
+		// parede de pedra atrás, mais lenta que os nós, como nas conquistas
+		int fx = Math.floorMod(Math.round(panX * 0.6f), 16), fy = Math.floorMod(Math.round(panY * 0.6f), 16);
+		c().getMatrices().push();
+		c().getMatrices().translate(fx - 16 - Math.floorMod((int) cx, 16), fy - 16 - Math.floorMod((int) cy, 16), 0);
+		d.blocos("polished_blackstone_bricks", cx, cy, aw + 48, ch + 48, 0.62f);
+		c().getMatrices().pop();
 		for (Hab.Arvore a : Hab.Arvore.values()) {
-			int gasto = 0;
-			for (Hab h : Hab.values()) if (h.arvore == a) gasto += f.hab(h);
-			Hab primeira = Hab.values()[a.ordinal() * 4];
-			float[] fim = lugar(Hab.values()[a.ordinal() * 4 + 3]);
-			d.luz(ox + fim[0] * 0.6f * base, oy + fim[1] * 0.6f * base, 95 * base, Desenho.alfa(a.cor, 0.05f + 0.12f * gasto / 40f));
-			for (int[] fio : FIOS) {
-				float[] q = lugar(Hab.values()[primeira.ordinal() + fio[1]]), o = fio[0] < 0 ? new float[]{0, 0} : lugar(Hab.values()[primeira.ordinal() + fio[0]]);
-				float n = suave("f" + a + fio[0] + fio[1], f.hab(Hab.values()[primeira.ordinal() + fio[1]]) > 0 ? 1 : 0, 6);
+			int primeira = a.ordinal() * 4;
+			for (int passada = 0; passada < 2; passada++) for (int[] fio : FIOS) {
+				Hab ate = Hab.values()[primeira + fio[1]];
+				boolean aceso = f.hab(ate) > 0;
+				if (aceso != (passada == 1)) continue;
+				float[] q = lugar(ate), o = fio[0] < 0 ? new float[]{0, -22} : lugar(Hab.values()[primeira + fio[0]]);
 				float ax = ox + o[0] * base, ay = oy + o[1] * base, bx = ox + q[0] * base, by = oy + q[1] * base;
-				if (n > 0.02f) d.linha(ax, ay, bx, by, 4 * base, Desenho.alfa(a.cor, 0.22f * n), Desenho.alfa(a.cor, 0.22f * n));
-				d.linha(ax, ay, bx, by, 1.2f, Desenho.mistura(0xFF3A3748, a.cor, n), Desenho.mistura(0xFF3A3748, a.cor, n));
-				if (n > 0.5f) {
-					float t = (tempo() * 0.5f + fio[1] * 0.27f) % 1;
-					d.luz(ax + (bx - ax) * t, ay + (by - ay) * t, 5, Desenho.alfa(0xFFFFFFFF, 0.8f * (float) Math.sin(t * Math.PI)));
+				int cor = aceso ? a.cor : 0xFF8B8B8B;
+				if (a == Hab.Arvore.DEFESA) {
+					float my = (ay + by) / 2;
+					d.fio(ax, ay, ax, my, cor);
+					d.fio(ax, my, bx, my, cor);
+					d.fio(bx, my, bx, by, cor);
+				} else {
+					float mx = (ax + bx) / 2;
+					d.fio(ax, ay, mx, ay, cor);
+					d.fio(mx, ay, mx, by, cor);
+					d.fio(mx, by, bx, by, cor);
 				}
 			}
 		}
-		// centro
-		float cr = 21 * base;
-		d.luz(ox, oy, cr * 2, Desenho.alfa(OURO, 0.25f + 0.06f * (float) Math.sin(tempo() * 2)));
-		d.poligono(hexagono(ox, oy, cr), 0xFF2B2438, 0xFF15121D);
-		d.tracado(hexagono(ox, oy, cr), true, 1.2f, OURO);
-		d.centro(Text.literal(String.valueOf(f.nivel)), ox, oy - 5.5f * base * 1.4f, 1.5f * base * 1.3f, BRANCO);
+		// centro: o nível
+		float cr = 34 * base, oc = oy - 22 * base;
+		d.jogo("advancements/challenge_frame_obtained", ox - cr / 2, oc - cr / 2, cr, cr);
+		float en = Math.max(0.8f, 1.35f * base);
+		d.centro(Text.literal(String.valueOf(f.nivel)), ox, oc - 4 * en, en, BRANCO);
 		for (Hab h : Hab.values()) no(f, h, ox, oy, base, aw);
 		c().disableScissor();
-		d.contorno(cx, cy, aw, ch, 6, 0.6f, 0x40FFFFFF);
+		d.contorno(cx, cy, aw, ch, 0xFF000000);
 		d.direita(tr("arraste"), cx + aw - 6, cy + 9, Math.min(0.6f, (aw - 82) / Desenho.largura(tr("arraste"), 1)), APAGADO);
 		for (Hab.Arvore a : Hab.Arvore.values()) {
 			int gasto = 0;
 			for (Hab h : Hab.values()) if (h.arvore == a) gasto += f.hab(h);
 			float ly = cy + ch - 34 + a.ordinal() * 10;
-			d.circulo(cx + 9, ly + 3, 2, a.cor, a.cor);
+			d.gomos(cx + 6, ly + 0.5f, 6, 1, 1, a.cor);
 			d.texto(a.nome(), cx + 14, ly, 0.75f, a.cor);
-			d.direita(Text.literal(gasto + "/40"), cx + 74, ly, 0.75f, gasto > 0 ? BRANCO : APAGADO);
+			d.direita(Text.literal(gasto + "/" + 4 * Hab.MAX), cx + 74, ly, 0.75f, gasto > 0 ? BRANCO : APAGADO);
 		}
 		boolean pode = f.gastos() > 0;
 		botao("redis", cx + 5, cy + 5, 62, 13, tr("redistribuir"), CINZA, pode, () -> perguntar(tr("redistribuir"), tr("redistribuir.diz"), () -> SwordMastersCliente.pedir("redistribuir", 0, 0)));
@@ -495,21 +480,15 @@ public class PainelScreen extends Screen {
 		float s = suave("n" + h, em || escolhida == h ? 1 : 0, 14);
 		r *= 1 + 0.12f * s;
 		int n = f.hab(h), cor = h.arvore.cor;
-		float cheio = suave("q" + h, n, 8);
-		if (n > 0 || s > 0.02f) d.luz(x, y, r * 2.1f, Desenho.alfa(cor, 0.12f + 0.2f * n / 10f + 0.25f * s));
-		d.circulo(x, y, r, Desenho.mistura(0xFF221F2E, cor, n > 0 ? 0.28f : 0), 0xFF100E17);
-		for (int i = 0; i < Hab.MAX; i++) {
-			float de = i * 36 + 4;
-			d.arco(x, y, r, de, de + 28, 1.8f * base + 0.5f, 0xFF3A3748);
-			float parte = Math.max(0, Math.min(1, cheio - i));
-			if (parte > 0) d.arco(x, y, r, de, de + 28 * parte, 1.8f * base + 0.7f, n >= Hab.MAX ? OURO : cor);
-		}
-		float t = r * 1.05f;
-		d.item(item(h.icone), x - t / 2, y - t / 2, t);
+		float q2 = r * 2.1f;
+		d.jogo("advancements/" + (n >= Hab.MAX ? "challenge" : h.ordinal() % 4 == 3 ? "goal" : "task") + (n > 0 ? "_frame_obtained" : "_frame_unobtained"), x - q2 / 2, y - q2 / 2, q2, q2);
+		if (escolhida == h) d.contorno(x - q2 / 2 - 2, y - q2 / 2 - 2, q2 + 4, q2 + 4, OURO);
+		float t = q2 * 16 / 26;
+		d.item(item(h.icone), Math.round(x - q2 / 2) + (q2 - t) / 2, Math.round(y - q2 / 2) + (q2 - t) / 2, t);
 		c().draw();
 		float e = Math.max(0.5f, 0.72f * base);
 		d.centro(h.nome(), x, y + r + 3, e, s > 0.5f ? BRANCO : 0xFFCFCBDC);
-		d.centro(Text.literal(n + "/10"), x, y + r + 3 + 9 * e, e, n >= Hab.MAX ? OURO : n > 0 ? cor : APAGADO);
+		d.centro(Text.literal(n + "/" + Hab.MAX), x, y + r + 3 + 9 * e, e, n >= Hab.MAX ? OURO : n > 0 ? cor : APAGADO);
 		if (dentro) zona(x - r, y - r, r * 2, r * 2, () -> {
 			if (escolhida != h) clique();
 			escolhida = h;
@@ -525,12 +504,12 @@ public class PainelScreen extends Screen {
 			return;
 		}
 		int n = f.hab(e), cor = e.arvore.cor, tem = f.pontos();
-		d.luz(x + w / 2, y + 22, 34, Desenho.alfa(cor, 0.3f));
-		d.item(item(e.icone), x + w / 2 - 13, y + 9, 26);
+		d.jogo("advancements/" + (n >= Hab.MAX ? "challenge" : "task") + (n > 0 ? "_frame_obtained" : "_frame_unobtained"), x + w / 2 - 15, y + 7, 30, 30);
+		d.item(item(e.icone), x + w / 2 - 9, y + 13, 18);
 		c().draw();
 		d.centro(e.nome(), x + w / 2, y + 39, Math.min(1, (w - 10) / Desenho.largura(e.nome(), 1)), BRANCO);
 		d.centro(e.arvore.nome(), x + w / 2, y + 50, 0.7f, cor);
-		d.barra(x + 10, y + 59, w - 20, 5, suave("fb", n / 10f, 10), Desenho.mistura(cor, 0xFFFFFFFF, 0.35f), cor);
+		d.barra(x + 10, y + 59, w - 20, 5, suave("fb", (float) n / Hab.MAX, 10), Desenho.mistura(cor, 0xFFFFFFFF, 0.35f), cor);
 		d.centro(Text.literal(n + "/" + Hab.MAX), x + w / 2, y + 66, 0.75f, CINZA);
 		float ty = y + 77;
 		d.texto(tr("agora"), x + 8, ty, 0.7f, CINZA);
@@ -565,8 +544,9 @@ public class PainelScreen extends Screen {
 		rolagemAlvo = Math.max(0, Math.min(max, rolagemAlvo));
 		if (max > 0) {
 			float bh = Math.max(14, ch * ch / alturaLista), bx = cx + cw + 1.5f;
-			d.caixa(bx, cy, 2, ch, 1, 0x22FFFFFF);
-			d.caixa(bx, cy + (ch - bh) * rolagem / max, 2, bh, 1, OURO, ROXO);
+			d.caixa(bx - 1, cy, 4, ch, 0, 0xFF000000);
+			d.caixa(bx - 1, cy + (ch - bh) * rolagem / max, 4, bh, 0, 0xFF808080);
+			d.caixa(bx - 1, cy + (ch - bh) * rolagem / max, 3, bh - 1, 0, 0xFFC0C0C0);
 		}
 	}
 
@@ -610,7 +590,6 @@ public class PainelScreen extends Screen {
 				boolean pode = !g.equals(f.classe);
 				float a = suave("cl" + g, pode && sobre(x, by, bw, bh) ? 1 : 0, 14), t = 30 * (1 + 0.1f * a);
 				cartao(x, by, bw, bh, 0.25f + 0.75f * a, corDe(g));
-				d.luz(x + bw / 2, by + bh / 2 - 12, 30, Desenho.alfa(corDe(g), 0.25f + 0.25f * a));
 				icone(g, x + bw / 2 - t / 2, by + bh / 2 - 12 - t / 2, t);
 				d.centro(Classes.nome(g), x + bw / 2, by + bh - 24, 1, pode ? BRANCO : APAGADO);
 				Text r = pode ? tr("classe." + g + ".resumo") : tr("cl.principal");
@@ -781,7 +760,6 @@ public class PainelScreen extends Screen {
 				Ficha.Amigo a = f.pets.get(x.id());
 				float px = cx + i * (bw + 4), s = suave("pt" + i, amigo == i ? 1 : sobre(px, y, bw, 66) ? 0.5f : 0, 14);
 				cartao(px, y, bw, 66, s, cor);
-				d.luz(px + bw / 2, y + 26, 26, Desenho.alfa(cor, a == null ? 0.08f : 0.2f + 0.2f * s));
 				retrato(x.id(), px + bw / 2 - 20, y + 4 - 2 * s, 40, a != null);
 				Text n = a == null || a.nome.isEmpty() ? x.nome() : Text.literal(a.nome);
 				d.centro(n, px + bw / 2, y + 46, Math.min(0.85f, (bw - 8) / Desenho.largura(n, 1)), a == null ? APAGADO : BRANCO);
@@ -915,8 +893,7 @@ public class PainelScreen extends Screen {
 					if (y + mh > cy && y < cy + ch) {
 						boolean em = sobre(cx, Math.max(y, cy), cw - 4, mh) && my < cy + ch;
 						cartao(cx, y, cw - 4, mh, suave("mi" + m.id(), em ? 1 : feita ? 0.35f : 0, 12), feita ? VERDE : ROXO);
-						d.circulo(cx + 11, y + mh / 2, 4.5f, feita ? VERDE : 0xFF2C2938, feita ? 0xFF2E9E4B : 0xFF1B1923);
-						if (feita) d.tracado(new float[]{cx + 8.8f, y + mh / 2, cx + 10.5f, y + mh / 2 + 1.8f, cx + 13.4f, y + mh / 2 - 2}, false, 1, 0xFFFFFFFF);
+						d.jogo(feita ? "widget/checkbox_selected" : "widget/checkbox", cx + 5, y + mh / 2 - 6, 12, 12);
 						d.texto(m.nome(), cx + 21, y + 5, 0.85f, !m.pronta() ? APAGADO : feita ? VERDE : BRANCO);
 						d.paragrafo(corpo, cx + 21, y + 14, cw - 100, 0.72f, m.pronta() ? CINZA : APAGADO);
 						if (m.pronta() && !feita) premios(m, cx + cw - 12, y + mh / 2 - 6, 12);
@@ -955,7 +932,6 @@ public class PainelScreen extends Screen {
 				Elemento el = tema ? null : Elemento.de(ORDEM[guia - temas]);
 				String icone = tema ? TEMAS[guia][1] : "espada_" + ORDEM[guia - temas];
 				int cor = tema ? OURO : 0xFF000000 | el.cor;
-				d.luz(cx + 40, y + 12, 26, Desenho.alfa(cor, 0.4f));
 				d.item(item(icone), cx + 28, y, 24);
 				c().draw();
 				if (!tema) d.simbolo("el_" + ORDEM[guia - temas], cx + cw - 34, y, 24, 1);
@@ -965,7 +941,7 @@ public class PainelScreen extends Screen {
 					Text t = Text.literal(l);
 					float ph = Desenho.altura(t, cw - 26, 0.85f) + 9;
 					cartao(cx, y, cw - 4, ph, 0, OURO);
-					d.caixa(cx + 5, y + 5, 1.6f, ph - 10, 0.8f, OURO, ROXO);
+					d.caixa(cx + 5, y + 5, 2, ph - 10, 0, OURO);
 					d.paragrafo(t, cx + 12, y + 5, cw - 26, 0.85f, 0xFFDAD6E6);
 					y += ph + 4;
 				}
@@ -1034,6 +1010,83 @@ public class PainelScreen extends Screen {
 		});
 	}
 
+	// ---------- Clã ----------
+	private boolean digitando;
+	private String escrito = "";
+
+	private void cla(Ficha f) {
+		lista(() -> {
+			float y = cy - rolagem;
+			var n = f.cla;
+			String nome = n.getString("nome");
+			if (nome.isEmpty()) {
+				y = recado(tr("cla.diz"), y);
+				for (String x : com.swordmasters.vila.Clas.lista(n, "convites")) {
+					String[] q = x.split("\t");
+					cartao(cx, y, cw - 4, 26, 0.5f, VERDE);
+					d.texto(tr("cla.de", q[1], q[2]), cx + 10, y + 9, 0.9f, BRANCO);
+					botao("ce" + q[0], cx + cw - 84, y + 5, 74, 16, tr("cla.entrar"), VERDE, true, () -> SwordMastersCliente.pedir("entrar", q[0]));
+					y += 30;
+				}
+				cartao(cx, y, cw - 4, 44, digitando ? 1 : 0.2f, OURO);
+				d.texto(tr("cla.nome"), cx + 10, y + 7, 0.8f, CINZA);
+				d.caixa(cx + 10, y + 18, cw - 120, 16, 0, 0xFF000000);
+				d.contorno(cx + 10, y + 18, cw - 120, 16, digitando ? BRANCO : 0xFFA0A0A0);
+				d.texto(escrito + (digitando && tempo() % 1 < 0.5f ? "_" : ""), cx + 14, y + 22, 1, BRANCO);
+				zona(cx + 10, y + 18, cw - 120, 16, () -> digitando = true);
+				botao("cc", cx + cw - 102, y + 18, 90, 16, tr("cla.criar"), OURO, escrito.trim().length() >= 3, () -> {
+					SwordMastersCliente.pedir("criar", escrito);
+					digitando = false;
+				});
+				alturaLista = y + 50 + rolagem - cy;
+				return;
+			}
+			digitando = false;
+			String eu = client == null || client.player == null ? "" : client.player.getNameForScoreboard(), lider = n.getString("lider");
+			boolean manda = eu.equals(lider);
+			int cor = 0xFF000000 | n.getInt("cor");
+			List<String> membros = com.swordmasters.vila.Clas.lista(n, "membros"), aqui = com.swordmasters.vila.Clas.lista(n, "online"), livres = com.swordmasters.vila.Clas.lista(n, "livres");
+			cartao(cx, y, cw - 4, 46, 0.7f, cor);
+			d.texto(nome, cx + 10, y + 8, 1.3f, cor);
+			d.direita(tr("cla.membros", membros.size(), com.swordmasters.vila.Clas.MAX), cx + cw - 14, y + 10, 0.8f, CINZA);
+			float bw = (cw - 28) / 3;
+			botao("ccor", cx + 8, y + 25, bw, 15, tr("cla.cor"), cor, manda, () -> SwordMastersCliente.pedir("cor", ""));
+			botao("cfogo", cx + 12 + bw, y + 25, bw, 15, tr(n.getBoolean("fogo") ? "cla.fogo1" : "cla.fogo0"), n.getBoolean("fogo") ? 0xFFFF5555 : VERDE, manda, () -> SwordMastersCliente.pedir("fogo", ""));
+			botao("csai", cx + 16 + bw * 2, y + 25, bw, 15, tr("cla.sair"), 0xFFFF5555, true, () -> perguntar(tr("cla.sair"), tr("cla.sair.diz"), () -> SwordMastersCliente.pedir("sair", "")));
+			y += 52;
+			for (String m : membros) {
+				boolean on = aqui.contains(m);
+				cartao(cx, y, cw - 4, 22, on ? 0.35f : 0, cor);
+				d.gomos(cx + 8, y + 8, 6, on ? 1 : 0, 1, VERDE);
+				d.texto(m, cx + 20, y + 7, 1, on ? BRANCO : APAGADO);
+				if (m.equals(lider)) d.texto(tr("cla.lider"), cx + 26 + Desenho.largura(Text.literal(m), 1), y + 8, 0.75f, OURO);
+				if (manda && !m.equals(eu)) {
+					botao("cl" + m, cx + cw - 146, y + 3, 66, 15, tr("cla.passar"), OURO, true, () -> perguntar(tr("cla.passar"), tr("cla.passar.diz", m), () -> SwordMastersCliente.pedir("lider", m)));
+					botao("cx" + m, cx + cw - 76, y + 3, 66, 15, tr("cla.expulsar"), 0xFFFF5555, true, () -> SwordMastersCliente.pedir("expulsar", m));
+				}
+				y += 25;
+			}
+			if (!livres.isEmpty()) {
+				d.texto(tr("cla.chamar"), cx + 2, y + 4, 0.9f, OURO);
+				y += 16;
+				for (String m : livres) {
+					cartao(cx, y, cw - 4, 22, 0, OURO);
+					d.texto(m, cx + 10, y + 7, 1, BRANCO);
+					botao("ci" + m, cx + cw - 76, y + 3, 66, 15, tr("cla.convidar"), VERDE, membros.size() < com.swordmasters.vila.Clas.MAX, () -> SwordMastersCliente.pedir("convidar", m));
+					y += 25;
+				}
+			}
+			alturaLista = y + rolagem - cy;
+		});
+	}
+
+	@Override
+	public boolean charTyped(char c, int mods) {
+		if (!digitando || aba != Aba.CLA) return super.charTyped(c, mods);
+		if (escrito.length() < 16 && net.minecraft.util.StringHelper.isValidChar(c)) escrito += c;
+		return true;
+	}
+
 	// ---------- Opções ----------
 	private void opcoes(Ficha f) {
 		lista(() -> {
@@ -1042,6 +1095,8 @@ public class PainelScreen extends Screen {
 			y = tecla(y, "tecla_hab", SwordMastersCliente.HABILIDADE);
 			y = tecla(y, "tecla_troca", SwordMastersCliente.TROCAR);
 			y = opcao(y, "barra", tr(f.barra ? "ligada" : "desligada"), f.barra ? VERDE : CINZA, () -> SwordMastersCliente.pedir("barra", 0, 0));
+			y = opcao(y, "dif", tr("op.dif." + f.dif), f.dif == 2 ? 0xFFFF5555 : f.dif == 0 ? VERDE : OURO, () -> SwordMastersCliente.pedir("dif", 0, 0));
+			y = opcao(y, "lua", tr(f.semLua ? "desligada" : "ligada"), f.semLua ? CINZA : 0xFFFF5555, () -> SwordMastersCliente.pedir("lua", 0, 0));
 			y = opcao(y, "efeitos", tr("op.efeitos." + f.efeitos), ROXO, () -> SwordMastersCliente.pedir("efeitos", 0, 0));
 			botao("recomeca", cx, y + 2, 130, 16, tr("recomecar"), 0xFFFF4D5E, f.nivel > 1 || f.xp > 0, () -> perguntar(tr("recomecar"), tr("recomecar.diz"), () -> SwordMastersCliente.pedir("recomecar", 0, 0)));
 			d.texto(tr("op.idioma"), cx + 138, y + 7, 0.7f, APAGADO);
@@ -1069,7 +1124,6 @@ public class PainelScreen extends Screen {
 	private void masmorra(Ficha f) {
 		lista(() -> {
 			float y = cy - rolagem;
-			d.luz(cx + 18, y + 14, 26, Desenho.alfa(ROXO, 0.4f));
 			d.item(item("chave_masmorra"), cx + 6, y + 2, 24);
 			d.texto(tr("ms.titulo"), cx + 38, y + 3, 1.2f, OURO);
 			int[] s = f.masmorra;
@@ -1117,8 +1171,7 @@ public class PainelScreen extends Screen {
 				};
 				float x = cx + i % col * (bw + 4), by = y + i / col * 40;
 				cartao(x, by, bw, 36, suave("ms" + n, sobre(x, by, bw, 36) ? 1 : n == max ? 0.5f : 0.1f, 12), cor);
-				d.circulo(x + 18, by + 18, 12, Desenho.mistura(cor, 0xFF000000, 0.45f), Desenho.mistura(cor, 0xFF000000, 0.75f));
-				d.arco(x + 18, by + 18, 12, 0, 360, 1.2f, cor);
+				d.jogo("advancements/" + (n % 5 == 0 ? "challenge" : "task") + (n <= f.andar ? "_frame_obtained" : "_frame_unobtained"), x + 5, by + 5, 26, 26);
 				d.centro(Text.literal(String.valueOf(n)), x + 18.5f, by + 13.5f, n > 99 ? 0.9f : 1.2f, BRANCO);
 				d.texto(tr("masmorra." + tema), x + 36, by + 7, 0.9f, BRANCO);
 				MutableText t = tr("ms.ondas", Masmorra.ondas(n));
@@ -1206,11 +1259,9 @@ public class PainelScreen extends Screen {
 		float a = suave("dialogo", 1, 14);
 		c().getMatrices().push();
 		c().getMatrices().translate(0, 0, 400);
-		d.caixa(x0, y0, w, h, 9, Desenho.alfa(0xFF000000, 0.65f * a));
+		d.caixa(x0, y0, w, h, 0, Desenho.alfa(0xFF000000, 0.65f * a));
 		float dw = 220, dh = 46 + Desenho.altura(explica, dw - 24, 0.85f), x = x0 + (w - dw) / 2, y = y0 + (h - dh) / 2 + 8 * (1 - a);
-		d.brilho(x, y, dw, dh, 8, 10, Desenho.alfa(OURO, 0.25f * a));
-		d.caixa(x, y, dw, dh, 8, 0xFF262233, 0xFF14121B);
-		d.contorno(x, y, dw, dh, 8, 0.8f, OURO);
+		cartao(x, y, dw, dh, 1, OURO);
 		d.centro(pergunta, x + dw / 2, y + 9, 1.1f, BRANCO);
 		d.paragrafo(explica, x + 12, y + 23, dw - 24, 0.85f, 0xFFCFCBDC);
 		botao("nao", x + 12, y + dh - 21, (dw - 30) / 2, 15, tr("cancelar"), CINZA, true, () -> pergunta = null);
@@ -1261,6 +1312,11 @@ public class PainelScreen extends Screen {
 
 	@Override
 	public boolean keyPressed(int tecla, int codigo, int mods) {
+		if (digitando && aba == Aba.CLA) {
+			if (tecla == GLFW.GLFW_KEY_BACKSPACE && !escrito.isEmpty()) escrito = escrito.substring(0, escrito.length() - 1);
+			else if (tecla == GLFW.GLFW_KEY_ESCAPE || tecla == GLFW.GLFW_KEY_ENTER) digitando = false;
+			return true;
+		}
 		if (esperaTecla) {
 			esperaTecla = false;
 			if (tecla != GLFW.GLFW_KEY_ESCAPE && client != null) {

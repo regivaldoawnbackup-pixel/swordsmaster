@@ -102,7 +102,7 @@ public final class Niveis {
 	public static void darXp(PlayerEntity p, double base) {
 		Ficha f = de(p);
 		if (f.nivel >= Ficha.NIVEL_MAX) return;
-		f.xp += (int) Math.round(base * (1 + 0.1 * f.hab(Hab.CACADOR) + f.bonus("xp") / 100) * (f.minutosTurbo() > 0 ? 2 : 1));
+		f.xp += (int) Math.round(base * (1 + 0.1 * f.hab(Hab.CACADOR) + f.bonus("xp") / 100) * (f.minutosTurbo() > 0 ? 2 : 1) * Dificuldade.xp(p));
 		int antes = f.nivel;
 		while (f.nivel < Ficha.NIVEL_MAX && f.xp >= Ficha.custo(f.nivel)) f.xp -= Ficha.custo(f.nivel++);
 		if (f.nivel >= Ficha.NIVEL_MAX) f.xp = 0;
@@ -137,8 +137,9 @@ public final class Niveis {
 		int xp = id.getNamespace().equals("minecraft") ? XP.getOrDefault(id.getPath(), 0) : morto instanceof Monstro x ? x.especie.xpHabilidade() : 0;
 		// o soldado matando sozinho não dá XP, mas ergue outros
 		if (luta == null && fonte.getAttacker() instanceof Soldado s && s.dono != null) Passivas.aoDerrotar(s.dono, morto);
+		xp *= com.swordmasters.mundo.LuaDeSangue.xp(m);
 		if (luta == null || xp == 0) return;
-		boolean chefe = xp >= CHEFE;
+		boolean chefe = Bonus.chefe(morto) || xp >= CHEFE;
 		PlayerEntity ultimo = null;
 		long quando = -1;
 		for (var e : luta.entrySet()) {
@@ -163,6 +164,7 @@ public final class Niveis {
 			Companheiros.ganharJunto(ultimo, xp);
 		}
 		if (!chefe && morto instanceof Monstro) Missoes.anotar(ultimo, id.getPath());
+		com.swordmasters.mundo.LuaDeSangue.aoMorrer(morto, fonte, ultimo);
 		Bonus.aoDerrotar(ultimo, morto);
 		Passivas.aoDerrotar(ultimo, morto);
 		if (ultimo.getRandom().nextFloat() < 0.04f * hab(ultimo, Hab.CACADOR))
@@ -183,7 +185,8 @@ public final class Niveis {
 			m.spawnParticles(ParticleTypes.CRIT, alvo.getX(), alvo.getBodyY(0.6), alvo.getZ(), 14, 0.3, 0.3, 0.3, 0.4);
 			m.playSound(null, alvo.getX(), alvo.getY(), alvo.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, SoundCategory.PLAYERS, 1, 1.3f);
 		}
-		return dano;
+		if (alvo instanceof PlayerEntity q) return com.swordmasters.vila.Clas.limitar(q, p, dano);
+		return dano / Dificuldade.vida(p, alvo);
 	}
 
 	public static void roubarVida(PlayerEntity p) {

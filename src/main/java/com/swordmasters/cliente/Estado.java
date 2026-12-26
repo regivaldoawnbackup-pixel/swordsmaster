@@ -9,10 +9,23 @@ public final class Estado {
 	static int mana = 100;
 	private static long poderAte, superAte, habAte;
 	private static int poderTotal, superTotal, habTotal;
+	/** Céu vermelho, e quanto dele já apareceu. */
+	public static boolean lua;
+	private static float luaSuave;
+	private static long luaAntes;
 	static int xpGanho;
 	static long xpQuando;
 
 	private Estado() {}
+
+	/** Vai de 0 a 1 em uns três segundos. */
+	public static float lua() {
+		long t = agora();
+		float dt = Math.min(0.1f, (t - luaAntes) / 1000f);
+		luaAntes = t;
+		luaSuave += ((lua ? 1 : 0) - luaSuave) * Math.min(1, dt);
+		return luaSuave < 0.01f ? 0 : luaSuave;
+	}
 
 	static long agora() {
 		return System.nanoTime() / 1_000_000;
@@ -67,6 +80,8 @@ public final class Estado {
 		ficha = new Ficha();
 		iniciada = false;
 		mana = 100;
+		lua = false;
+		luaSuave = 0;
 		poderAte = superAte = habAte = 0;
 		xpQuando = 0;
 	}

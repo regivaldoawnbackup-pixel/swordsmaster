@@ -1,28 +1,17 @@
 package com.swordmasters.cliente;
 
-import com.mojang.blaze3d.systems.RenderSystem;
 import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
-import net.minecraft.client.render.BufferBuilder;
-import net.minecraft.client.render.BufferRenderer;
-import net.minecraft.client.render.GameRenderer;
-import net.minecraft.client.render.Tessellator;
-import net.minecraft.client.render.VertexFormat;
-import net.minecraft.client.render.VertexFormats;
 import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
-import org.joml.Matrix4f;
+import net.minecraft.util.Identifier;
 
-/** Formas com borda suavizada, para o painel ficar liso em qualquer escala. */
+/** Peças de tela feitas de pixels inteiros e de texturas do próprio jogo. */
 final class Desenho {
 	private final DrawContext c;
-	/** Largura da suavização: um pixel de verdade da tela. */
-	private final float px;
-
 	Desenho(DrawContext c) {
 		this.c = c;
-		this.px = (float) (1 / MinecraftClient.getInstance().getWindow().getScaleFactor());
 	}
 
 	static int alfa(int cor, float a) {
@@ -35,187 +24,88 @@ final class Desenho {
 		return r;
 	}
 
-	private BufferBuilder abrir() {
-		c.draw();
-		RenderSystem.enableBlend();
-		RenderSystem.defaultBlendFunc();
-		RenderSystem.disableCull();
-		RenderSystem.setShader(GameRenderer::getPositionColorProgram);
-		return Tessellator.getInstance().begin(VertexFormat.DrawMode.TRIANGLES, VertexFormats.POSITION_COLOR);
+	private static int i(float v) {
+		return Math.round(v);
 	}
 
-	private void fechar(BufferBuilder b) {
-		BufferRenderer.drawWithGlobalProgram(b.end());
-		RenderSystem.enableCull();
-	}
-
-	private Matrix4f m() {
-		return c.getMatrices().peek().getPositionMatrix();
-	}
-
-	private static void quad(BufferBuilder b, Matrix4f m, float x1, float y1, int c1, float x2, float y2, int c2, float x3, float y3, int c3, float x4, float y4, int c4) {
-		b.vertex(m, x1, y1, 0).color(c1);
-		b.vertex(m, x2, y2, 0).color(c2);
-		b.vertex(m, x3, y3, 0).color(c3);
-		b.vertex(m, x1, y1, 0).color(c1);
-		b.vertex(m, x3, y3, 0).color(c3);
-		b.vertex(m, x4, y4, 0).color(c4);
-	}
-
-	/** Polígono convexo; pontos em x,y alternados. A cor pode variar de cima para baixo. */
-	void poligono(float[] p, int cima, int baixo) {
-		int n = p.length / 2;
-		float cx = 0, cy = 0, y0 = Float.MAX_VALUE, y1 = -Float.MAX_VALUE;
-		for (int i = 0; i < n; i++) {
-			cx += p[i * 2] / n;
-			cy += p[i * 2 + 1] / n;
-			y0 = Math.min(y0, p[i * 2 + 1]);
-			y1 = Math.max(y1, p[i * 2 + 1]);
-		}
-		float h = Math.max(0.001f, y1 - y0);
-		BufferBuilder b = abrir();
-		Matrix4f m = m();
-		int meio = mistura(cima, baixo, (cy - y0) / h);
-		for (int i = 0; i < n; i++) {
-			int j = (i + 1) % n;
-			float ax = p[i * 2], ay = p[i * 2 + 1], bx = p[j * 2], by = p[j * 2 + 1];
-			int ca = mistura(cima, baixo, (ay - y0) / h), cb = mistura(cima, baixo, (by - y0) / h);
-			b.vertex(m, cx, cy, 0).color(meio);
-			b.vertex(m, ax, ay, 0).color(ca);
-			b.vertex(m, bx, by, 0).color(cb);
-			float da = Math.max(0.01f, (float) Math.hypot(ax - cx, ay - cy)), db = Math.max(0.01f, (float) Math.hypot(bx - cx, by - cy));
-			quad(b, m, ax, ay, ca, bx, by, cb, bx + (bx - cx) / db * px, by + (by - cy) / db * px, alfa(cb, 0), ax + (ax - cx) / da * px, ay + (ay - cy) / da * px, alfa(ca, 0));
-		}
-		fechar(b);
-	}
-
-	/** Triângulo sem borda suave, para formas montadas em pedaços. */
-	void triangulo(float[] p, int meio, int fora) {
-		BufferBuilder b = abrir();
-		Matrix4f m = m();
-		b.vertex(m, p[0], p[1], 0).color(meio);
-		b.vertex(m, p[2], p[3], 0).color(fora);
-		b.vertex(m, p[4], p[5], 0).color(fora);
-		fechar(b);
-	}
-
-	private static float[] cantos(float x, float y, float w, float h, float r) {
-		r = Math.min(r, Math.min(w, h) / 2);
-		int k = 6;
-		float[] p = new float[(k + 1) * 8];
-		float[][] q = {{x + w - r, y + r, -90}, {x + w - r, y + h - r, 0}, {x + r, y + h - r, 90}, {x + r, y + r, 180}};
-		int n = 0;
-		for (float[] o : q)
-			for (int i = 0; i <= k; i++) {
-				double a = Math.toRadians(o[2] + 90.0 * i / k);
-				p[n++] = o[0] + (float) Math.cos(a) * r;
-				p[n++] = o[1] + (float) Math.sin(a) * r;
-			}
-		return p;
-	}
-
+	/** Retângulo com os cantos cortados em um pixel, como os botões do jogo. */
 	void caixa(float x, float y, float w, float h, float r, int cor) {
-		caixa(x, y, w, h, r, cor, cor);
-	}
-
-	void caixa(float x, float y, float w, float h, float r, int cima, int baixo) {
-		if (w <= 0 || h <= 0) return;
-		poligono(cantos(x, y, w, h, r), cima, baixo);
-	}
-
-	void contorno(float x, float y, float w, float h, float r, float largura, int cor) {
-		tracado(cantos(x, y, w, h, r), true, largura, cor);
-	}
-
-	/** Brilho difuso em volta de uma caixa. */
-	void brilho(float x, float y, float w, float h, float r, float alcance, int cor) {
-		float[] p = cantos(x, y, w, h, r), q = cantos(x - alcance, y - alcance, w + alcance * 2, h + alcance * 2, r + alcance);
-		BufferBuilder b = abrir();
-		Matrix4f m = m();
-		int fora = alfa(cor, 0);
-		for (int i = 0; i < p.length; i += 2) {
-			int j = (i + 2) % p.length;
-			quad(b, m, p[i], p[i + 1], cor, p[j], p[j + 1], cor, q[j], q[j + 1], fora, q[i], q[i + 1], fora);
+		int x0 = i(x), y0 = i(y), x1 = i(x + w), y1 = i(y + h);
+		if (x1 <= x0 || y1 <= y0) return;
+		if (r < 2 || x1 - x0 < 5 || y1 - y0 < 5) {
+			c.fill(x0, y0, x1, y1, cor);
+			return;
 		}
-		fechar(b);
+		c.fill(x0 + 1, y0, x1 - 1, y0 + 1, cor);
+		c.fill(x0, y0 + 1, x1, y1 - 1, cor);
+		c.fill(x0 + 1, y1 - 1, x1 - 1, y1, cor);
 	}
 
-	private void segmento(BufferBuilder b, Matrix4f m, float x1, float y1, float x2, float y2, float largura, int c1, int c2) {
-		float dx = x2 - x1, dy = y2 - y1, d = (float) Math.hypot(dx, dy);
-		if (d < 0.001f) return;
-		float nx = -dy / d, ny = dx / d, a = largura / 2, f = a + px;
-		int z1 = alfa(c1, 0), z2 = alfa(c2, 0);
-		quad(b, m, x1 + nx * a, y1 + ny * a, c1, x2 + nx * a, y2 + ny * a, c2, x2 - nx * a, y2 - ny * a, c2, x1 - nx * a, y1 - ny * a, c1);
-		quad(b, m, x1 + nx * a, y1 + ny * a, c1, x2 + nx * a, y2 + ny * a, c2, x2 + nx * f, y2 + ny * f, z2, x1 + nx * f, y1 + ny * f, z1);
-		quad(b, m, x1 - nx * a, y1 - ny * a, c1, x2 - nx * a, y2 - ny * a, c2, x2 - nx * f, y2 - ny * f, z2, x1 - nx * f, y1 - ny * f, z1);
+	/** Moldura de um pixel, clara em cima e escura embaixo. */
+	void relevo(float x, float y, float w, float h, int claro, int escuro) {
+		int x0 = i(x), y0 = i(y), x1 = i(x + w), y1 = i(y + h);
+		c.fill(x0, y0, x1 - 1, y0 + 1, claro);
+		c.fill(x0, y0 + 1, x0 + 1, y1 - 1, claro);
+		c.fill(x0 + 1, y1 - 1, x1, y1, escuro);
+		c.fill(x1 - 1, y0 + 1, x1, y1 - 1, escuro);
 	}
 
-	void linha(float x1, float y1, float x2, float y2, float largura, int c1, int c2) {
-		BufferBuilder b = abrir();
-		segmento(b, m(), x1, y1, x2, y2, largura, c1, c2);
-		// linha de tamanho zero não gera pontos, e o desenho vazio é proibido
-		b.vertex(m(), x1, y1, 0).color(0);
-		b.vertex(m(), x1, y1, 0).color(0);
-		b.vertex(m(), x1, y1, 0).color(0);
-		fechar(b);
+	void contorno(float x, float y, float w, float h, int cor) {
+		c.drawBorder(i(x), i(y), i(x + w) - i(x), i(y + h) - i(y), cor);
 	}
 
-	void tracado(float[] p, boolean fecha, float largura, int cor) {
-		BufferBuilder b = abrir();
-		Matrix4f m = m();
-		for (int i = 0; i + (fecha ? 0 : 2) < p.length; i += 2) {
-			int j = (i + 2) % p.length;
-			segmento(b, m, p[i], p[i + 1], p[j], p[j + 1], largura, cor, cor);
-		}
-		fechar(b);
+	/** Parede de blocos do jogo, escurecida. */
+	void blocos(String bloco, float x, float y, float w, float h, float luz) {
+		c.draw();
+		c.setShaderColor(luz, luz, luz, 1);
+		c.drawTexture(Identifier.ofVanilla("textures/block/" + bloco + ".png"), i(x), i(y), 0, i(x) - i(x) / 16 * 16, i(y) - i(y) / 16 * 16, i(x + w) - i(x), i(y + h) - i(y), 16, 16);
+		c.setShaderColor(1, 1, 1, 1);
 	}
 
-	void circulo(float x, float y, float r, int cima, int baixo) {
-		float[] p = new float[72];
-		for (int i = 0; i < 36; i++) {
-			double a = i * Math.PI / 18;
-			p[i * 2] = x + (float) Math.cos(a) * r;
-			p[i * 2 + 1] = y + (float) Math.sin(a) * r;
-		}
-		poligono(p, cima, baixo);
+	/** Desenho do próprio Minecraft, como botões e molduras de conquista. */
+	void jogo(String nome, float x, float y, float w, float h) {
+		com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+		c.drawGuiTexture(Identifier.ofVanilla(nome), i(x), i(y), i(x + w) - i(x), i(y + h) - i(y));
 	}
 
-	/** Luz redonda que some nas bordas. */
-	void luz(float x, float y, float r, int cor) {
-		BufferBuilder b = abrir();
-		Matrix4f m = m();
-		int fora = alfa(cor, 0);
-		for (int i = 0; i < 32; i++) {
-			double a = i * Math.PI / 16, n = (i + 1) * Math.PI / 16;
-			b.vertex(m, x, y, 0).color(cor);
-			b.vertex(m, x + (float) Math.cos(a) * r, y + (float) Math.sin(a) * r, 0).color(fora);
-			b.vertex(m, x + (float) Math.cos(n) * r, y + (float) Math.sin(n) * r, 0).color(fora);
-		}
-		fechar(b);
+	/** Um slot de inventário do tamanho pedido. */
+	void slot(float x, float y, float t) {
+		int x0 = i(x), y0 = i(y), x1 = i(x + t), y1 = i(y + t);
+		c.fill(x0, y0, x1, y1, 0xFF8B8B8B);
+		c.fill(x0, y0, x1 - 1, y0 + 1, 0xFF373737);
+		c.fill(x0, y0, x0 + 1, y1 - 1, 0xFF373737);
+		c.fill(x0 + 1, y1 - 1, x1, y1, 0xFFFFFFFF);
+		c.fill(x1 - 1, y0 + 1, x1, y1, 0xFFFFFFFF);
 	}
 
-	/** Arco em graus: 0 no topo, no sentido do relógio. */
-	void arco(float x, float y, float r, float de, float ate, float largura, int cor) {
-		if (ate - de < 0.5f) return;
-		int n = Math.max(2, (int) Math.ceil((ate - de) / 7));
-		float[] p = new float[(n + 1) * 2];
-		for (int i = 0; i <= n; i++) {
-			double a = Math.toRadians(de + (ate - de) * i / n - 90);
-			p[i * 2] = x + (float) Math.cos(a) * r;
-			p[i * 2 + 1] = y + (float) Math.sin(a) * r;
-		}
-		tracado(p, false, largura, cor);
+	/** Linha reta, na horizontal ou na vertical, com contorno preto. */
+	void fio(float x1, float y1, float x2, float y2, int cor) {
+		int a = i(Math.min(x1, x2)), b = i(Math.min(y1, y2)), d = i(Math.max(x1, x2)), e = i(Math.max(y1, y2));
+		c.fill(a - 1, b - 1, d + 3, e + 3, 0xFF000000);
+		c.fill(a, b, d + 2, e + 2, cor);
 	}
 
-	/** Barra arredondada com preenchimento em degradê e um fio de luz. */
+	/** Barra em gomos, como a de experiência. */
 	void barra(float x, float y, float w, float h, float cheio, int cima, int baixo) {
-		caixa(x, y, w, h, h / 2, 0xFF0B0B10);
-		float q = Math.max(0, Math.min(1, cheio)) * (w - 2);
-		if (q > 0.5f) {
-			caixa(x + 1, y + 1, Math.max(q, Math.min(h - 2, w - 2)), h - 2, h / 2, cima, baixo);
-			if (h >= 5 && q > h) caixa(x + h / 2, y + 1.6f, q - h + 1, 0.8f, 0.4f, 0x55FFFFFF);
+		int x0 = i(x), y0 = i(y), n = i(w), t = Math.max(4, i(h));
+		c.fill(x0, y0, x0 + n, y0 + t, 0xFF000000);
+		c.fill(x0 + 1, y0 + 1, x0 + n - 1, y0 + t - 1, 0xFF3A3A3A);
+		int q = i(Math.max(0, Math.min(1, cheio)) * (n - 2));
+		if (q > 0) {
+			c.fill(x0 + 1, y0 + 1, x0 + 1 + q, y0 + t - 1, baixo);
+			c.fill(x0 + 1, y0 + 1, x0 + 1 + q, y0 + 1 + (t - 2 + 1) / 2, cima);
 		}
-		contorno(x, y, w, h, h / 2, 0.5f, 0x66FFFFFF);
+		for (int k = 9; k < n - 1; k += 9) c.fill(x0 + k, y0 + 1, x0 + k + 1, y0 + t - 1, 0x70000000);
+	}
+
+	/** Pontos em quadradinhos: cheios até n. */
+	void gomos(float x, float y, float t, int n, int max, int cor) {
+		for (int k = 0; k < max; k++) {
+			int a = i(x + k * (t + 1)), b = i(y), z = i(t);
+			c.fill(a, b, a + z, b + z, 0xFF000000);
+			c.fill(a + 1, b + 1, a + z - 1, b + z - 1, k < n ? cor : 0xFF3A3A3A);
+			if (k < n) c.fill(a + 1, b + 1, a + z - 1, b + 2, mistura(cor, 0xFFFFFFFF, 0.5f));
+		}
 	}
 
 	// ---------- Texto ----------
@@ -268,18 +158,18 @@ final class Desenho {
 		return fonte().wrapLines(t, Math.max(20, (int) (w / escala))).size() * 10 * escala;
 	}
 
-	/** Símbolo de magia, de 32x32, no tamanho pedido. */
+	/** Habilidade dentro de um slot; brilho abaixo de 1 fica apagada. */
 	void simbolo(String nome, float x, float y, float tamanho, float brilho) {
-		var pilha = c.getMatrices();
+		x = i(x);
+		y = i(y);
+		slot(x, y, tamanho);
+		item(Icones.de(nome), x + tamanho / 18, y + tamanho / 18, tamanho * 16 / 18);
+		if (brilho >= 1) return;
 		c.draw();
-		pilha.push();
-		pilha.translate(x, y, 0);
-		pilha.scale(tamanho / 32, tamanho / 32, 1);
-		c.setShaderColor(brilho, brilho, brilho, 1);
-		com.mojang.blaze3d.systems.RenderSystem.enableBlend();
-		c.drawTexture(Magico.imagem(nome), 0, 0, 0, 0, 32, 32, 32, 32);
-		c.setShaderColor(1, 1, 1, 1);
-		pilha.pop();
+		c.getMatrices().push();
+		c.getMatrices().translate(0, 0, 200);
+		c.fill(i(x) + 1, i(y) + 1, i(x + tamanho) - 1, i(y + tamanho) - 1, 0xB0202020);
+		c.getMatrices().pop();
 	}
 
 	void item(ItemStack s, float x, float y, float tamanho) {

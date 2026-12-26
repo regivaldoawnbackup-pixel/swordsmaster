@@ -95,18 +95,16 @@ final class Magico {
 		}
 	}
 
+	/** O item da habilidade flutua sobre quem a lançou. */
 	private static void icone(WorldRenderContext c, MatrixStack p, Vivo v, float alto, float t, float entra, int a) {
-		VertexConsumer b = c.consumers().getBuffer(RenderLayer.getEntityTranslucentEmissive(imagem(v.s.icone())));
 		p.push();
 		p.translate(0, alto + 0.25f * entra, 0);
 		p.multiply(c.camera().getRotation());
-		float r = 0.34f * (0.4f + 0.6f * entra) * (1 + 0.04f * (float) Math.sin(t * 0.5));
-		quad(b, p.peek(), -r, r, 0, -r, -r, 0, r, -r, 0, r, r, 0, 0xFFFFFF, a);
+		float r = 0.62f * (0.4f + 0.6f * entra) * Math.min(1, a / 120f);
+		p.scale(r, r, 0.02f);
+		var mc = MinecraftClient.getInstance();
+		mc.getItemRenderer().renderItem(Icones.de(v.s.icone()), net.minecraft.client.render.model.json.ModelTransformationMode.GUI, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, p, c.consumers(), mc.world, 0);
 		p.pop();
-	}
-
-	static Identifier imagem(String nome) {
-		return SwordMasters.id("textures/simbolo/" + nome + ".png");
 	}
 
 	private static void quad(VertexConsumer b, MatrixStack.Entry m, float x1, float y1, float z1, float x2, float y2, float z2, float x3, float y3, float z3, float x4, float y4, float z4, int cor, int a) {

@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/bow","textures":{"layer0":"swordmasters:item/arco_luz"},"overrides":[{"predicate":{"pulling":1},"model":"swordmasters:item/arco_luz_q1"},{"predicate":{"pulling":1,"pull":0.65},"model":"swordmasters:item/arco_luz_q2"},{"predicate":{"pulling":1,"pull":0.9},"model":"swordmasters:item/arco_luz_q3"}]}
+{"parent":"minecraft:item/generated","textures":{"layer0":"swordmasters:item/arco_luz"}}

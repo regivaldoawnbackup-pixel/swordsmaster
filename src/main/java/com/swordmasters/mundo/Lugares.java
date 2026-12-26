@@ -55,6 +55,7 @@ public final class Lugares {
 
 	private record Achado(String chefe, BlockPos onde, Vec3d daqui) {}
 
+	private static final Set<BlockPos> RITUAIS = new HashSet<>();
 	private static final Map<UUID, Achado> CAMINHO = new HashMap<>();
 
 	private Lugares() {}
@@ -74,7 +75,7 @@ public final class Lugares {
 
 	// ---------- Arenas dos chefes ----------
 	static boolean invocar(ServerWorld m, PlayerEntity p, String chefe, BlockPos pos) {
-		if (m.getDifficulty() == Difficulty.PEACEFUL || Monstros.temPerto(m, chefe, pos) || chefe.equals("soberano") && Monstros.temPerto(m, "soberano_2", pos)) {
+		if (m.getDifficulty() == Difficulty.PEACEFUL || RITUAIS.contains(pos) || Monstros.temPerto(m, chefe, pos) || chefe.equals("soberano") && Monstros.temPerto(m, "soberano_2", pos)) {
 			Barra.avisar(p, Text.translatable("swordmasters.aviso.selo.agora_nao"));
 			return false;
 		}
@@ -82,8 +83,28 @@ public final class Lugares {
 		BlockPos onde = pos.add((int) v.x, 0, (int) v.z);
 		for (int i = 0; i < 6 && m.getBlockState(onde.down()).isAir(); i++) onde = onde.down();
 		if (!m.getBlockState(onde).isAir()) onde = pos.up();
-		Monstros.chamar(m, chefe, onde, p.getYaw() + 180);
-		Simbolos.mostrar(m, Vec3d.ofBottomCenter(onde), chefe.equals("mestre") ? Elemento.LUZ : chefe.equals("colosso") ? Elemento.CAOS : Elemento.SUPREMO, "", 6);
+		// o ritual: a luz corre do pedestal até onde ele vai nascer
+		Elemento cor = chefe.equals("mestre") ? Elemento.LUZ : chefe.equals("colosso") ? Elemento.FOGO : Elemento.VAZIO;
+		RITUAIS.add(pos);
+		BlockPos ali = onde;
+		Vec3d topo = Vec3d.ofBottomCenter(pos).add(0, 1, 0), chao = Vec3d.ofBottomCenter(onde);
+		Util.som(m, "block.beacon.activate", topo, 0.6, 2);
+		for (int i = 0; i < 16; i++) {
+			int k = i;
+			com.swordmasters.Agenda.depois(1 + i * 5, () -> {
+				Util.faisca(m, cor, topo.add(0, 0.3 + k * 0.3, 0));
+				Util.circulo(m, cor, chao, 6 - k * 0.35, 14, 0);
+				Util.faisca(m, cor, topo.lerp(chao, k / 15.0).add(0, 4 * (1 - k / 15.0), 0));
+				if (k % 5 == 0) Simbolos.mostrar(m, chao, cor, "", 3 + k * 0.3);
+			});
+		}
+		com.swordmasters.Agenda.depois(82, () -> {
+			RITUAIS.remove(pos);
+			var c = Monstros.chamar(m, chefe, ali, p.getYaw() + 180);
+			if (c == null) return;
+			Util.explosao(m, chao.add(0, 1, 0));
+			com.swordmasters.Titulo.perto(m, chao, 64, c.getName().copy().formatted(Formatting.DARK_RED), Text.translatable("swordmasters.chefe.acordou").formatted(Formatting.GRAY), 2.5);
+		});
 		return true;
 	}
 
@@ -178,6 +199,7 @@ public final class Lugares {
 
 	public static void limpar() {
 		VOLTA.clear();
+		RITUAIS.clear();
 		CAMINHO.clear();
 	}
 }

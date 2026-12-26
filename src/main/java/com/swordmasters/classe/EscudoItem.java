@@ -19,10 +19,12 @@ import java.util.List;
 /** Escudo elemental: defende agachado ou com o botão direito; a conta fica no Arsenal. */
 public class EscudoItem extends Item {
 	public final Elemento tipo;
+	final Arsenal.Dado dado;
 
 	public EscudoItem(Elemento tipo, Arsenal.Dado d) {
 		super(new Settings().maxCount(1).maxDamage(d.escudo()).rarity(d.raridade()));
 		this.tipo = tipo;
+		dado = d;
 	}
 
 	@Override
@@ -43,12 +45,12 @@ public class EscudoItem extends Item {
 
 	@Override
 	public boolean canRepair(ItemStack s, ItemStack gema) {
-		return gema.isOf(Registries.ITEM.get(com.swordmasters.SwordMasters.id(Arsenal.de(tipo).reparo())));
+		return gema.isOf(Registries.ITEM.get(com.swordmasters.SwordMasters.id(dado.reparo())));
 	}
 
 	@Override
 	public void appendTooltip(ItemStack s, TooltipContext c, List<Text> l, TooltipType t) {
-		l.add(Classes.tr("dica.escudo", Arsenal.de(tipo).bloqueia()).formatted(Formatting.AQUA));
+		l.add(Classes.tr("dica.escudo", dado.bloqueia()).formatted(Formatting.AQUA));
 		l.add(Classes.tr("dica.reacao", Classes.tr("escudo." + tipo.id())).formatted(Formatting.LIGHT_PURPLE));
 		l.add(Classes.tr("dica.perfeito").formatted(Formatting.GRAY));
 	}

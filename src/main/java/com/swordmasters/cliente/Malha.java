@@ -27,6 +27,13 @@ public final class Malha {
 		/** Movimento deste quadro: rotação em graus e posição em pixels. */
 		public float ax, ay, az, mx, my, mz;
 
+		private Osso(float[] dados) {
+			nome = "t";
+			pai = -1;
+			px = py = pz = rx = ry = rz = 0;
+			this.dados = dados;
+		}
+
 		private Osso(DataInputStream d) throws IOException {
 			byte[] n = new byte[d.readShort()];
 			d.readFully(n);
@@ -45,6 +52,16 @@ public final class Malha {
 
 	public final Osso[] ossos;
 
+	/** Formato curto das armas: um osso só, tudo em números inteiros. */
+	private static Osso curto(DataInputStream d) throws IOException {
+		float[] q = new float[d.readInt() * TAM];
+		for (int i = 0; i < q.length; i += TAM) {
+			for (int k = 0; k < 20; k++) q[i + k] = d.readShort() / (k % 5 < 3 ? 800f : 8192f);
+			for (int k = 20; k < 23; k++) q[i + k] = d.readByte() / 127f;
+		}
+		return new Osso(q);
+	}
+
 	private Malha(Osso[] ossos) {
 		this.ossos = ossos;
 	}
@@ -52,7 +69,9 @@ public final class Malha {
 	public static Malha de(String nome) {
 		return PRONTAS.computeIfAbsent(nome, k -> {
 			try (var d = new DataInputStream(new BufferedInputStream(MinecraftClient.getInstance().getResourceManager().open(SwordMasters.id("malhas/" + k + ".bin"))))) {
-				Osso[] o = new Osso[d.readInt()];
+				int n = d.readInt();
+				if (n < 0) return new Malha(new Osso[]{curto(d)});
+				Osso[] o = new Osso[n];
 				for (int i = 0; i < o.length; i++) o[i] = new Osso(d);
 				return new Malha(o);
 			} catch (IOException e) {

@@ -38,12 +38,17 @@ import static com.swordmasters.Util.*;
 
 /** O que flechas e escudos elementais fazem. */
 public final class Arsenal {
-	public record Dado(int bloqueia, float forca, int arco, int escudo, Rarity raridade, String reparo) {}
+	public record Dado(int bloqueia, float forca, int arco, int escudo, Rarity raridade, String reparo) {
+		/** Versão II, com ouro e gemas. */
+		Dado melhor() {
+			return new Dado(Math.min(85, bloqueia + 10), forca * 1.3f, arco * 2, escudo * 2, Rarity.EPIC, reparo);
+		}
+	}
 
 	private static final int PERFEITO = 8, REAGE = 20, RAJADA = 15;
 	private static final Map<Elemento, Dado> DADOS = new EnumMap<>(Elemento.class);
 	public static final List<Item> ITENS = new ArrayList<>(), ARCOS = new ArrayList<>();
-	private static final Map<Entity, Elemento> FLECHAS = new HashMap<>();
+	private static final Map<Entity, ArcoItem> FLECHAS = new HashMap<>();
 	/** Jogador -> tick em que começou a defender. */
 	private static final Map<UUID, Long> SUBIU = new HashMap<>(), REAGIU = new HashMap<>(), GASTOU = new HashMap<>();
 
@@ -56,9 +61,16 @@ public final class Arsenal {
 			Dado d = new Dado(Integer.parseInt(c[1]), Float.parseFloat(c[2]), Integer.parseInt(c[3]), Integer.parseInt(c[4]), Rarity.valueOf(c[5].toUpperCase(Locale.ROOT)), c[6]);
 			DADOS.put(e, d);
 			ARCOS.add(Registry.register(Registries.ITEM, SwordMasters.id("arco_" + c[0]), new ArcoItem(e, d)));
+			ARCOS.add(Registry.register(Registries.ITEM, SwordMasters.id("arco_" + c[0] + "_2"), new ArcoItem(e, d.melhor())));
 			ITENS.add(Registry.register(Registries.ITEM, SwordMasters.id("escudo_" + c[0]), new EscudoItem(e, d)));
+			ITENS.add(Registry.register(Registries.ITEM, SwordMasters.id("escudo_" + c[0] + "_2"), new EscudoItem(e, d.melhor())));
 		}
 		ITENS.addAll(0, ARCOS);
+		for (String l : Dados.linhas("armas.txt")) {
+			// id dano durabilidade raridade reparo
+			String[] c = l.split(" ");
+			ITENS.add(Registry.register(Registries.ITEM, SwordMasters.id(c[0]), new ArmaItem(c[0], Integer.parseInt(c[1]), Integer.parseInt(c[2]), Rarity.valueOf(c[3].toUpperCase(Locale.ROOT)), c[4])));
+		}
 	}
 
 	public static Dado de(Elemento e) {
@@ -107,7 +119,7 @@ public final class Arsenal {
 	}
 
 	public static float danoRecebido(PlayerEntity p, DamageSource f, float dano) {
-		return apara(p, f) ? dano * (1 - de(((EscudoItem) p.getEquippedStack(lugar(p)).getItem()).tipo).bloqueia / 100f) : dano;
+		return apara(p, f) ? dano * (1 - ((EscudoItem) p.getEquippedStack(lugar(p)).getItem()).dado.bloqueia / 100f) : dano;
 	}
 
 	private static void aparar(PlayerEntity p, LivingEntity autor, EquipmentSlot onde, float veio, boolean perfeito) {
@@ -179,12 +191,17 @@ public final class Arsenal {
 					empurrarDe(q, pos, 1, 0.4);
 				}
 			}
+			case SUPREMO -> {
+				reagir(WITHER, p, m, a, f);
+				reagir(LUZ, p, m, a, f);
+				reagir(DRAGAO, p, m, a, f);
+			}
 			default -> { }
 		}
 	}
 
 	// ---------- Flechas ----------
-	static void lancar(Entity e, Elemento k) {
+	static void lancar(Entity e, ArcoItem k) {
 		if (!e.getWorld().isClient()) FLECHAS.put(e, k);
 	}
 
@@ -202,10 +219,10 @@ public final class Arsenal {
 
 	/** Dano da flecha elemental; o efeito vem no tick seguinte. */
 	public static float flecha(PlayerEntity p, Entity tiro, LivingEntity alvo, float n) {
-		Elemento tipo = tiro == null ? null : FLECHAS.remove(tiro);
-		if (tipo == null) return n;
-		Elemento k = sorteado(tipo, p);
-		n *= de(tipo).forca * (1 + 0.01f * Niveis.de(p).nivel);
+		ArcoItem arco = tiro == null ? null : FLECHAS.remove(tiro);
+		if (arco == null) return n;
+		Elemento k = sorteado(arco.tipo, p);
+		n *= arco.dado.forca * (1 + 0.01f * Niveis.de(p).nivel);
 		if (k == LUZ && mortoVivo(alvo)) n *= 1.6f;
 		if (k == SOMBRA && p.getRandom().nextFloat() < 0.3f) n *= 2;
 		float fim = n;
@@ -290,6 +307,11 @@ public final class Arsenal {
 				area(m, k, p, a, pos, 4.5, n * 0.7, q -> empurrarDe(q, pos, 0.8, 0.35));
 				som(m, "entity.generic.explode", pos, 1, 0.8);
 			}
+			case SUPREMO -> {
+				acertar(WITHER, p, a, n);
+				acertar(DRAGAO, p, a, n * 0.7);
+				acertar(VAZIO, p, a, n);
+			}
 			default -> { }
 		}
 	}
@@ -306,7 +328,7 @@ public final class Arsenal {
 		FLECHAS.entrySet().removeIf(f -> {
 			Entity e = f.getKey();
 			if (e.isRemoved() || e.age > 160 || e.age > 4 && e.getVelocity().lengthSquared() < 0.01) return true;
-			if (e.getWorld() instanceof ServerWorld m) faisca(m, f.getValue(), e.getPos());
+			if (e.getWorld() instanceof ServerWorld m) faisca(m, f.getValue().tipo, e.getPos());
 			return false;
 		});
 	}

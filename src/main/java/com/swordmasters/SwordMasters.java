@@ -13,7 +13,11 @@ import com.swordmasters.classe.Estados;
 import com.swordmasters.classe.Magia;
 import com.swordmasters.classe.Monarcas;
 import com.swordmasters.classe.Passivas;
+import com.swordmasters.lendario.Trindade;
+import com.swordmasters.mundo.LuaDeSangue;
 import com.swordmasters.mundo.Lugares;
+import com.swordmasters.vila.Clas;
+import com.swordmasters.vila.Loja;
 import com.swordmasters.mundo.Masmorra;
 import com.swordmasters.nivel.ConsumivelItem;
 import com.swordmasters.nivel.Missoes;
@@ -95,6 +99,11 @@ public class SwordMasters implements ModInitializer {
 		Bonus.carregar();
 		Magia.registrar();
 		Arsenal.registrar();
+		Trindade.registrar();
+		LuaDeSangue.registrar();
+		Loja.registrar();
+		MATERIAIS.add(LuaDeSangue.orbe);
+		MATERIAIS.add(Loja.sino);
 		Lugares.registrar();
 		Masmorra.registrar();
 		MATERIAIS.add(Masmorra.chave);
@@ -154,6 +163,7 @@ public class SwordMasters implements ModInitializer {
 
 	private static void abas() {
 		List<ItemConvertible> tudo = new ArrayList<>(PRINCIPAIS);
+		tudo.addAll(0, Trindade.ITENS);
 		tudo.addAll(Arsenal.ITENS);
 		tudo.addAll(Magia.ITENS);
 		tudo.addAll(Equipamentos.ARMADURAS);
@@ -164,7 +174,9 @@ public class SwordMasters implements ModInitializer {
 		tudo.addAll(Lugares.PEDESTAIS);
 		tudo.addAll(Monstros.OVOS);
 		aba("swordmasters", "espada_supremo", tudo);
-		aba("espadas", "espada_fogo", PRINCIPAIS);
+		List<ItemConvertible> espadas = new ArrayList<>(Trindade.ITENS);
+		espadas.addAll(PRINCIPAIS);
+		aba("espadas", "espada_fogo", espadas);
 		aba("fusoes", "espada_fogo_5_agua", ESPADAS.stream().filter(e -> !PRINCIPAIS.contains(e)).toList());
 		aba("armaduras", "peitoral_dragao", Equipamentos.ARMADURAS);
 		aba("ferramentas", "picareta_raio", Equipamentos.FERRAMENTAS);
@@ -205,6 +217,7 @@ public class SwordMasters implements ModInitializer {
 				Passivas.cuidar(p, Agenda.agora());
 				if (Agenda.agora() % 60 == 0) Lugares.cuidar(p);
 				Arsenal.cuidar(p);
+				Trindade.cuidar(p, Agenda.agora());
 				if (Agenda.agora() % 20 == 0) {
 					Monarcas.cuidar(p);
 					Companheiros.cuidar(p);
@@ -214,6 +227,8 @@ public class SwordMasters implements ModInitializer {
 				if (Agenda.agora() % 50 == 0 && p.isAlive()) Missoes.conferir(p);
 			}
 			Arsenal.passar(Agenda.agora());
+			if (Agenda.agora() % 40 == 0) LuaDeSangue.passar(servidor, Agenda.agora());
+			if (Agenda.agora() % 100 == 0) Loja.passar(servidor);
 			if (Agenda.agora() % 10 == 0) Masmorra.passar();
 			Niveis.passar(servidor, Agenda.agora());
 		});
@@ -235,6 +250,7 @@ public class SwordMasters implements ModInitializer {
 			UUID quem = rede.player.getUuid();
 			Masmorra.esquecer(rede.player);
 			Lugares.esquecer(quem);
+			Trindade.esquecer(quem);
 			Companheiros.esquecer(quem);
 			Arsenal.esquecer(quem);
 			Combate.esquecer(quem);
@@ -256,6 +272,10 @@ public class SwordMasters implements ModInitializer {
 			Companheiros.limpar();
 			Arsenal.limpar();
 			Lugares.limpar();
+			Trindade.limpar();
+			LuaDeSangue.limpar();
+			Loja.limpar();
+			Clas.limpar();
 			Masmorra.limpar();
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(Efeitos::ler);

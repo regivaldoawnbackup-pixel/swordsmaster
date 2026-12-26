@@ -23,6 +23,7 @@ import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundEvent;
 import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.World;
 
 /** Qualquer monstro ou chefe do SwordMasters; o que muda entre eles está na espécie. */
@@ -31,7 +32,9 @@ public class Monstro extends HostileEntity {
 	private static final byte GOLPE = 80, INVOCAR = 81;
 	public final Especie especie;
 	private final ServerBossBar barra;
-	private int espera = 60;
+	private int espera = 60, ultimo = -1;
+	private boolean furioso;
+	private Vec3d casa;
 	/** Quantas vezes mais aguenta; cresce com o andar da masmorra. */
 	public float resiste = 1;
 	/** Só no cliente: animação especial em andamento. */
@@ -68,9 +71,49 @@ public class Monstro extends HostileEntity {
 		super.mobTick();
 		if (barra == null) return;
 		barra.setPercent(getHealth() / getMaxHealth());
-		if (getTarget() == null || --espera > 0 || !(getWorld() instanceof ServerWorld m)) return;
-		boolean furia = getHealth() < getMaxHealth() / 2;
-		espera = Ataques.atacar(this, m, furia);
+		if (!(getWorld() instanceof ServerWorld m)) return;
+		if (casa == null) casa = getPos();
+		// caiu no vazio ou foi levado longe demais: volta para a arena
+		if (getY() < casa.y - 25 || getPos().subtract(casa).horizontalLength() > 70) {
+			requestTeleport(casa.x, casa.y, casa.z);
+			return;
+		}
+		if (!furioso && getHealth() < getMaxHealth() / 2) {
+			furioso = true;
+			espera = 50;
+			barra.setColor(BossBar.Color.RED);
+			Ataques.enfurecer(this, m);
+			return;
+		}
+		if (getTarget() == null || --espera > 0) return;
+		ultimo = Ataques.atacar(this, m, furioso, ultimo);
+		espera = Ataques.pausa(especie.id(), furioso);
+	}
+
+	Vec3d casa() {
+		return casa == null ? getPos() : casa;
+	}
+
+	/** O que o golpe de perto de cada monstro causa. */
+	@Override
+	public boolean tryAttack(net.minecraft.entity.Entity alvo) {
+		if (!super.tryAttack(alvo)) return false;
+		if (alvo instanceof LivingEntity e) Ataques.golpeComum(especie.id(), e);
+		return true;
+	}
+
+	@Override
+	public void writeCustomDataToNbt(net.minecraft.nbt.NbtCompound n) {
+		super.writeCustomDataToNbt(n);
+		if (casa != null) n.putLong("casa", net.minecraft.util.math.BlockPos.ofFloored(casa).asLong());
+		if (resiste != 1) n.putFloat("resiste", resiste);
+	}
+
+	@Override
+	public void readCustomDataFromNbt(net.minecraft.nbt.NbtCompound n) {
+		super.readCustomDataFromNbt(n);
+		if (n.contains("casa")) casa = Vec3d.ofBottomCenter(net.minecraft.util.math.BlockPos.fromLong(n.getLong("casa")));
+		if (n.contains("resiste")) resiste = n.getFloat("resiste");
 	}
 
 	void animar(boolean invocar) {
@@ -120,11 +163,7 @@ public class Monstro extends HostileEntity {
 	@Override
 	public void onDeath(DamageSource fonte) {
 		super.onDeath(fonte);
-		if (!especie.id().equals("soberano") || !(getWorld() instanceof ServerWorld m)) return;
-		LivingEntity forma = Monstros.TIPOS.get("soberano_2").create(m);
-		if (forma == null) return;
-		forma.refreshPositionAndAngles(getX(), getY(), getZ(), getYaw(), 0);
-		m.spawnEntity(forma);
+		if (especie.chefe() && getWorld() instanceof ServerWorld m) Ataques.fim(this, m, fonte);
 	}
 
 	@Override

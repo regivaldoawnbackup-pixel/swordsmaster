@@ -14,9 +14,9 @@ import java.util.Set;
 
 /** Nível, pontos e missões de um jogador. O servidor guarda; o painel recebe uma cópia. */
 public class Ficha {
-	public static final int NIVEL_MAX = 100;
-	public static final int MAX_FRUTO = 10;
-	private static final int[] TITULOS = {100, 75, 50, 35, 20, 10, 1};
+	public static final int NIVEL_MAX = 150;
+	public static final int MAX_FRUTO = 15;
+	private static final int[] TITULOS = {150, 125, 100, 75, 50, 35, 20, 10, 1};
 
 	public int nivel = 1;
 	public int xp;
@@ -39,6 +39,14 @@ public class Ficha {
 	/** Maior andar vencido na masmorra e para onde voltar ao sair dela. */
 	public int andar;
 	public String volta = "";
+	/** Dificuldade: 0 tranquila, 1 normal, 2 pesadelo. */
+	public int dif = 1;
+	/** O que já comprou do mercador hoje. */
+	public long diaCompra = -1;
+	public int[] compras = new int[0];
+	/** Só no painel: o clã e a Lua de Sangue. */
+	public NbtCompound cla = new NbtCompound();
+	public boolean semLua;
 	/** Só no painel: andar, fase, onda, vivos e segundos que faltam; null fora da masmorra. */
 	public int[] masmorra;
 	public String petAtivo = "", petUltimo = "";
@@ -124,11 +132,11 @@ public class Ficha {
 	}
 
 	public float fatorCusto() {
-		return (1 - 0.05f * hab(Hab.ECONOMIA)) * (1 - bonus("custo") / 100);
+		return Math.max(0.15f, (1 - 0.05f * hab(Hab.ECONOMIA)) * (1 - bonus("custo") / 100));
 	}
 
 	public float fatorRecarga() {
-		return (1 - 0.04f * hab(Hab.RECARGA)) * (1 - bonus("recarga") / 100);
+		return Math.max(0.2f, (1 - 0.04f * hab(Hab.RECARGA)) * (1 - bonus("recarga") / 100));
 	}
 
 	public NbtCompound gravar() {
@@ -149,6 +157,11 @@ public class Ficha {
 		n.putBoolean("dom", dom);
 		n.putInt("andar", andar);
 		n.putString("volta", volta);
+		n.putInt("dif", dif + 1);
+		n.putLong("diaCompra", diaCompra);
+		n.putIntArray("compras", compras);
+		n.put("cla", cla);
+		n.putBoolean("semLua", semLua);
 		if (masmorra != null) n.putIntArray("masmorra", masmorra);
 		n.putString("petAtivo", petAtivo);
 		n.putString("petUltimo", petUltimo);
@@ -190,6 +203,11 @@ public class Ficha {
 		f.dom = n.getBoolean("dom");
 		f.andar = n.getInt("andar");
 		f.volta = n.getString("volta");
+		f.dif = n.contains("dif") ? Math.max(0, Math.min(2, n.getInt("dif") - 1)) : 1;
+		f.diaCompra = n.contains("diaCompra") ? n.getLong("diaCompra") : -1;
+		f.compras = n.getIntArray("compras");
+		f.cla = n.getCompound("cla");
+		f.semLua = n.getBoolean("semLua");
 		if (n.getIntArray("masmorra").length == 5) f.masmorra = n.getIntArray("masmorra");
 		f.petAtivo = n.getString("petAtivo");
 		f.petUltimo = n.getString("petUltimo");

@@ -1,6 +1,0 @@
-{
-  "parent": "swordmasters:item/base/luz",
-  "textures": {
-    "t": "swordmasters:item/luz_1"
-  }
-}

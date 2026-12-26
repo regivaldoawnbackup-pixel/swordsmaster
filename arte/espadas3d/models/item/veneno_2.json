@@ -1,6 +1,0 @@
-{
-  "parent": "swordmasters:item/base/veneno",
-  "textures": {
-    "t": "swordmasters:item/veneno_2"
-  }
-}

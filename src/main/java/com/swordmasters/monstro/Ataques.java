@@ -42,6 +42,8 @@ final class Ataques {
 	}
 
 	private static void zona(Monstro c, ServerWorld m, Elemento cor, Vec3d pos, double raio, float dano, int espera, Consumer<PlayerEntity> extra) {
+		// os golpes grandes desenham o círculo no chão
+		if (raio >= 2.8) com.swordmasters.rede.Simbolos.mostrar(m, pos, cor, "", raio);
 		for (int i = 0; i < Math.max(1, espera / 8); i++) Agenda.depois(i * 8 + 1, () -> Util.circulo(m, cor, pos, raio, 10 + (int) (raio * 2), 0));
 		Agenda.depois(espera, () -> {
 			if (!Util.vale(c)) return;
@@ -55,11 +57,30 @@ final class Ataques {
 		});
 	}
 
-	/** Escolhe e solta um ataque; devolve os ticks até o próximo. */
-	static int atacar(Monstro c, ServerWorld m, boolean furia) {
+	static int pausa(String id, boolean furia) {
+		int t = switch (id) {
+			case "conde" -> 65;
+			case "mestre" -> 70;
+			case "colosso" -> 90;
+			case "soberano", "arauto" -> 80;
+			case "soberano_2", "guarda_tempestade", "guarda_lua" -> 60;
+			default -> 75;
+		};
+		return Math.round(t * (furia ? 0.65f : 1)) + 30;
+	}
+
+	/** Escolhe e solta um ataque, nunca o mesmo duas vezes seguidas. Devolve qual foi. */
+	static int atacar(Monstro c, ServerWorld m, boolean furia, int ultimo) {
 		List<PlayerEntity> l = alvos(c, m, 48);
-		if (l.isEmpty()) return 40;
-		int n = c.getRandom().nextInt(3);
+		if (l.isEmpty()) return ultimo;
+		int total = c.especie.id().equals("soberano_2") ? 6 : 3, qual = c.getRandom().nextInt(total);
+		if (qual == ultimo) qual = (qual + 1) % total;
+		soltar(c, m, l, furia, qual);
+		return qual;
+	}
+
+	static void soltar(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia, int qual) {
+		int n = qual % 3;
 		switch (c.especie.id()) {
 			case "mestre" -> {
 				if (n == 0) chuva(c, m, l, furia, Elemento.LUZ, 16, NADA);
@@ -72,7 +93,7 @@ final class Ataques {
 				else linha(c, m, l, furia, Elemento.CAOS, 18, NADA);
 			}
 			case "soberano", "soberano_2" -> {
-				if (c.especie.id().equals("soberano_2") && c.getRandom().nextBoolean()) {
+				if (qual > 2) {
 					if (n == 0) cruz(c, m, furia);
 					else if (n == 1) eclipse(c, m, l);
 					else for (int i = 0; i < 3; i++) Agenda.depois(i * 30 + 1, () -> passo(c, m, l, Elemento.SUPREMO, 24));
@@ -81,19 +102,19 @@ final class Ataques {
 				else espiral(c, m, furia);
 			}
 			case "arauto" -> {
-				if (n == 0) chuva(c, m, l, furia, Elemento.LUZ, 10, NADA);
+				if (n == 0) cruzDeLuz(c, m, l, furia);
 				else if (n == 1) explosao(c, m, furia ? 7 : 5, Elemento.LUZ, 14, NADA);
 				else investida(c, m, l, 14);
 			}
 			case "carcereiro" -> {
-				if (n == 0) buracoNegro(c, m, furia, 20);
-				else if (n == 1) chuva(c, m, l, furia, Elemento.AGUA, 15, poe(StatusEffects.SLOWNESS, 3, 3));
-				else pisao(c, m, furia);
+				if (n == 0) correntes(c, m, furia);
+				else if (n == 1) cela(c, m, l, furia);
+				else aneis(c, m, furia);
 			}
 			case "conde" -> {
-				if (n == 0) chuva(c, m, l, furia, Elemento.SANGUE, 14, p -> c.heal(5));
-				else if (n == 1) passo(c, m, l, Elemento.SANGUE, 16);
-				else linha(c, m, l, furia, Elemento.SOMBRA, 14, p -> c.heal(5));
+				if (n == 0) enxame(c, m, l, furia);
+				else if (n == 1) for (int i = 0; i < (furia ? 2 : 1); i++) Agenda.depois(i * 40 + 1, () -> passo(c, m, l, Elemento.SANGUE, 20, p -> c.heal(25)));
+				else gotas(c, m, furia);
 			}
 			default -> {
 				Elemento cor = switch (c.especie.id()) {
@@ -118,7 +139,6 @@ final class Ataques {
 				else linha(c, m, l, furia, cor, 15, e);
 			}
 		}
-		return furia ? 55 : 75;
 	}
 
 	private static double acaso(Monstro c, double r) {
@@ -235,6 +255,10 @@ final class Ataques {
 	}
 
 	private static void passo(Monstro c, ServerWorld m, List<PlayerEntity> l, Elemento cor, float dano) {
+		passo(c, m, l, cor, dano, NADA);
+	}
+
+	private static void passo(Monstro c, ServerWorld m, List<PlayerEntity> l, Elemento cor, float dano, Consumer<PlayerEntity> e) {
 		if (!Util.vale(c)) return;
 		PlayerEntity p = l.get(c.getRandom().nextInt(l.size()));
 		Util.onda(m, cor, c.getPos(), 3);
@@ -246,7 +270,10 @@ final class Ataques {
 			Vec3d pos = c.getPos();
 			Util.som(m, "entity.enderman.teleport", pos, 0.8, 2);
 			c.animar(false);
-			zona(c, m, cor, pos, 4.2, dano, 24, q -> Util.empurrarDe(q, pos, 1.4, 0.5));
+			zona(c, m, cor, pos, 4.2, dano, 24, q -> {
+				Util.empurrarDe(q, pos, 1.4, 0.5);
+				e.accept(q);
+			});
 		});
 	}
 
@@ -291,5 +318,184 @@ final class Ataques {
 				if (d > 5 && d < 24) bater(c, p, 34);
 			}
 		});
+	}
+
+	// ---------- Arauto, Carcereiro e Conde ----------
+	/** Braços de luz saem de cada jogador: fique entre eles. */
+	private static void cruzDeLuz(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		c.animar(true);
+		Util.som(m, "block.beacon.activate", c.getPos(), 1.8, 2);
+		for (PlayerEntity p : l) {
+			Vec3d o = p.getPos();
+			zona(c, m, Elemento.LUZ, o, 2, 10, 24, NADA);
+			for (int b = 0; b < (furia ? 8 : 4); b++) {
+				double a = b * Math.PI / (furia ? 4 : 2);
+				for (int r = 4; r <= 8; r += 4) {
+					Vec3d q = o.add(Math.cos(a) * r, 0, Math.sin(a) * r);
+					Agenda.depois(r * 2, () -> zona(c, m, Elemento.LUZ, q, 1.7, 10, 24, NADA));
+				}
+			}
+		}
+	}
+
+	/** Puxa todos para perto e explode: corra para longe. */
+	private static void correntes(Monstro c, ServerWorld m, boolean furia) {
+		c.animar(true);
+		Vec3d pos = c.getPos();
+		Util.som(m, "block.chain.place", pos, 0.6, 3);
+		Agenda.repetir(6, 5, i -> {
+			for (PlayerEntity p : alvos(c, m, 26)) {
+				for (int k = 1; k < 7; k++) Util.faisca(m, Elemento.VAZIO, pos.lerp(p.getPos(), k / 7.0).add(0, 1, 0));
+				if (plano(p.getPos(), pos) > 3) Util.empurrarDe(p, pos, -0.7, 0.08);
+			}
+		});
+		zona(c, m, Elemento.VAZIO, pos, furia ? 7 : 5.5, 20, 62, p -> Util.empurrarDe(p, pos, 1.4, 0.4));
+		Agenda.depois(62, () -> Util.som(m, "entity.generic.explode", pos, 0.8, 2));
+	}
+
+	/** Grades se fecham em volta de cada um: saia do círculo antes. */
+	private static void cela(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		c.animar(false);
+		for (PlayerEntity p : l)
+			for (int i = 0; i < (furia ? 3 : 2); i++) Agenda.depois(i * 26 + 1, () -> {
+				if (!Util.vale(p) || !Util.vale(c)) return;
+				Vec3d pos = p.getPos();
+				Util.som(m, "block.vault.close_shutter", pos, 0.7, 2);
+				zona(c, m, Elemento.AGUA, pos, 2.8, 15, 26, poe(StatusEffects.SLOWNESS, 3, 3));
+				Agenda.depois(20, () -> {
+					for (int g = 0; g < 8; g++) for (int y = 0; y < 4; y++) Util.faisca(m, Elemento.AGUA, pos.add(Math.cos(g * 0.785) * 2.6, y * 0.7, Math.sin(g * 0.785) * 2.6));
+				});
+			});
+	}
+
+	/** Anéis que saem dele: fique entre eles. */
+	private static void aneis(Monstro c, ServerWorld m, boolean furia) {
+		c.animar(false);
+		Vec3d pos = c.getPos();
+		Util.som(m, "entity.ravager.roar", pos, 0.8, 2);
+		for (int k = 0; k < (furia ? 3 : 2); k++) {
+			double r = 3 + k * 5;
+			int t = 26 + k * (furia ? 14 : 18), n = (int) Math.round(r * 2.2);
+			for (int g = 0; g < n; g++) {
+				double a = (double) g / n * Math.PI * 2;
+				zona(c, m, Elemento.CAOS, pos.add(Math.cos(a) * r, 0, Math.sin(a) * r), 1.3, 15, t, NADA);
+			}
+		}
+	}
+
+	/** Morcegos perseguem você: não pare de correr. */
+	private static void enxame(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		c.animar(true);
+		Util.som(m, "entity.bat.takeoff", c.getPos(), 0.7, 3);
+		for (PlayerEntity p : l)
+			for (int i = 0; i < (furia ? 9 : 6); i++) Agenda.depois(i * 10 + 1, () -> {
+				if (!Util.vale(p) || !Util.vale(c)) return;
+				zona(c, m, Elemento.SANGUE, p.getPos(), 2, 13, 18, q -> c.heal(25));
+				Util.som(m, "entity.bat.ambient", p.getPos(), 0.8, 1);
+			});
+	}
+
+	private static void gotas(Monstro c, ServerWorld m, boolean furia) {
+		c.animar(true);
+		Vec3d o = c.getPos();
+		Util.som(m, "entity.evoker.prepare_summon", o, 0.6, 3);
+		for (int i = 0; i < (furia ? 24 : 16); i++) Agenda.depois(i * 3 + 1, () -> {
+			double a = c.getRandom().nextDouble() * Math.PI * 2, r = Math.sqrt(c.getRandom().nextDouble()) * 13;
+			zona(c, m, Elemento.SANGUE, o.add(Math.cos(a) * r, 0, Math.sin(a) * r), 2, 15, 22, NADA);
+		});
+	}
+
+	// ---------- Fúria e fim ----------
+	private static Text nome(Monstro c) {
+		return c.getType().getName();
+	}
+
+	/** Na metade da vida: fica mais rápido e chama ajuda. */
+	static void enfurecer(Monstro c, ServerWorld m) {
+		c.animar(true);
+		Util.onda(m, Elemento.SANGUE, c.getPos(), 12);
+		com.swordmasters.rede.Simbolos.mostrar(m, c.getPos(), Elemento.SANGUE, "", 7);
+		Util.som(m, "entity.wither.spawn", c.getPos(), 0.8, 2);
+		c.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20 * 600, 0, false, false));
+		com.swordmasters.Titulo.perto(m, c.getPos(), 48, Text.literal(" "), Text.translatable("swordmasters.chefe.furia", nome(c)).formatted(net.minecraft.util.Formatting.RED), 2);
+		String quem = switch (c.especie.id()) {
+			case "conde" -> "corvo 4";
+			case "carcereiro" -> "cavaleiro_veneno 2";
+			case "mestre" -> "cavaleiro_fogo 2";
+			case "colosso" -> "golem 2";
+			case "soberano" -> "espectro 3";
+			case "soberano_2" -> "espectro 4";
+			default -> null;
+		};
+		if (quem == null) return;
+		String[] q = quem.split(" ");
+		int n = Integer.parseInt(q[1]);
+		for (int i = 0; i < n; i++) {
+			Monstro a = Monstros.TIPOS.get(q[0]).create(m);
+			if (a == null) continue;
+			double g = (double) i / n * Math.PI * 2;
+			a.refreshPositionAndAngles(c.getX() + Math.cos(g) * 4, c.getY() + 0.5, c.getZ() + Math.sin(g) * 4, 0, 0);
+			a.setTarget(c.getTarget());
+			m.spawnEntity(a);
+			Util.faisca(m, Elemento.CAOS, a.getPos().add(0, 1, 0));
+		}
+	}
+
+	static void fim(Monstro c, ServerWorld m, net.minecraft.entity.damage.DamageSource f) {
+		Vec3d pos = c.getPos();
+		if (c.especie.id().equals("soberano")) {
+			despertar(m, c.casa());
+			return;
+		}
+		PlayerEntity p = f.getAttacker() instanceof PlayerEntity a ? a : m.getClosestPlayer(c, 80);
+		com.swordmasters.Titulo.perto(m, pos, 80, Text.translatable("swordmasters.chefe.vitoria").formatted(net.minecraft.util.Formatting.GOLD), Text.translatable("swordmasters.chefe.derrotado", nome(c)), 3);
+		Util.som(m, "item.totem.use", pos, 0.8, 2);
+		Util.onda(m, Elemento.LUZ, pos, 14);
+		if (p == null || !c.especie.id().equals("mestre") || c.getRandom().nextFloat() >= 0.1f) return;
+		c.dropStack(new net.minecraft.item.ItemStack(com.swordmasters.lendario.Trindade.ITENS.get(0)));
+		m.getServer().getPlayerManager().broadcast(Text.translatable("swordmasters.chefe.trindade", p.getName()).formatted(net.minecraft.util.Formatting.GOLD), false);
+		Util.som(m, "block.beacon.activate", pos, 1.4, 3);
+	}
+
+	/** O Soberano cai, o vazio se abre e ele volta na forma verdadeira. */
+	private static void despertar(ServerWorld m, Vec3d pos) {
+		com.swordmasters.Titulo.perto(m, pos, 80, Text.translatable("swordmasters.chefe.ainda").formatted(net.minecraft.util.Formatting.DARK_PURPLE), Text.translatable("swordmasters.chefe.abrindo").formatted(net.minecraft.util.Formatting.GRAY), 2.5);
+		Util.som(m, "entity.wither.break_block", pos, 0.6, 3);
+		for (int i = 0; i < 18; i++) {
+			int k = i;
+			Agenda.depois(1 + i * 5, () -> {
+				Util.circulo(m, Elemento.SUPREMO, pos, 9 - k * 0.45, 20, 0);
+				Util.circulo(m, Elemento.VAZIO, pos, k * 0.4, 10, 0);
+				if (k % 6 == 0) com.swordmasters.rede.Simbolos.mostrar(m, pos, Elemento.SUPREMO, "", 4 + k * 0.4);
+			});
+		}
+		Agenda.depois(95, () -> {
+			Monstro n = Monstros.chamar(m, "soberano_2", net.minecraft.util.math.BlockPos.ofFloored(pos), 0);
+			if (n == null) return;
+			Util.explosao(m, pos.add(0, 2, 0));
+			Util.som(m, "entity.ender_dragon.growl", pos, 0.6, 3);
+			n.animar(true);
+			com.swordmasters.Titulo.perto(m, pos, 80, Text.translatable("swordmasters.chefe.verdadeira").formatted(net.minecraft.util.Formatting.DARK_PURPLE, net.minecraft.util.Formatting.BOLD), Text.translatable("swordmasters.chefe.despertou", nome(n)).formatted(net.minecraft.util.Formatting.GRAY), 2.5);
+		});
+	}
+
+	static void golpeComum(String id, LivingEntity e) {
+		switch (id) {
+			case "escorpiao" -> Util.efeito(e, StatusEffects.POISON, 5, 1);
+			case "viuva" -> Util.efeito(e, StatusEffects.SLOWNESS, 4, 1);
+			case "caranguejo" -> Util.efeito(e, StatusEffects.SLOWNESS, 2, 0);
+			case "lobo_gelo", "cavaleiro_gelo" -> Util.efeito(e, StatusEffects.SLOWNESS, 3, 1);
+			case "cao_infernal", "fenix", "cavaleiro_fogo" -> Util.queimar(e, 4);
+			case "corvo" -> Util.efeito(e, StatusEffects.BLINDNESS, 2, 0);
+			case "planta" -> Util.efeito(e, StatusEffects.POISON, 3, 0);
+			case "cavaleiro_veneno" -> Util.efeito(e, StatusEffects.POISON, 4, 0);
+			case "farao" -> Util.efeito(e, StatusEffects.WEAKNESS, 5, 0);
+			case "necromante" -> Util.efeito(e, StatusEffects.WITHER, 4, 1);
+			case "basilisco" -> Util.efeito(e, StatusEffects.POISON, 6, 1);
+			case "vigia" -> Util.efeito(e, StatusEffects.LEVITATION, 1.5, 1);
+			case "gargula" -> Util.efeito(e, StatusEffects.SLOWNESS, 2, 1);
+			case "espectro" -> Util.efeito(e, StatusEffects.DARKNESS, 3, 0);
+			default -> { }
+		}
 	}
 }

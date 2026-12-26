@@ -102,13 +102,15 @@ public final class Hud {
 		}
 		EspadaItem e = EspadaItem.naMao(p);
 		var m = com.swordmasters.classe.MagicoItem.naMao(p);
-		if (e != null || m != null) {
+		var w2 = com.swordmasters.classe.ArmaItem.naMao(p);
+		if (e != null || m != null || w2 != null) {
 			int x = w / 2 + 91 + (mc.options.getAttackIndicator().getValue() == net.minecraft.client.option.AttackIndicator.HOTBAR ? 30 : 8);
 			for (int i = 0; i < 2; i++) {
 				boolean forte = i == 1;
+				if (forte && w2 != null) break;
 				if (forte && m != null && m.tipo == com.swordmasters.classe.MagicoItem.Tipo.LIVRO) break;
-				String s = e != null ? "el_" + e.tipo.id() : com.swordmasters.classe.Magia.icone(f, m, forte);
-				relogio(c, x + 12 + i * 27, h - 13, Estado.falta(forte), Estado.total(forte), forte ? 0xFFA64DFF : 0xFFF2B632, forte ? "+" : "", s);
+				String s = w2 != null ? "el_" + w2.tipo.id() : e != null ? "el_" + e.tipo.id() : com.swordmasters.classe.Magia.icone(f, m, forte);
+				relogio(c, x + 12 + i * 27, h - 13, Estado.falta(forte), Estado.total(forte), forte ? 0xFFFF55FF : 0xFFFFAA00, forte ? "+" : "", s);
 			}
 		}
 		Classes.Ativa a = Classes.escolhida(f);
@@ -127,18 +129,21 @@ public final class Hud {
 		c.getMatrices().pop();
 	}
 
-	/** Símbolo da magia com a recarga em volta; a letra é a tecla. */
+	/** Slot com a habilidade; a recarga desce branca, como a da pérola do ender. A letra é a tecla. */
 	private static void relogio(DrawContext c, float x, float y, float falta, float total, int cor, String letra, String simbolo) {
 		Desenho d = new Desenho(c);
-		float parte = 1 - Math.min(1, falta / total);
+		int x0 = Math.round(x) - 11, y0 = Math.round(y) - 10;
 		boolean pronto = falta <= 0;
-		if (pronto) d.luz(x, y, 17, Desenho.alfa(cor, 0.35f + 0.1f * (float) Math.sin(Estado.agora() / 400.0)));
-		d.circulo(x, y, 11.5f, 0xE0181820, 0xE00B0B10);
-		d.simbolo(simbolo, x - 8, y - 8, 16, pronto ? 1 : 0.38f);
-		d.arco(x, y, 10.6f, 0, 360, 1.4f, 0xFF2C2C36);
-		d.arco(x, y, 10.6f, 0, 360 * parte, 1.7f, pronto ? cor : Desenho.mistura(0xFF55555F, cor, 0.6f));
+		d.jogo("hud/hotbar_offhand_left", x0 - 0, y0 - 1, 29, 24);
+		d.item(Icones.de(simbolo), x0 + 3, y0 + 3, 16);
 		c.draw();
-		if (!pronto) d.centro(Text.literal(falta >= 10 ? String.valueOf((int) Math.ceil(falta)) : String.format(java.util.Locale.ROOT, "%.1f", falta)), x + 0.5f, y - 3.2f, 0.8f, 0xFFFFFFFF);
-		else if (!letra.isEmpty()) d.centro(Text.literal(letra), x + 9, y + 4, 0.7f, 0xFFFFFFFF);
+		c.getMatrices().push();
+		c.getMatrices().translate(0, 0, 200);
+		if (!pronto) {
+			int h = Math.max(1, (int) Math.ceil(16 * Math.min(1, falta / total)));
+			c.fill(x0 + 3, y0 + 19 - h, x0 + 19, y0 + 19, 0x7FFFFFFF);
+			d.centro(Text.literal(falta >= 10 ? String.valueOf((int) Math.ceil(falta)) : String.format(java.util.Locale.ROOT, "%.1f", falta)), x0 + 11.5f, y0 + 7, 1, 0xFFFFFFFF);
+		} else if (!letra.isEmpty()) d.texto(letra, x0 + 14, y0 + 12, 1, cor);
+		c.getMatrices().pop();
 	}
 }

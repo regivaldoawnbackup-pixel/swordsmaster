@@ -171,7 +171,7 @@ public class TesteClasses implements FabricGameTest {
 		PlayerEntity p = jogador(c);
 		VillagerEntity a = aldeao(c);
 		List<MagicoItem> l = com.swordmasters.classe.Magia.ITENS.stream().filter(x -> x.tipo == MagicoItem.Tipo.CAJADO).toList();
-		c.assertTrue(l.size() == 15, "cajados: " + l.size());
+		c.assertTrue(l.size() == 32, "cajados: " + l.size());
 		for (int k = 0; k < l.size(); k++) {
 			MagicoItem x = l.get(k);
 			boolean fim = k == l.size() - 1;
@@ -364,7 +364,7 @@ public class TesteClasses implements FabricGameTest {
 		livros(c);
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "cajados", tickLimit = 2400)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "cajados", tickLimit = 5200)
 	public void todosOsCajados(TestContext c) {
 		cajados(c);
 	}

@@ -55,7 +55,7 @@ public class TesteAliados implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "arcos", tickLimit = 1300)
 	public void arcos(TestContext c) {
 		PlayerEntity p = jogador(c);
-		c.assertTrue(Arsenal.ARCOS.size() == 15 && Arsenal.ITENS.size() == 30, "arsenal: " + Arsenal.ITENS.size());
+		c.assertTrue(Arsenal.ARCOS.size() == 32 && Arsenal.ITENS.size() == 128, "arsenal: " + Arsenal.ITENS.size());
 		for (int k = 0; k < 15; k++) {
 			ArcoItem x = (ArcoItem) Arsenal.ARCOS.get(k);
 			boolean fim = k == 14;

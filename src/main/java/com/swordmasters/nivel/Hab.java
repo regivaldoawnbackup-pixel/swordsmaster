@@ -5,13 +5,13 @@ import net.minecraft.text.Text;
 
 import java.util.Locale;
 
-/** As 12 habilidades, de 0 a 10 pontos cada. */
+/** As 12 habilidades, de 0 a 15 pontos cada. */
 public enum Hab {
 	FORCA(Arvore.COMBATE, "espada_dragao"), CRITICO(Arvore.COMBATE, "laminita"), EXECUCAO(Arvore.COMBATE, "espada_sombra"), ROUBO(Arvore.COMBATE, "gema_sangue"),
 	MANA(Arvore.MAGIA, "gema_agua"), REGEN(Arvore.MAGIA, "cristal_mana"), ECONOMIA(Arvore.MAGIA, "gema_vazio"), RECARGA(Arvore.MAGIA, "gema_raio"),
 	VIDA(Arvore.DEFESA, "coracao_vida"), DEFESA(Arvore.DEFESA, "gema_terra"), AGIL(Arvore.DEFESA, "gema_vento"), CACADOR(Arvore.DEFESA, "gema_astral");
 
-	public static final int MAX = 10;
+	public static final int MAX = 15;
 
 	public enum Arvore {
 		COMBATE(0xFFFF4D5E), MAGIA(0xFF4DA3FF), DEFESA(0xFF4DDB8A);

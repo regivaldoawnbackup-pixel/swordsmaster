@@ -162,7 +162,7 @@ def selo(el,simb):
         b+=f'<g transform="rotate({i*18} 64 64) translate(64 13.6)"><path d="M'+' L'.join(f'{x} {y}' for x,y in p)+'" stroke-width="1.5"/></g>'
     b+='</g>'
     b+=f'<g transform="translate(64 64) scale(1.05) translate(-16 -16)">{tinta(S[simb],"#d0d0d0")}</g>'
-    os.makedirs(SAI+'selo',exist_ok=True);svg(b,128,'0 0 128 128').save(SAI+f'selo/{el}.png')
+    os.makedirs(SAI+'selo',exist_ok=True);im=svg(b,512,'0 0 128 128').resize((64,64),Image.BOX);im.putdata([(q[0],)*3+(255,) if q[3]>85 else (0,0,0,0) for q in im.getdata()]);im.save(SAI+f'selo/{el}.png')
 ELS=dict(terra='montanha',agua='gota',vento='tornado',veneno='frasco',gelo='floco',fogo='chama',raio='raio',sangue='corte_gota',luz='sol',sombra='lua',astral='estrela',vazio='buraco',wither='caveira',dragao='dragao',caos='caos',supremo='coroa',trindade='trindade')
 CEL=dict(guerreiro='fogo',assassino='sombra',arcano='astral',guardiao='luz',sanguinario='sangue',invocador='vazio',crepusculo='sombra',inverno='gelo',cinzas='fogo',tempestade='raio',podridao='veneno',lua='astral')
 HC=dict(guerreiro='espada_giro impacto grito excalibur',assassino='passo capuz adagas cortes',arcano='orbe floco estrelas supernova',guardiao='carga cupula torre escudo_sol',sanguinario='corte_gota dreno lua calice',invocador='laminas3 circulo_laminas exercito leque',crepusculo='soldado lanca noite legiao',inverno='estacas prisao nevasca era',cinzas='sopro meteoro vulcao meteoros',tempestade='raio trovao campo ira',podridao='toxica mao praga pandemia',lua='pata lobo garras lua_cheia')
@@ -173,24 +173,6 @@ MA='misseis:astral cura:luz escudo_arcano:astral portal:astral corrente:raio rai
 CA=dict(terra='montanha',agua='onda',vento='tornado',veneno='toxica',gelo='nevasca',fogo='meteoro',raio='ira',sangue='dreno',luz='feixe',sombra='noite',astral='estrelas',vazio='buraco',wither='pandemia',dragao='sopro',caos='caos')
 PE=dict(lobo=('gelo','presa lobo pata'),fenix=('fogo','chama cura meteoros'),golem=('astral','punho terremoto cupula'),dragao=('dragao','garras sopro impacto asa'))
 if __name__=='__main__':
-    L_=[]
-    for g,l in HC.items():
-        for i,s in enumerate(l.split()):L_.append((f'hc_{g}_{i}',s,CEL[g],'suprema' if i==3 else 'ativa'))
-    for g,l in PA.items():
-        for i,s in enumerate(l.split()):L_.append((f'pa_{g}_{i}',s,CEL[g],'passiva'))
-    for g,l in AR.items():
-        a,b,e=l.split();L_+=[(f'hc_{g}_0',a,e,'ativa'),(f'hc_{g}_1',b,e,'ativa')]
-    for i,x in enumerate(MA):s,e=x.split(':');L_.append((f'hc_magia_{i}',s,e,'ativa'))
-    for e,s in CA.items():L_.append((f'cajado_{e}',s,e,'ativa'))
-    for g,(e,l) in PE.items():
-        for i,s in enumerate(l.split()):L_.append((f'pet_{g}_{i}',s,e,'passiva' if i==0 else 'ativa'))
-    for x in L_:icone(*x)
-    for e,s in ELS.items():solto(e,s);selo(e,s)
-    ns=[x[0] for x in L_]+[f'el_{e}' for e in ELS];K=16;im=Image.new('RGBA',(K*72,(len(ns)+K-1)//K*72),(40,38,50,255))
-    for i,n in enumerate(ns):
-        t=Image.open(SAI+f'simbolo/{n}.png').resize((64,64),0);im.paste(t,(i%K*72+4,i//K*72+4),t)
-    im.save('/tmp/simbolos.png');print(len(ns),'símbolos',len(ELS),'selos')
-    im=Image.new('RGBA',(6*200,3*200),(20,18,28,255))
-    for i,e in enumerate(ELS):
-        t=Image.open(SAI+f'selo/{e}.png').resize((190,190));im.paste(t,(i%6*200+5,i//6*200+5),t)
-    im.save('/tmp/selos.png')
+    # os ícones das habilidades agora são itens do jogo; aqui ficam só os círculos no chão
+    for e,q in ELS.items():selo(e,q)
+    print(len(ELS),'selos')

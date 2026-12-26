@@ -1,6 +1,0 @@
-{
-  "parent": "swordmasters:item/base/terra",
-  "textures": {
-    "t": "swordmasters:item/terra_4"
-  }
-}

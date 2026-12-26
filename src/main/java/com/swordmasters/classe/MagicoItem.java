@@ -35,11 +35,12 @@ public class MagicoItem extends Item {
 		char fim = id.charAt(id.length() - 1);
 		nivel = Character.isDigit(fim) ? fim - '0' : 1;
 		tipo = id.startsWith("cajado_") ? Tipo.CAJADO : id.startsWith("livro_") ? Tipo.LIVRO : id.equals("calice_graal") ? Tipo.CALICE : id.equals("chave_monarca") ? Tipo.CHAVE : Tipo.ARMA;
-		nome = tipo == Tipo.CAJADO ? id.substring(7) : Character.isDigit(fim) ? id.substring(0, id.length() - 2) : id;
+		String curto = Character.isDigit(fim) ? id.substring(0, id.length() - 2) : id;
+		nome = tipo == Tipo.CAJADO ? curto.substring(7) : curto;
 	}
 
 	private static Settings ajustes(String id, int dano, int durabilidade) {
-		Settings s = new Settings().maxCount(1).rarity(id.startsWith("cajado_") || id.endsWith("_1") ? Rarity.RARE : Rarity.EPIC);
+		Settings s = new Settings().maxCount(1).rarity(id.startsWith("cajado_") && !id.endsWith("_2") || id.endsWith("_1") ? Rarity.RARE : Rarity.EPIC);
 		if (id.startsWith("calice") || id.startsWith("chave")) s.fireproof();
 		if (durabilidade > 0) s.maxDamage(durabilidade);
 		if (dano > 0) s.attributeModifiers(AttributeModifiersComponent.builder()

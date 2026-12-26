@@ -129,7 +129,7 @@ public final class Magia {
 			}
 			case CAJADO -> {
 				Elemento c = Elemento.de(x.nome);
-				double base = FORCA.get(c) * 9 * (1 + 0.01 * f.nivel) * magico(f);
+				double base = FORCA.get(c) * (x.nivel > 1 ? 12 : 9) * (1 + 0.01 * f.nivel) * magico(f);
 				boolean foi = forte ? soltar(p, f, x, true, Classes.tr("cajado." + (c == CAOS ? sorte.id() : x.nome)), () -> maior(c == CAOS ? sorte : c, p, m, base * 2)) : soltar(p, f, x, false, null, () -> {
 					som(m, "entity.evoker.cast_spell", p.getPos(), 1.8, 0.5);
 					voar(p, m, c, 28, (e, q) -> {
@@ -403,6 +403,14 @@ public final class Magia {
 						ferir(p, e, n * 0.45);
 						queimar(e, 5);
 					}
+				});
+			}
+			case SUPREMO -> {
+				Vec3d q = ponto(p, 28);
+				maior(VAZIO, p, m, n);
+				Agenda.repetir(4, 14, i -> {
+					double g = i * 1.57;
+					if (vale(p)) cair(p, m, i % 2 == 0 ? DRAGAO : SUPREMO, q.add(Math.cos(g) * 2.5, 0, Math.sin(g) * 2.5), 4, n * 0.7, e -> efeito(e, StatusEffects.WITHER, 4, 1));
 				});
 			}
 			default -> {

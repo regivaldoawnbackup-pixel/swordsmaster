@@ -25,6 +25,7 @@ guarda_podridao 2600 15 0.3 1.2 3.6 1.6 1 0 1 1.0 1200 1800 #40441f #8fd63c olha
 guarda_tempestade 2400 17 0.34 1.2 3.2 1.5 1 0 1 1.0 1200 1800 #343a64 #ffe14d olhar,humano_parado,humano_andar,atacar,asas,halo_so gema_raio*10*20,essencia*1*2
 lobo_gelo 90 10 0.36 1.1 1.5 0.85 0 0 0 0 30 45 #c8dcec #3c9ce0 olhar,humano_parado,humano_andar,atacar gema_gelo*1*2
 medusa 130 10 0.29 1.1 2.6 1 0 0 0 0 60 90 #4478c8 #b088ff olhar,flutuar,atacar cristal_mana*0*1
+mercador 100 8 0.1 0.9 2.3 1.05 1 0 0 1.0 0 0 #342a58 #48f0d8 olhar,humano_parado,humano_andar,atacar -
 mestre 2000 18 0.33 1.6 4 1.8 1 0 1 1.0 1500 1500 #332e52 #ffd257 olhar,humano_parado,humano_andar,atacar,orbita cabo_mestre*1*1,laminita*4*12,gema_terra/gema_vento/gema_agua/gema_veneno/gema_gelo/gema_fogo/gema_raio/gema_sangue/gema_luz/gema_sombra*12*26,essencia*1*2
 mimico 20 8 0.25 1.1 1.8 1 0 0 0 0 5 25 #7d5530 #a6f03c olhar,mimico_parado,humano_andar,mimico_morder orbe_xp*0*2,aro_encantado*0*1
 necromante 140 12 0.27 0.9 2.4 1 0 0 0 0 45 75 #30302a #74cf2c olhar,flutuar,atacar,halo_so gema_veneno*1*2

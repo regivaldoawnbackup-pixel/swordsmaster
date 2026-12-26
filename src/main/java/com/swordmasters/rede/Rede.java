@@ -71,6 +71,17 @@ public final class Rede {
 		}
 	}
 
+	/** Painel -> servidor: pedido com texto, dos clãs. */
+	public record TextoPayload(String acao, String texto) implements CustomPayload {
+		public static final Id<TextoPayload> ID = new Id<>(SwordMasters.id("texto"));
+		public static final PacketCodec<RegistryByteBuf, TextoPayload> CODEC = PacketCodec.tuple(PacketCodecs.string(32), TextoPayload::acao, PacketCodecs.string(64), TextoPayload::texto, TextoPayload::new);
+
+		@Override
+		public Id<? extends CustomPayload> getId() {
+			return ID;
+		}
+	}
+
 	private static final Map<UUID, BarraPayload> ULTIMA = new HashMap<>();
 
 	private Rede() {}
@@ -80,6 +91,8 @@ public final class Rede {
 		PayloadTypeRegistry.playS2C().register(BarraPayload.ID, BarraPayload.CODEC);
 		Simbolos.registrar();
 		PayloadTypeRegistry.playC2S().register(AcaoPayload.ID, AcaoPayload.CODEC);
+		PayloadTypeRegistry.playC2S().register(TextoPayload.ID, TextoPayload.CODEC);
+		ServerPlayNetworking.registerGlobalReceiver(TextoPayload.ID, (a, c) -> com.swordmasters.vila.Clas.agir(c.player(), a.acao, a.texto));
 		ServerPlayNetworking.registerGlobalReceiver(AcaoPayload.ID, (a, c) -> agir(c.player(), a));
 	}
 
@@ -112,6 +125,21 @@ public final class Rede {
 				Companheiros.pedir(p, a.alvo, a.n == 1);
 				return;
 			}
+			case "vender" -> {
+				com.swordmasters.vila.Loja.vender(p, a.alvo, a.n);
+				return;
+			}
+			case "comprar" -> {
+				com.swordmasters.vila.Loja.comprar(p, a.alvo);
+				return;
+			}
+			case "dif" -> f.dif = (f.dif + 1) % com.swordmasters.nivel.Dificuldade.MODOS;
+			case "lua" -> {
+				if (p.getServer() == null || !p.getServer().isSingleplayer() && !p.hasPermissionLevel(2)) return;
+				com.swordmasters.mundo.LuaDeSangue.trocar(p.getServer());
+				p.getServer().getPlayerManager().getPlayerList().forEach(q -> enviarFicha(q, Niveis.de(q)));
+				return;
+			}
 			case "fenda" -> f.fenda = null;
 			case "redistribuir" -> f.redistribuir();
 			case "recomecar" -> f.recomecar();
@@ -134,18 +162,25 @@ public final class Rede {
 		if (!(p instanceof ServerPlayerEntity s) || s.networkHandler == null || !ServerPlayNetworking.canSend(s, FichaPayload.ID)) return;
 		f.efeitos = Efeitos.nivel();
 		f.masmorra = Masmorra.estado(p);
+		f.cla = com.swordmasters.vila.Clas.resumo(p);
+		f.semLua = p.getServer() != null && com.swordmasters.mundo.LuaDeSangue.desligada(p.getServer());
 		ServerPlayNetworking.send(s, new FichaPayload(f.gravar()));
 	}
 
 	public static void enviarBarra(ServerPlayerEntity p) {
 		EspadaItem e = EspadaItem.naMao(p);
 		MagicoItem x = MagicoItem.naMao(p);
+		com.swordmasters.classe.ArmaItem w = com.swordmasters.classe.ArmaItem.naMao(p);
 		Ficha f = Niveis.de(p);
 		int[] v = new int[4];
 		for (int i = 0; i < 2; i++) {
 			boolean forte = i == 1;
 			v[i * 2] = e != null ? (int) Combate.falta(p, e.tipo, forte) : x != null ? Magia.falta(p, x, forte) : 0;
 			v[i * 2 + 1] = e != null ? Combate.espera(p, e, forte) : x != null ? Magia.espera(f, x, forte) : 0;
+		}
+		if (w != null) {
+			v[0] = w.falta(p);
+			v[1] = w.espera(p);
 		}
 		Classes.Ativa a = Classes.escolhida(f);
 		BarraPayload b = new BarraPayload(Mana.de(p), v[0], v[1], v[2], v[3], a == null ? 0 : Estados.falta(p, "r:" + a.chave()), a == null ? 0 : Habilidades.espera(f, a));

@@ -1,1 +1,1 @@
-{"parent":"minecraft:item/bow","textures":{"layer0":"swordmasters:item/arco_dragao"},"overrides":[{"predicate":{"pulling":1},"model":"swordmasters:item/arco_dragao_q1"},{"predicate":{"pulling":1,"pull":0.65},"model":"swordmasters:item/arco_dragao_q2"},{"predicate":{"pulling":1,"pull":0.9},"model":"swordmasters:item/arco_dragao_q3"}]}
+{"parent":"minecraft:item/generated","textures":{"layer0":"swordmasters:item/arco_dragao"}}

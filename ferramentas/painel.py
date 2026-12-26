@@ -98,7 +98,7 @@ js=open(BP+'scripts/missoes.js',encoding='utf-8').read();tx=open(BP+'scripts/tex
 
 
 cod=lambda s:int(re.search(r'\\u000e([0-9a-z]+)',s).group(1),36)
-prontas=set('gema arma nivel5 bancada arma2 arma3 fruto wither dragao nivel50 vazio arma5 nivel100 ferramenta peca conjunto conjunto5 artefato colecao mimico mestre colosso soberano cinco quinze classe magia arma_classe traje arma_classe2 arauto segunda graal monarca perfeito pet pet10 pet50 montou andar1 andar5 andar10'.split())
+prontas=set('comprou lua conde gema arma nivel5 bancada arma2 arma3 fruto wither dragao nivel50 vazio arma5 nivel100 ferramenta peca conjunto conjunto5 artefato colecao mimico mestre colosso soberano cinco quinze classe magia arma_classe traje arma_classe2 arauto segunda graal monarca perfeito pet pet10 pet50 montou andar1 andar5 andar10'.split())
 bloco=js[js.index('const CAPITULOS'):js.index('const TODAS')]
 cap=-1;L=[]
 for l in bloco.split('\n'):

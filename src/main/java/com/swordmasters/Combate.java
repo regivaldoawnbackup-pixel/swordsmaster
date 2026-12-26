@@ -126,21 +126,22 @@ public final class Combate {
 	}
 
 	// ---------- Usar a espada ----------
-	static void usar(PlayerEntity p, ServerWorld m, EspadaItem e, boolean ehSuper) {
-		if (falta(p, e.tipo, ehSuper) > 0) return;
+	public static boolean usar(PlayerEntity p, ServerWorld m, EspadaItem e, boolean ehSuper) {
+		if (falta(p, e.tipo, ehSuper) > 0) return false;
 		int base = e.tipo == SUPREMO ? (ehSuper ? 60 : 25) : (ehSuper ? 50 : 20);
 		int custo = p.isCreative() ? 0 : (int) Math.ceil(base * Niveis.de(p).fatorCusto());
 		if (Mana.de(p) < custo) {
 			avisar(p, "mana", custo);
-			return;
+			return false;
 		}
 		de(p).forca = forca(p, e);
-		if (!(ehSuper ? Poderes.superpoder(e.tipo, p, m) : Poderes.poder(e.tipo, p, m))) return;
+		if (!(ehSuper ? Poderes.superpoder(e.tipo, p, m) : Poderes.poder(e.tipo, p, m))) return false;
 		proteger(p, 6);
 		com.swordmasters.rede.Simbolos.lancar(p, e.tipo, ehSuper ? "el_" + e.tipo.id() : "", ehSuper ? 3.4 : 2);
 		Mana.somar(p, -custo);
 		de(p).recargas.put(chave(e.tipo, ehSuper), Agenda.agora() + espera(p, e, ehSuper));
 		if (e.nivel >= 2) Agenda.depois(12, () -> eco(p, e.par));
+		return true;
 	}
 
 	/** Eco (nível III): depois do poder, uma onda do elemento parceiro. */
@@ -171,6 +172,13 @@ public final class Combate {
 	public static void golpear(Elemento tipo, PlayerEntity p, LivingEntity alvo) {
 		de(p).forca = 1;
 		golpe(tipo, p, alvo);
+	}
+
+	/** Dano fixo com o efeito do elemento; tipo null só fere. */
+	public static void golpear(Elemento tipo, PlayerEntity p, LivingEntity alvo, double dano) {
+		if (!vale(alvo) || !vale(p)) return;
+		alvo.damage(p.getDamageSources().playerAttack(p), (float) Math.max(1, dano));
+		if (tipo != null) golpear(tipo, p, alvo);
 	}
 
 	private static void golpe(Elemento tipo, PlayerEntity p, LivingEntity alvo) {
@@ -314,6 +322,7 @@ public final class Combate {
 	/** Devolve false para cancelar o dano. */
 	static boolean podeFerir(LivingEntity vitima, DamageSource fonte, float dano) {
 		if (!(vitima instanceof PlayerEntity p) || !(p.getWorld() instanceof ServerWorld m)) return true;
+		if (fonte.getAttacker() instanceof PlayerEntity a && !com.swordmasters.vila.Clas.podeFerir(p, a)) return false;
 		if (!Passivas.podeFerir(p, fonte) || !Arsenal.podeFerir(p, fonte, dano)) return false;
 		Estado s = de(p);
 		EspadaItem espada = EspadaItem.naMao(p);
@@ -364,7 +373,7 @@ public final class Combate {
 	public static float ajustarDano(PlayerEntity p, DamageSource fonte, float dano) {
 		if (p.getWorld().isClient() || fonte.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return dano;
 		if (fonte.isIn(DamageTypeTags.IS_FALL)) dano *= Math.max(0, 1 - 0.2f * Niveis.hab(p, Hab.AGIL));
-		dano *= 1 - 0.04f * Niveis.hab(p, Hab.DEFESA);
+		dano *= com.swordmasters.nivel.Dificuldade.dano(p, fonte.getAttacker()) * (1 - 0.04f * Niveis.hab(p, Hab.DEFESA));
 		dano = Arsenal.danoRecebido(p, fonte, dano);
 		dano = Passivas.danoRecebido(p, fonte, com.swordmasters.equipamento.Bonus.danoRecebido(p, fonte, dano));
 		EspadaItem e = EspadaItem.naMao(p);

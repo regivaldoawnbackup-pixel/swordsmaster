@@ -56,7 +56,7 @@ public final class Monstros {
 			ESPECIES.put(e.id(), e);
 			TIPOS.put(e.id(), t);
 			FabricDefaultAttributeRegistry.register(t, Monstro.atributos(e));
-			if (!aliado(e.id())) OVOS.add(Registry.register(Registries.ITEM, SwordMasters.id("ovo_" + e.id()), new SpawnEggItem(t, e.cor1(), e.cor2(), new Item.Settings())));
+			if (!aliado(e.id()) || e.id().equals("mercador")) OVOS.add(Registry.register(Registries.ITEM, SwordMasters.id("ovo_" + e.id()), new SpawnEggItem(t, e.cor1(), e.cor2(), new Item.Settings())));
 		}
 		selo("selo_mestre", "mestre", World.OVERWORLD);
 		selo("selo_colosso", "colosso", World.NETHER);
@@ -66,12 +66,13 @@ public final class Monstros {
 
 	/** Soldado e companheiros: lutam pelo jogador. */
 	private static boolean aliado(String id) {
-		return id.equals("soldado") || id.startsWith("pet_");
+		return id.equals("soldado") || id.equals("mercador") || id.startsWith("pet_");
 	}
 
 	private static Monstro criar(EntityType<Monstro> t, World m, Especie e) {
 		if (e.id().equals("pet_dragao_alado")) return new DragaoAlado(t, m, e);
 		if (e.id().startsWith("pet_")) return new Companheiro(t, m, e);
+		if (e.id().equals("mercador")) return new com.swordmasters.vila.Mercador(t, m, e);
 		return e.id().equals("soldado") ? new Soldado(t, m, e) : new Monstro(t, m, e);
 	}
 
@@ -117,10 +118,10 @@ public final class Monstros {
 		BiomeModifications.addSpawn(onde, SpawnGroup.MONSTER, TIPOS.get(id), peso, 1, max);
 	}
 
-	/** Nas cavernas só abaixo da altura dada; no Nether e no End, sem exigir escuro. */
-	private static void regra(String id, int alturaMax, boolean escuro) {
+	/** Nas cavernas só abaixo da altura dada; os de fora, só a céu aberto; no Nether e no End, sem exigir escuro. */
+	private static void regra(String id, int alturaMax, boolean escuro, boolean aberto) {
 		SpawnRestriction.register(TIPOS.get(id), SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (t, m, motivo, pos, r) ->
-				pos.getY() <= alturaMax && m.getDifficulty() != Difficulty.PEACEFUL && (!escuro || HostileEntity.isSpawnDark(m, pos, r)) && HostileEntity.canMobSpawn(t, m, motivo, pos, r));
+				pos.getY() <= alturaMax && (!aberto || m.getLightLevel(net.minecraft.world.LightType.SKY, pos) > 4) && m.getDifficulty() != Difficulty.PEACEFUL && (!escuro || HostileEntity.isSpawnDark(m, pos, r)) && HostileEntity.canMobSpawn(t, m, motivo, pos, r));
 	}
 
 	private static void nascer() {
@@ -128,11 +129,12 @@ public final class Monstros {
 		for (String id : TIPOS.keySet()) {
 			if (ESPECIES.get(id).chefe() || aliado(id)) continue;
 			switch (id) {
-				case "basilisco" -> regra(id, 30, true);
-				case "golem" -> regra(id, 20, true);
-				case "golem_cristal" -> regra(id, 10, true);
-				case "cao_infernal", "fenix", "espectro", "vigia" -> regra(id, 320, false);
-				default -> regra(id, 320, true);
+				case "basilisco" -> regra(id, 30, true, false);
+				case "viuva" -> regra(id, 55, true, false);
+				case "golem" -> regra(id, 20, true, false);
+				case "golem_cristal" -> regra(id, 10, true, false);
+				case "cao_infernal", "fenix", "espectro", "vigia" -> regra(id, 320, false, false);
+				default -> regra(id, 320, true, true); // só a céu aberto
 			}
 		}
 		nasce("basilisco", 7, 2, mundo);

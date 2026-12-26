@@ -58,18 +58,23 @@ public class SwordMastersCliente implements ClientModInitializer {
 			while (TROCAR.wasPressed()) if (mc.player != null) pedir("trocar", 0, 0);
 		});
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(Magico::desenhar);
+		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(OrbitaCliente::desenhar);
+		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.lendario.Trindade.Orbita.ID, (o, x) -> x.client().execute(() -> OrbitaCliente.nova(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.rede.Simbolos.Selo.ID, (s, x) -> x.client().execute(() -> Magico.novo(s)));
 		com.swordmasters.SwordMasters.abrirPainel = aba -> {
 			PainelScreen.irPara(PainelScreen.Aba.valueOf(aba), null);
 			net.minecraft.client.MinecraftClient.getInstance().setScreen(new PainelScreen());
 		};
 		botaoDoCriativo();
+		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.vila.Loja.Abrir.ID, (o, x) -> x.client().execute(() -> LojaScreen.abrir(o)));
+		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mundo.LuaDeSangue.Ceu.ID, (o, x) -> x.client().execute(() -> Estado.lua = o.vermelho()));
 		HudRenderCallback.EVENT.register((c, t) -> Hud.desenhar(c));
 		ClientPlayNetworking.registerGlobalReceiver(Rede.FichaPayload.ID, (a, x) -> x.client().execute(() -> Estado.ficha(Ficha.ler(a.dados()))));
 		ClientPlayNetworking.registerGlobalReceiver(Rede.BarraPayload.ID, (a, x) -> x.client().execute(() -> Estado.barra(a)));
 		ClientPlayConnectionEvents.DISCONNECT.register((rede, mc) -> mc.execute(() -> {
 			Estado.limpar();
 			Magico.limpar();
+			OrbitaCliente.limpar();
 		}));
 	}
 
@@ -83,6 +88,10 @@ public class SwordMastersCliente implements ClientModInitializer {
 			});
 			net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(tela).add(b);
 		});
+	}
+
+	static void pedir(String acao, String texto) {
+		if (ClientPlayNetworking.canSend(Rede.TextoPayload.ID)) ClientPlayNetworking.send(new Rede.TextoPayload(acao, texto));
 	}
 
 	static void pedir(String acao, int alvo, int n) {

@@ -1,6 +1,0 @@
-{
-  "parent": "swordmasters:item/base/cosmo",
-  "textures": {
-    "t": "swordmasters:item/cosmo_1"
-  }
-}
