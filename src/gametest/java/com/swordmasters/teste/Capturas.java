@@ -27,12 +27,20 @@ import java.util.function.Consumer;
 
 /** Abre um mundo, passa por todas as abas e guarda uma foto de cada. */
 public class Capturas implements ClientModInitializer {
+	private static final java.util.concurrent.atomic.AtomicInteger pendentes = new java.util.concurrent.atomic.AtomicInteger();
 	private int t = -1;
 	private boolean criou;
 
 	private static void servidor(MinecraftClient mc, Consumer<ServerPlayerEntity> acao) {
 		var s = mc.getServer();
-		s.execute(() -> acao.accept(s.getPlayerManager().getPlayerList().get(0)));
+		pendentes.incrementAndGet();
+		s.execute(() -> {
+			try {
+				acao.accept(s.getPlayerManager().getPlayerList().get(0));
+			} finally {
+				pendentes.decrementAndGet();
+			}
+		});
 	}
 
 	private static void foto(MinecraftClient mc, String nome) {
@@ -98,6 +106,7 @@ public class Capturas implements ClientModInitializer {
 						new GeneratorOptions(7, true, false), WorldPresets::createDemoOptions, mc.currentScreen);
 			}
 			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
+			if (t > 4420 && pendentes.get() > 0) return; // procurar estruturas demora: espera o servidor
 			t++;
 			mc.getToastManager().clear();
 			mc.inGameHud.getChatHud().clear(false);
@@ -588,9 +597,6 @@ public class Capturas implements ClientModInitializer {
 					if (e instanceof net.minecraft.entity.mob.MobEntity) c.merge(net.minecraft.registry.Registries.ENTITY_TYPE.getId(e.getType()).toShortTranslationKey(), 1, Integer::sum);
 				});
 				System.out.println("NASCEU " + (inferno ? "nether " : "noite ") + c);
-				var w = p.getServerWorld();
-				var inf = w.getChunkManager().getSpawnInfo();
-				System.out.println("NASCEU regra " + w.getGameRules().getBoolean(GameRules.DO_MOB_SPAWNING) + " " + w.getDifficulty() + " chunks " + (inf == null ? "-" : inf.getSpawningChunkCount() + " " + inf.getGroupToCount()) + " tempo " + w.getTime() + " " + w.getTimeOfDay() + " pos " + p.getBlockPos() + " carregados " + w.getChunkManager().getLoadedChunkCount() + " luz " + w.getAmbientDarkness());
 			});
 		}
 		if (j == 1790) mc.scheduleStop();

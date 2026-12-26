@@ -145,7 +145,7 @@ public final class Arma3D {
 		if (puxa > 0) {
 			tira(e, v, x, meio, x - 14, meio, 0.24f, 0xFF8A5A33, luz, sobre);
 			tira(e, v, x - 14, meio, x - 15.6f, meio, 0.6f, 0xFFD8DEE6, luz, sobre);
-			tira(e, v, x - 0.4f, meio, x - 2.2f, meio, 0.42f, 0xFFF0F0F0, luz, sobre);
+			tira(e, v, x - 0.4f, meio, x - 2.2f, meio, 0.3f, 0xFFF0F0F0, luz, sobre);
 		}
 		p.pop();
 	}
