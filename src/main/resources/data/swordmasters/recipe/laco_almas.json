@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":["SAS","A A","SGS"],"key":{"S":{"item":"minecraft:string"},"A":{"item":"minecraft:amethyst_shard"},"G":{"item":"swordmasters:gema_vento"}},"result":{"id":"swordmasters:laco_almas","count":1},"category":"misc"}

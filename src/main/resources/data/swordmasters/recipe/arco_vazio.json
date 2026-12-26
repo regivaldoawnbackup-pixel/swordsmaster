@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":[" GS","M S"," GS"],"key":{"G":{"item":"swordmasters:gema_vazio"},"M":{"item":"minecraft:shulker_shell"},"S":{"item":"minecraft:string"}},"result":{"id":"swordmasters:arco_vazio","count":1},"category":"misc"}

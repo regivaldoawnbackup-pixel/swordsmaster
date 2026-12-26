@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube","textures":{"particle":"swordmasters:block/bancada_lado","north":"swordmasters:block/bancada_frente","south":"swordmasters:block/bancada_frente","east":"swordmasters:block/bancada_lado","west":"swordmasters:block/bancada_lado","up":"swordmasters:block/bancada_cima","down":"swordmasters:block/bancada_baixo"}}

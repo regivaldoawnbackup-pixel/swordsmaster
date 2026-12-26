@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","pattern":["G G","M M"],"key":{"G":{"item":"swordmasters:fragmento_wither"},"M":{"item":"minecraft:netherite_ingot"}},"result":{"id":"swordmasters:botas_wither","count":1},"category":"misc"}
