@@ -275,6 +275,7 @@ public final class Monarcas {
 	}
 
 	public static float danoDoSoldado(Soldado s) {
+		if (s instanceof com.swordmasters.monstro.Companheiro c) return Companheiros.dano(c);
 		if (s.dono == null) return 8;
 		Ficha f = Niveis.de(s.dono);
 		return (float) (Classes.dano(f) * 0.5 * (Classes.passiva(f, "crepusculo", 2) ? 2 : 1) * (ligado(s.dono, "eterno") ? 1.5 : 1));

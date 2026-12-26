@@ -50,18 +50,29 @@ public final class Monstros {
 	public static void registrar() {
 		for (String l : Dados.linhas("monstros.txt")) {
 			Especie e = Especie.ler(l);
-			EntityType.Builder<Monstro> b = EntityType.Builder.<Monstro>create((t, m) -> e.id().equals("soldado") ? new Soldado(t, m, e) : new Monstro(t, m, e), e.id().equals("soldado") ? SpawnGroup.MISC : SpawnGroup.MONSTER).dimensions(e.largura(), e.altura()).maxTrackingRange(e.chefe() ? 12 : 8);
+			EntityType.Builder<Monstro> b = EntityType.Builder.<Monstro>create((t, m) -> criar(t, m, e), aliado(e.id()) ? SpawnGroup.MISC : SpawnGroup.MONSTER).dimensions(e.largura(), e.altura()).maxTrackingRange(e.chefe() ? 12 : 8);
 			if (e.semFogo()) b.makeFireImmune();
 			EntityType<Monstro> t = Registry.register(Registries.ENTITY_TYPE, SwordMasters.id(e.id()), b.build());
 			ESPECIES.put(e.id(), e);
 			TIPOS.put(e.id(), t);
 			FabricDefaultAttributeRegistry.register(t, Monstro.atributos(e));
-			if (!e.id().equals("soldado")) OVOS.add(Registry.register(Registries.ITEM, SwordMasters.id("ovo_" + e.id()), new SpawnEggItem(t, e.cor1(), e.cor2(), new Item.Settings())));
+			if (!aliado(e.id())) OVOS.add(Registry.register(Registries.ITEM, SwordMasters.id("ovo_" + e.id()), new SpawnEggItem(t, e.cor1(), e.cor2(), new Item.Settings())));
 		}
 		selo("selo_mestre", "mestre", World.OVERWORLD);
 		selo("selo_colosso", "colosso", World.NETHER);
 		selo("selo_soberano", "soberano", World.END);
 		nascer();
+	}
+
+	/** Soldado e companheiros: lutam pelo jogador. */
+	private static boolean aliado(String id) {
+		return id.equals("soldado") || id.startsWith("pet_");
+	}
+
+	private static Monstro criar(EntityType<Monstro> t, World m, Especie e) {
+		if (e.id().equals("pet_dragao_alado")) return new DragaoAlado(t, m, e);
+		if (e.id().startsWith("pet_")) return new Companheiro(t, m, e);
+		return e.id().equals("soldado") ? new Soldado(t, m, e) : new Monstro(t, m, e);
 	}
 
 	private static void selo(String nome, String chefe, RegistryKey<World> onde) {
@@ -123,7 +134,7 @@ public final class Monstros {
 	private static void nascer() {
 		var mundo = BiomeSelectors.foundInOverworld();
 		for (String id : TIPOS.keySet()) {
-			if (ESPECIES.get(id).chefe() || id.equals("soldado")) continue;
+			if (ESPECIES.get(id).chefe() || aliado(id)) continue;
 			switch (id) {
 				case "basilisco" -> regra(id, 30, true);
 				case "golem" -> regra(id, 20, true);

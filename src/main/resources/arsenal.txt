@@ -1,0 +1,15 @@
+terra 60 1.67 1014 904 common gema_terra
+agua 60 1.89 1074 952 common gema_agua
+vento 60 1.78 1044 928 common gema_vento
+veneno 66 2.0 1119 988 uncommon gema_veneno
+gelo 66 2.11 1164 1024 uncommon gema_gelo
+fogo 66 2.33 1224 1072 uncommon gema_fogo
+raio 72 2.56 1284 1120 rare gema_raio
+sangue 72 2.67 1344 1168 rare gema_sangue
+luz 72 2.89 1434 1240 rare gema_luz
+sombra 72 3.11 1524 1312 rare gema_sombra
+astral 80 3.33 1644 1408 epic gema_astral
+vazio 80 3.56 1764 1504 epic gema_vazio
+caos 88 3.89 1944 1648 epic gema_caos
+wither 88 4.11 2064 1744 epic fragmento_wither
+dragao 88 4.44 2184 1840 epic dragonita

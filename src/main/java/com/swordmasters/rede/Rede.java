@@ -6,6 +6,7 @@ import com.swordmasters.EspadaItem;
 import com.swordmasters.Mana;
 import com.swordmasters.SwordMasters;
 import com.swordmasters.classe.Classes;
+import com.swordmasters.classe.Companheiros;
 import com.swordmasters.classe.Estados;
 import com.swordmasters.classe.Habilidades;
 import com.swordmasters.classe.Magia;
@@ -97,6 +98,10 @@ public final class Rede {
 			case "classe" -> Monarcas.escolherClasse(p, a.alvo, a.n == 1);
 			case "item" -> {
 				Monarcas.pedirItem(p, a.alvo == 1);
+				return;
+			}
+			case "pet" -> {
+				Companheiros.pedir(p, a.alvo, a.n == 1);
 				return;
 			}
 			case "fenda" -> f.fenda = null;

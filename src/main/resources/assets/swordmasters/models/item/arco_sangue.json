@@ -1,0 +1,1 @@
+{"parent":"minecraft:item/bow","textures":{"layer0":"swordmasters:item/arco_sangue"},"overrides":[{"predicate":{"pulling":1},"model":"swordmasters:item/arco_sangue_q1"},{"predicate":{"pulling":1,"pull":0.65},"model":"swordmasters:item/arco_sangue_q2"},{"predicate":{"pulling":1,"pull":0.9},"model":"swordmasters:item/arco_sangue_q3"}]}

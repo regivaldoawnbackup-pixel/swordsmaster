@@ -3,6 +3,8 @@ package com.swordmasters.nivel;
 import com.swordmasters.Agenda;
 import com.swordmasters.SwordMasters;
 import com.swordmasters.equipamento.Bonus;
+import com.swordmasters.classe.Arsenal;
+import com.swordmasters.classe.Companheiros;
 import com.swordmasters.classe.Monarcas;
 import com.swordmasters.classe.Passivas;
 import com.swordmasters.monstro.Monstro;
@@ -146,6 +148,7 @@ public final class Niveis {
 			if (p == null) continue;
 			if (chefe) {
 				darXp(p, xp);
+				Companheiros.ganharJunto(p, xp);
 				Missoes.anotar(p, id.getPath());
 				Monarcas.derrotou(p, id.getPath());
 			}
@@ -155,7 +158,10 @@ public final class Niveis {
 			}
 		}
 		if (ultimo == null) return;
-		if (!chefe) darXp(ultimo, xp);
+		if (!chefe) {
+			darXp(ultimo, xp);
+			Companheiros.ganharJunto(ultimo, xp);
+		}
 		if (!chefe && morto instanceof Monstro) Missoes.anotar(ultimo, id.getPath());
 		Bonus.aoDerrotar(ultimo, morto);
 		Passivas.aoDerrotar(ultimo, morto);
@@ -169,6 +175,7 @@ public final class Niveis {
 		if (fonte.getAttacker() instanceof Soldado s) return Monarcas.danoDoSoldado(s);
 		if (!(fonte.getAttacker() instanceof PlayerEntity p) || p == alvo || !(alvo.getWorld() instanceof ServerWorld m)) return dano;
 		Ficha f = de(p);
+		dano = Arsenal.flecha(p, fonte.getSource(), alvo, dano);
 		dano = Passivas.danoCausado(p, alvo, fonte, Bonus.danoCausado(p, alvo, dano)) * (1 + 0.06f * f.hab(Hab.FORCA));
 		if (alvo.getHealth() < alvo.getMaxHealth() * 0.3f) dano *= 1 + 0.1f * f.hab(Hab.EXECUCAO);
 		if (p.getRandom().nextFloat() < 0.04f * f.hab(Hab.CRITICO)) {

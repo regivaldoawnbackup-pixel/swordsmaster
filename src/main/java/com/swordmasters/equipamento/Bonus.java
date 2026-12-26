@@ -96,6 +96,7 @@ public final class Bonus {
 		Ficha f = Niveis.de(p);
 		Map<String, Float> soma = new HashMap<>(Classes.crescimento(f));
 		juntar(soma, Magia.bonus(p, f), 1);
+		juntar(soma, com.swordmasters.classe.Companheiros.bonus(p), 1);
 		Set<String> tem = new HashSet<>();
 		for (int i = 0; i < p.getInventory().size(); i++) {
 			ItemStack s = p.getInventory().getStack(i);

@@ -30,8 +30,44 @@ public final class Arma3D {
 		});
 	}
 
+	/** Quem está segurando o item desenhado agora; null no chão ou em quadros. */
+	public static net.minecraft.entity.LivingEntity quem;
+
+	private static void por(MatrixStack p, boolean esquerda, float x, float y, float z, float rx, float ry, float rz, float t) {
+		float l = esquerda ? -1 : 1;
+		p.translate(l * x / 16, y / 16, z / 16);
+		Malha.girar(p, rx, l * ry, l * rz);
+		p.scale(t, t, t);
+	}
+
+	/** As mesmas posições do escudo do jogo, com o modelo de cada elemento. */
+	private static boolean escudo(ItemStack s, com.swordmasters.classe.EscudoItem x, ModelTransformationMode modo, boolean l, MatrixStack p, VertexConsumerProvider vcp, int luz, int sobre) {
+		boolean d = quem != null && com.swordmasters.classe.Arsenal.defendendo(quem);
+		p.push();
+		switch (modo) {
+			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> {
+				if (d) por(p, l, l ? -5 : -15, 5, -11, 0, 180, -5, 1.25f);
+				else por(p, l, -10, l ? 0 : 2, -10, 0, 180, 5, 1.25f);
+			}
+			case THIRD_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND -> {
+				if (d) por(p, l, l ? -13.51f : 3.51f, l ? 3 : 11, l ? 5 : -2, 45, 135, 0, 1);
+				else por(p, l, l ? -10 : 10, 6, l ? 12 : -4, 0, l ? -90 : 90, 0, 1);
+			}
+			case GROUND -> por(p, false, 2, 4, 2, 0, 0, 0, 0.35f);
+			default -> por(p, false, -4.5f, 4.5f, -5, 0, 180, 0, 0.55f);
+		}
+		p.translate(-0.5f, -0.5f, -0.5f);
+		p.scale(1, -1, -1);
+		p.translate(-1f / 16, 4f / 16, -1f / 16);
+		VertexConsumer v = ItemRenderer.getDirectItemGlintConsumer(vcp, RenderLayer.getEntityCutoutNoCull(SwordMasters.id("textures/escudo/" + x.tipo.id() + ".png")), true, s.hasGlint());
+		for (Malha.Osso o : Malha.de("escudo/" + x.tipo.id()).ossos) Malha.desenhar(o, p.peek(), v, luz, sobre, -1);
+		p.pop();
+		return true;
+	}
+
 	/** Devolve true se desenhou no lugar do jogo. */
 	public static boolean desenhar(ItemStack s, ModelTransformationMode modo, boolean esquerda, MatrixStack p, VertexConsumerProvider vcp, int luz, int sobre) {
+		if (s.getItem() instanceof com.swordmasters.classe.EscudoItem x && modo != ModelTransformationMode.GUI) return escudo(s, x, modo, esquerda, p, vcp, luz, sobre);
 		if (!(s.getItem() instanceof EspadaItem e) || modo == ModelTransformationMode.GUI) return false;
 		p.push();
 		float l = esquerda ? -1 : 1;

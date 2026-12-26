@@ -1,5 +1,6 @@
 package com.swordmasters;
 
+import com.swordmasters.classe.Arsenal;
 import com.swordmasters.classe.Passivas;
 import com.swordmasters.nivel.Hab;
 import com.swordmasters.nivel.Niveis;
@@ -312,7 +313,7 @@ public final class Combate {
 	/** Devolve false para cancelar o dano. */
 	static boolean podeFerir(LivingEntity vitima, DamageSource fonte, float dano) {
 		if (!(vitima instanceof PlayerEntity p) || !(p.getWorld() instanceof ServerWorld m)) return true;
-		if (!Passivas.podeFerir(p, fonte)) return false;
+		if (!Passivas.podeFerir(p, fonte) || !Arsenal.podeFerir(p, fonte, dano)) return false;
 		Estado s = de(p);
 		EspadaItem espada = EspadaItem.naMao(p);
 		boolean protegido = s.protegido > Agenda.agora();
@@ -363,6 +364,7 @@ public final class Combate {
 		if (p.getWorld().isClient() || fonte.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return dano;
 		if (fonte.isIn(DamageTypeTags.IS_FALL)) dano *= Math.max(0, 1 - 0.2f * Niveis.hab(p, Hab.AGIL));
 		dano *= 1 - 0.04f * Niveis.hab(p, Hab.DEFESA);
+		dano = Arsenal.danoRecebido(p, fonte, dano);
 		dano = Passivas.danoRecebido(p, fonte, com.swordmasters.equipamento.Bonus.danoRecebido(p, fonte, dano));
 		EspadaItem e = EspadaItem.naMao(p);
 		if (e == null) return dano;

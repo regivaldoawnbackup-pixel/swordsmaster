@@ -43,12 +43,12 @@ public class Soldado extends Monstro {
 			Monarcas.sumir(this);
 			return;
 		}
-		if (age % 20 == 0 && squaredDistanceTo(dono) > 256) requestTeleport(dono.getX(), dono.getY(), dono.getZ());
+		if (age % 20 == 0 && getWorld() == dono.getWorld() && !dono.isSpectator() && squaredDistanceTo(dono) > 324) requestTeleport(dono.getX(), dono.getY(), dono.getZ());
 	}
 
 	@Override
 	public boolean damage(DamageSource fonte, float dano) {
-		if (fonte.getAttacker() instanceof PlayerEntity || fonte.getAttacker() instanceof Soldado) return false;
+		if (fonte.getAttacker() instanceof PlayerEntity || fonte.getAttacker() instanceof net.minecraft.entity.passive.GolemEntity || fonte.getAttacker() instanceof Soldado) return false;
 		return aplicarDano(fonte, dano);
 	}
 

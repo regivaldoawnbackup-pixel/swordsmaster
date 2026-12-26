@@ -30,6 +30,11 @@ public class SwordMastersCliente implements ClientModInitializer {
 
 	@Override
 	public void onInitializeClient() {
+		for (net.minecraft.item.Item a : com.swordmasters.classe.Arsenal.ARCOS) {
+			net.minecraft.client.item.ModelPredicateProviderRegistry.register(a, net.minecraft.util.Identifier.ofVanilla("pull"), (s, m, e, n) ->
+					e == null || e.getActiveItem() != s ? 0 : (s.getMaxUseTime(e) - e.getItemUseTimeLeft()) / 20f);
+			net.minecraft.client.item.ModelPredicateProviderRegistry.register(a, net.minecraft.util.Identifier.ofVanilla("pulling"), (s, m, e, n) -> e != null && e.isUsingItem() && e.getActiveItem() == s ? 1 : 0);
+		}
 		HandledScreens.register(Fusao.TELA, FusaoScreen::new);
 		ArmorRenderer.register(new ArmaduraRenderer(), Equipamentos.ARMADURAS.toArray(new net.minecraft.item.Item[0]));
 		Monstros.TIPOS.forEach((id, t) -> EntityRendererRegistry.register(t, c -> new MonstroRenderer(c, Monstros.ESPECIES.get(id))));

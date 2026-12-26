@@ -4,6 +4,7 @@ import com.swordmasters.Elemento;
 import com.swordmasters.EspadaItem;
 import com.swordmasters.SwordMasters;
 import com.swordmasters.classe.Classes;
+import com.swordmasters.classe.Companheiros;
 import com.swordmasters.equipamento.Bonus;
 import com.swordmasters.nivel.Ficha;
 import com.swordmasters.nivel.Hab;
@@ -32,7 +33,7 @@ public class PainelScreen extends Screen {
 	static final int OURO = 0xFFF2B632, ROXO = 0xFFA64DFF, BRANCO = 0xFFF4F2FA, CINZA = 0xFFA09CB0, APAGADO = 0xFF5D5A6B, VERDE = 0xFF63E07F;
 
 	public enum Aba {
-		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), CLASSE("calice_graal"), ARTEFATOS("art_pena_fenix"), MISSOES("pergaminho_xp"), GUIA(null), OPCOES(null), BREVE(null);
+		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), CLASSE("calice_graal"), COMPANHEIROS("apito_almas"), ARTEFATOS("art_pena_fenix"), MISSOES("pergaminho_xp"), GUIA(null), OPCOES(null), BREVE(null);
 
 		final String icone;
 
@@ -64,6 +65,7 @@ public class PainelScreen extends Screen {
 	private static String vendo = "";
 	private static KeyBinding mudando;
 	private boolean trocando;
+	private static int amigo;
 
 	private final long abriu = Estado.agora();
 	private long antes = abriu, trocouAba = abriu;
@@ -81,6 +83,10 @@ public class PainelScreen extends Screen {
 
 	public PainelScreen() {
 		super(Text.literal("SwordMasters"));
+	}
+
+	public static void verAmigo(int q) {
+		amigo = q;
 	}
 
 	public static void verClasse(int q, String c) {
@@ -203,6 +209,7 @@ public class PainelScreen extends Screen {
 			case STATUS -> status(f, entra);
 			case HABILIDADES -> habilidades(f);
 			case CLASSE -> classe(f);
+			case COMPANHEIROS -> companheiros(f);
 			case ARTEFATOS -> artefatos(f);
 			case MISSOES -> missoes(f);
 			case GUIA -> guia();
@@ -730,15 +737,101 @@ public class PainelScreen extends Screen {
 		return y + ph + 5;
 	}
 
+	// ---------- Companheiros ----------
+	private void retrato(String k, float x, float y, float t, boolean tem) {
+		var p = c().getMatrices();
+		p.push();
+		p.translate(x, y, 0);
+		p.scale(t / 64, t / 64, 1);
+		if (!tem) c().setShaderColor(0.25f, 0.24f, 0.32f, 1);
+		c().drawTexture(SwordMasters.id("textures/gui/pet_" + k + ".png"), 0, 0, 0, 0, 64, 64, 64, 64);
+		c().setShaderColor(1, 1, 1, 1);
+		p.pop();
+	}
+
+	private static String numeroDe(String k, float v) {
+		return k.equals("veloz") || k.equals("semfogo") ? "" : " +" + decimal(v).replace(".0", "") + (k.equals("mana") ? "" : k.equals("regen") ? "/s" : "%");
+	}
+
+	private void companheiros(Ficha f) {
+		lista(() -> {
+			float y = cy - rolagem, bw = (cw - 16) / 4;
+			for (int i = 0; i < 4; i++) {
+				var x = Companheiros.LISTA.get(i);
+				int q = i, cor = 0xFF000000 | x.cor().cor;
+				Ficha.Amigo a = f.pets.get(x.id());
+				float px = cx + i * (bw + 4), s = suave("pt" + i, amigo == i ? 1 : sobre(px, y, bw, 66) ? 0.5f : 0, 14);
+				cartao(px, y, bw, 66, s, cor);
+				d.luz(px + bw / 2, y + 26, 26, Desenho.alfa(cor, a == null ? 0.08f : 0.2f + 0.2f * s));
+				retrato(x.id(), px + bw / 2 - 20, y + 4 - 2 * s, 40, a != null);
+				Text n = a == null || a.nome.isEmpty() ? x.nome() : Text.literal(a.nome);
+				d.centro(n, px + bw / 2, y + 46, Math.min(0.85f, (bw - 8) / Desenho.largura(n, 1)), a == null ? APAGADO : BRANCO);
+				Text r = a == null ? tr("pet.falta") : f.petAtivo.equals(x.id()) ? tr("pet.fora") : tr("cl.nivel", a.nivel);
+				d.centro(r, px + bw / 2, y + 56, Math.min(0.65f, (bw - 8) / Desenho.largura(r, 1)), a == null ? APAGADO : f.petAtivo.equals(x.id()) ? VERDE : cor);
+				zona(px, y, bw, 66, () -> {
+					clique();
+					amigo = q;
+				});
+			}
+			y += 72;
+			var x = Companheiros.LISTA.get(amigo);
+			Ficha.Amigo a = f.pets.get(x.id());
+			int nv = a == null ? 1 : a.nivel, cor = 0xFF000000 | x.cor().cor;
+			float lw = cw * 0.44f, rx = cx + lw + 4, rw = cw - 8 - lw, ey = y, dy = y;
+			// à esquerda: nível, bônus e botões
+			List<String> l = new ArrayList<>();
+			x.bonus(nv).forEach((k, v) -> l.add(tr("bn." + k).getString() + numeroDe(k, v)));
+			Text soma = Text.literal(String.join(", ", l)), onde = a == null ? tr("pet.achar", tr("pet." + x.id() + ".onde")) : tr("pet.golpe", decimal(x.dano(nv)).replace(".0", ""));
+			float ah = 44 + Desenho.altura(soma, lw - 16, 0.75f) + Desenho.altura(onde, lw - 16, 0.7f);
+			cartao(cx, ey, lw, ah, 0.3f, cor);
+			d.texto(tr("cl.nivel", nv + "/" + Companheiros.MAX), cx + 8, ey + 6, 0.8f, BRANCO);
+			boolean max = nv >= Companheiros.MAX;
+			if (a != null) d.direita(max ? tr("maximo") : Text.literal(a.xp + "/" + Companheiros.custo(nv) + " XP"), cx + lw - 8, ey + 6, 0.7f, max ? OURO : CINZA);
+			d.barra(cx + 8, ey + 16, lw - 16, 5, suave("px" + amigo, a == null ? 0 : max ? 1 : (float) a.xp / Companheiros.custo(nv), 8), Desenho.mistura(cor, 0xFFFFFFFF, 0.35f), cor);
+			d.texto(tr("pet.bonus"), cx + 8, ey + 26, 0.65f, OURO);
+			float by = ey + 34;
+			by += d.paragrafo(soma, cx + 8, by, lw - 16, 0.75f, a == null ? CINZA : VERDE) + 3;
+			d.paragrafo(onde, cx + 8, by, lw - 16, 0.7f, CINZA);
+			ey += ah + 5;
+			if (a == null) {
+				Text t = tr(x.id().equals("dragao") ? "pet.ovo" : "pet.domar");
+				ey += d.paragrafo(t, cx + 4, ey, lw - 8, 0.75f, OURO) + 4;
+			} else {
+				boolean fora = f.petAtivo.equals(x.id());
+				botao("chama", cx, ey, x.id().equals("dragao") ? lw / 2 - 2 : lw, 16, tr(fora ? "pet.guardar" : "pet.chamar"), fora ? CINZA : VERDE, true, () -> SwordMastersCliente.pedir("pet", amigo, 0));
+				if (x.id().equals("dragao")) botao("monta", cx + lw / 2 + 2, ey, lw / 2 - 2, 16, tr("pet.montar"), ROXO, client != null && client.player != null && Companheiros.podeMontar(client.player, f), () -> {
+					SwordMastersCliente.pedir("pet", amigo, 1);
+					close();
+				});
+				ey += 21;
+				ey += d.paragrafo(tr("pet.nome"), cx + 4, ey, lw - 8, 0.65f, APAGADO) + 4;
+			}
+			// à direita: habilidades
+			for (int i = 0; i < x.seg().length; i++) {
+				boolean abre = a != null && nv >= Companheiros.ABRE[i];
+				MutableText z = tr("pet." + x.id() + ".h" + i + ".diz");
+				if (x.seg()[i] > 0) z.append(", ").append(tr("pet.cada", x.seg()[i]));
+				float bh = 17 + Desenho.altura(z, rw - 16, 0.7f);
+				cartao(rx, dy, rw, bh, abre ? 0.4f : 0, cor);
+				Text n = tr("pet." + x.id() + ".h" + i);
+				d.texto(n, rx + 8, dy + 5, Math.min(0.85f, (rw - 40) / Desenho.largura(n, 1)), abre ? BRANCO : APAGADO);
+				d.direita(tr("cl.nivel", Companheiros.ABRE[i]), rx + rw - 7, dy + 5, 0.65f, abre ? VERDE : CINZA);
+				d.paragrafo(z, rx + 8, dy + 14, rw - 16, 0.7f, CINZA);
+				dy += bh + 4;
+			}
+			alturaLista = Math.max(ey, dy) + rolagem - cy;
+		});
+	}
+
 	// ---------- Artefatos ----------
 	private static final String[][] BONUS = {{"dano", "%"}, {"critico", "%"}, {"danoNoite", "%"}, {"danoMorto", "%"}, {"danoChefe", "%"}, {"defesa", "%"}, {"desvio", "%"}, {"projetil", "%"}, {"explosao", "%"}, {"queda", "%"},
-			{"espinhos", "%"}, {"vida", ""}, {"regen", "/s"}, {"roubo", ""}, {"mana", ""}, {"regenMana", "/s"}, {"recarga", "%"}, {"custo", "%"}, {"xp", "%"}, {"magia", "%"}};
+			{"espinhos", "%"}, {"vida", ""}, {"regen", "/s"}, {"roubo", ""}, {"mana", ""}, {"regenMana", "/s"}, {"recarga", "%"}, {"custo", "%"}, {"xp", "%"}, {"magia", "%"}, {"veloz", ""}, {"semfogo", ""}};
 
 	private void artefatos(Ficha f) {
 		lista(() -> {
 			float y = cy - rolagem;
 			List<String> l = new ArrayList<>();
-			for (String[] b : BONUS) if (f.bonus(b[0]) != 0) l.add(tr("bn." + b[0]).getString() + " +" + decimal(f.bonus(b[0])).replace(".0", "") + b[1]);
+			for (String[] b : BONUS) if (f.bonus(b[0]) != 0) l.add(tr("bn." + b[0]).getString() + (b[0].equals("veloz") || b[0].equals("semfogo") ? "" : " +" + decimal(f.bonus(b[0])).replace(".0", "") + b[1]));
 			Text soma = l.isEmpty() ? tr("arte.nada") : Text.literal(String.join("   ", l));
 			float ah = 21 + Desenho.altura(soma, cw - 24, 0.8f);
 			cartao(cx, y, cw - 4, ah, l.isEmpty() ? 0 : 0.6f, OURO);
@@ -829,7 +922,7 @@ public class PainelScreen extends Screen {
 	}
 
 	// ---------- Guia ----------
-	private static final String[][] TEMAS = {{"armas", "espada_fogo"}, {"bancada", "bancada_fusao"}, {"nivel", "coracao_vida"}, {"classes", "calice_graal"}};
+	private static final String[][] TEMAS = {{"armas", "espada_fogo"}, {"bancada", "bancada_fusao"}, {"nivel", "coracao_vida"}, {"classes", "calice_graal"}, {"aliados", "arco_fogo"}};
 	private static final String[] ORDEM = {"terra", "vento", "agua", "veneno", "gelo", "fogo", "raio", "sangue", "luz", "sombra", "astral", "vazio", "caos", "wither", "dragao", "supremo"};
 
 	private void guia() {
@@ -952,7 +1045,7 @@ public class PainelScreen extends Screen {
 	}
 
 	private void breve() {
-		String[][] l = {{"companheiros", "dragonita"}, {"masmorra", "bancada_fusao"}, {"cla", "moeda_alma"}, {"estruturas", "soberanita"}, {"magias", "essencia"}, {"trindade", "espada_supremo"}};
+		String[][] l = {{"mochilas", "moeda_alma"}, {"masmorra", "bancada_fusao"}, {"cla", "selo_mestre"}, {"estruturas", "soberanita"}, {"trindade", "espada_supremo"}};
 		d.centro(tr("breve.titulo"), cx + cw / 2, cy + 4, 1, OURO);
 		float bw = (cw - 8) / 3, bh = (ch - 26) / 2;
 		for (int i = 0; i < l.length; i++) {

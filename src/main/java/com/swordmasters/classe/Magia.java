@@ -137,7 +137,7 @@ public final class Magia {
 						if (e == null) return;
 						double n = base * 0.9 * (c == LUZ && mortoVivo(e) ? 1.6 : 1) * (c == SOMBRA && p.getRandom().nextFloat() < 0.3f ? 2 : 1);
 						ferir(p, e, n);
-						Combate.golpear(c == CAOS ? acaso(p) : c, p, e);
+						Arsenal.acertar(c == CAOS ? acaso(p) : c, p, e, n);
 					});
 					return true;
 				});
@@ -219,7 +219,7 @@ public final class Magia {
 		return true;
 	}
 
-	private static Elemento acaso(PlayerEntity p) {
+	static Elemento acaso(PlayerEntity p) {
 		return SORTEIO[p.getRandom().nextInt(SORTEIO.length)];
 	}
 

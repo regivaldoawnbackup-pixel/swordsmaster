@@ -11,12 +11,12 @@
 1 bancada 1 minecraft:netherite_ingot*1 moeda_alma*2
 1 arma2 1 minecraft:netherite_ingot*1 minecraft:diamond*4 moeda_alma*3
 1 conjunto 1 elixir_vida*3 elixir_mana*3 moeda_alma*3
-1 perfeito 0 elixir_vida*2 moeda_alma*3
+1 perfeito 1 elixir_vida*2 moeda_alma*3
 1 artefato 1 pergaminho_xp*1 moeda_alma*2
 1 mimico 1 orbe_xp*2 moeda_alma*2
 2 cinco 1 pergaminho_xp*2 moeda_alma*3
 2 fruto 1 coracao_vida*1 moeda_alma*2
-2 pet 0 laco_almas*2 moeda_alma*4
+2 pet 1 laco_almas*2 moeda_alma*4
 2 comprou 0 moeda_alma*13
 2 arma3 1 minecraft:netherite_ingot*2 moeda_alma*5
 2 andar1 0 chave_masmorra*2 moeda_alma*4
@@ -26,7 +26,7 @@
 3 dragao 1 elixir_mana*4 moeda_alma*6
 3 lua 0 moeda_alma*21
 3 arauto 1 pergaminho_xp*2 moeda_alma*6
-3 pet10 0 laco_almas*2 moeda_alma*15
+3 pet10 1 laco_almas*2 moeda_alma*15
 3 segunda 1 elixir_mana*3 moeda_alma*3
 3 graal 1 essencia*1 moeda_alma*8
 4 andar5 0 chave_masmorra*2 essencia*1 moeda_alma*10
@@ -40,6 +40,6 @@
 5 arma5 1 essencia*2 moeda_alma*15
 5 conjunto5 1 essencia*2 moeda_alma*20
 5 vazio 1 soberanita*4 moeda_alma*25
-5 pet50 0 essencia*3 moeda_alma*20
-5 montou 0 essencia*3 moeda_alma*15
+5 pet50 1 essencia*3 moeda_alma*20
+5 montou 1 essencia*3 moeda_alma*15
 5 nivel100 1 essencia*5 minecraft:enchanted_golden_apple*5

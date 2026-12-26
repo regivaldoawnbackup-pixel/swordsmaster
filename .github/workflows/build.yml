@@ -23,7 +23,7 @@ jobs:
           tail -5 cliente.log
           for f in build/capturas/screenshots/*.png; do echo "IMAGEM $(basename $f)"; convert "$f" -quality 82 jpg:- | base64 -w 2000 | sed 's/^/B64 /'; done
           if grep -E 'PAINEL_ERRO|crash report' cliente.log; then exit 1; fi
-          test $(ls build/capturas/screenshots/*.png | wc -l) -eq 18
+          test $(ls build/capturas/screenshots/*.png | wc -l) -eq 22
       - uses: actions/upload-artifact@v7
         with:
           name: SwordMasters-mod

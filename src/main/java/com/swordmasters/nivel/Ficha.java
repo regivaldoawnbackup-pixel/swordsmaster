@@ -34,6 +34,9 @@ public class Ficha {
 	public int magia;
 	/** Nasceu monarca: ganha atributos e 10 pontos. */
 	public boolean dom;
+	/** Companheiros domados, na ordem em que vieram. */
+	public final Map<String, Amigo> pets = new java.util.LinkedHashMap<>();
+	public String petAtivo = "", petUltimo = "";
 	/** Onde a fenda do guardião se abriu; null se ainda não foi procurada. */
 	public int[] fenda;
 	private final int[] hab = new int[Hab.values().length];
@@ -44,6 +47,11 @@ public class Ficha {
 	public int conjunto;
 	public final Set<String> feitas = new LinkedHashSet<>();
 	public final Set<String> fez = new LinkedHashSet<>();
+
+	public static class Amigo {
+		public int nivel = 1, xp;
+		public String nome = "";
+	}
 
 	public float bonus(String k) {
 		return bonus.getOrDefault(k, 0f);
@@ -134,6 +142,17 @@ public class Ficha {
 		n.putInt("ativa", ativa);
 		n.putInt("magia", magia);
 		n.putBoolean("dom", dom);
+		n.putString("petAtivo", petAtivo);
+		n.putString("petUltimo", petUltimo);
+		NbtCompound z = new NbtCompound();
+		pets.forEach((k, a) -> {
+			NbtCompound x = new NbtCompound();
+			x.putInt("nivel", a.nivel);
+			x.putInt("xp", a.xp);
+			x.putString("nome", a.nome);
+			z.put(k, x);
+		});
+		n.put("pets", z);
 		if (fenda != null) n.putIntArray("fenda", fenda);
 		n.put("feitas", lista(feitas));
 		n.put("fez", lista(fez));
@@ -161,6 +180,19 @@ public class Ficha {
 		f.ativa = n.getInt("ativa");
 		f.magia = n.getInt("magia");
 		f.dom = n.getBoolean("dom");
+		f.petAtivo = n.getString("petAtivo");
+		f.petUltimo = n.getString("petUltimo");
+		NbtCompound z = n.getCompound("pets");
+		for (var pet : com.swordmasters.classe.Companheiros.LISTA) {
+			if (!z.contains(pet.id())) continue;
+			NbtCompound x = z.getCompound(pet.id());
+			Amigo a = new Amigo();
+			a.nivel = Math.max(1, x.getInt("nivel"));
+			a.xp = x.getInt("xp");
+			a.nome = x.getString("nome");
+			f.pets.put(pet.id(), a);
+		}
+		if (!f.pets.containsKey(f.petAtivo)) f.petAtivo = "";
 		if (n.getIntArray("fenda").length == 2) f.fenda = n.getIntArray("fenda");
 		for (Hab h : Hab.values()) f.hab[h.ordinal()] = Math.max(0, Math.min(Hab.MAX, n.getInt("hab_" + h.id())));
 		n.getList("feitas", NbtElement.STRING_TYPE).forEach(e -> f.feitas.add(e.asString()));

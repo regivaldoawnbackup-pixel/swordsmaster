@@ -6,7 +6,9 @@ import com.swordmasters.equipamento.Mineracao;
 import com.swordmasters.fusao.BancadaFusaoBlock;
 import com.swordmasters.fusao.Fusao;
 import com.swordmasters.monstro.Monstros;
+import com.swordmasters.classe.Arsenal;
 import com.swordmasters.classe.Classes;
+import com.swordmasters.classe.Companheiros;
 import com.swordmasters.classe.Estados;
 import com.swordmasters.classe.Magia;
 import com.swordmasters.classe.Monarcas;
@@ -88,6 +90,8 @@ public class SwordMasters implements ModInitializer {
 		Classes.carregar();
 		Bonus.carregar();
 		Magia.registrar();
+		Arsenal.registrar();
+		for (String nome : List.of("laco_almas", "apito_almas", "ovo_dragonita")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new com.swordmasters.classe.AliadoItem(nome)));
 		Equipamentos.registrar();
 		Monstros.registrar();
 		Mineracao.registrar();
@@ -146,6 +150,7 @@ public class SwordMasters implements ModInitializer {
 		aba("artefatos", "art_pena_fenix", Equipamentos.ARTEFATOS);
 		List<ItemConvertible> resto = new ArrayList<>(MATERIAIS);
 		resto.addAll(Monstros.SELOS);
+		aba("arsenal", "arco_fogo", Arsenal.ITENS);
 		aba("classes", "cajado_fogo", Magia.ITENS);
 		aba("materiais", "bancada_fusao", resto);
 		aba("monstros", "ovo_escorpiao", Monstros.OVOS);
@@ -176,11 +181,16 @@ public class SwordMasters implements ModInitializer {
 			for (var p : servidor.getPlayerManager().getPlayerList()) {
 				Combate.cuidar(p, Agenda.agora());
 				Passivas.cuidar(p, Agenda.agora());
-				if (Agenda.agora() % 20 == 0) Monarcas.cuidar(p);
+				Arsenal.cuidar(p);
+				if (Agenda.agora() % 20 == 0) {
+					Monarcas.cuidar(p);
+					Companheiros.cuidar(p);
+				}
 				if (Agenda.agora() % 10 == 0) Mineracao.cuidar(p);
 				if (Agenda.agora() % 20 == 0 && p.isAlive()) Bonus.cuidar(p);
 				if (Agenda.agora() % 50 == 0 && p.isAlive()) Missoes.conferir(p);
 			}
+			Arsenal.passar(Agenda.agora());
 			Niveis.passar(servidor, Agenda.agora());
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(Combate::podeFerir);
@@ -199,6 +209,8 @@ public class SwordMasters implements ModInitializer {
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((rede, servidor) -> {
 			UUID quem = rede.player.getUuid();
+			Companheiros.esquecer(quem);
+			Arsenal.esquecer(quem);
 			Combate.esquecer(quem);
 			Mana.esquecer(quem);
 			Niveis.esquecer(quem);
@@ -215,6 +227,8 @@ public class SwordMasters implements ModInitializer {
 			Niveis.limpar();
 			Estados.limpar();
 			Monarcas.limpar();
+			Companheiros.limpar();
+			Arsenal.limpar();
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(Efeitos::ler);
 		ServerPlayConnectionEvents.JOIN.register((rede, envio, servidor) -> {

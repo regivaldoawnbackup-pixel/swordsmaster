@@ -199,7 +199,52 @@ public class Capturas implements ClientModInitializer {
 			}
 			if (t == 965) ClientPlayNetworking.send(new Rede.AcaoPayload("usar", 0, 0));
 			if (t == 982) foto(mc, "96-habilidade");
-			if (t == 1010) mc.scheduleStop();
+			if (t == 1010) servidor(mc, p -> {
+				var w = p.getServerWorld();
+				w.getEntitiesByType(net.minecraft.entity.EntityType.HUSK, e -> true).forEach(net.minecraft.entity.Entity::discard);
+				p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Registries.ITEM.get(SwordMasters.id("arco_fogo"))));
+				p.setStackInHand(net.minecraft.util.Hand.OFF_HAND, new ItemStack(Registries.ITEM.get(SwordMasters.id("escudo_dragao"))));
+				p.giveItemStack(new ItemStack(net.minecraft.item.Items.ARROW, 16));
+				p.teleport(w, 0.5, 201, 0.5, 0, 5);
+				p.setHealth(p.getMaxHealth());
+				Ficha f = Niveis.de(p);
+				for (var x : com.swordmasters.classe.Companheiros.LISTA) {
+					if (x.id().equals("fenix")) continue;
+					Ficha.Amigo a = new Ficha.Amigo();
+					a.nivel = x.id().equals("dragao") ? 50 : 27;
+					a.xp = x.id().equals("dragao") ? 0 : 160;
+					f.pets.put(x.id(), a);
+				}
+				com.swordmasters.classe.Companheiros.chamar(p, "lobo");
+			});
+			if (t == 1035) mc.options.useKey.setPressed(true);
+			if (t == 1055) foto(mc, "97-arco");
+			if (t == 1057) {
+				mc.options.useKey.setPressed(false);
+				mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
+				mc.options.sneakKey.setPressed(true);
+			}
+			if (t == 1085) foto(mc, "98-escudo");
+			if (t == 1087) {
+				mc.options.sneakKey.setPressed(false);
+				mc.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);
+				PainelScreen.verAmigo(3);
+				aba(mc, PainelScreen.Aba.COMPANHEIROS, null);
+			}
+			if (t == 1125) foto(mc, "99-companheiros");
+			if (t == 1127) {
+				mc.setScreen(null);
+				mc.player.setPitch(-12);
+				mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
+				ClientPlayNetworking.send(new Rede.AcaoPayload("pet", 3, 1));
+			}
+			if (t == 1150) mc.options.forwardKey.setPressed(true);
+			if (t == 1190) {
+				servidor(mc, p -> exige(p.getVehicle() instanceof com.swordmasters.monstro.DragaoAlado && p.getY() > 204, "voar no dragão: " + p.getY() + " " + p.getVehicle()));
+				foto(mc, "991-dragao");
+				mc.options.forwardKey.setPressed(false);
+			}
+			if (t == 1215) mc.scheduleStop();
 		});
 	}
 }
