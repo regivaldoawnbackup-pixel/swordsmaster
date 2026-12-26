@@ -4,6 +4,29 @@ plugins {
 
 base { archivesName = 'SwordMasters-fabric-mc' + project.minecraft_version }
 
+sourceSets {
+	gametest {
+		compileClasspath += main.compileClasspath + main.output
+		runtimeClasspath += main.runtimeClasspath + main.output
+	}
+}
+
+loom {
+	mods {
+		swordmasters { sourceSet sourceSets.main }
+		swordmasters_teste { sourceSet sourceSets.gametest }
+	}
+	runs {
+		gametest {
+			server()
+			name 'Testes'
+			source sourceSets.gametest
+			vmArg '-Dfabric-api.gametest'
+			runDir 'build/gametest'
+		}
+	}
+}
+
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"

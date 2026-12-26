@@ -1,0 +1,97 @@
+{
+  "parent": "swordmasters:primeira",
+  "display": {
+    "icon": {
+      "id": "swordmasters:espada_luz"
+    },
+    "title": {
+      "translate": "advancement.swordmasters.todas.titulo"
+    },
+    "description": {
+      "translate": "advancement.swordmasters.todas.desc"
+    },
+    "frame": "challenge"
+  },
+  "criteria": {
+    "espada_fogo": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "swordmasters:espada_fogo"
+          }
+        ]
+      }
+    },
+    "espada_gelo": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "swordmasters:espada_gelo"
+          }
+        ]
+      }
+    },
+    "espada_raio": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "swordmasters:espada_raio"
+          }
+        ]
+      }
+    },
+    "espada_agua": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "swordmasters:espada_agua"
+          }
+        ]
+      }
+    },
+    "espada_vento": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "swordmasters:espada_vento"
+          }
+        ]
+      }
+    },
+    "espada_terra": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "swordmasters:espada_terra"
+          }
+        ]
+      }
+    },
+    "espada_luz": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "swordmasters:espada_luz"
+          }
+        ]
+      }
+    },
+    "espada_sombra": {
+      "trigger": "minecraft:inventory_changed",
+      "conditions": {
+        "items": [
+          {
+            "items": "swordmasters:espada_sombra"
+          }
+        ]
+      }
+    }
+  }
+}

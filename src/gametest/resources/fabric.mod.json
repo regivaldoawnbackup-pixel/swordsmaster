@@ -1,0 +1,9 @@
+{
+  "schemaVersion": 1,
+  "id": "swordmasters_teste",
+  "version": "1.0.0",
+  "name": "SwordMasters Testes",
+  "environment": "*",
+  "entrypoints": { "fabric-gametest": ["com.swordmasters.teste.TesteEspadas"] },
+  "depends": { "swordmasters": "*" }
+}

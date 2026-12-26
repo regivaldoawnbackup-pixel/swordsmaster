@@ -13,7 +13,9 @@ jobs:
         with:
           gradle-version: 9.8.2
       - run: gradle build --stacktrace
+      - run: gradle runGametest --stacktrace
       - uses: actions/upload-artifact@v7
         with:
           name: SwordMasters-mod
           path: build/libs/*.jar
+          if-no-files-found: error

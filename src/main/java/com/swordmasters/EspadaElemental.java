@@ -14,6 +14,7 @@ import net.minecraft.item.ToolMaterials;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.particle.ParticleEffect;
 import net.minecraft.particle.ParticleTypes;
+import net.minecraft.registry.tag.EntityTypeTags;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvent;
@@ -68,6 +69,16 @@ public class EspadaElemental extends SwordItem {
 				case TERRA -> {
 					alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.WEAKNESS, 100, 0), atacante);
 					particulas(mundo, ParticleTypes.CRIT, alvo, 12, 0.3);
+				}
+				case LUZ -> {
+					if (alvo.getType().isIn(EntityTypeTags.UNDEAD) && atacante instanceof PlayerEntity jogador) {
+						ferir(jogador, alvo, 4);
+					}
+					particulas(mundo, ParticleTypes.END_ROD, alvo, 10, 0.3);
+				}
+				case SOMBRA -> {
+					alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.WITHER, 80, 0), atacante);
+					particulas(mundo, ParticleTypes.SMOKE, alvo, 15, 0.3);
 				}
 			}
 		}
@@ -130,6 +141,21 @@ public class EspadaElemental extends SwordItem {
 					particulas(mundo, ParticleTypes.CRIT, jogador, 120, 2.5);
 					som(mundo, jogador, SoundEvents.BLOCK_STONE_BREAK);
 				}
+				case LUZ -> {
+					for (LivingEntity alvo : monstros(mundo, jogador, 8)) {
+						ferir(jogador, alvo, alvo.getType().isIn(EntityTypeTags.UNDEAD) ? 10 : 4);
+						alvo.addStatusEffect(new StatusEffectInstance(StatusEffects.GLOWING, 160, 0), jogador);
+					}
+					jogador.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 100, 1));
+					particulas(mundo, ParticleTypes.END_ROD, jogador, 120, 2.5);
+					som(mundo, jogador, SoundEvents.BLOCK_BEACON_ACTIVATE);
+				}
+				case SOMBRA -> {
+					jogador.addStatusEffect(new StatusEffectInstance(StatusEffects.INVISIBILITY, 160, 0));
+					jogador.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 160, 1));
+					particulas(mundo, ParticleTypes.LARGE_SMOKE, jogador, 60, 0.6);
+					som(mundo, jogador, SoundEvents.ENTITY_ENDERMAN_TELEPORT);
+				}
 			}
 			jogador.getItemCooldownManager().set(this, elemento.recargaTicks);
 			stack.damage(2, jogador, LivingEntity.getSlotForHand(mao));
@@ -151,6 +177,7 @@ public class EspadaElemental extends SwordItem {
 	}
 
 	private static void ferir(PlayerEntity jogador, LivingEntity alvo, float dano) {
+		alvo.timeUntilRegen = 0; // ignora a invulnerabilidade do golpe anterior
 		alvo.damage(jogador.getDamageSources().indirectMagic(jogador, jogador), dano);
 	}
 

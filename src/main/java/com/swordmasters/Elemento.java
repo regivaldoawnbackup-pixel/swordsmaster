@@ -8,7 +8,9 @@ public enum Elemento {
 	RAIO ("espada_raio",   5,    -2.4f,      12),
 	AGUA ("espada_agua",   4,    -2.2f,      15),
 	VENTO("espada_vento",  3,    -1.8f,      5),
-	TERRA("espada_terra",  7,    -2.9f,      14);
+	TERRA("espada_terra",  7,    -2.9f,      14),
+	LUZ  ("espada_luz",    4,    -2.4f,      14),
+	SOMBRA("espada_sombra", 5,   -2.2f,      18);
 
 	public final String id;
 	public final int danoBase;

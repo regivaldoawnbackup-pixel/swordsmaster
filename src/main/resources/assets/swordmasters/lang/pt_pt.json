@@ -17,5 +17,15 @@
   "tooltip.swordmasters.espada_vento.habilidade": "Botão direito: impulso para frente",
   "item.swordmasters.espada_terra": "Espada de Terra",
   "tooltip.swordmasters.espada_terra.golpe": "Golpe: enfraquece o alvo",
-  "tooltip.swordmasters.espada_terra.habilidade": "Botão direito: tremor e resistência"
+  "tooltip.swordmasters.espada_terra.habilidade": "Botão direito: tremor e resistência",
+  "item.swordmasters.espada_luz": "Espada de Luz",
+  "tooltip.swordmasters.espada_luz.golpe": "Golpe: dano extra em mortos-vivos",
+  "tooltip.swordmasters.espada_luz.habilidade": "Botão direito: clarão sagrado e regeneração",
+  "item.swordmasters.espada_sombra": "Espada de Sombra",
+  "tooltip.swordmasters.espada_sombra.golpe": "Golpe: efeito wither no alvo",
+  "tooltip.swordmasters.espada_sombra.habilidade": "Botão direito: invisibilidade e velocidade",
+  "advancement.swordmasters.primeira.titulo": "Mestre Iniciante",
+  "advancement.swordmasters.primeira.desc": "Crie sua primeira espada elemental",
+  "advancement.swordmasters.todas.titulo": "SwordMaster",
+  "advancement.swordmasters.todas.desc": "Tenha todas as espadas elementais"
 }

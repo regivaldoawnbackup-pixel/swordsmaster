@@ -17,5 +17,15 @@
   "tooltip.swordmasters.espada_vento.habilidade": "Right-click: dash forward",
   "item.swordmasters.espada_terra": "Earth Sword",
   "tooltip.swordmasters.espada_terra.golpe": "Hit: weakens the target",
-  "tooltip.swordmasters.espada_terra.habilidade": "Right-click: quake and resistance"
+  "tooltip.swordmasters.espada_terra.habilidade": "Right-click: quake and resistance",
+  "item.swordmasters.espada_luz": "Light Sword",
+  "tooltip.swordmasters.espada_luz.golpe": "Hit: extra damage to undead",
+  "tooltip.swordmasters.espada_luz.habilidade": "Right-click: holy flash and regeneration",
+  "item.swordmasters.espada_sombra": "Shadow Sword",
+  "tooltip.swordmasters.espada_sombra.golpe": "Hit: withers the target",
+  "tooltip.swordmasters.espada_sombra.habilidade": "Right-click: invisibility and speed",
+  "advancement.swordmasters.primeira.titulo": "Novice Master",
+  "advancement.swordmasters.primeira.desc": "Craft your first elemental sword",
+  "advancement.swordmasters.todas.titulo": "SwordMaster",
+  "advancement.swordmasters.todas.desc": "Own every elemental sword"
 }
