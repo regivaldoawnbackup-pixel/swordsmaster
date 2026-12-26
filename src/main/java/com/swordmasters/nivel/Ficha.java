@@ -1,0 +1,135 @@
+package com.swordmasters.nivel;
+
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.nbt.NbtElement;
+import net.minecraft.nbt.NbtList;
+import net.minecraft.nbt.NbtString;
+import net.minecraft.text.Text;
+
+import java.util.LinkedHashSet;
+import java.util.Set;
+
+/** Nível, pontos e missões de um jogador. O servidor guarda; o painel recebe uma cópia. */
+public class Ficha {
+	public static final int NIVEL_MAX = 100;
+	public static final int MAX_FRUTO = 10;
+	private static final int[] TITULOS = {100, 75, 50, 35, 20, 10, 1};
+
+	public int nivel = 1;
+	public int xp;
+	public int frutoVida;
+	public int frutoMana;
+	public long turbo;
+	public boolean barra = true;
+	/** Quantidade de partículas do mundo; só viaja para o painel, não é salva aqui. */
+	public int efeitos;
+	private final int[] hab = new int[Hab.values().length];
+	public final Set<String> feitas = new LinkedHashSet<>();
+	public final Set<String> fez = new LinkedHashSet<>();
+
+	/** XP que falta para sair do nível n. */
+	public static int custo(int n) {
+		return 40 + n * 20;
+	}
+
+	public static int ganhos(int nivel) {
+		return nivel + nivel / 5;
+	}
+
+	public static int faixa(int nivel) {
+		for (int t : TITULOS) if (nivel >= t) return t;
+		return 1;
+	}
+
+	public Text titulo() {
+		return Text.translatable("swordmasters.titulo." + faixa(nivel));
+	}
+
+	public int hab(Hab h) {
+		return hab[h.ordinal()];
+	}
+
+	public int gastos() {
+		int s = 0;
+		for (int n : hab) s += n;
+		return s;
+	}
+
+	public int pontos() {
+		return ganhos(nivel) - gastos();
+	}
+
+	/** Só melhora se couber e houver pontos. */
+	public boolean melhorar(Hab h, int n) {
+		if (n < 1 || n > pontos() || hab(h) + n > Hab.MAX) return false;
+		hab[h.ordinal()] += n;
+		return true;
+	}
+
+	public void redistribuir() {
+		java.util.Arrays.fill(hab, 0);
+	}
+
+	public void recomecar() {
+		nivel = 1;
+		xp = 0;
+		redistribuir();
+	}
+
+	public int minutosTurbo() {
+		return (int) Math.max(0, Math.ceilDiv(turbo - System.currentTimeMillis(), 60000L));
+	}
+
+	public int manaMax() {
+		return 100 + 20 * (hab(Hab.MANA) + frutoMana);
+	}
+
+	public double manaPorSegundo() {
+		return 2 + 0.6 * hab(Hab.REGEN);
+	}
+
+	public float fatorCusto() {
+		return 1 - 0.05f * hab(Hab.ECONOMIA);
+	}
+
+	public float fatorRecarga() {
+		return 1 - 0.04f * hab(Hab.RECARGA);
+	}
+
+	public NbtCompound gravar() {
+		NbtCompound n = new NbtCompound();
+		n.putInt("nivel", nivel);
+		n.putInt("xp", xp);
+		n.putInt("frutoVida", frutoVida);
+		n.putInt("frutoMana", frutoMana);
+		n.putLong("turbo", turbo);
+		n.putBoolean("barra", barra);
+		n.putInt("efeitos", efeitos);
+		for (Hab h : Hab.values()) if (hab(h) > 0) n.putInt("hab_" + h.id(), hab(h));
+		n.put("feitas", lista(feitas));
+		n.put("fez", lista(fez));
+		return n;
+	}
+
+	public static Ficha ler(NbtCompound n) {
+		Ficha f = new Ficha();
+		if (n == null || !n.contains("nivel")) return f;
+		f.nivel = Math.max(1, Math.min(NIVEL_MAX, n.getInt("nivel")));
+		f.xp = Math.max(0, n.getInt("xp"));
+		f.frutoVida = n.getInt("frutoVida");
+		f.frutoMana = n.getInt("frutoMana");
+		f.turbo = n.getLong("turbo");
+		f.barra = n.getBoolean("barra");
+		f.efeitos = n.getInt("efeitos");
+		for (Hab h : Hab.values()) f.hab[h.ordinal()] = Math.max(0, Math.min(Hab.MAX, n.getInt("hab_" + h.id())));
+		n.getList("feitas", NbtElement.STRING_TYPE).forEach(e -> f.feitas.add(e.asString()));
+		n.getList("fez", NbtElement.STRING_TYPE).forEach(e -> f.fez.add(e.asString()));
+		return f;
+	}
+
+	private static NbtList lista(Set<String> s) {
+		NbtList l = new NbtList();
+		s.forEach(x -> l.add(NbtString.of(x)));
+		return l;
+	}
+}

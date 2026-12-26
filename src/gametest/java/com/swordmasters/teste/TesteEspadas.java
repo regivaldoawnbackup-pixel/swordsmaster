@@ -5,6 +5,11 @@ import com.swordmasters.Elemento;
 import com.swordmasters.EspadaItem;
 import com.swordmasters.SwordMasters;
 import com.swordmasters.fusao.FusaoScreenHandler;
+import com.swordmasters.nivel.Ficha;
+import com.swordmasters.nivel.Hab;
+import com.swordmasters.nivel.Missoes;
+import com.swordmasters.nivel.Niveis;
+import com.swordmasters.rede.Rede;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
 import net.minecraft.block.Block;
 import net.minecraft.enchantment.Enchantments;
@@ -87,6 +92,40 @@ public class TesteEspadas implements FabricGameTest {
 		c.assertTrue(p.getInventory().contains(new ItemStack(item("fusao_fogo_agua"))) == false, "devolveu material");
 		c.assertTrue(p.getInventory().containsAny(s -> s.isOf(item("espada_fogo_2_agua"))), "espada não chegou");
 		c.assertTrue(tela.getSlot(1).getStack().getCount() == 1 && tela.getSlot(2).getStack().isEmpty() && tela.getSlot(0).getStack().isEmpty(), "grade errada depois da fusão");
+		c.complete();
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+	public void niveisEHabilidades(TestContext c) {
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		Ficha f = Niveis.de(p);
+		Niveis.darXp(p, 60 + 80 + 5);
+		c.assertTrue(f.nivel == 3 && f.xp == 5 && f.pontos() == 3, "nível errado: " + f.nivel + " " + f.xp);
+		Rede.agir(p, new Rede.AcaoPayload("melhorar", Hab.MANA.ordinal(), 4));
+		c.assertTrue(f.gastos() == 0, "gastou pontos que não tem");
+		Rede.agir(p, new Rede.AcaoPayload("melhorar", Hab.MANA.ordinal(), 2));
+		Rede.agir(p, new Rede.AcaoPayload("melhorar", 99, 1));
+		c.assertTrue(f.manaMax() == 140 && f.pontos() == 1, "mana errada: " + f.manaMax());
+		Ficha copia = Ficha.ler(f.gravar());
+		c.assertTrue(copia.nivel == 3 && copia.hab(Hab.MANA) == 2, "não guardou a ficha");
+		Rede.agir(p, new Rede.AcaoPayload("redistribuir", 0, 0));
+		c.assertTrue(f.pontos() == 3, "não devolveu os pontos");
+		f.nivel = 50;
+		f.melhorar(Hab.VIDA, 5);
+		f.melhorar(Hab.FORCA, 10);
+		Niveis.aplicarCorpo(p);
+		c.assertTrue(p.getMaxHealth() == 40, "vida errada: " + p.getMaxHealth());
+		var z = c.spawnEntity(EntityType.IRON_GOLEM, new BlockPos(4, 2, 4));
+		z.damage(p.getDamageSources().playerAttack(p), 10);
+		c.assertTrue(Math.abs(z.getMaxHealth() - z.getHealth() - 16) < 0.01, "força errada: " + z.getHealth());
+		int xp = f.xp;
+		var v = c.spawnEntity(EntityType.HUSK, new BlockPos(2, 2, 2));
+		v.damage(p.getDamageSources().playerAttack(p), 500);
+		c.assertTrue(f.xp == xp + 17, "XP do husk errado: " + (f.xp - xp));
+		p.giveItemStack(new ItemStack(item("gema_terra")));
+		Missoes.conferir(p);
+		c.assertTrue(f.feitas.contains("gema") && p.getInventory().containsAny(s -> s.isOf(item("moeda_alma"))), "missão não entregou");
+		for (var m : Missoes.TODAS) for (var q : m.premios()) if (m.pronta()) c.assertTrue(!q.pilha().isEmpty(), "prêmio inexistente: " + q.item());
 		c.complete();
 	}
 

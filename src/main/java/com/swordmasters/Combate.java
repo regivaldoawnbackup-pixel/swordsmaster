@@ -1,5 +1,8 @@
 package com.swordmasters;
 
+import com.swordmasters.nivel.Hab;
+import com.swordmasters.nivel.Niveis;
+import com.swordmasters.rede.Rede;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -74,8 +77,8 @@ public final class Combate {
 		return Math.max(0, de(p).recargas.getOrDefault(chave(t, ehSuper), 0L) - Agenda.agora());
 	}
 
-	static int espera(EspadaItem e, boolean ehSuper) {
-		return Math.round((ehSuper ? e.tipo.superRecarga : e.tipo.recarga) * NIVEL_RECARGA[e.nivel] * 20);
+	public static int espera(PlayerEntity p, EspadaItem e, boolean ehSuper) {
+		return Math.round((ehSuper ? e.tipo.superRecarga : e.tipo.recarga) * NIVEL_RECARGA[e.nivel] * Niveis.de(p).fatorRecarga() * 20);
 	}
 
 	private static void adiantar(PlayerEntity p, Elemento t, int ticks) {
@@ -118,7 +121,8 @@ public final class Combate {
 	// ---------- Usar a espada ----------
 	static void usar(PlayerEntity p, ServerWorld m, EspadaItem e, boolean ehSuper) {
 		if (falta(p, e.tipo, ehSuper) > 0) return;
-		int custo = p.isCreative() ? 0 : e.tipo == SUPREMO ? (ehSuper ? 60 : 25) : (ehSuper ? 50 : 20);
+		int base = e.tipo == SUPREMO ? (ehSuper ? 60 : 25) : (ehSuper ? 50 : 20);
+		int custo = p.isCreative() ? 0 : (int) Math.ceil(base * Niveis.de(p).fatorCusto());
 		if (Mana.de(p) < custo) {
 			avisar(p, "mana", custo);
 			return;
@@ -127,7 +131,7 @@ public final class Combate {
 		if (!(ehSuper ? Poderes.superpoder(e.tipo, p, m) : Poderes.poder(e.tipo, p, m))) return;
 		proteger(p, 6);
 		Mana.somar(p, -custo);
-		de(p).recargas.put(chave(e.tipo, ehSuper), Agenda.agora() + espera(e, ehSuper));
+		de(p).recargas.put(chave(e.tipo, ehSuper), Agenda.agora() + espera(p, e, ehSuper));
 		if (e.nivel >= 2) Agenda.depois(12, () -> eco(p, e.par));
 	}
 
@@ -305,6 +309,10 @@ public final class Combate {
 		} else if (fonte.isIn(DamageTypeTags.IS_FIRE) || queda) {
 			if (protegido) return false;
 		} else if (fonte.getAttacker() == p && espada != null) return false;
+		if (fonte.getAttacker() != null && p.getRandom().nextFloat() < 0.02f * (Niveis.hab(p, Hab.AGIL) - 5)) {
+			avisar(p, "esquiva");
+			return false;
+		}
 		if (espada == null) return true;
 
 		Set<Elemento> tem = espada.passivas();
@@ -336,10 +344,13 @@ public final class Combate {
 		return true;
 	}
 
-	/** Passivas que diminuem o dano recebido (Muralha e Escamas). */
+	/** Resistência, Agilidade e as passivas Muralha e Escamas. */
 	public static float ajustarDano(PlayerEntity p, DamageSource fonte, float dano) {
+		if (p.getWorld().isClient() || fonte.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return dano;
+		if (fonte.isIn(DamageTypeTags.IS_FALL)) dano *= Math.max(0, 1 - 0.2f * Niveis.hab(p, Hab.AGIL));
+		dano *= 1 - 0.04f * Niveis.hab(p, Hab.DEFESA);
 		EspadaItem e = EspadaItem.naMao(p);
-		if (e == null || p.getWorld().isClient() || fonte.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return dano;
+		if (e == null) return dano;
 		Set<Elemento> tem = e.passivas();
 		if (tem.contains(DRAGAO) && (fonte.isIn(DamageTypeTags.IS_EXPLOSION) || fonte.isIn(DamageTypeTags.IS_PROJECTILE))) return dano * DRAGAO_ESCAMAS[e.nivel];
 		return tem.contains(TERRA) ? dano * TERRA_REDUCAO[e.nivel] : dano;
@@ -394,10 +405,10 @@ public final class Combate {
 
 	// ---------- A cada tick ----------
 	static void cuidar(ServerPlayerEntity p, long tick) {
-		if (tick % 20 == 0) Mana.somar(p, 2);
+		if (tick % 10 == 0) Mana.somar(p, Niveis.de(p).manaPorSegundo() / 2);
+		if (tick % 4 == 0) Rede.enviarBarra(p);
 		EspadaItem e = EspadaItem.naMao(p);
 		if (e == null || p.isSpectator()) return;
-		if (tick % 6 == 0) Barra.mostrar(p, e);
 		if (tick % 10 == 0 && p.isOnGround() && e.passivas().contains(VAZIO)) de(p).seguro = new Seguro(p.getWorld(), p.getPos());
 		for (boolean s : new boolean[]{false, true}) {
 			Long ate = de(p).recargas.get(chave(e.tipo, s));

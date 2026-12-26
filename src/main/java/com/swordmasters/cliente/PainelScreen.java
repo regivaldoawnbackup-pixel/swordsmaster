@@ -1,0 +1,807 @@
+package com.swordmasters.cliente;
+
+import com.swordmasters.Elemento;
+import com.swordmasters.EspadaItem;
+import com.swordmasters.SwordMasters;
+import com.swordmasters.nivel.Ficha;
+import com.swordmasters.nivel.Hab;
+import com.swordmasters.nivel.Missoes;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.client.gui.screen.Screen;
+import net.minecraft.client.gui.screen.ingame.InventoryScreen;
+import net.minecraft.client.option.KeyBinding;
+import net.minecraft.client.util.InputUtil;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.MutableText;
+import net.minecraft.text.Text;
+import org.lwjgl.glfw.GLFW;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/** O painel do SwordMasters: status, habilidades, missões, guia e opções. */
+public class PainelScreen extends Screen {
+	static final int OURO = 0xFFF2B632, ROXO = 0xFFA64DFF, BRANCO = 0xFFF4F2FA, CINZA = 0xFFA09CB0, APAGADO = 0xFF5D5A6B, VERDE = 0xFF63E07F;
+
+	public enum Aba {
+		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), MISSOES("pergaminho_xp"), GUIA(null), OPCOES(null), BREVE(null);
+
+		final String icone;
+
+		Aba(String icone) {
+			this.icone = icone;
+		}
+
+		ItemStack pilha() {
+			return icone != null ? item(icone) : new ItemStack(this == GUIA ? Items.KNOWLEDGE_BOOK : this == OPCOES ? Items.COMPARATOR : Items.ENDER_EYE);
+		}
+
+		Text nome() {
+			return tr("aba." + name().toLowerCase(Locale.ROOT));
+		}
+	}
+
+	private record Zona(float x, float y, float w, float h, Runnable acao) {
+		boolean tem(double mx, double my) {
+			return mx >= x && my >= y && mx < x + w && my < y + h;
+		}
+	}
+
+	private static Aba aba = Aba.STATUS;
+	private static float panX, panY, zoom = 1, zoomAlvo = 1;
+	private static Hab escolhida;
+	private static int guia = -1;
+
+	private final long abriu = Estado.agora();
+	private long antes = abriu, trocouAba = abriu;
+	private float dt, nivelSuave = -1, abaY = -1;
+	private final Map<String, Float> suaves = new HashMap<>();
+	private final List<Zona> zonas = new ArrayList<>();
+	private Desenho d;
+	private DrawContext ctx;
+	private double mx, my;
+	private float x0, y0, w, h, cx, cy, cw, ch;
+	private float rolagem, rolagemAlvo, alturaLista;
+	private boolean arrastando, moveu, esperaTecla;
+	private Text pergunta, explica;
+	private Runnable confirma;
+
+	public PainelScreen() {
+		super(Text.literal("SwordMasters"));
+	}
+
+	public static void irPara(Aba a, Hab h) {
+		aba = a;
+		escolhida = h;
+	}
+
+	static MutableText tr(String k, Object... a) {
+		return Text.translatable("swordmasters." + k, a);
+	}
+
+	static ItemStack item(String nome) {
+		return new ItemStack(Registries.ITEM.get(SwordMasters.id(nome)));
+	}
+
+	@Override
+	public boolean shouldPause() {
+		return false;
+	}
+
+	// ---------- Movimento ----------
+	/** Leva um valor até o alvo aos poucos; cada nome tem o seu. */
+	private float suave(String nome, float alvo, float vel) {
+		float v = suaves.getOrDefault(nome, alvo);
+		v += (alvo - v) * (1 - (float) Math.exp(-dt * vel));
+		suaves.put(nome, v);
+		return v;
+	}
+
+	private float cresce(String nome, float alvo) {
+		suaves.putIfAbsent(nome, 0f);
+		return suave(nome, alvo, 7);
+	}
+
+	private static float saida(float t) {
+		t = Math.max(0, Math.min(1, t));
+		return 1 - (1 - t) * (1 - t) * (1 - t);
+	}
+
+	private static float tempo() {
+		return Estado.agora() % 1_000_000 / 1000f;
+	}
+
+	// ---------- Peças da tela ----------
+	private boolean sobre(float x, float y, float w, float h) {
+		return pergunta == null && mx >= x && my >= y && mx < x + w && my < y + h;
+	}
+
+	private void zona(float x, float y, float w, float h, Runnable r) {
+		zonas.add(new Zona(x, y, w, h, r));
+	}
+
+	private void clique() {
+		if (client != null && client.player != null) client.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.35f, 1.3f);
+	}
+
+	private void botao(String id, float x, float y, float w, float h, Text t, int cor, boolean ligado, Runnable r) {
+		boolean em = ligado && mx >= x && my >= y && mx < x + w && my < y + h;
+		float s = suave("b:" + id, em ? 1 : 0, 14);
+		if (s > 0.02f) d.brilho(x, y, w, h, 4, 5, Desenho.alfa(cor, 0.35f * s));
+		int base = ligado ? Desenho.mistura(0xFF1C1A26, cor, 0.18f + 0.3f * s) : 0xFF17161D;
+		d.caixa(x, y, w, h, 4, Desenho.mistura(base, 0xFFFFFFFF, 0.06f), base);
+		d.contorno(x, y, w, h, 4, 0.6f, ligado ? Desenho.alfa(cor, 0.6f + 0.4f * s) : 0x33FFFFFF);
+		float e = Math.min(1, (w - 6) / Math.max(1, Desenho.largura(t, 1)));
+		e = Math.min(e, h < 14 ? 0.8f : 1);
+		d.centro(t, x + w / 2, y + h / 2 - 3.8f * e, e, ligado ? BRANCO : APAGADO);
+		if (ligado) zona(x, y, w, h, () -> {
+			clique();
+			r.run();
+		});
+	}
+
+	private void cartao(float x, float y, float w, float h, float realce, int cor) {
+		if (realce > 0.02f) d.brilho(x, y, w, h, 6, 6, Desenho.alfa(cor, 0.25f * realce));
+		d.caixa(x, y, w, h, 6, Desenho.mistura(0xF01D1B27, 0xF02A2638, realce), 0xF0131219);
+		d.contorno(x, y, w, h, 6, 0.6f, Desenho.mistura(0x30FFFFFF, Desenho.alfa(cor, 0.9f), realce));
+	}
+
+	// ---------- Desenho geral ----------
+	@Override
+	public void render(DrawContext c, int mouseX, int mouseY, float delta) {
+		renderBackground(c, mouseX, mouseY, delta);
+		long agora = Estado.agora();
+		dt = Math.min(0.1f, (agora - antes) / 1000f);
+		antes = agora;
+		ctx = c;
+		d = new Desenho(c);
+		mx = mouseX;
+		my = mouseY;
+		zonas.clear();
+		w = Math.min(width - 16, 440);
+		h = Math.min(height - 16, 246);
+		x0 = (width - w) / 2;
+		float abre = saida((agora - abriu) / 280f);
+		y0 = (height - h) / 2 + 14 * (1 - abre);
+		var pilha = c.getMatrices();
+		pilha.push();
+		pilha.translate(width / 2f, height / 2f, 0);
+		pilha.scale(0.94f + 0.06f * abre, 0.94f + 0.06f * abre, 1);
+		pilha.translate(-width / 2f, -height / 2f, 0);
+
+		Ficha f = Estado.ficha;
+		moldura(abre);
+		menu();
+		topo(f);
+		cx = x0 + 36;
+		cy = y0 + 40;
+		cw = w - 44;
+		ch = h - 48;
+		float entra = saida((agora - trocouAba) / 260f);
+		pilha.push();
+		pilha.translate(10 * (1 - entra), 0, 0);
+		rolagem += (rolagemAlvo - rolagem) * (1 - (float) Math.exp(-dt * 16));
+		switch (aba) {
+			case STATUS -> status(f, entra);
+			case HABILIDADES -> habilidades(f);
+			case MISSOES -> missoes(f);
+			case GUIA -> guia();
+			case OPCOES -> opcoes(f);
+			case BREVE -> breve();
+		}
+		pilha.pop();
+		if (pergunta != null) dialogo();
+		pilha.pop();
+	}
+
+	private void moldura(float abre) {
+		d.brilho(x0, y0, w, h, 9, 18, Desenho.alfa(0xFF000000, 0.55f * abre));
+		d.caixa(x0, y0, w, h, 9, 0xF4181622, 0xF40B0A10);
+		c().enableScissor((int) x0 + 1, (int) y0 + 1, (int) (x0 + w) - 1, (int) (y0 + h) - 1);
+		// feixes de luz e poeira ao fundo
+		for (int i = 0; i < 4; i++) {
+			float a = x0 + w * (0.55f + i * 0.13f) + (float) Math.sin(tempo() * 0.25 + i) * 8;
+			d.linha(a + 50, y0, a - 70, y0 + h, 5 + i * 4, Desenho.alfa(i % 2 == 0 ? OURO : ROXO, 0.05f), 0);
+		}
+		for (int i = 0; i < 22; i++) {
+			float v = (tempo() * (3 + i % 5) + i * 37.7f) % (h + 10);
+			float px = x0 + (i * 97.3f) % w + (float) Math.sin(tempo() * 0.6 + i) * 5;
+			d.circulo(px, y0 + h - v, 0.5f + i % 3 * 0.25f, Desenho.alfa(i % 3 == 0 ? OURO : ROXO, 0.35f), Desenho.alfa(ROXO, 0.2f));
+		}
+		c().disableScissor();
+		d.contorno(x0, y0, w, h, 9, 0.8f, Desenho.alfa(OURO, 0.75f));
+	}
+
+	private DrawContext c() {
+		return ctx;
+	}
+
+	private void menu() {
+		float y = y0 + 40;
+		float passo = Math.min(33, (h - 46) / Aba.values().length);
+		float alvo = y + aba.ordinal() * passo;
+		abaY = abaY < 0 ? alvo : abaY + (alvo - abaY) * (1 - (float) Math.exp(-dt * 16));
+		d.caixa(x0 + 5, abaY, 25, passo - 4, 6, Desenho.alfa(ROXO, 0.45f), Desenho.alfa(ROXO, 0.18f));
+		d.caixa(x0 + 2.5f, abaY + 5, 1.6f, passo - 14, 0.8f, OURO);
+		for (Aba a : Aba.values()) {
+			float ay = y + a.ordinal() * passo;
+			boolean em = sobre(x0 + 4, ay, 28, passo - 3);
+			float s = suave("aba" + a, em || a == aba ? 1 : 0, 14);
+			float t = 14 + 3 * s;
+			d.item(a.pilha(), x0 + 17.5f - t / 2, ay + (passo - 4) / 2 - t / 2, t);
+			if (a == Aba.HABILIDADES && Estado.ficha.pontos() > 0) {
+				float p = 2.4f + 0.5f * (float) Math.sin(tempo() * 4);
+				c().getMatrices().push();
+				c().getMatrices().translate(0, 0, 200);
+				d.luz(x0 + 27, ay + 4, 7, Desenho.alfa(OURO, 0.6f));
+				d.circulo(x0 + 27, ay + 4, p, 0xFFFFE08A, OURO);
+				c().getMatrices().pop();
+			}
+			if (em) {
+				Text n = a.nome();
+				float lw = Desenho.largura(n, 1) + 10;
+				c().getMatrices().push();
+				c().getMatrices().translate(0, 0, 350);
+				d.caixa(x0 + 34, ay + 5, lw, 15, 4, 0xFF2A2638, 0xFF1A1824);
+				d.contorno(x0 + 34, ay + 5, lw, 15, 4, 0.6f, Desenho.alfa(OURO, 0.8f));
+				d.texto(n, x0 + 39, ay + 9, 1, BRANCO);
+				c().getMatrices().pop();
+			}
+			zona(x0 + 4, ay, 28, passo - 3, () -> {
+				if (aba == a) return;
+				clique();
+				aba = a;
+				guia = -1;
+				rolagem = rolagemAlvo = 0;
+				trocouAba = Estado.agora();
+				suaves.keySet().removeIf(k -> k.startsWith("r:"));
+			});
+		}
+	}
+
+	private void topo(Ficha f) {
+		float y = y0 + 8;
+		d.texto(tr("nivel"), x0 + 12, y, 0.6f, CINZA);
+		d.texto(String.valueOf(f.nivel), x0 + 12, y + 7, 1.8f, BRANCO);
+		float bx = x0 + 52;
+		String nome = client != null && client.player != null ? client.player.getName().getString() : "SwordMaster";
+		d.texto(nome, bx, y, 1, BRANCO);
+		d.texto(f.titulo(), bx + Desenho.largura(Text.literal(nome), 1) + 6, y + 1, 0.85f, OURO);
+		boolean max = f.nivel >= Ficha.NIVEL_MAX;
+		float parte = max ? 1 : (float) f.xp / Ficha.custo(f.nivel);
+		if (nivelSuave < 0) nivelSuave = 0;
+		nivelSuave += (parte - nivelSuave) * (1 - (float) Math.exp(-dt * 6));
+		float bw = w - 64;
+		d.barra(bx, y + 12, bw, 6, nivelSuave, 0xFFC98BFF, 0xFF7A22E0);
+		for (int i = 1; i < 4; i++) d.linha(bx + bw * i / 4, y + 13.5f, bx + bw * i / 4, y + 16.5f, 0.5f, 0x55FFFFFF, 0x55FFFFFF);
+		d.texto(max ? tr("xp_max") : tr("xp", f.xp, Ficha.custo(f.nivel)), bx, y + 21, 0.7f, CINZA);
+		int p = f.pontos();
+		if (f.minutosTurbo() > 0) d.centro(tr("turbo", f.minutosTurbo()), bx + bw / 2, y + 21, 0.7f, VERDE);
+		d.direita(p == 0 ? tr("sem_pontos") : p == 1 ? tr("ponto") : tr("pontos", p), bx + bw, y + 20, p > 0 ? 0.85f : 0.7f, p > 0 ? OURO : APAGADO);
+		d.linha(x0 + 34, y0 + 37, x0 + w - 8, y0 + 37, 0.6f, Desenho.alfa(OURO, 0.6f), Desenho.alfa(OURO, 0.05f));
+	}
+
+	// ---------- Status ----------
+	private static final Hab[][] EIXOS = {{Hab.FORCA, Hab.EXECUCAO}, {Hab.CRITICO, Hab.ROUBO}, {Hab.AGIL, Hab.CACADOR}, {Hab.VIDA, Hab.DEFESA}, {Hab.ECONOMIA, Hab.RECARGA}, {Hab.MANA, Hab.REGEN}};
+	private static final String[] NOMES = {"ataque", "precisao", "agilidade", "corpo", "foco", "magia"};
+
+	private void status(Ficha f, float entra) {
+		boolean modelo = cw >= 330 && client != null && client.player != null;
+		float mw = modelo ? 84 : 0;
+		if (modelo) {
+			cartao(cx, cy, mw - 6, ch, 0, OURO);
+			d.luz(cx + mw / 2 - 3, cy + ch - 24, 34, Desenho.alfa(ROXO, 0.35f));
+			var p = client.player;
+			InventoryScreen.drawEntity(c(), (int) cx + 3, (int) cy + 6, (int) (cx + mw) - 9, (int) (cy + ch) - 12, (int) Math.min(52, ch * 0.33f), 0.0625f, (float) mx, (float) my, p);
+			c().draw();
+		}
+		float rw = (cw - mw) * 0.5f, rx = cx + mw + rw / 2, ry = cy + ch / 2, r = Math.min(rw * 0.30f, ch * 0.33f);
+		for (int k = 1; k <= 4; k++) d.tracado(hexagono(rx, ry, r * k / 4), true, k == 4 ? 0.8f : 0.4f, k == 4 ? 0xAAC9C4DA : 0x55C9C4DA);
+		float[] forma = new float[12];
+		for (int i = 0; i < 6; i++) {
+			double a = Math.toRadians(i * 60 - 90);
+			d.linha(rx, ry, rx + (float) Math.cos(a) * r, ry + (float) Math.sin(a) * r, 0.4f, 0x33FFFFFF, 0x77FFFFFF);
+			int soma = f.hab(EIXOS[i][0]) + f.hab(EIXOS[i][1]);
+			float v = cresce("r:" + i, 0.06f + 0.94f * soma / 20f) * r;
+			forma[i * 2] = rx + (float) Math.cos(a) * v;
+			forma[i * 2 + 1] = ry + (float) Math.sin(a) * v;
+			float lx = rx + (float) Math.cos(a) * (r + 19), ly = ry + (float) Math.sin(a) * (r + 13);
+			d.centro(tr("raio." + NOMES[i]), lx, ly - 7, 0.65f, CINZA);
+			d.centro(Text.literal(soma + "/20"), lx, ly, 0.85f, soma > 0 ? VERDE : APAGADO);
+		}
+		d.luz(rx, ry, r * 1.1f, Desenho.alfa(ROXO, 0.18f + 0.05f * (float) Math.sin(tempo() * 2)));
+		estrela(forma, rx, ry);
+		// atributos
+		float sx = cx + mw + rw + 4, sw = cw - mw - rw - 4, y = cy;
+		var p = client == null ? null : client.player;
+		float vida = p == null ? 20 : p.getHealth(), vidaMax = p == null ? 20 : p.getMaxHealth();
+		cartao(sx, y, sw, 38, 0, OURO);
+		d.texto(tr("st.vida"), sx + 7, y + 6, 0.8f, CINZA);
+		d.direita(Text.literal((int) Math.ceil(vida) + "/" + Math.round(vidaMax)), sx + sw - 7, y + 6, 0.8f, BRANCO);
+		d.barra(sx + 7, y + 14, sw - 14, 5, cresce("r:vida", vida / vidaMax), 0xFFFF7A8A, 0xFFC71F3A);
+		d.texto(tr("st.mana"), sx + 7, y + 21, 0.8f, CINZA);
+		d.direita(Text.literal(Estado.mana + "/" + f.manaMax()), sx + sw - 7, y + 21, 0.8f, BRANCO);
+		d.barra(sx + 7, y + 29, sw - 14, 5, cresce("r:mana", (float) Estado.mana / f.manaMax()), 0xFF8CC2FF, 0xFF2467E8);
+		y += 43;
+		String[][] linhas = {
+				{"st.dano", "+" + 6 * f.hab(Hab.FORCA) + "%"}, {"st.critico", 4 * f.hab(Hab.CRITICO) + "%"},
+				{"st.execucao", "+" + 10 * f.hab(Hab.EXECUCAO) + "%"}, {"st.roubo", decimal(0.4 * f.hab(Hab.ROUBO))},
+				{"st.regen", decimal(f.manaPorSegundo())}, {"st.custo", "-" + 5 * f.hab(Hab.ECONOMIA) + "%"},
+				{"st.recarga", "-" + 4 * f.hab(Hab.RECARGA) + "%"}, {"st.defesa", "-" + 4 * f.hab(Hab.DEFESA) + "%"},
+				{"st.desvio", 2 * Math.max(0, f.hab(Hab.AGIL) - 5) + "%"}, {"st.xp", "+" + 10 * f.hab(Hab.CACADOR) + "%"},
+				{"st.frutos", f.frutoVida + "/" + Ficha.MAX_FRUTO}, {"st.cristais", f.frutoMana + "/" + Ficha.MAX_FRUTO}};
+		float altura = ch - 43 - 37, passo = Math.min(11, (altura - 8) / linhas.length), e = Math.min(0.8f, passo / 9.5f);
+		cartao(sx, y, sw, passo * linhas.length + 8, 0, OURO);
+		for (int i = 0; i < linhas.length; i++) {
+			float ly = y + 5 + i * passo;
+			boolean zero = linhas[i][1].matches("[+-]?0(%|\\.0)?");
+			d.texto(tr(linhas[i][0]), sx + 7, ly, e, CINZA);
+			d.direita(Text.literal(linhas[i][1]), sx + sw - 7, ly, e, zero ? APAGADO : BRANCO);
+		}
+		EspadaItem arma = p == null ? null : EspadaItem.naMao(p);
+		float ay = cy + ch - 32;
+		cartao(sx, ay, sw, 32, arma != null ? 0.6f : 0, arma == null ? CINZA : 0xFF000000 | arma.tipo.cor);
+		if (arma == null) {
+			d.texto(tr("st.arma"), sx + 7, ay + 7, 0.65f, CINZA);
+			d.texto(tr("st.sem_arma"), sx + 7, ay + 17, 0.8f, APAGADO);
+		} else {
+			d.item(p.getMainHandStack(), sx + 5, ay + 5, 22);
+			d.texto(tr("st.arma"), sx + 32, ay + 6, 0.6f, CINZA);
+			Text n = p.getMainHandStack().getName();
+			d.texto(n, sx + 32, ay + 13, Math.min(0.85f, (sw - 38) / Math.max(1, Desenho.largura(n, 1))), BRANCO);
+			d.texto(tr("st.dano").append(" " + Math.round(p.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE))), sx + 32, ay + 22, 0.7f, OURO);
+		}
+	}
+
+	private static String decimal(double v) {
+		return String.format(Locale.ROOT, "%.1f", v);
+	}
+
+	private static float[] hexagono(float x, float y, float r) {
+		float[] p = new float[12];
+		for (int i = 0; i < 6; i++) {
+			double a = Math.toRadians(i * 60 - 90);
+			p[i * 2] = x + (float) Math.cos(a) * r;
+			p[i * 2 + 1] = y + (float) Math.sin(a) * r;
+		}
+		return p;
+	}
+
+	/** Forma do radar, que pode ser côncava: um triângulo por eixo. */
+	private void estrela(float[] p, float x, float y) {
+		for (int i = 0; i < 6; i++) {
+			int j = (i + 1) % 6;
+			float[] t = {x, y, p[i * 2], p[i * 2 + 1], p[j * 2], p[j * 2 + 1]};
+			d.triangulo(t, Desenho.alfa(ROXO, 0.35f), Desenho.alfa(ROXO, 0.6f));
+		}
+		d.tracado(p, true, 1.2f, 0xFFC88BFF);
+		for (int i = 0; i < 6; i++) d.circulo(p[i * 2], p[i * 2 + 1], 1.8f, 0xFFFFFFFF, 0xFFD9B3FF);
+	}
+
+	// ---------- Habilidades ----------
+	private static final float[][] LUGAR = {{62, 0}, {112, -24}, {112, 24}, {164, 0}};
+	private static final int[][] FIOS = {{-1, 0}, {0, 1}, {0, 2}, {1, 3}, {2, 3}};
+
+	private static float[] lugar(Hab h) {
+		double giro = Math.toRadians(new int[]{-150, -30, 90}[h.arvore.ordinal()]);
+		float[] q = LUGAR[h.ordinal() % 4];
+		double a = giro + Math.toRadians(q[1]);
+		return new float[]{(float) Math.cos(a) * q[0], (float) Math.sin(a) * q[0] * 0.86f};
+	}
+
+	private float larguraArvore() {
+		return cw - 128;
+	}
+
+	private void habilidades(Ficha f) {
+		float aw = larguraArvore();
+		zoom += (zoomAlvo - zoom) * (1 - (float) Math.exp(-dt * 12));
+		float base = Math.min(aw / 330, ch / 330) * zoom;
+		d.caixa(cx, cy, aw, ch, 6, 0xD00D0C14, 0xD0100D1A);
+		c().enableScissor((int) cx + 1, (int) cy + 1, (int) (cx + aw) - 1, (int) (cy + ch) - 1);
+		float ox = cx + aw / 2 + panX, oy = cy + ch * 0.45f + panY;
+		// malha de fundo, mais lenta que os nós
+		float g = 22 * (0.6f + 0.4f * zoom);
+		for (float x = (ox * 0.6f) % g; x < cx + aw; x += g) if (x > cx) d.linha(x, cy, x, cy + ch, 0.4f, 0x18A64DFF, 0x30A64DFF);
+		for (float y = (oy * 0.6f) % g; y < cy + ch; y += g) if (y > cy) d.linha(cx, y, cx + aw, y, 0.4f, 0x18A64DFF, 0x18A64DFF);
+		for (Hab.Arvore a : Hab.Arvore.values()) {
+			int gasto = 0;
+			for (Hab h : Hab.values()) if (h.arvore == a) gasto += f.hab(h);
+			Hab primeira = Hab.values()[a.ordinal() * 4];
+			float[] fim = lugar(Hab.values()[a.ordinal() * 4 + 3]);
+			d.luz(ox + fim[0] * 0.6f * base, oy + fim[1] * 0.6f * base, 95 * base, Desenho.alfa(a.cor, 0.05f + 0.12f * gasto / 40f));
+			for (int[] fio : FIOS) {
+				float[] q = lugar(Hab.values()[primeira.ordinal() + fio[1]]), o = fio[0] < 0 ? new float[]{0, 0} : lugar(Hab.values()[primeira.ordinal() + fio[0]]);
+				float n = suave("f" + a + fio[0] + fio[1], f.hab(Hab.values()[primeira.ordinal() + fio[1]]) > 0 ? 1 : 0, 6);
+				float ax = ox + o[0] * base, ay = oy + o[1] * base, bx = ox + q[0] * base, by = oy + q[1] * base;
+				if (n > 0.02f) d.linha(ax, ay, bx, by, 4 * base, Desenho.alfa(a.cor, 0.22f * n), Desenho.alfa(a.cor, 0.22f * n));
+				d.linha(ax, ay, bx, by, 1.2f, Desenho.mistura(0xFF3A3748, a.cor, n), Desenho.mistura(0xFF3A3748, a.cor, n));
+				if (n > 0.5f) {
+					float t = (tempo() * 0.5f + fio[1] * 0.27f) % 1;
+					d.luz(ax + (bx - ax) * t, ay + (by - ay) * t, 5, Desenho.alfa(0xFFFFFFFF, 0.8f * (float) Math.sin(t * Math.PI)));
+				}
+			}
+		}
+		// centro
+		float cr = 21 * base;
+		d.luz(ox, oy, cr * 2, Desenho.alfa(OURO, 0.25f + 0.06f * (float) Math.sin(tempo() * 2)));
+		d.poligono(hexagono(ox, oy, cr), 0xFF2B2438, 0xFF15121D);
+		d.tracado(hexagono(ox, oy, cr), true, 1.2f, OURO);
+		d.centro(Text.literal(String.valueOf(f.nivel)), ox, oy - 5.5f * base * 1.4f, 1.5f * base * 1.3f, BRANCO);
+		for (Hab.Arvore a : Hab.Arvore.values()) {
+			double giro = Math.toRadians(new int[]{-150, -30, 90}[a.ordinal()]);
+			d.centro(a.nome(), ox + (float) Math.cos(giro) * 34 * base, oy + (float) Math.sin(giro) * 34 * base * (a == Hab.Arvore.DEFESA ? 1 : 0.86f) - 3, Math.max(0.55f, 0.75f * base), a.cor);
+		}
+		for (Hab h : Hab.values()) no(f, h, ox, oy, base, aw);
+		c().disableScissor();
+		d.contorno(cx, cy, aw, ch, 6, 0.6f, 0x40FFFFFF);
+		d.centro(tr("arraste"), cx + aw / 2, cy + ch - 8, 0.6f, APAGADO);
+		boolean pode = f.gastos() > 0;
+		botao("redis", cx + 5, cy + 5, 62, 13, tr("redistribuir"), CINZA, pode, () -> perguntar(tr("redistribuir"), tr("redistribuir.diz"), () -> SwordMastersCliente.pedir("redistribuir", 0, 0)));
+		ficha(f, cx + aw + 5, cy, 123, ch);
+	}
+
+	private void no(Ficha f, Hab h, float ox, float oy, float base, float aw) {
+		float[] q = lugar(h);
+		float x = ox + q[0] * base, y = oy + q[1] * base, r = 15 * base;
+		boolean dentro = mx > cx && mx < cx + aw && my > cy + 20 && my < cy + ch;
+		boolean em = pergunta == null && dentro && Math.hypot(mx - x, my - y) < r + 3;
+		float s = suave("n" + h, em || escolhida == h ? 1 : 0, 14);
+		r *= 1 + 0.12f * s;
+		int n = f.hab(h), cor = h.arvore.cor;
+		float cheio = suave("q" + h, n, 8);
+		if (n > 0 || s > 0.02f) d.luz(x, y, r * 2.1f, Desenho.alfa(cor, 0.12f + 0.2f * n / 10f + 0.25f * s));
+		d.circulo(x, y, r, Desenho.mistura(0xFF221F2E, cor, n > 0 ? 0.28f : 0), 0xFF100E17);
+		for (int i = 0; i < Hab.MAX; i++) {
+			float de = i * 36 + 4;
+			d.arco(x, y, r, de, de + 28, 1.8f * base + 0.5f, 0xFF3A3748);
+			float parte = Math.max(0, Math.min(1, cheio - i));
+			if (parte > 0) d.arco(x, y, r, de, de + 28 * parte, 1.8f * base + 0.7f, n >= Hab.MAX ? OURO : cor);
+		}
+		float t = r * 1.05f;
+		d.item(item(h.icone), x - t / 2, y - t / 2, t);
+		c().draw();
+		float e = Math.max(0.5f, 0.72f * base);
+		d.centro(h.nome(), x, y + r + 3, e, s > 0.5f ? BRANCO : 0xFFCFCBDC);
+		d.centro(Text.literal(n + "/10"), x, y + r + 3 + 9 * e, e, n >= Hab.MAX ? OURO : n > 0 ? cor : APAGADO);
+		if (dentro) zona(x - r, y - r, r * 2, r * 2, () -> {
+			if (escolhida != h) clique();
+			escolhida = h;
+		});
+	}
+
+	private void ficha(Ficha f, float x, float y, float w, float h) {
+		Hab e = escolhida;
+		cartao(x, y, w, h, 0, OURO);
+		if (e == null) {
+			d.item(item("cristal_mana"), x + w / 2 - 14, y + h / 2 - 32, 28);
+			d.centro(tr("escolha"), x + w / 2, y + h / 2 + 4, Math.min(0.8f, (w - 10) / Desenho.largura(tr("escolha"), 1)), CINZA);
+			return;
+		}
+		int n = f.hab(e), cor = e.arvore.cor, tem = f.pontos();
+		d.luz(x + w / 2, y + 22, 34, Desenho.alfa(cor, 0.3f));
+		d.item(item(e.icone), x + w / 2 - 13, y + 9, 26);
+		c().draw();
+		d.centro(e.nome(), x + w / 2, y + 39, Math.min(1, (w - 10) / Desenho.largura(e.nome(), 1)), BRANCO);
+		d.centro(e.arvore.nome(), x + w / 2, y + 50, 0.7f, cor);
+		d.barra(x + 10, y + 59, w - 20, 5, suave("fb", n / 10f, 10), Desenho.mistura(cor, 0xFFFFFFFF, 0.35f), cor);
+		d.centro(Text.literal(n + "/" + Hab.MAX), x + w / 2, y + 66, 0.75f, CINZA);
+		float ty = y + 77;
+		d.texto(tr("agora"), x + 8, ty, 0.7f, CINZA);
+		ty += 8 + d.paragrafo(n > 0 ? e.diz(n) : tr("nada"), x + 8, ty + 8, w - 16, 0.75f, n > 0 ? BRANCO : APAGADO) + 4;
+		if (n < Hab.MAX) {
+			d.texto(tr("proximo"), x + 8, ty, 0.7f, CINZA);
+			d.paragrafo(e.diz(n + 1), x + 8, ty + 8, w - 16, 0.75f, VERDE);
+		} else d.texto(tr("maximo"), x + 8, ty, 0.8f, OURO);
+		float by = y + h - 20, bw = (w - 24) / 3;
+		int cabe = Math.min(Hab.MAX - n, tem);
+		int[] quanto = {1, 5, cabe};
+		for (int i = 0; i < 3; i++) {
+			int k = quanto[i];
+			botao("m" + i, x + 8 + i * (bw + 4), by, bw, 14, i < 2 ? Text.literal("+" + k) : tr("max"), i == 2 ? OURO : cor, k > 0 && k <= cabe, () -> SwordMastersCliente.pedir("melhorar", e.ordinal(), k));
+		}
+	}
+
+	// ---------- Listas com rolagem ----------
+	private void lista(Runnable conteudo) {
+		c().enableScissor((int) cx - 8, (int) cy - 1, (int) (cx + cw) + 4, (int) (cy + ch) + 1);
+		int de = zonas.size();
+		conteudo.run();
+		// só vale clicar no que está visível
+		for (int i = zonas.size() - 1; i >= de; i--) {
+			Zona z = zonas.get(i);
+			float topo = Math.max(z.y, cy), base = Math.min(z.y + z.h, cy + ch);
+			if (base <= topo) zonas.remove(i);
+			else zonas.set(i, new Zona(z.x, topo, z.w, base - topo, z.acao));
+		}
+		c().disableScissor();
+		float max = Math.max(0, alturaLista - ch);
+		rolagemAlvo = Math.max(0, Math.min(max, rolagemAlvo));
+		if (max > 0) {
+			float bh = Math.max(14, ch * ch / alturaLista), bx = cx + cw + 1.5f;
+			d.caixa(bx, cy, 2, ch, 1, 0x22FFFFFF);
+			d.caixa(bx, cy + (ch - bh) * rolagem / max, 2, bh, 1, OURO, ROXO);
+		}
+	}
+
+	private void missoes(Ficha f) {
+		lista(() -> {
+			float y = cy - rolagem;
+			Missoes.Missao prox = Missoes.proxima(f);
+			Text como = prox == null ? tr("mis.fim") : prox.como();
+			float ah = 34 + Desenho.altura(como, cw - 24, 0.8f) + (prox == null ? -20 : 4);
+			cartao(cx, y, cw - 4, ah, 0.7f, OURO);
+			if (prox == null) d.paragrafo(como, cx + 10, y + 7, cw - 24, 0.9f, OURO);
+			else {
+				d.texto(tr("mis.agora"), cx + 10, y + 7, 0.65f, OURO);
+				d.texto(prox.nome(), cx + 10, y + 15, 1, BRANCO);
+				d.paragrafo(como, cx + 10, y + 27, cw - 24, 0.8f, 0xFFCFCBDC);
+				premios(prox, cx + cw - 14, y + 8, 14);
+			}
+			y += ah + 8;
+			for (int k = 0; k < Missoes.CAPITULOS; k++) {
+				int cap = k;
+				List<Missoes.Missao> l = Missoes.TODAS.stream().filter(m -> m.capitulo() == cap).toList();
+				long feitas = l.stream().filter(m -> f.feitas.contains(m.id())).count();
+				d.texto(tr("capitulo." + k), cx + 2, y, 1, OURO);
+				d.direita(tr("mis.feitas", feitas, l.size()), cx + cw - 6, y + 1, 0.8f, CINZA);
+				d.barra(cx + 2, y + 11, cw - 8, 4, cresce("r:cap" + k, (float) feitas / l.size()), 0xFFFFE08A, 0xFFD98E1B);
+				y += 20;
+				for (Missoes.Missao m : l) {
+					boolean feita = f.feitas.contains(m.id());
+					Text corpo = m.pronta() ? m.como() : tr("mis.breve");
+					float mh = 16 + Desenho.altura(corpo, cw - 100, 0.72f);
+					if (y + mh > cy && y < cy + ch) {
+						boolean em = sobre(cx, Math.max(y, cy), cw - 4, mh) && my < cy + ch;
+						cartao(cx, y, cw - 4, mh, suave("mi" + m.id(), em ? 1 : feita ? 0.35f : 0, 12), feita ? VERDE : ROXO);
+						d.circulo(cx + 11, y + mh / 2, 4.5f, feita ? VERDE : 0xFF2C2938, feita ? 0xFF2E9E4B : 0xFF1B1923);
+						if (feita) d.tracado(new float[]{cx + 8.8f, y + mh / 2, cx + 10.5f, y + mh / 2 + 1.8f, cx + 13.4f, y + mh / 2 - 2}, false, 1, 0xFFFFFFFF);
+						d.texto(m.nome(), cx + 21, y + 5, 0.85f, !m.pronta() ? APAGADO : feita ? VERDE : BRANCO);
+						d.paragrafo(corpo, cx + 21, y + 14, cw - 100, 0.72f, m.pronta() ? CINZA : APAGADO);
+						if (m.pronta() && !feita) premios(m, cx + cw - 12, y + mh / 2 - 6, 12);
+					}
+					y += mh + 4;
+				}
+				y += 6;
+			}
+			alturaLista = y + rolagem - cy;
+		});
+	}
+
+	private void premios(Missoes.Missao m, float dir, float y, float t) {
+		for (Missoes.Premio q : m.premios()) {
+			dir -= t + 6;
+			ItemStack s = q.pilha();
+			d.item(s, dir, y, t);
+			c().getMatrices().push();
+			c().getMatrices().translate(0, 0, 200);
+			d.texto(String.valueOf(q.n()), dir + t - 3, y + t - 5, 0.7f, BRANCO);
+			c().getMatrices().pop();
+		}
+	}
+
+	// ---------- Guia ----------
+	private static final String[][] TEMAS = {{"armas", "espada_fogo"}, {"bancada", "bancada_fusao"}, {"nivel", "coracao_vida"}};
+	private static final String[] ORDEM = {"terra", "vento", "agua", "veneno", "gelo", "fogo", "raio", "sangue", "luz", "sombra", "astral", "vazio", "caos", "wither", "dragao", "supremo"};
+
+	private void guia() {
+		lista(() -> {
+			float y = cy - rolagem;
+			int temas = TEMAS.length;
+			if (guia >= 0) {
+				botao("volta", cx, y, 20, 14, Text.literal("<"), OURO, true, () -> abrirGuia(-1));
+				boolean tema = guia < temas;
+				Elemento el = tema ? null : Elemento.de(ORDEM[guia - temas]);
+				String icone = tema ? TEMAS[guia][1] : "espada_" + ORDEM[guia - temas];
+				int cor = tema ? OURO : 0xFF000000 | el.cor;
+				d.luz(cx + 40, y + 12, 26, Desenho.alfa(cor, 0.4f));
+				d.item(item(icone), cx + 28, y, 24);
+				c().draw();
+				d.texto(tema ? tr("guia." + TEMAS[guia][0]) : item(icone).getName(), cx + 60, y + 8, 1.15f, BRANCO);
+				y += 32;
+				if (tema) for (String l : tr("guia." + TEMAS[guia][0] + ".texto").getString().split("\n")) {
+					Text t = Text.literal(l);
+					float ph = Desenho.altura(t, cw - 26, 0.85f) + 9;
+					cartao(cx, y, cw - 4, ph, 0, OURO);
+					d.caixa(cx + 5, y + 5, 1.6f, ph - 10, 0.8f, OURO, ROXO);
+					d.paragrafo(t, cx + 12, y + 5, cw - 26, 0.85f, 0xFFDAD6E6);
+					y += ph + 4;
+				}
+				else {
+					String k = "espada.swordmasters." + el.id() + ".";
+					for (String p : new String[]{"golpe", "poder", "super", "passiva"}) {
+						Text t = Text.translatable(k + p);
+						float ph = Desenho.altura(t, cw - 90, 0.9f) + 11;
+						cartao(cx, y, cw - 4, ph, 0, cor);
+						d.texto(tr("guia." + p), cx + 9, y + 6.5f, 0.75f, cor);
+						d.paragrafo(t, cx + 78, y + 6, cw - 90, 0.9f, BRANCO);
+						y += ph + 4;
+					}
+					Text t = tr("guia.minerio", tr("onde." + el.id()));
+					y += 3 + d.paragrafo(t, cx + 4, y + 3, cw - 12, 0.8f, CINZA) + 6;
+					for (int n = 0; n < 5; n++) {
+						float bx = cx + n * (cw - 4) / 5, bw = (cw - 4) / 5 - 4;
+						cartao(bx, y, bw, 40, 0, cor);
+						d.item(item("espada_" + el.id() + (n == 0 ? "" : "_" + (n + 1))), bx + bw / 2 - 12, y + 4, 24);
+						c().draw();
+						d.centro(Text.literal(new String[]{"I", "II", "III", "IV", "V"}[n]), bx + bw / 2, y + 30, 0.75f, OURO);
+					}
+					y += 44;
+				}
+				alturaLista = y + rolagem - cy;
+				return;
+			}
+			for (int i = 0; i < temas; i++) {
+				int k = i;
+				float bw = (cw - 4 - 8) / 3, bx = cx + i * (bw + 4);
+				bloco("t" + i, bx, y, bw, 44, item(TEMAS[i][1]), 20, tr("guia." + TEMAS[i][0]), OURO, () -> abrirGuia(k));
+			}
+			y += 52;
+			d.texto(tr("guia.elementos"), cx + 2, y, 1, OURO);
+			y += 13;
+			int col = cw >= 330 ? 8 : 5;
+			float bw = (cw - 4 - (col - 1) * 4) / col;
+			for (int i = 0; i < ORDEM.length; i++) {
+				int k = temas + i;
+				Elemento el = Elemento.de(ORDEM[i]);
+				Text n = Text.literal(ORDEM[i].substring(0, 1).toUpperCase(Locale.ROOT) + ORDEM[i].substring(1));
+				bloco("e" + i, cx + i % col * (bw + 4), y + i / col * 46, bw, 42, item("espada_" + ORDEM[i]), 22, n, 0xFF000000 | el.cor, () -> abrirGuia(k));
+			}
+			y += (ORDEM.length + col - 1) / col * 46;
+			alturaLista = y + rolagem - cy;
+		});
+	}
+
+	private void abrirGuia(int k) {
+		guia = k;
+		rolagem = rolagemAlvo = 0;
+		trocouAba = Estado.agora();
+	}
+
+	private void bloco(String id, float x, float y, float w, float h, ItemStack s, float t, Text nome, int cor, Runnable r) {
+		boolean em = sobre(x, y, w, h) && my > cy && my < cy + ch;
+		float a = suave("bl" + id, em ? 1 : 0, 14);
+		cartao(x, y, w, h, a, cor);
+		float tt = t * (1 + 0.12f * a);
+		d.item(s, x + w / 2 - tt / 2, y + (h - 12) / 2 - tt / 2 + 1, tt);
+		c().draw();
+		d.centro(nome, x + w / 2, y + h - 10, Math.min(0.75f, (w - 6) / Math.max(1, Desenho.largura(nome, 1))), Desenho.mistura(0xFFCFCBDC, 0xFFFFFFFF, a));
+		zona(x, y, w, h, () -> {
+			clique();
+			r.run();
+		});
+	}
+
+	// ---------- Opções ----------
+	private void opcoes(Ficha f) {
+		lista(() -> {
+			float y = cy - rolagem;
+			y = opcao(y, "tecla", esperaTecla ? tr("op.aperte") : SwordMastersCliente.PAINEL.getBoundKeyLocalizedText(), esperaTecla ? OURO : ROXO, () -> esperaTecla = true);
+			y = opcao(y, "barra", tr(f.barra ? "ligada" : "desligada"), f.barra ? VERDE : CINZA, () -> SwordMastersCliente.pedir("barra", 0, 0));
+			y = opcao(y, "efeitos", tr("op.efeitos." + f.efeitos), ROXO, () -> SwordMastersCliente.pedir("efeitos", 0, 0));
+			botao("recomeca", cx, y + 2, 130, 16, tr("recomecar"), 0xFFFF4D5E, f.nivel > 1 || f.xp > 0, () -> perguntar(tr("recomecar"), tr("recomecar.diz"), () -> SwordMastersCliente.pedir("recomecar", 0, 0)));
+			d.texto(tr("op.idioma"), cx + 138, y + 7, 0.7f, APAGADO);
+			alturaLista = y + 22 + rolagem - cy;
+		});
+	}
+
+	private float opcao(float y, String k, Text valor, int cor, Runnable r) {
+		cartao(cx, y, cw - 4, 36, 0, cor);
+		d.texto(tr("op." + k), cx + 10, y + 7, 1, BRANCO);
+		d.paragrafo(tr("op." + k + ".diz"), cx + 10, y + 19, cw - 124, 0.7f, CINZA);
+		botao("op" + k, cx + cw - 104, y + 10, 92, 16, valor, cor, true, r);
+		return y + 41;
+	}
+
+	private void breve() {
+		String[][] l = {{"classes", "espada_caos"}, {"artefatos", "essencia"}, {"companheiros", "dragonita"}, {"masmorra", "cabo_mestre"}, {"cla", "moeda_alma"}, {"estruturas", "soberanita"}};
+		d.centro(tr("breve.titulo"), cx + cw / 2, cy + 4, 1, OURO);
+		float bw = (cw - 8) / 3, bh = (ch - 26) / 2;
+		for (int i = 0; i < l.length; i++) {
+			float x = cx + i % 3 * (bw + 4), y = cy + 18 + i / 3 * (bh + 4);
+			cartao(x, y, bw, bh, suave("br" + i, sobre(x, y, bw, bh) ? 0.6f : 0, 10), ROXO);
+			d.item(item(l[i][1]), x + bw / 2 - 13, y + bh / 2 - 20, 26);
+			c().draw();
+			c().getMatrices().push();
+			c().getMatrices().translate(0, 0, 200);
+			d.caixa(x, y, bw, bh, 6, 0x66100E17);
+			c().getMatrices().pop();
+			d.centro(tr("breve." + l[i][0]), x + bw / 2, y + bh / 2 + 13, 0.85f, 0xFFCFCBDC);
+		}
+	}
+
+	// ---------- Confirmação ----------
+	private void perguntar(Text titulo, Text texto, Runnable r) {
+		pergunta = titulo;
+		explica = texto;
+		confirma = r;
+		suaves.put("dialogo", 0f);
+	}
+
+	private void dialogo() {
+		zonas.clear();
+		float a = suave("dialogo", 1, 14);
+		c().getMatrices().push();
+		c().getMatrices().translate(0, 0, 400);
+		d.caixa(x0, y0, w, h, 9, Desenho.alfa(0xFF000000, 0.65f * a));
+		float dw = 220, dh = 46 + Desenho.altura(explica, dw - 24, 0.85f), x = x0 + (w - dw) / 2, y = y0 + (h - dh) / 2 + 8 * (1 - a);
+		d.brilho(x, y, dw, dh, 8, 10, Desenho.alfa(OURO, 0.25f * a));
+		d.caixa(x, y, dw, dh, 8, 0xFF262233, 0xFF14121B);
+		d.contorno(x, y, dw, dh, 8, 0.8f, OURO);
+		d.centro(pergunta, x + dw / 2, y + 9, 1.1f, BRANCO);
+		d.paragrafo(explica, x + 12, y + 23, dw - 24, 0.85f, 0xFFCFCBDC);
+		botao("nao", x + 12, y + dh - 21, (dw - 30) / 2, 15, tr("cancelar"), CINZA, true, () -> pergunta = null);
+		botao("sim", x + 18 + (dw - 30) / 2, y + dh - 21, (dw - 30) / 2, 15, tr("confirmar"), OURO, true, () -> {
+			confirma.run();
+			pergunta = null;
+		});
+		c().getMatrices().pop();
+	}
+
+	// ---------- Mouse e teclado ----------
+	@Override
+	public boolean mouseClicked(double x, double y, int botao) {
+		if (botao != 0) return super.mouseClicked(x, y, botao);
+		moveu = false;
+		for (int i = zonas.size() - 1; i >= 0; i--)
+			if (zonas.get(i).tem(x, y)) {
+				zonas.get(i).acao.run();
+				return true;
+			}
+		arrastando = pergunta == null && aba == Aba.HABILIDADES && x > cx && x < cx + larguraArvore() && y > cy && y < cy + ch;
+		return arrastando;
+	}
+
+	@Override
+	public boolean mouseReleased(double x, double y, int botao) {
+		if (arrastando && !moveu) escolhida = null;
+		arrastando = false;
+		return super.mouseReleased(x, y, botao);
+	}
+
+	@Override
+	public boolean mouseDragged(double x, double y, int botao, double dx, double dy) {
+		if (!arrastando) return super.mouseDragged(x, y, botao, dx, dy);
+		moveu = true;
+		panX = Math.max(-180 * zoom, Math.min(180 * zoom, panX + (float) dx));
+		panY = Math.max(-150 * zoom, Math.min(150 * zoom, panY + (float) dy));
+		return true;
+	}
+
+	@Override
+	public boolean mouseScrolled(double x, double y, double lado, double cima) {
+		if (pergunta != null) return true;
+		if (aba == Aba.HABILIDADES) zoomAlvo = Math.max(0.8f, Math.min(2.2f, zoomAlvo * (cima > 0 ? 1.15f : 1 / 1.15f)));
+		else rolagemAlvo -= (float) cima * 26;
+		return true;
+	}
+
+	@Override
+	public boolean keyPressed(int tecla, int codigo, int mods) {
+		if (esperaTecla) {
+			esperaTecla = false;
+			if (tecla != GLFW.GLFW_KEY_ESCAPE && client != null) {
+				SwordMastersCliente.PAINEL.setBoundKey(InputUtil.fromKeyCode(tecla, codigo));
+				KeyBinding.updateKeysByCode();
+				client.options.write();
+			}
+			return true;
+		}
+		if (pergunta != null && tecla == GLFW.GLFW_KEY_ESCAPE) {
+			pergunta = null;
+			return true;
+		}
+		if (SwordMastersCliente.PAINEL.matchesKey(tecla, codigo)) {
+			close();
+			return true;
+		}
+		return super.keyPressed(tecla, codigo, mods);
+	}
+}

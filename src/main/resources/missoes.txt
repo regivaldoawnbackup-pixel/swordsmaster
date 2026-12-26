@@ -1,0 +1,45 @@
+0 gema 1 gema_terra*4 moeda_alma*1
+0 arma 1 gema_vento*4 moeda_alma*1
+0 nivel5 1 elixir_mana*2 moeda_alma*1
+0 classe 0 elixir_vida*2 moeda_alma*1
+0 magia 0 elixir_mana*2 moeda_alma*1
+0 arma_classe 0 elixir_vida*1 moeda_alma*1
+0 ferramenta 0 gema_agua*4 moeda_alma*1
+1 peca 0 gema_gelo*6 moeda_alma*2
+1 traje 0 elixir_vida*2 elixir_mana*2 moeda_alma*3
+1 arma_classe2 0 minecraft:diamond*2 moeda_alma*2
+1 bancada 1 minecraft:netherite_ingot*1 moeda_alma*2
+1 arma2 1 minecraft:netherite_ingot*1 minecraft:diamond*4 moeda_alma*3
+1 conjunto 0 elixir_vida*3 elixir_mana*3 moeda_alma*3
+1 perfeito 0 elixir_vida*2 moeda_alma*3
+1 artefato 0 pergaminho_xp*1 moeda_alma*2
+1 mimico 0 orbe_xp*2 moeda_alma*2
+2 cinco 0 pergaminho_xp*2 moeda_alma*3
+2 fruto 1 coracao_vida*1 moeda_alma*2
+2 pet 0 laco_almas*2 moeda_alma*4
+2 comprou 0 moeda_alma*13
+2 arma3 1 minecraft:netherite_ingot*2 moeda_alma*5
+2 andar1 0 chave_masmorra*2 moeda_alma*4
+2 colecao 0 cristal_mana*1 moeda_alma*5
+2 quinze 0 coracao_vida*1 cristal_mana*1 moeda_alma*10
+3 wither 1 elixir_vida*4 moeda_alma*6
+3 dragao 1 elixir_mana*4 moeda_alma*6
+3 lua 0 moeda_alma*21
+3 arauto 0 pergaminho_xp*2 moeda_alma*6
+3 pet10 0 laco_almas*2 moeda_alma*15
+3 segunda 0 elixir_mana*3 moeda_alma*3
+3 graal 0 essencia*1 moeda_alma*8
+4 andar5 0 chave_masmorra*2 essencia*1 moeda_alma*10
+4 monarca 0 essencia*1 moeda_alma*12
+4 conde 0 moeda_alma*35
+4 mestre 0 laminita*4 moeda_alma*10
+4 colosso 0 primordita*4 moeda_alma*15
+4 nivel50 1 coracao_vida*2 moeda_alma*10
+4 soberano 0 soberanita*4 moeda_alma*25
+5 andar10 0 chave_masmorra*3 essencia*2 moeda_alma*20
+5 arma5 1 essencia*2 moeda_alma*15
+5 conjunto5 0 essencia*2 moeda_alma*20
+5 vazio 1 soberanita*4 moeda_alma*25
+5 pet50 0 essencia*3 moeda_alma*20
+5 montou 0 essencia*3 moeda_alma*15
+5 nivel100 1 essencia*5 minecraft:enchanted_golden_apple*5

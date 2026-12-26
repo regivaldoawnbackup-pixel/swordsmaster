@@ -1,5 +1,6 @@
 package com.swordmasters.fusao;
 
+import com.swordmasters.nivel.Missoes;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
 import net.minecraft.entity.player.PlayerEntity;
@@ -19,6 +20,7 @@ public class BancadaFusaoBlock extends Block {
 	@Override
 	protected ActionResult onUse(BlockState estado, World mundo, BlockPos pos, PlayerEntity p, BlockHitResult hit) {
 		if (mundo.isClient) return ActionResult.SUCCESS;
+		Missoes.anotar(p, "bancada");
 		p.openHandledScreen(estado.createScreenHandlerFactory(mundo, pos));
 		return ActionResult.CONSUME;
 	}

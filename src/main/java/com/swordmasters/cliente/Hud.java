@@ -1,0 +1,124 @@
+package com.swordmasters.cliente;
+
+import com.swordmasters.EspadaItem;
+import com.swordmasters.nivel.Ficha;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.DrawContext;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.text.Text;
+
+import java.util.Map;
+
+/** Barras de vida e mana no lugar dos corações, e os relógios de recarga. */
+public final class Hud {
+	private static final String[] CORACAO = {
+			".kk...kk.", "krrk.krrk", "krwrkrrrk", "krrrrrrrk", "krrrrrrdk", ".krrrrdk.", "..krrdk..", "...kdk...", "....k...."};
+	private static final String[] FRASCO = {
+			"..kkkkk..", "...kck...", "...kck...", "..kbbbk..", ".kbwbbbk.", "kbwbbbbbk", "kbbbbbbdk", "kbbbbbddk", ".kkkkkkk."};
+	private static final Map<Character, Integer> VERMELHO = Map.of('k', 0xFF23060C, 'r', 0xFFE8293F, 'w', 0xFFFFB9C2, 'd', 0xFFA5122B);
+	private static final Map<Character, Integer> VERDE = Map.of('k', 0xFF0B2106, 'r', 0xFF6DB52B, 'w', 0xFFE1FFB9, 'd', 0xFF3F7A17);
+	private static final Map<Character, Integer> PRETO = Map.of('k', 0xFF060606, 'r', 0xFF4B4B52, 'w', 0xFFA9A9B4, 'd', 0xFF2B2B30);
+	private static final Map<Character, Integer> AZUL = Map.of('k', 0xFF081433, 'c', 0xFFBFD9FF, 'b', 0xFF2F7BFF, 'w', 0xFFC4DDFF, 'd', 0xFF1A4CB8);
+	private static float vida = -1, rastro, mana = -1;
+	private static long antes;
+
+	private Hud() {}
+
+	public static boolean trocaCoracoes() {
+		return Estado.ficha.barra;
+	}
+
+	private static float tempo() {
+		long t = Estado.agora();
+		float dt = Math.min(0.1f, (t - antes) / 1000f);
+		antes = t;
+		return dt;
+	}
+
+	private static float perto(float de, float ate, float dt, float vel) {
+		return de + (ate - de) * (1 - (float) Math.exp(-dt * vel));
+	}
+
+	/** Barra em estilo pixel: moldura escura, degradê em faixas e marcas. */
+	private static void barraPixel(DrawContext c, int x, int y, int w, float cheio, float atras, int claro, int cor, int escuro) {
+		c.fill(x + 1, y, x + w - 1, y + 7, 0xFF0A0A0E);
+		c.fill(x, y + 1, x + w, y + 6, 0xFF0A0A0E);
+		c.fill(x + 1, y + 1, x + w - 1, y + 6, 0xFF26262E);
+		int m = Math.round((w - 2) * atras), n = Math.round((w - 2) * cheio);
+		if (m > n) c.fill(x + 1 + n, y + 1, x + 1 + m, y + 6, 0xFFF6E7C1);
+		if (n <= 0) return;
+		c.fill(x + 1, y + 1, x + 1 + n, y + 2, claro);
+		c.fill(x + 1, y + 2, x + 1 + n, y + 4, cor);
+		c.fill(x + 1, y + 4, x + 1 + n, y + 6, escuro);
+		for (int k = 8; k < w - 2; k += 8) c.fill(x + k, y + 4, x + k + 1, y + 6, 0x40000000);
+	}
+
+	private static void numero(DrawContext c, String s, float x, float y) {
+		var f = MinecraftClient.getInstance().textRenderer;
+		var p = c.getMatrices();
+		p.push();
+		p.translate(x, y, 0);
+		p.scale(0.75f, 0.75f, 1);
+		c.drawText(f, s, -f.getWidth(s) / 2, 0, 0xFFFFFFFF, true);
+		p.pop();
+	}
+
+	public static void vida(DrawContext c, PlayerEntity p, int x, int y) {
+		float max = Math.max(1, p.getMaxHealth()), alvo = p.getHealth() / max;
+		float dt = tempo();
+		if (vida < 0 || p.age < 5) vida = rastro = alvo;
+		vida = perto(vida, alvo, dt, 14);
+		rastro = Math.max(vida, perto(rastro, alvo, dt, 3));
+		boolean veneno = p.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.POISON), wither = p.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.WITHER);
+		int cor = wither ? 0xFF4B4B52 : veneno ? 0xFF6DB52B : 0xFFDF2540;
+		if (alvo < 0.3f && !wither) cor = Desenho.mistura(cor, 0xFFFF8A5C, (float) (Math.sin(Estado.agora() / 130.0) * 0.5 + 0.5));
+		barraPixel(c, x + 7, y + 1, 74, vida, rastro, Desenho.mistura(cor, 0xFFFFFFFF, 0.45f), cor, Desenho.mistura(cor, 0xFF000000, 0.3f));
+		float a = p.getAbsorptionAmount();
+		if (a > 0) c.fill(x + 8, y + 1, x + 8 + Math.round(72 * Math.min(1, a / max)), y + 2, 0xFFFFD43B);
+		new Desenho(c).pixels(CORACAO, x, y, 1, wither ? PRETO : veneno ? VERDE : VERMELHO);
+		numero(c, (int) Math.ceil(p.getHealth()) + "/" + Math.round(max) + (a > 0 ? " +" + (int) Math.ceil(a) : ""), x + 45, y + 1.8f);
+	}
+
+	static void desenhar(DrawContext c) {
+		var mc = MinecraftClient.getInstance();
+		PlayerEntity p = mc.player;
+		if (p == null || mc.options.hudHidden || p.isSpectator()) return;
+		int w = c.getScaledWindowWidth(), h = c.getScaledWindowHeight();
+		Ficha f = Estado.ficha;
+		boolean vivo = mc.interactionManager != null && mc.interactionManager.hasStatusBars();
+		if (vivo) {
+			float alvo = (float) Estado.mana / f.manaMax();
+			mana = mana < 0 ? alvo : perto(mana, alvo, 0.016f, 9);
+			int x = w / 2 + 10, y = h - 49;
+			if (p.getAir() < p.getMaxAir() || p.isSubmergedInWater()) y -= 10;
+			if (p.getVehicle() instanceof LivingEntity v) y -= 10 * Math.max(0, (int) Math.ceil(v.getMaxHealth() / 20) - 1);
+			barraPixel(c, x, y + 1, 74, mana, mana, 0xFF9CC5FF, 0xFF2F7BFF, 0xFF1D4FC0);
+			new Desenho(c).pixels(FRASCO, x + 72, y, 1, AZUL);
+			numero(c, Estado.mana + "/" + f.manaMax(), x + 36, y + 1.8f);
+		}
+		if (EspadaItem.naMao(p) != null) {
+			int x = w / 2 + 91 + (mc.options.getAttackIndicator().getValue() == net.minecraft.client.option.AttackIndicator.HOTBAR ? 30 : 8);
+			relogio(c, x + 9, h - 12, false, 0xFFF2B632, "P");
+			relogio(c, x + 31, h - 12, true, 0xFFA64DFF, "S");
+		}
+		long passou = Estado.agora() - Estado.xpQuando;
+		if (Estado.xpGanho > 0 && passou < 1800) {
+			float t = passou / 1800f, some = t < 0.7f ? 1 : (1 - t) / 0.3f;
+			new Desenho(c).centro(Text.literal("+" + Estado.xpGanho + " XP"), w / 2f, h - 62 - 8 * (1 - (1 - t) * (1 - t)), 1, Desenho.alfa(0xFF8BF06A, some));
+		}
+	}
+
+	private static void relogio(DrawContext c, float x, float y, boolean ehSuper, int cor, String letra) {
+		Desenho d = new Desenho(c);
+		float falta = Estado.falta(ehSuper), parte = 1 - Math.min(1, falta / Estado.total(ehSuper));
+		boolean pronto = falta <= 0;
+		if (pronto) d.luz(x, y, 14, Desenho.alfa(cor, 0.35f + 0.1f * (float) Math.sin(Estado.agora() / 400.0)));
+		d.circulo(x, y, 9, 0xE0181820, 0xE00B0B10);
+		d.arco(x, y, 8.2f, 0, 360, 1.4f, 0xFF2C2C36);
+		d.arco(x, y, 8.2f, 0, 360 * parte, 1.6f, pronto ? cor : Desenho.mistura(0xFF55555F, cor, 0.6f));
+		Text t = Text.literal(pronto ? letra : falta >= 10 ? String.valueOf((int) Math.ceil(falta)) : String.format(java.util.Locale.ROOT, "%.1f", falta));
+		float e = pronto ? 1 : 0.7f;
+		d.centro(t, x + 0.5f, y - 3.5f * e, e, pronto ? cor : 0xFFD8D8E0);
+	}
+}

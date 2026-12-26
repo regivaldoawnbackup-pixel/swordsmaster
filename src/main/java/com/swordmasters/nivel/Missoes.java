@@ -1,0 +1,109 @@
+package com.swordmasters.nivel;
+
+import com.swordmasters.EspadaItem;
+import com.swordmasters.Elemento;
+import com.swordmasters.SwordMasters;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Identifier;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** Missões do painel. As marcadas como não prontas dependem de partes que ainda vão chegar. */
+public final class Missoes {
+	public record Premio(String item, int n) {
+		public ItemStack pilha() {
+			Identifier id = item.contains(":") ? Identifier.of(item) : SwordMasters.id(item);
+			Item i = Registries.ITEM.get(id);
+			return new ItemStack(i, n);
+		}
+	}
+
+	public record Missao(int capitulo, String id, boolean pronta, List<Premio> premios) {
+		public Text nome() {
+			return Text.translatable("swordmasters.missao." + id);
+		}
+
+		public Text como() {
+			return Text.translatable("swordmasters.missao." + id + ".como");
+		}
+	}
+
+	public static final List<Missao> TODAS = new ArrayList<>();
+	public static final int CAPITULOS = 6;
+
+	private Missoes() {}
+
+	public static void carregar(List<String> linhas) {
+		for (String l : linhas) {
+			String[] c = l.split(" ");
+			List<Premio> da = new ArrayList<>();
+			for (int i = 3; i < c.length; i++) {
+				String[] q = c[i].split("\\*");
+				da.add(new Premio(q[0], Integer.parseInt(q[1])));
+			}
+			TODAS.add(new Missao(Integer.parseInt(c[0]), c[1], c[2].equals("1"), da));
+		}
+	}
+
+	public static Missao proxima(Ficha f) {
+		for (Missao m : TODAS) if (m.pronta && !f.feitas.contains(m.id)) return m;
+		return null;
+	}
+
+	public static void anotar(PlayerEntity p, String oque) {
+		if (Niveis.de(p).fez.add(oque)) Niveis.salvar(p);
+	}
+
+	private static boolean cumpriu(PlayerEntity p, Ficha f, String id) {
+		int arma = 0;
+		boolean gema = false, suprema = false;
+		for (int i = 0; i < p.getInventory().size(); i++) {
+			ItemStack s = p.getInventory().getStack(i);
+			if (s.isEmpty()) continue;
+			if (s.getItem() instanceof EspadaItem e) {
+				if (e.tipo == Elemento.SUPREMO) suprema = true;
+				else arma = Math.max(arma, e.nivel + 1);
+			} else {
+				Identifier nome = Registries.ITEM.getId(s.getItem());
+				gema |= nome.getNamespace().equals(SwordMasters.MOD_ID) && (nome.getPath().startsWith("gema_") || nome.getPath().equals("dragonita") || nome.getPath().equals("fragmento_wither"));
+			}
+		}
+		return switch (id) {
+			case "gema" -> gema;
+			case "arma" -> arma >= 1;
+			case "arma2" -> arma >= 2;
+			case "arma3" -> arma >= 3;
+			case "arma5" -> arma >= 5;
+			case "vazio" -> suprema;
+			case "nivel5" -> f.nivel >= 5;
+			case "nivel50" -> f.nivel >= 50;
+			case "nivel100" -> f.nivel >= 100;
+			case "fruto" -> f.frutoVida + f.frutoMana > 0;
+			case "bancada", "wither" -> f.fez.contains(id);
+			case "dragao" -> f.fez.contains("ender_dragon");
+			default -> false;
+		};
+	}
+
+	/** Entrega no máximo uma por vez, para os avisos não se atropelarem. */
+	public static void conferir(PlayerEntity p) {
+		Ficha f = Niveis.de(p);
+		for (Missao m : TODAS) {
+			if (!m.pronta || f.feitas.contains(m.id) || !cumpriu(p, f, m.id)) continue;
+			f.feitas.add(m.id);
+			Niveis.salvar(p);
+			for (Premio q : m.premios) p.getInventory().offerOrDrop(q.pilha());
+			p.sendMessage(Text.translatable("swordmasters.mis.cumprida", m.nome().copy().formatted(Formatting.WHITE)).formatted(Formatting.GOLD), false);
+			p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.5f, 1.2f);
+			return;
+		}
+	}
+}

@@ -90,7 +90,7 @@ final class Util {
 	}
 
 	static void faisca(ServerWorld m, Elemento tipo, Vec3d p) {
-		m.spawnParticles(po(tipo, 1.2f), p.x, p.y, p.z, 5, 0.25, 0.25, 0.25, 0);
+		if (Efeitos.passa()) m.spawnParticles(po(tipo, 1.2f), p.x, p.y, p.z, 5, 0.25, 0.25, 0.25, 0);
 	}
 
 	static void circulo(ServerWorld m, Elemento tipo, Vec3d p, double raio, int pontos, double giro) {
@@ -107,6 +107,7 @@ final class Util {
 			int pontos = Math.min(64, (int) (r * 7) + 6);
 			DustParticleEffect po = po(tipo, 1.5f);
 			for (int n = 0; n < pontos; n++) {
+				if (!Efeitos.passa()) continue;
 				double a = (double) n / pontos * Math.PI * 2;
 				m.spawnParticles(po, p.x + Math.cos(a) * r, p.y + 0.15, p.z + Math.sin(a) * r, 1, 0, 0, 0, 0);
 			}

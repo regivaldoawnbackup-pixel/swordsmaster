@@ -2,11 +2,19 @@ package com.swordmasters;
 
 import com.swordmasters.fusao.BancadaFusaoBlock;
 import com.swordmasters.fusao.Fusao;
+import com.swordmasters.nivel.ConsumivelItem;
+import com.swordmasters.nivel.Missoes;
+import com.swordmasters.nivel.Niveis;
+import com.swordmasters.rede.Rede;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.biome.v1.BiomeModifications;
 import net.fabricmc.fabric.api.biome.v1.BiomeSelectors;
 import net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerLifecycleEvents;
+import net.fabricmc.fabric.api.entity.event.v1.ServerPlayerEvents;
+import net.fabricmc.fabric.api.event.player.AttackEntityCallback;
 import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
@@ -32,6 +40,7 @@ import net.minecraft.registry.RegistryKeys;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.BlockSoundGroup;
 import net.minecraft.text.Text;
+import net.minecraft.util.ActionResult;
 import net.minecraft.util.Identifier;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.math.Vec3d;
@@ -68,8 +77,14 @@ public class SwordMasters implements ModInitializer {
 	public void onInitialize() {
 		blocos();
 		for (String nome : linhas("materiais.txt")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new Item(new Item.Settings())));
+		for (String nome : List.of("elixir_vida", "elixir_mana", "pergaminho_xp", "coracao_vida", "cristal_mana"))
+			MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new ConsumivelItem(nome)));
+		Missoes.carregar(linhas("missoes.txt"));
 		espadas();
 		Fusao.registrar();
+		Niveis.registrar();
+		Efeitos.nivel();
+		Rede.registrar();
 		abas();
 		geracao();
 		eventos();
@@ -141,13 +156,22 @@ public class SwordMasters implements ModInitializer {
 	private static void eventos() {
 		ServerTickEvents.END_SERVER_TICK.register(servidor -> {
 			Agenda.passar();
-			for (var p : servidor.getPlayerManager().getPlayerList()) Combate.cuidar(p, Agenda.agora());
+			for (var p : servidor.getPlayerManager().getPlayerList()) {
+				Combate.cuidar(p, Agenda.agora());
+				if (Agenda.agora() % 50 == 0 && p.isAlive()) Missoes.conferir(p);
+			}
+			Niveis.passar(servidor, Agenda.agora());
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(Combate::podeFerir);
 		ServerLivingEntityEvents.ALLOW_DEATH.register((vitima, fonte, dano) -> Combate.podeMorrer(vitima, fonte));
-		ServerLivingEntityEvents.AFTER_DAMAGE.register((vitima, fonte, base, dano, bloqueado) -> Combate.aoSerFerido(vitima, fonte));
+		ServerLivingEntityEvents.AFTER_DAMAGE.register((vitima, fonte, base, dano, bloqueado) -> {
+			Combate.aoSerFerido(vitima, fonte);
+			Niveis.anotarGolpe(vitima, fonte);
+		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((morto, fonte) -> {
 			Combate.aoMorrer(morto, fonte);
+			Niveis.anotarGolpe(morto, fonte);
+			Niveis.aoMorrer(morto, fonte);
 			saqueDeChefe(morto, fonte);
 			if (morto instanceof PlayerEntity) Mana.esquecer(morto.getUuid());
 		});
@@ -155,11 +179,28 @@ public class SwordMasters implements ModInitializer {
 			UUID quem = rede.player.getUuid();
 			Combate.esquecer(quem);
 			Mana.esquecer(quem);
-			Barra.esquecer(quem);
+			Niveis.esquecer(quem);
+			Rede.esquecer(quem);
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(servidor -> {
 			Agenda.limpar();
 			Combate.limpar();
+			Niveis.limpar();
+		});
+		ServerLifecycleEvents.SERVER_STARTED.register(Efeitos::ler);
+		ServerPlayConnectionEvents.JOIN.register((rede, envio, servidor) -> {
+			Rede.esquecer(rede.player.getUuid());
+			Niveis.aplicarCorpo(rede.player);
+			Rede.enviarFicha(rede.player, Niveis.de(rede.player));
+		});
+		ServerPlayerEvents.AFTER_RESPAWN.register((velho, novo, vivo) -> {
+			Niveis.aplicarCorpo(novo);
+			if (!vivo) novo.setHealth(novo.getMaxHealth());
+			Niveis.salvar(novo);
+		});
+		AttackEntityCallback.EVENT.register((p, mundo, mao, alvo, hit) -> {
+			if (!mundo.isClient && !p.isSpectator() && alvo instanceof LivingEntity e && e.isAlive()) Niveis.roubarVida(p);
+			return ActionResult.PASS;
 		});
 	}
 

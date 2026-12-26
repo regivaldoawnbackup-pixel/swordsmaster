@@ -4,6 +4,15 @@
   "version": "1.0.0",
   "name": "SwordMasters Testes",
   "environment": "*",
-  "entrypoints": { "fabric-gametest": ["com.swordmasters.teste.TesteEspadas"] },
-  "depends": { "swordmasters": "*" }
+  "entrypoints": {
+    "fabric-gametest": [
+      "com.swordmasters.teste.TesteEspadas"
+    ],
+    "client": [
+      "com.swordmasters.teste.Capturas"
+    ]
+  },
+  "depends": {
+    "swordmasters": "*"
+  }
 }

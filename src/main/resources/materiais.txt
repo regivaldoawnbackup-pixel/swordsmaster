@@ -180,3 +180,4 @@ soberanita
 lamina_vazio
 punhal_primordial
 cabo_mestre
+moeda_alma

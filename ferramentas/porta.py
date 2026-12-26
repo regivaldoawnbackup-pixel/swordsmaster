@@ -19,6 +19,8 @@ pt,en={},{}
 itens=sorted(p.split('/')[-1][:-5] for p in glob.glob(BP+'items/*.json'))
 esp=[i for i in itens if i.startswith('espada_')]
 mats=[i for i in itens if re.match('(gema|fusao|nucleo)_',i)]+['dragonita','fragmento_wither','essencia','laminita','primordita','soberanita','lamina_vazio','punhal_primordial','cabo_mestre']
+usaveis=['elixir_vida','elixir_mana','coracao_vida','cristal_mana','pergaminho_xp']
+mats+=['moeda_alma']+usaveis
 blocos=sorted(p.split('/')[-1][:-5] for p in glob.glob(BP+'blocks/minerio_*.json'))+['bancada_fusao']
 tags={}
 linhas=[]
@@ -33,7 +35,7 @@ for i in esp+mats:
         linhas.append(' '.join(map(str,(i,k['minecraft:damage'],du,k['minecraft:enchantable']['value'],rep,k['minecraft:rarity'],int(k['minecraft:glint']),int(c['description']['menu_category']['category']!='none')))))
         for t in k['minecraft:tags']['tags']:
             if t.startswith('elementais:'):tags.setdefault(t[11:],[]).append(f'{M}:{i}')
-open(R+'espadas.txt','w').write('\n'.join(linhas)+'\n');open(R+'materiais.txt','w').write('\n'.join(mats)+'\n')
+open(R+'espadas.txt','w').write('\n'.join(linhas)+'\n');open(R+'materiais.txt','w').write('\n'.join(m for m in mats if m not in usaveis)+'\n')
 for t,v in tags.items():w(f'data/{M}/tags/item/{t}.json',{'values':v})
 w(f'data/{M}/tags/item/espadas.json',{'values':[f'{M}:{i}' for i in esp]})
 w('data/minecraft/tags/item/swords.json',{'values':[f'#{M}:espadas']})
@@ -134,5 +136,6 @@ for k,(a,b,c,d) in {'primeira':('Mestre Iniciante','Consiga sua primeira espada 
     if pr:adv['display']['background']='minecraft:textures/block/deepslate_tiles.png'
     adv['criteria']={'tem':{'trigger':'minecraft:inventory_changed','conditions':{'items':[{'items':f'#{M}:espadas'}] if pr else [{'items':f'{M}:espada_{e}'} for e in ele if e!='supremo']}}}
     w(f'data/{M}/advancement/{k}.json',adv)
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/painel.py',encoding='utf-8').read())
 for l,o in (('pt_br',pt),('pt_pt',pt),('en_us',en)):w(f'assets/{M}/lang/{l}.json',o)
 shutil.copy(RP+'pack_icon.png',R+f'assets/{M}/icon.png')
