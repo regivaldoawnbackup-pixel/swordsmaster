@@ -116,8 +116,10 @@ public final class Monstros {
 		};
 	}
 
+	/** No mundo normal os pesos da addon valem o dobro: aqui eles dividem a vez com muito mais monstros do jogo. */
 	private static void nasce(String id, int peso, int max, Predicate<BiomeSelectionContext> onde) {
-		BiomeModifications.addSpawn(onde, SpawnGroup.MONSTER, TIPOS.get(id), peso, 1, max);
+		BiomeModifications.addSpawn(onde.and(BiomeSelectors.foundInOverworld()), SpawnGroup.MONSTER, TIPOS.get(id), peso * 2, 1, max);
+		BiomeModifications.addSpawn(onde.and(BiomeSelectors.foundInOverworld().negate()), SpawnGroup.MONSTER, TIPOS.get(id), peso, 1, max);
 	}
 
 	private interface Lugar {
