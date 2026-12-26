@@ -86,6 +86,8 @@ public final class Hud {
 		if (p == null || mc.options.hudHidden || p.isSpectator()) return;
 		int w = c.getScaledWindowWidth(), h = c.getScaledWindowHeight();
 		Ficha f = Estado.ficha;
+		c.getMatrices().push();
+		c.getMatrices().translate(0, 0, 60); // na frente do chat
 		boolean vivo = mc.interactionManager != null && mc.interactionManager.hasStatusBars();
 		if (vivo) {
 			float alvo = (float) Estado.mana / f.manaMax();
@@ -107,6 +109,7 @@ public final class Hud {
 			float t = passou / 1800f, some = t < 0.7f ? 1 : (1 - t) / 0.3f;
 			new Desenho(c).centro(Text.literal("+" + Estado.xpGanho + " XP"), w / 2f, h - 62 - 8 * (1 - (1 - t) * (1 - t)), 1, Desenho.alfa(0xFF8BF06A, some));
 		}
+		c.getMatrices().pop();
 	}
 
 	private static void relogio(DrawContext c, float x, float y, boolean ehSuper, int cor, String letra) {

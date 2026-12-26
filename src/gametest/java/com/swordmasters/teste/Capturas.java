@@ -61,6 +61,8 @@ public class Capturas implements ClientModInitializer {
 			}
 			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
 			t++;
+			mc.getToastManager().clear();
+			mc.inGameHud.getChatHud().clear(false);
 			if (t == 40) servidor(mc, p -> {
 				p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Registries.ITEM.get(SwordMasters.id("espada_fogo_5"))));
 				Ficha f = Niveis.de(p);

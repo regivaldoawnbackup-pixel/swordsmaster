@@ -312,7 +312,7 @@ public class PainelScreen extends Screen {
 			float v = cresce("r:" + i, 0.06f + 0.94f * soma / 20f) * r;
 			forma[i * 2] = rx + (float) Math.cos(a) * v;
 			forma[i * 2 + 1] = ry + (float) Math.sin(a) * v;
-			float lx = rx + (float) Math.cos(a) * (r + 19), ly = ry + (float) Math.sin(a) * (r + 13);
+			float lx = rx + (float) Math.cos(a) * (r + 23), ly = ry + (float) Math.sin(a) * (r + 13);
 			d.centro(tr("raio." + NOMES[i]), lx, ly - 7, 0.65f, CINZA);
 			d.centro(Text.literal(soma + "/20"), lx, ly, 0.85f, soma > 0 ? VERDE : APAGADO);
 		}
@@ -406,7 +406,7 @@ public class PainelScreen extends Screen {
 		float base = Math.min(aw / 330, ch / 330) * zoom;
 		d.caixa(cx, cy, aw, ch, 6, 0xD00D0C14, 0xD0100D1A);
 		c().enableScissor((int) cx + 1, (int) cy + 1, (int) (cx + aw) - 1, (int) (cy + ch) - 1);
-		float ox = cx + aw / 2 + panX, oy = cy + ch * 0.45f + panY;
+		float ox = cx + aw / 2 + panX, oy = cy + ch * 0.44f + panY;
 		// malha de fundo, mais lenta que os nós
 		float g = 22 * (0.6f + 0.4f * zoom);
 		for (float x = (ox * 0.6f) % g; x < cx + aw; x += g) if (x > cx) d.linha(x, cy, x, cy + ch, 0.4f, 0x18A64DFF, 0x30A64DFF);
@@ -437,12 +437,16 @@ public class PainelScreen extends Screen {
 		d.centro(Text.literal(String.valueOf(f.nivel)), ox, oy - 5.5f * base * 1.4f, 1.5f * base * 1.3f, BRANCO);
 		for (Hab.Arvore a : Hab.Arvore.values()) {
 			double giro = Math.toRadians(new int[]{-150, -30, 90}[a.ordinal()]);
-			d.centro(a.nome(), ox + (float) Math.cos(giro) * 34 * base, oy + (float) Math.sin(giro) * 34 * base * (a == Hab.Arvore.DEFESA ? 1 : 0.86f) - 3, Math.max(0.55f, 0.75f * base), a.cor);
+			int gasto = 0;
+			for (Hab h : Hab.values()) if (h.arvore == a) gasto += f.hab(h);
+			float lx = ox + (float) Math.cos(giro) * 116 * base, ly = oy + (float) Math.sin(giro) * 116 * 0.86f * base, e = Math.max(0.6f, 0.95f * base);
+			d.centro(a.nome(), lx, ly - 8 * e, e, a.cor);
+			d.centro(Text.literal(gasto + "/40"), lx, ly + 2 * e, e * 0.8f, gasto > 0 ? BRANCO : APAGADO);
 		}
 		for (Hab h : Hab.values()) no(f, h, ox, oy, base, aw);
 		c().disableScissor();
 		d.contorno(cx, cy, aw, ch, 6, 0.6f, 0x40FFFFFF);
-		d.centro(tr("arraste"), cx + aw / 2, cy + ch - 8, 0.6f, APAGADO);
+		d.direita(tr("arraste"), cx + aw - 6, cy + 9, Math.min(0.6f, (aw - 82) / Desenho.largura(tr("arraste"), 1)), APAGADO);
 		boolean pode = f.gastos() > 0;
 		botao("redis", cx + 5, cy + 5, 62, 13, tr("redistribuir"), CINZA, pode, () -> perguntar(tr("redistribuir"), tr("redistribuir.diz"), () -> SwordMastersCliente.pedir("redistribuir", 0, 0)));
 		ficha(f, cx + aw + 5, cy, 123, ch);
@@ -651,7 +655,7 @@ public class PainelScreen extends Screen {
 			for (int i = 0; i < ORDEM.length; i++) {
 				int k = temas + i;
 				Elemento el = Elemento.de(ORDEM[i]);
-				Text n = Text.literal(ORDEM[i].substring(0, 1).toUpperCase(Locale.ROOT) + ORDEM[i].substring(1));
+				Text n = tr("elemento." + ORDEM[i]);
 				bloco("e" + i, cx + i % col * (bw + 4), y + i / col * 46, bw, 42, item("espada_" + ORDEM[i]), 22, n, 0xFF000000 | el.cor, () -> abrirGuia(k));
 			}
 			y += (ORDEM.length + col - 1) / col * 46;
