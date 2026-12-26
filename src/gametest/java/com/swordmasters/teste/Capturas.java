@@ -219,16 +219,7 @@ public class Capturas implements ClientModInitializer {
 			for (int g = 0; g < 4; g++) {
 				int de = 540 + g * 60;
 				int grupo = g;
-				if (modo == 'Q' && t == de) {
-					int[] q = new int[][]{{-496, 544}, {192, 448}, {624, -560}}[k];
-					servidor(mc, p -> {
-						var w = p.getServer().getOverworld();
-						p.changeGameMode(GameMode.SPECTATOR);
-						w.getChunk(new net.minecraft.util.math.BlockPos(q[0], 0, q[1]));
-						int y = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, q[0] + 8, q[1] + 8);
-						p.teleport(w, q[0] + 8, y + 9, q[1] - 22, 0, 24);
-					});
-				} else if (t == de) servidor(mc, p -> {
+				if (t == de) servidor(mc, p -> {
 					var w = p.getServerWorld();
 					var velhos = new java.util.ArrayList<net.minecraft.entity.Entity>();
 					w.iterateEntities().forEach(velhos::add);
