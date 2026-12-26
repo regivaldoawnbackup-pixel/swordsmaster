@@ -44,6 +44,16 @@ public class Capturas implements ClientModInitializer {
 		Thread v = new Thread(() -> {
 			try {
 				Thread.sleep(25000);
+				java.util.Map<String, Integer> pilhas = new java.util.HashMap<>();
+				for (int i = 0; i < 6000; i++) {
+					StringBuilder b = new StringBuilder();
+					for (var e : s.getThread().getStackTrace()) if (!e.getClassName().startsWith("java.")) b.append(" < ").append(e.getClassName().replaceAll(".*\\.", "")).append('.').append(e.getMethodName()).append(':').append(e.getLineNumber());
+					String t = b.toString();
+					if (t.contains("getChunk") || t.contains("addTicket") || t.contains("sword")) pilhas.merge(t, 1, Integer::sum);
+					Thread.sleep(1);
+				}
+				pilhas.entrySet().stream().sorted((x, y) -> y.getValue() - x.getValue()).limit(25).forEach(e -> System.out.println("PRESO pilha " + e.getValue() + e.getKey()));
+				System.out.println("PRESO bilhetes " + String.valueOf(ler(ler(ler(s.getOverworld().getChunkManager(), "chunkLoadingManager"), "ticketManager"), "ticketsByPosition")).replaceAll("(.{1500}).*", "$1"));
 				for (var w : s.getWorlds()) {
 					Object g = ler(w.getChunkManager(), "chunkLoadingManager");
 					for (String n : new String[]{"chunksToUnload", "currentChunkHolders", "unloadedChunks", "loaders", "pendingLoaders", "chunkLoaders"}) {
@@ -103,14 +113,14 @@ public class Capturas implements ClientModInitializer {
 				mc.options.pauseOnLostFocus = false;
 				mc.getTutorialManager().setStep(net.minecraft.client.tutorial.TutorialStep.NONE);
 				mc.createIntegratedServerLoader().createAndStart("capturas", new LevelInfo("capturas", GameMode.SURVIVAL, false, Difficulty.EASY, true, new GameRules(), DataConfiguration.SAFE_MODE),
-						new GeneratorOptions(7, !MODO.startsWith("V"), false), WorldPresets::createDemoOptions, mc.currentScreen);
+						new GeneratorOptions(7, !MODO.startsWith("V") && !MODO.startsWith("Q"), false), WorldPresets::createDemoOptions, mc.currentScreen);
 			}
 			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
 			t++;
 			if (t == 5) System.out.println("MODO " + MODO);
 			char o = MODO.charAt(0);
 			if (o == 'N' && t == 1322) t = 1898; // sem masmorra
-			if (o == 'P' && t == 330) t = 1898; // sem nada antes
+			if ((o == 'P' || o == 'Q') && t == 330) t = 1898; // sem nada antes
 			if (o == 'D' && t == 1900) t = 3168; // sem viagens
 			if (t == 3168) vigiar(mc.getServer());
 			if ("VELM".indexOf(o) >= 0) {
@@ -209,7 +219,16 @@ public class Capturas implements ClientModInitializer {
 			for (int g = 0; g < 4; g++) {
 				int de = 540 + g * 60;
 				int grupo = g;
-				if (t == de) servidor(mc, p -> {
+				if (o == 'Q' && t == de) {
+					int[] q = new int[][]{{-496, 544}, {192, 448}, {624, -560}}[k];
+					servidor(mc, p -> {
+						var w = p.getServer().getOverworld();
+						p.changeGameMode(GameMode.SPECTATOR);
+						w.getChunk(new net.minecraft.util.math.BlockPos(q[0], 0, q[1]));
+						int y = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, q[0] + 8, q[1] + 8);
+						p.teleport(w, q[0] + 8, y + 9, q[1] - 22, 0, 24);
+					});
+				} else if (t == de) servidor(mc, p -> {
 					var w = p.getServerWorld();
 					var velhos = new java.util.ArrayList<net.minecraft.entity.Entity>();
 					w.iterateEntities().forEach(velhos::add);
@@ -381,7 +400,16 @@ public class Capturas implements ClientModInitializer {
 			for (int k = 0; k < 3; k++) {
 				String l = lugares[k];
 				int de = 1900 + k * 420;
-				if (t == de) servidor(mc, p -> {
+				if (o == 'Q' && t == de) {
+					int[] q = new int[][]{{-496, 544}, {192, 448}, {624, -560}}[k];
+					servidor(mc, p -> {
+						var w = p.getServer().getOverworld();
+						p.changeGameMode(GameMode.SPECTATOR);
+						w.getChunk(new net.minecraft.util.math.BlockPos(q[0], 0, q[1]));
+						int y = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, q[0] + 8, q[1] + 8);
+						p.teleport(w, q[0] + 8, y + 9, q[1] - 22, 0, 24);
+					});
+				} else if (t == de) servidor(mc, p -> {
 					var w = p.getServer().getOverworld();
 					var e = w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).getEntry(SwordMasters.id(l)).orElseThrow();
 					var r = w.getChunkManager().getChunkGenerator().locateStructure(w, net.minecraft.registry.entry.RegistryEntryList.of(e), new net.minecraft.util.math.BlockPos(0, 64, 0), 8, false);
