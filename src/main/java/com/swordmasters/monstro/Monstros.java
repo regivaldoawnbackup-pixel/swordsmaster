@@ -85,15 +85,7 @@ public final class Monstros {
 					Barra.avisar(p, Text.translatable("swordmasters.aviso.selo." + chefe));
 					return TypedActionResult.fail(s);
 				}
-				if (w.getDifficulty() == Difficulty.PEACEFUL || !w.getEntitiesByType(TIPOS.get(chefe), p.getBoundingBox().expand(80), e -> true).isEmpty()) {
-					Barra.avisar(p, Text.translatable("swordmasters.aviso.selo.agora_nao"));
-					return TypedActionResult.fail(s);
-				}
-				var v = com.swordmasters.Util.plana(p).multiply(8);
-				var topo = w.getRegistryKey() == World.NETHER ? p.getBlockPos().add((int) v.x, 0, (int) v.z) : w.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, p.getBlockPos().add((int) v.x, 0, (int) v.z));
-				if (Math.abs(topo.getY() - p.getY()) > 8) topo = p.getBlockPos();
-				chamar(w, chefe, topo, p.getYaw() + 180);
-				s.decrementUnlessCreative(1, p);
+				com.swordmasters.mundo.Lugares.indicar(p, w, chefe);
 				return TypedActionResult.success(s, false);
 			}
 		}));

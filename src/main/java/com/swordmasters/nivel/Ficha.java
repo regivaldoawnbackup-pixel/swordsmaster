@@ -36,6 +36,11 @@ public class Ficha {
 	public boolean dom;
 	/** Companheiros domados, na ordem em que vieram. */
 	public final Map<String, Amigo> pets = new java.util.LinkedHashMap<>();
+	/** Maior andar vencido na masmorra e para onde voltar ao sair dela. */
+	public int andar;
+	public String volta = "";
+	/** Só no painel: andar, fase, onda, vivos e segundos que faltam; null fora da masmorra. */
+	public int[] masmorra;
 	public String petAtivo = "", petUltimo = "";
 	/** Onde a fenda do guardião se abriu; null se ainda não foi procurada. */
 	public int[] fenda;
@@ -142,6 +147,9 @@ public class Ficha {
 		n.putInt("ativa", ativa);
 		n.putInt("magia", magia);
 		n.putBoolean("dom", dom);
+		n.putInt("andar", andar);
+		n.putString("volta", volta);
+		if (masmorra != null) n.putIntArray("masmorra", masmorra);
 		n.putString("petAtivo", petAtivo);
 		n.putString("petUltimo", petUltimo);
 		NbtCompound z = new NbtCompound();
@@ -180,6 +188,9 @@ public class Ficha {
 		f.ativa = n.getInt("ativa");
 		f.magia = n.getInt("magia");
 		f.dom = n.getBoolean("dom");
+		f.andar = n.getInt("andar");
+		f.volta = n.getString("volta");
+		if (n.getIntArray("masmorra").length == 5) f.masmorra = n.getIntArray("masmorra");
 		f.petAtivo = n.getString("petAtivo");
 		f.petUltimo = n.getString("petUltimo");
 		NbtCompound z = n.getCompound("pets");

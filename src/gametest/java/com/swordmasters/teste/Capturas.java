@@ -101,8 +101,8 @@ public class Capturas implements ClientModInitializer {
 			if (t == 250) foto(mc, "5-guia");
 			if (t == 252) aba(mc, PainelScreen.Aba.OPCOES, null);
 			if (t == 285) foto(mc, "6-opcoes");
-			if (t == 287) aba(mc, PainelScreen.Aba.BREVE, null);
-			if (t == 320) foto(mc, "7-breve");
+			if (t == 287) aba(mc, PainelScreen.Aba.MASMORRA, null);
+			if (t == 320) foto(mc, "7-masmorra");
 			if (t == 322) {
 				mc.setScreen(null);
 				servidor(mc, p -> {
@@ -248,7 +248,58 @@ public class Capturas implements ClientModInitializer {
 				foto(mc, "991-dragao");
 				mc.options.forwardKey.setPressed(false);
 			}
-			if (t == 1215) mc.scheduleStop();
+			if (t == 1200) {
+				mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_BACK);
+				servidor(mc, p -> {
+					p.stopRiding();
+					com.swordmasters.classe.Companheiros.guardar(p, false);
+					p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 25);
+					Ficha f = Niveis.de(p);
+					f.classe = "arcano";
+					f.ativa = 3;
+					Niveis.salvar(p);
+				});
+			}
+			if (t == 1240) ClientPlayNetworking.send(new Rede.AcaoPayload("usar", 0, 0));
+			if (t == 1254) foto(mc, "992-circulo");
+			if (t == 1256) aba(mc, PainelScreen.Aba.MUNDO, null);
+			if (t == 1290) foto(mc, "993-mundo");
+			if (t == 1292) {
+				mc.setScreen(null);
+				servidor(mc, p -> p.changeGameMode(GameMode.CREATIVE));
+			}
+			if (t == 1300) mc.setScreen(new net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen(mc.player, mc.world.getEnabledFeatures(), false));
+			if (t == 1306) for (var b : net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(mc.currentScreen)) if (b.getMessage().getString().equals("SwordMasters") && b instanceof net.minecraft.client.gui.widget.PressableWidget w) w.onPress();
+			if (t == 1320) foto(mc, "994-criativo");
+			if (t == 1322) {
+				mc.setScreen(null);
+				mc.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);
+				servidor(mc, p -> com.swordmasters.mundo.Masmorra.entrar(p, 1));
+			}
+			if (t == 1475) {
+				servidor(mc, p -> exige(p.getServerWorld().getRegistryKey() == com.swordmasters.mundo.Masmorra.MUNDO && com.swordmasters.mundo.Masmorra.estado(p)[1] == 2, "masmorra: " + p.getServerWorld().getRegistryKey().getValue()));
+				foto(mc, "995-masmorra");
+			}
+			if (t == 1477) servidor(mc, p -> com.swordmasters.mundo.Masmorra.sair(p, null));
+			String[] lugares = {"mestre", "moinho", "gargula"};
+			for (int k = 0; k < 3; k++) {
+				String l = lugares[k];
+				int de = 1490 + k * 170;
+				if (t == de) servidor(mc, p -> {
+					var w = p.getServer().getOverworld();
+					var e = w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).getEntry(SwordMasters.id(l)).orElseThrow();
+					var r = w.getChunkManager().getChunkGenerator().locateStructure(w, net.minecraft.registry.entry.RegistryEntryList.of(e), new net.minecraft.util.math.BlockPos(0, 64, 0), 40, false);
+					exige(r != null, "estrutura " + l + ": " + (r == null ? "nenhuma" : r.getFirst()));
+					if (r == null) return;
+					var q = r.getFirst();
+					p.changeGameMode(GameMode.SPECTATOR);
+					w.getChunk(q);
+					int y = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, q.getX() + 8, q.getZ() + 8);
+					p.teleport(w, q.getX() + 8, y + 9, q.getZ() - 22, 0, 24);
+				});
+				if (t == de + 160) foto(mc, "996-" + l);
+			}
+			if (t == 2010) mc.scheduleStop();
 		});
 	}
 }

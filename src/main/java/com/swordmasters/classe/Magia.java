@@ -200,6 +200,19 @@ public final class Magia {
 		return Estados.falta(p, chave(Niveis.de(p), x, forte));
 	}
 
+	/** Nome do símbolo desenhado para esta magia. */
+	public static String icone(Ficha f, MagicoItem x, boolean forte) {
+		return switch (x.tipo) {
+			case CAJADO -> forte ? "cajado_" + x.nome : "el_" + x.nome;
+			case LIVRO -> "hc_magia_" + qual(f, x);
+			default -> "hc_" + x.nome + (forte ? "_1" : "_0");
+		};
+	}
+
+	private static Elemento cor(MagicoItem x) {
+		return x.tipo == MagicoItem.Tipo.CAJADO ? Elemento.de(x.nome) : x.tipo == MagicoItem.Tipo.LIVRO ? ASTRAL : Classes.cor(classeDaArma(x.nome));
+	}
+
 	private static boolean soltar(PlayerEntity p, Ficha f, MagicoItem x, boolean forte, Text nome, BooleanSupplier fn) {
 		int falta = falta(p, x, forte);
 		boolean longa = gasto(f, x, forte).seg() > 1;
@@ -215,6 +228,7 @@ public final class Magia {
 		if (!fn.getAsBoolean()) return false;
 		Mana.somar(p, -custo);
 		Estados.ligar(p, chave(f, x, forte), espera(f, x, forte) / 20.0);
+		com.swordmasters.rede.Simbolos.lancar(p, cor(x), longa ? icone(f, x, forte) : "", longa ? forte ? 3 : 2.2 : 1);
 		if (longa && nome != null) avisar(p, "usou", nome);
 		return true;
 	}

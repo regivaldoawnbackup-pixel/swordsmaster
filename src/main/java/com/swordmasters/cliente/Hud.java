@@ -100,18 +100,24 @@ public final class Hud {
 			new Desenho(c).pixels(FRASCO, x + 72, y, 1, AZUL);
 			numero(c, Estado.mana + "/" + f.manaMax(), x + 36, y + 1.8f);
 		}
-		if (EspadaItem.naMao(p) != null || com.swordmasters.classe.MagicoItem.naMao(p) != null) {
+		EspadaItem e = EspadaItem.naMao(p);
+		var m = com.swordmasters.classe.MagicoItem.naMao(p);
+		if (e != null || m != null) {
 			int x = w / 2 + 91 + (mc.options.getAttackIndicator().getValue() == net.minecraft.client.option.AttackIndicator.HOTBAR ? 30 : 8);
-			relogio(c, x + 9, h - 12, Estado.falta(false), Estado.total(false), 0xFFF2B632, "P");
-			relogio(c, x + 31, h - 12, Estado.falta(true), Estado.total(true), 0xFFA64DFF, "S");
+			for (int i = 0; i < 2; i++) {
+				boolean forte = i == 1;
+				if (forte && m != null && m.tipo == com.swordmasters.classe.MagicoItem.Tipo.LIVRO) break;
+				String s = e != null ? "el_" + e.tipo.id() : com.swordmasters.classe.Magia.icone(f, m, forte);
+				relogio(c, x + 12 + i * 27, h - 13, Estado.falta(forte), Estado.total(forte), forte ? 0xFFA64DFF : 0xFFF2B632, forte ? "+" : "", s);
+			}
 		}
 		Classes.Ativa a = Classes.escolhida(f);
 		if (a != null) {
 			int cor = 0xFF000000 | Classes.cor(a.grupo()).cor;
-			float x = w / 2f - 91 - (p.getOffHandStack().isEmpty() ? 16 : 45);
+			float x = w / 2f - 91 - (p.getOffHandStack().isEmpty() ? 18 : 47);
 			String tecla = SwordMastersCliente.HABILIDADE.getBoundKeyLocalizedText().getString();
-			relogio(c, x, h - 12, f.nivel >= a.nivel() ? Estado.faltaHab() : 0, Estado.totalHab(), f.nivel >= a.nivel() ? cor : 0xFF77747F, tecla.length() > 2 ? "*" : tecla);
-			new Desenho(c).direita(a.nome(), x + 9, h - 31, 0.7f, cor);
+			relogio(c, x, h - 13, f.nivel >= a.nivel() ? Estado.faltaHab() : 0, Estado.totalHab(), f.nivel >= a.nivel() ? cor : 0xFF77747F, tecla.length() > 2 ? "*" : tecla, "hc_" + a.grupo() + "_" + a.i());
+			new Desenho(c).direita(a.nome(), x + 12, h - 34, 0.7f, cor);
 		}
 		long passou = Estado.agora() - Estado.xpQuando;
 		if (Estado.xpGanho > 0 && passou < 1800) {
@@ -121,16 +127,18 @@ public final class Hud {
 		c.getMatrices().pop();
 	}
 
-	private static void relogio(DrawContext c, float x, float y, float falta, float total, int cor, String letra) {
+	/** Símbolo da magia com a recarga em volta; a letra é a tecla. */
+	private static void relogio(DrawContext c, float x, float y, float falta, float total, int cor, String letra, String simbolo) {
 		Desenho d = new Desenho(c);
 		float parte = 1 - Math.min(1, falta / total);
 		boolean pronto = falta <= 0;
-		if (pronto) d.luz(x, y, 14, Desenho.alfa(cor, 0.35f + 0.1f * (float) Math.sin(Estado.agora() / 400.0)));
-		d.circulo(x, y, 9, 0xE0181820, 0xE00B0B10);
-		d.arco(x, y, 8.2f, 0, 360, 1.4f, 0xFF2C2C36);
-		d.arco(x, y, 8.2f, 0, 360 * parte, 1.6f, pronto ? cor : Desenho.mistura(0xFF55555F, cor, 0.6f));
-		Text t = Text.literal(pronto ? letra : falta >= 10 ? String.valueOf((int) Math.ceil(falta)) : String.format(java.util.Locale.ROOT, "%.1f", falta));
-		float e = pronto ? 1 : 0.7f;
-		d.centro(t, x + 0.5f, y - 3.5f * e, e, pronto ? cor : 0xFFD8D8E0);
+		if (pronto) d.luz(x, y, 17, Desenho.alfa(cor, 0.35f + 0.1f * (float) Math.sin(Estado.agora() / 400.0)));
+		d.circulo(x, y, 11.5f, 0xE0181820, 0xE00B0B10);
+		d.simbolo(simbolo, x - 8, y - 8, 16, pronto ? 1 : 0.38f);
+		d.arco(x, y, 10.6f, 0, 360, 1.4f, 0xFF2C2C36);
+		d.arco(x, y, 10.6f, 0, 360 * parte, 1.7f, pronto ? cor : Desenho.mistura(0xFF55555F, cor, 0.6f));
+		c.draw();
+		if (!pronto) d.centro(Text.literal(falta >= 10 ? String.valueOf((int) Math.ceil(falta)) : String.format(java.util.Locale.ROOT, "%.1f", falta)), x + 0.5f, y - 3.2f, 0.8f, 0xFFFFFFFF);
+		else if (!letra.isEmpty()) d.centro(Text.literal(letra), x + 9, y + 4, 0.7f, 0xFFFFFFFF);
 	}
 }

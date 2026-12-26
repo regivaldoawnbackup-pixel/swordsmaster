@@ -449,6 +449,7 @@ public final class Companheiros {
 		int nivel = nivel(p, x.k);
 		for (int i = 1; i < 3; i++) {
 			if (nivel < ABRE[i] || x.volta[i] > Agenda.agora() || !usar(x.k + i, p, e, m, pet.dano(nivel), l)) continue;
+			com.swordmasters.rede.Simbolos.lancar(e, pet.cor, "pet_" + x.k + "_" + i, 1.6);
 			x.volta[i] = Agenda.agora() + pet.seg[i] * 20L;
 			break; // uma por vez
 		}

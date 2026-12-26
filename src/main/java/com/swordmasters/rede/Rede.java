@@ -12,6 +12,7 @@ import com.swordmasters.classe.Habilidades;
 import com.swordmasters.classe.Magia;
 import com.swordmasters.classe.MagicoItem;
 import com.swordmasters.classe.Monarcas;
+import com.swordmasters.mundo.Masmorra;
 import com.swordmasters.nivel.Ficha;
 import com.swordmasters.nivel.Hab;
 import com.swordmasters.nivel.Niveis;
@@ -77,6 +78,7 @@ public final class Rede {
 	public static void registrar() {
 		PayloadTypeRegistry.playS2C().register(FichaPayload.ID, FichaPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(BarraPayload.ID, BarraPayload.CODEC);
+		Simbolos.registrar();
 		PayloadTypeRegistry.playC2S().register(AcaoPayload.ID, AcaoPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(AcaoPayload.ID, (a, c) -> agir(c.player(), a));
 	}
@@ -98,6 +100,12 @@ public final class Rede {
 			case "classe" -> Monarcas.escolherClasse(p, a.alvo, a.n == 1);
 			case "item" -> {
 				Monarcas.pedirItem(p, a.alvo == 1);
+				return;
+			}
+			case "masmorra" -> {
+				if (a.n == 0) Masmorra.entrar(p, a.alvo);
+				else if (a.n == 1) Masmorra.subir(p);
+				else Masmorra.sair(p, "ms_saiu");
 				return;
 			}
 			case "pet" -> {
@@ -125,6 +133,7 @@ public final class Rede {
 	public static void enviarFicha(PlayerEntity p, Ficha f) {
 		if (!(p instanceof ServerPlayerEntity s) || s.networkHandler == null || !ServerPlayNetworking.canSend(s, FichaPayload.ID)) return;
 		f.efeitos = Efeitos.nivel();
+		f.masmorra = Masmorra.estado(p);
 		ServerPlayNetworking.send(s, new FichaPayload(f.gravar()));
 	}
 

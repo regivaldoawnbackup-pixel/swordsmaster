@@ -194,6 +194,7 @@ final class Alvos {
 
 	/** Cai do céu e estoura no ponto. */
 	static void cair(PlayerEntity p, ServerWorld m, Elemento c, Vec3d pos, double raio, double n, Consumer<LivingEntity> extra) {
+		com.swordmasters.rede.Simbolos.mostrar(m, pos, c, "", raio * 0.8);
 		Agenda.repetir(12, 1, i -> faisca(m, c, pos.add((12 - i) * 0.3, (12 - i) * 0.9 + 0.5, 0)));
 		Agenda.depois(14, () -> {
 			if (!aqui(p, m)) return;

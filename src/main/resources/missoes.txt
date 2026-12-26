@@ -19,7 +19,7 @@
 2 pet 1 laco_almas*2 moeda_alma*4
 2 comprou 0 moeda_alma*13
 2 arma3 1 minecraft:netherite_ingot*2 moeda_alma*5
-2 andar1 0 chave_masmorra*2 moeda_alma*4
+2 andar1 1 chave_masmorra*2 moeda_alma*4
 2 colecao 1 cristal_mana*1 moeda_alma*5
 2 quinze 1 coracao_vida*1 cristal_mana*1 moeda_alma*10
 3 wither 1 elixir_vida*4 moeda_alma*6
@@ -29,14 +29,14 @@
 3 pet10 1 laco_almas*2 moeda_alma*15
 3 segunda 1 elixir_mana*3 moeda_alma*3
 3 graal 1 essencia*1 moeda_alma*8
-4 andar5 0 chave_masmorra*2 essencia*1 moeda_alma*10
+4 andar5 1 chave_masmorra*2 essencia*1 moeda_alma*10
 4 monarca 1 essencia*1 moeda_alma*12
 4 conde 0 moeda_alma*35
 4 mestre 1 laminita*4 moeda_alma*10
 4 colosso 1 primordita*4 moeda_alma*15
 4 nivel50 1 coracao_vida*2 moeda_alma*10
 4 soberano 1 soberanita*4 moeda_alma*25
-5 andar10 0 chave_masmorra*3 essencia*2 moeda_alma*20
+5 andar10 1 chave_masmorra*3 essencia*2 moeda_alma*20
 5 arma5 1 essencia*2 moeda_alma*15
 5 conjunto5 1 essencia*2 moeda_alma*20
 5 vazio 1 soberanita*4 moeda_alma*25

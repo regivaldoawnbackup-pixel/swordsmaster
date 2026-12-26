@@ -57,10 +57,32 @@ public class SwordMastersCliente implements ClientModInitializer {
 			while (HABILIDADE.wasPressed()) if (mc.player != null) pedir("usar", 0, 0);
 			while (TROCAR.wasPressed()) if (mc.player != null) pedir("trocar", 0, 0);
 		});
+		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(Magico::desenhar);
+		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.rede.Simbolos.Selo.ID, (s, x) -> x.client().execute(() -> Magico.novo(s)));
+		com.swordmasters.SwordMasters.abrirPainel = aba -> {
+			PainelScreen.irPara(PainelScreen.Aba.valueOf(aba), null);
+			net.minecraft.client.MinecraftClient.getInstance().setScreen(new PainelScreen());
+		};
+		botaoDoCriativo();
 		HudRenderCallback.EVENT.register((c, t) -> Hud.desenhar(c));
 		ClientPlayNetworking.registerGlobalReceiver(Rede.FichaPayload.ID, (a, x) -> x.client().execute(() -> Estado.ficha(Ficha.ler(a.dados()))));
 		ClientPlayNetworking.registerGlobalReceiver(Rede.BarraPayload.ID, (a, x) -> x.client().execute(() -> Estado.barra(a)));
-		ClientPlayConnectionEvents.DISCONNECT.register((rede, mc) -> mc.execute(Estado::limpar));
+		ClientPlayConnectionEvents.DISCONNECT.register((rede, mc) -> mc.execute(() -> {
+			Estado.limpar();
+			Magico.limpar();
+		}));
+	}
+
+	/** Botão ao lado do criativo que leva direto para a janela do mod. */
+	private static void botaoDoCriativo() {
+		net.fabricmc.fabric.api.client.screen.v1.ScreenEvents.AFTER_INIT.register((mc, tela, w, h) -> {
+			if (!(tela instanceof net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen)) return;
+			var b = new BotaoMod(w / 2 - 97 - 24, h / 2 - 68 + 4, () -> {
+				var g = net.minecraft.registry.Registries.ITEM_GROUP.get(com.swordmasters.SwordMasters.JANELA);
+				if (g != null) ((net.fabricmc.fabric.api.client.itemgroup.v1.FabricCreativeInventoryScreen) tela).setSelectedItemGroup(g);
+			});
+			net.fabricmc.fabric.api.client.screen.v1.Screens.getButtons(tela).add(b);
+		});
 	}
 
 	static void pedir(String acao, int alvo, int n) {

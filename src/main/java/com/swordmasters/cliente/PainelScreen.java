@@ -6,6 +6,7 @@ import com.swordmasters.SwordMasters;
 import com.swordmasters.classe.Classes;
 import com.swordmasters.classe.Companheiros;
 import com.swordmasters.equipamento.Bonus;
+import com.swordmasters.mundo.Masmorra;
 import com.swordmasters.nivel.Ficha;
 import com.swordmasters.nivel.Hab;
 import com.swordmasters.nivel.Missoes;
@@ -33,7 +34,7 @@ public class PainelScreen extends Screen {
 	static final int OURO = 0xFFF2B632, ROXO = 0xFFA64DFF, BRANCO = 0xFFF4F2FA, CINZA = 0xFFA09CB0, APAGADO = 0xFF5D5A6B, VERDE = 0xFF63E07F;
 
 	public enum Aba {
-		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), CLASSE("calice_graal"), COMPANHEIROS("apito_almas"), ARTEFATOS("art_pena_fenix"), MISSOES("pergaminho_xp"), GUIA(null), OPCOES(null), BREVE(null);
+		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), CLASSE("calice_graal"), COMPANHEIROS("apito_almas"), ARTEFATOS("art_pena_fenix"), MISSOES("pergaminho_xp"), GUIA(null), MASMORRA("chave_masmorra"), MUNDO("pedestal_mestre"), OPCOES(null);
 
 		final String icone;
 
@@ -42,7 +43,7 @@ public class PainelScreen extends Screen {
 		}
 
 		ItemStack pilha() {
-			return icone != null ? item(icone) : new ItemStack(this == GUIA ? Items.KNOWLEDGE_BOOK : this == OPCOES ? Items.COMPARATOR : Items.ENDER_EYE);
+			return icone != null ? item(icone) : new ItemStack(this == GUIA ? Items.KNOWLEDGE_BOOK : Items.COMPARATOR);
 		}
 
 		Text nome() {
@@ -214,7 +215,8 @@ public class PainelScreen extends Screen {
 			case MISSOES -> missoes(f);
 			case GUIA -> guia();
 			case OPCOES -> opcoes(f);
-			case BREVE -> breve();
+			case MASMORRA -> masmorra(f);
+			case MUNDO -> mundo(f);
 		}
 		pilha.pop();
 		if (pergunta != null) dialogo();
@@ -300,13 +302,24 @@ public class PainelScreen extends Screen {
 		float parte = max ? 1 : (float) f.xp / Ficha.custo(f.nivel);
 		if (nivelSuave < 0) nivelSuave = 0;
 		nivelSuave += (parte - nivelSuave) * (1 - (float) Math.exp(-dt * 6));
-		float bw = w - 64;
+		float bw = w - 76;
 		d.barra(bx, y + 12, bw, 6, nivelSuave, 0xFFC98BFF, 0xFF7A22E0);
 		for (int i = 1; i < 4; i++) d.linha(bx + bw * i / 4, y + 13.5f, bx + bw * i / 4, y + 16.5f, 0.5f, 0x55FFFFFF, 0x55FFFFFF);
 		d.texto(max ? tr("xp_max") : tr("xp", f.xp, Ficha.custo(f.nivel)), bx, y + 21, 0.7f, CINZA);
 		int p = f.pontos();
 		if (f.minutosTurbo() > 0) d.centro(tr("turbo", f.minutosTurbo()), bx + bw / 2, y + 21, 0.7f, VERDE);
 		d.direita(p == 0 ? tr("sem_pontos") : p == 1 ? tr("ponto") : tr("pontos", p), bx + bw, y + 20, p > 0 ? 0.85f : 0.7f, p > 0 ? OURO : APAGADO);
+		boolean em = sobre(x0 + w - 18, y0 + 4, 14, 14);
+		float sx = suave("fechar", em ? 1 : 0, 14), qx = x0 + w - 11, qy = y0 + 11;
+		if (sx > 0.02f) d.luz(qx, qy, 13, Desenho.alfa(0xFFFF4D5E, 0.5f * sx));
+		d.caixa(x0 + w - 18, y0 + 4, 14, 14, 4, Desenho.mistura(0xFF2A2533, 0xFFE23A4C, sx), Desenho.mistura(0xFF17141D, 0xFF9C1F30, sx));
+		d.contorno(x0 + w - 18, y0 + 4, 14, 14, 4, 0.7f, Desenho.mistura(0xFFFF7A86, 0xFFFFFFFF, sx));
+		d.linha(qx - 3, qy - 3, qx + 3, qy + 3, 1.6f, BRANCO, BRANCO);
+		d.linha(qx + 3, qy - 3, qx - 3, qy + 3, 1.6f, BRANCO, BRANCO);
+		zona(x0 + w - 20, y0 + 2, 18, 18, () -> {
+			clique();
+			close();
+		});
 		d.linha(x0 + 34, y0 + 37, x0 + w - 8, y0 + 37, 0.6f, Desenho.alfa(OURO, 0.6f), Desenho.alfa(OURO, 0.05f));
 	}
 
@@ -644,11 +657,12 @@ public class PainelScreen extends Screen {
 			int min = m ? Classes.PASSIVA_M[i] : Classes.PASSIVA[i];
 			Text n = tr((m ? "monarca." : "classe.") + g + ".p" + i), z = tr((m ? "monarca." : "classe.") + g + ".p" + i + ".diz");
 			boolean tem = base >= 0 && f.nivel >= min && (!m || Classes.venceu(f));
-			float bh = 17 + Desenho.altura(z, lw - 16, 0.7f);
+			float bh = Math.max(28, 17 + Desenho.altura(z, lw - 36, 0.7f));
 			cartao(cx, ey, lw, bh, tem ? 0.35f : 0, cor);
-			d.texto(n, cx + 8, ey + 5, Math.min(0.85f, (lw - 38) / Desenho.largura(n, 1)), base < 0 || tem ? BRANCO : APAGADO);
+			d.simbolo("pa_" + g + "_" + i, cx + 5, ey + bh / 2 - 10, 20, base < 0 || tem ? 1 : 0.4f);
+			d.texto(n, cx + 29, ey + 5, Math.min(0.85f, (lw - 60) / Desenho.largura(n, 1)), base < 0 || tem ? BRANCO : APAGADO);
 			d.direita(tr("cl.nivel", min), cx + lw - 7, ey + 5, 0.65f, tem ? VERDE : CINZA);
-			d.paragrafo(z, cx + 8, ey + 14, lw - 16, 0.7f, CINZA);
+			d.paragrafo(z, cx + 29, ey + 14, lw - 36, 0.7f, CINZA);
 			ey += bh + 4;
 		}
 		if (Classes.graal(f) && f.classe.equals(g)) {
@@ -660,15 +674,16 @@ public class PainelScreen extends Screen {
 			int k = base + i;
 			boolean abre = base >= 0 && f.nivel >= a.nivel() && (!m || Classes.venceu(f)), usa = base >= 0 && a.equals(Classes.escolhida(f));
 			Text z = a.diz();
-			float bh = 26 + Desenho.altura(z, rw - 16, 0.7f);
+			float bh = Math.max(34, 26 + Desenho.altura(z, rw - 42, 0.7f));
 			boolean em = abre && !usa && sobre(rx, Math.max(dy, cy), rw, bh) && my < cy + ch;
 			cartao(rx, dy, rw, bh, suave("ha" + g + i, usa ? 1 : em ? 0.7f : 0, 12), i == 3 ? OURO : cor);
 			Text n = i == 3 ? a.nome().copy().append(" (").append(tr("cl.suprema")).append(")") : a.nome();
-			d.texto(n, rx + 8, dy + 5, Math.min(0.9f, (rw - 50) / Desenho.largura(n, 1)), base >= 0 && !abre ? APAGADO : i == 3 ? OURO : BRANCO);
+			d.simbolo("hc_" + g + "_" + i, rx + 5, dy + bh / 2 - 12, 24, base < 0 || abre ? 1 : 0.4f);
+			d.texto(n, rx + 34, dy + 5, Math.min(0.9f, (rw - 76) / Desenho.largura(n, 1)), base >= 0 && !abre ? APAGADO : i == 3 ? OURO : BRANCO);
 			d.direita(usa ? tr("cl.escolhida") : tr("cl.nivel", a.nivel()), rx + rw - 7, dy + 5, 0.65f, usa ? OURO : abre ? VERDE : CINZA);
-			d.paragrafo(z, rx + 8, dy + 14, rw - 16, 0.7f, CINZA);
+			d.paragrafo(z, rx + 34, dy + 14, rw - 42, 0.7f, CINZA);
 			float seg = base >= 0 ? com.swordmasters.classe.Habilidades.espera(f, a) / 20f : a.gasto().seg();
-			d.texto(tr("cl.custo", base >= 0 ? (int) Math.ceil(a.gasto().mana() * f.fatorCusto()) : a.gasto().mana(), decimal(seg).replace(".0", "")), rx + 8, dy + bh - 9, 0.65f, 0xFF8CC2FF);
+			d.texto(tr("cl.custo", base >= 0 ? (int) Math.ceil(a.gasto().mana() * f.fatorCusto()) : a.gasto().mana(), decimal(seg).replace(".0", "")), rx + 34, dy + bh - 9, 0.65f, 0xFF8CC2FF);
 			if (abre && !usa) zona(rx, dy, rw, bh, () -> {
 				clique();
 				SwordMastersCliente.pedir("escolher", k, 0);
@@ -815,12 +830,13 @@ public class PainelScreen extends Screen {
 				boolean abre = a != null && nv >= Companheiros.ABRE[i];
 				MutableText z = tr("pet." + x.id() + ".h" + i + ".diz");
 				if (x.seg()[i] > 0) z.append(", ").append(tr("pet.cada", x.seg()[i]));
-				float bh = 17 + Desenho.altura(z, rw - 16, 0.7f);
+				float bh = Math.max(28, 17 + Desenho.altura(z, rw - 38, 0.7f));
 				cartao(rx, dy, rw, bh, abre ? 0.4f : 0, cor);
+				d.simbolo("pet_" + x.id() + "_" + i, rx + 5, dy + bh / 2 - 10, 20, abre ? 1 : 0.4f);
 				Text n = tr("pet." + x.id() + ".h" + i);
-				d.texto(n, rx + 8, dy + 5, Math.min(0.85f, (rw - 40) / Desenho.largura(n, 1)), abre ? BRANCO : APAGADO);
+				d.texto(n, rx + 30, dy + 5, Math.min(0.85f, (rw - 62) / Desenho.largura(n, 1)), abre ? BRANCO : APAGADO);
 				d.direita(tr("cl.nivel", Companheiros.ABRE[i]), rx + rw - 7, dy + 5, 0.65f, abre ? VERDE : CINZA);
-				d.paragrafo(z, rx + 8, dy + 14, rw - 16, 0.7f, CINZA);
+				d.paragrafo(z, rx + 30, dy + 14, rw - 38, 0.7f, CINZA);
 				dy += bh + 4;
 			}
 			alturaLista = Math.max(ey, dy) + rolagem - cy;
@@ -926,7 +942,7 @@ public class PainelScreen extends Screen {
 	}
 
 	// ---------- Guia ----------
-	private static final String[][] TEMAS = {{"armas", "espada_fogo"}, {"bancada", "bancada_fusao"}, {"nivel", "coracao_vida"}, {"classes", "calice_graal"}, {"aliados", "arco_fogo"}};
+	private static final String[][] TEMAS = {{"armas", "espada_fogo"}, {"bancada", "bancada_fusao"}, {"nivel", "coracao_vida"}, {"classes", "calice_graal"}, {"aliados", "arco_fogo"}, {"mundo", "pedestal_soberano"}};
 	private static final String[] ORDEM = {"terra", "vento", "agua", "veneno", "gelo", "fogo", "raio", "sangue", "luz", "sombra", "astral", "vazio", "caos", "wither", "dragao", "supremo"};
 
 	private void guia() {
@@ -942,6 +958,7 @@ public class PainelScreen extends Screen {
 				d.luz(cx + 40, y + 12, 26, Desenho.alfa(cor, 0.4f));
 				d.item(item(icone), cx + 28, y, 24);
 				c().draw();
+				if (!tema) d.simbolo("el_" + ORDEM[guia - temas], cx + cw - 34, y, 24, 1);
 				d.texto(tema ? tr("guia." + TEMAS[guia][0]) : item(icone).getName(), cx + 60, y + 8, 1.15f, BRANCO);
 				y += 32;
 				if (tema) for (String l : tr("guia." + TEMAS[guia][0] + ".texto").getString().split("\n")) {
@@ -1048,22 +1065,132 @@ public class PainelScreen extends Screen {
 		return y + 41;
 	}
 
-	private void breve() {
-		String[][] l = {{"mochilas", "moeda_alma"}, {"masmorra", "bancada_fusao"}, {"cla", "selo_mestre"}, {"estruturas", "soberanita"}, {"trindade", "espada_supremo"}};
-		d.centro(tr("breve.titulo"), cx + cw / 2, cy + 4, 1, OURO);
-		float bw = (cw - 8) / 3, bh = (ch - 26) / 2;
-		for (int i = 0; i < l.length; i++) {
-			float x = cx + i % 3 * (bw + 4), y = cy + 18 + i / 3 * (bh + 4);
-			cartao(x, y, bw, bh, suave("br" + i, sobre(x, y, bw, bh) ? 0.6f : 0, 10), ROXO);
-			d.item(item(l[i][1]), x + bw / 2 - 13, y + bh / 2 - 20, 26);
-			c().draw();
-			c().getMatrices().push();
-			c().getMatrices().translate(0, 0, 200);
-			d.caixa(x, y, bw, bh, 6, 0x66100E17);
-			d.centro(tr("breve." + l[i][0]), x + bw / 2, y + bh / 2 + 13, 0.85f, 0xFFE4E0F0);
-			c().draw();
-			c().getMatrices().pop();
-		}
+	// ---------- Masmorra ----------
+	private void masmorra(Ficha f) {
+		lista(() -> {
+			float y = cy - rolagem;
+			d.luz(cx + 18, y + 14, 26, Desenho.alfa(ROXO, 0.4f));
+			d.item(item("chave_masmorra"), cx + 6, y + 2, 24);
+			d.texto(tr("ms.titulo"), cx + 38, y + 3, 1.2f, OURO);
+			int[] s = f.masmorra;
+			d.texto(tr("ms.maior", f.andar), cx + 38, y + 16, 0.75f, CINZA);
+			int tem = client == null || client.player == null ? 0 : client.player.getInventory().count(Masmorra.chave);
+			d.direita(tr("ms.chaves", tem), cx + cw - 8, y + 5, 0.9f, tem > 0 ? VERDE : APAGADO);
+			y += 32;
+			if (s != null) {
+				boolean fim = s[1] == Masmorra.FIM;
+				cartao(cx, y, cw - 4, 58, 0.7f, OURO);
+				d.centro(tr(fim ? "ms.vencido" : "ms.andar", s[0]), cx + cw / 2, y + 9, 1.4f, fim ? VERDE : BRANCO);
+				Text t = fim ? tr("ms.volta", s[4]) : s[1] == Masmorra.CHEFE ? Text.translatable("entity.swordmasters.carcereiro") : tr("ms.onda", Math.max(1, s[2]), Masmorra.ondas(s[0]));
+				d.centro(t, cx + cw / 2, y + 27, 0.9f, OURO);
+				d.centro(tr("masmorra." + Masmorra.tema(s[0])), cx + cw / 2, y + 41, 0.75f, CINZA);
+				y += 64;
+				float bw = (cw - 8) / 2;
+				if (fim) botao("sobe", cx, y, bw, 18, tr("ms.subir", s[0] + 1), VERDE, true, () -> {
+					SwordMastersCliente.pedir("masmorra", 0, 1);
+					close();
+				});
+				botao("sai", fim ? cx + bw + 4 : cx + bw / 2, y, bw, 18, tr(fim ? "ms.sair_premios" : "ms.sair"), fim ? OURO : 0xFFFF4D5E, true, () -> {
+					if (fim) {
+						SwordMastersCliente.pedir("masmorra", 0, 2);
+						close();
+					} else perguntar(tr("ms.sair"), tr("ms.sair.diz"), () -> {
+						SwordMastersCliente.pedir("masmorra", 0, 2);
+						close();
+					});
+				});
+				alturaLista = y + 22 + rolagem - cy;
+				return;
+			}
+			y = recado(tr("ms.diz"), y) + 1;
+			boolean pode = tem > 0 || client != null && client.player != null && client.player.isCreative();
+			int col = 2, max = f.andar + 1, i = 0;
+			float bw = (cw - 8) / col;
+			for (int n = max; n >= Math.max(1, max - 9); n--, i++) {
+				int andar = n;
+				String tema = Masmorra.tema(n);
+				int cor = switch (tema) {
+					case "fornalha" -> 0xFFFF7A1F;
+					case "gelida" -> 0xFF7FD4FF;
+					case "vazia" -> 0xFFB07CF0;
+					default -> 0xFF5FC9A8;
+				};
+				float x = cx + i % col * (bw + 4), by = y + i / col * 40;
+				cartao(x, by, bw, 36, suave("ms" + n, sobre(x, by, bw, 36) ? 1 : n == max ? 0.5f : 0.1f, 12), cor);
+				d.circulo(x + 18, by + 18, 12, Desenho.mistura(cor, 0xFF000000, 0.45f), Desenho.mistura(cor, 0xFF000000, 0.75f));
+				d.arco(x + 18, by + 18, 12, 0, 360, 1.2f, cor);
+				d.centro(Text.literal(String.valueOf(n)), x + 18.5f, by + 13.5f, n > 99 ? 0.9f : 1.2f, BRANCO);
+				d.texto(tr("masmorra." + tema), x + 36, by + 7, 0.9f, BRANCO);
+				MutableText t = tr("ms.ondas", Masmorra.ondas(n));
+				if (n == max) t.append(", ").append(tr("ms.novo"));
+				d.texto(t, x + 36, by + 19, 0.7f, n == max ? VERDE : CINZA);
+				botao("en" + n, x + bw - 50, by + 10, 44, 16, tr("ms.entrar"), cor, pode, () -> {
+					SwordMastersCliente.pedir("masmorra", andar, 0);
+					close();
+				});
+			}
+			alturaLista = y + (i + col - 1) / col * 40 + rolagem - cy;
+		});
+	}
+
+	// ---------- Estruturas ----------
+	private static final String[] ARENAS = {"mestre", "colosso", "soberano"};
+	private static final Map<String, String> IMAGEM = Map.ofEntries(Map.entry("circulo", "gema_terra"), Map.entry("torre_mago", "livro_magia_3"), Map.entry("acampamento", "minecraft:campfire"), Map.entry("poco", "minecraft:water_bucket"),
+			Map.entry("casa", "minecraft:oak_door"), Map.entry("moinho", "minecraft:wheat"), Map.entry("navio", "minecraft:oak_boat"), Map.entry("altar", "essencia"), Map.entry("ruina", "minecraft:mossy_stone_bricks"), Map.entry("horta", "minecraft:carved_pumpkin"),
+			Map.entry("cripta", "minecraft:skeleton_skull"), Map.entry("mina", "minecraft:iron_pickaxe"), Map.entry("forte", "minecraft:wither_skeleton_skull"), Map.entry("arco", "gema_astral"));
+
+	private static ItemStack imagemDe(String k) {
+		String i = IMAGEM.getOrDefault(k, "ovo_" + k);
+		return i.contains(":") ? new ItemStack(Registries.ITEM.get(net.minecraft.util.Identifier.of(i))) : item(i);
+	}
+
+	private void mundo(Ficha f) {
+		lista(() -> {
+			float y = cy - rolagem;
+			var todas = com.swordmasters.mundo.Planta.todas().values().stream().filter(p -> !p.tipo.equals("masmorra") && p.ped == null).toList();
+			long achou = todas.stream().filter(p -> f.fez.contains("lugar_" + p.nome)).count();
+			d.texto(tr("lu.descobertas"), cx + 2, y + 1, 1, OURO);
+			d.direita(tr("mis.feitas", achou, todas.size()), cx + cw - 6, y + 2, 0.8f, CINZA);
+			d.barra(cx + 2, y + 13, cw - 8, 4, cresce("r:lu", (float) achou / todas.size()), 0xFFFFE08A, 0xFFD98E1B);
+			y += 21;
+			y = recado(tr("lu.diz"), y);
+			d.texto(tr("lu.chefes"), cx + 2, y + 2, 0.95f, OURO);
+			y += 13;
+			float tw = (cw - 12) / 3;
+			for (int i = 0; i < 3; i++) {
+				float x = cx + i * (tw + 4);
+				boolean foi = f.fez.contains("lugar_" + ARENAS[i]);
+				cartao(x, y, tw, 62, foi ? 0.7f : 0.2f, OURO);
+				d.item(item("pedestal_" + ARENAS[i]), x + tw / 2 - 11, y + 3, 22);
+				c().draw();
+				Text n = com.swordmasters.mundo.Lugares.nome(ARENAS[i]);
+				d.centro(n, x + tw / 2, y + 28, Math.min(0.8f, (tw - 8) / Desenho.largura(n, 1)), foi ? VERDE : BRANCO);
+				d.paragrafo(tr("lu." + ARENAS[i]), x + 6, y + 39, tw - 12, 0.6f, CINZA);
+			}
+			y += 68;
+			for (boolean livre : new boolean[]{false, true}) {
+				d.texto(tr(livre ? "lu.exploracao" : "lu.habitats"), cx + 2, y + 2, 0.95f, OURO);
+				y += 13;
+				float bw = (cw - 8) / 2;
+				int i = 0;
+				for (var p : todas) {
+					if (p.livre != livre) continue;
+					float x = cx + i % 2 * (bw + 4), by = y + i / 2 * 34;
+					i++;
+					if (by + 30 < cy || by > cy + ch) continue;
+					boolean foi = f.fez.contains("lugar_" + p.nome);
+					cartao(x, by, bw, 30, foi ? 0.45f : 0, foi ? VERDE : ROXO);
+					d.item(imagemDe(p.nome), x + 6, by + 6, 18);
+					c().draw();
+					Text n = com.swordmasters.mundo.Lugares.nome(p.nome), m = tr("lugar." + p.nome + ".monstro"), o = tr("lugar." + p.nome + ".onde");
+					d.texto(n, x + 30, by + 4, Math.min(0.85f, (bw - 36) / Desenho.largura(n, 1)), foi ? VERDE : BRANCO);
+					d.texto(m, x + 30, by + 13, Math.min(0.65f, (bw - 36) / Desenho.largura(m, 1)), CINZA);
+					d.texto(o, x + 30, by + 21, Math.min(0.6f, (bw - 36) / Desenho.largura(o, 1)), APAGADO);
+				}
+				y += (i + 1) / 2 * 34 + 4;
+			}
+			alturaLista = y + rolagem - cy;
+		});
 	}
 
 	// ---------- Confirmação ----------

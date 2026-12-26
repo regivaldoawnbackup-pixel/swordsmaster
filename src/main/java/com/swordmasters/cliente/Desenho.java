@@ -268,6 +268,20 @@ final class Desenho {
 		return fonte().wrapLines(t, Math.max(20, (int) (w / escala))).size() * 10 * escala;
 	}
 
+	/** Símbolo de magia, de 32x32, no tamanho pedido. */
+	void simbolo(String nome, float x, float y, float tamanho, float brilho) {
+		var pilha = c.getMatrices();
+		c.draw();
+		pilha.push();
+		pilha.translate(x, y, 0);
+		pilha.scale(tamanho / 32, tamanho / 32, 1);
+		c.setShaderColor(brilho, brilho, brilho, 1);
+		com.mojang.blaze3d.systems.RenderSystem.enableBlend();
+		c.drawTexture(Magico.imagem(nome), 0, 0, 0, 0, 32, 32, 32, 32);
+		c.setShaderColor(1, 1, 1, 1);
+		pilha.pop();
+	}
+
 	void item(ItemStack s, float x, float y, float tamanho) {
 		var pilha = c.getMatrices();
 		pilha.push();

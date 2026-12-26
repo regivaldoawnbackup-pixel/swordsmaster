@@ -32,6 +32,8 @@ public class Monstro extends HostileEntity {
 	public final Especie especie;
 	private final ServerBossBar barra;
 	private int espera = 60;
+	/** Quantas vezes mais aguenta; cresce com o andar da masmorra. */
+	public float resiste = 1;
 	/** Só no cliente: animação especial em andamento. */
 	public String especial = "";
 	public int especialDesde;
@@ -92,7 +94,7 @@ public class Monstro extends HostileEntity {
 	}
 
 	protected final boolean aplicarDano(DamageSource fonte, float dano) {
-		return super.damage(fonte, dano * especie.fatorDano());
+		return super.damage(fonte, dano * especie.fatorDano() / resiste);
 	}
 
 	@Override

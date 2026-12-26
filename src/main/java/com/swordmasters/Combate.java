@@ -137,6 +137,7 @@ public final class Combate {
 		de(p).forca = forca(p, e);
 		if (!(ehSuper ? Poderes.superpoder(e.tipo, p, m) : Poderes.poder(e.tipo, p, m))) return;
 		proteger(p, 6);
+		com.swordmasters.rede.Simbolos.lancar(p, e.tipo, ehSuper ? "el_" + e.tipo.id() : "", ehSuper ? 3.4 : 2);
 		Mana.somar(p, -custo);
 		de(p).recargas.put(chave(e.tipo, ehSuper), Agenda.agora() + espera(p, e, ehSuper));
 		if (e.nivel >= 2) Agenda.depois(12, () -> eco(p, e.par));

@@ -187,3 +187,4 @@ print(len(La),'armaduras',len(Lf),'ferramentas',len(Lr),'artefatos',len(Lm),'mon
 
 exec(open(LOC+'classes.py',encoding='utf-8').read())
 exec(open(LOC+'aliados.py',encoding='utf-8').read())
+exec(open(LOC+'estruturas.py',encoding='utf-8').read())

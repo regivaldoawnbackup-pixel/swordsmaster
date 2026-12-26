@@ -13,6 +13,8 @@ import com.swordmasters.classe.Estados;
 import com.swordmasters.classe.Magia;
 import com.swordmasters.classe.Monarcas;
 import com.swordmasters.classe.Passivas;
+import com.swordmasters.mundo.Lugares;
+import com.swordmasters.mundo.Masmorra;
 import com.swordmasters.nivel.ConsumivelItem;
 import com.swordmasters.nivel.Missoes;
 import com.swordmasters.nivel.Niveis;
@@ -66,6 +68,8 @@ import java.util.UUID;
 
 public class SwordMasters implements ModInitializer {
 	public static final String MOD_ID = "swordmasters";
+	/** O cliente troca por algo que abre o painel na aba pedida. */
+	public static java.util.function.Consumer<String> abrirPainel = aba -> {};
 	public static final List<EspadaItem> ESPADAS = new ArrayList<>();
 	private static final List<EspadaItem> PRINCIPAIS = new ArrayList<>();
 	private static final List<ItemConvertible> MATERIAIS = new ArrayList<>();
@@ -91,6 +95,9 @@ public class SwordMasters implements ModInitializer {
 		Bonus.carregar();
 		Magia.registrar();
 		Arsenal.registrar();
+		Lugares.registrar();
+		Masmorra.registrar();
+		MATERIAIS.add(Masmorra.chave);
 		for (String nome : List.of("laco_almas", "apito_almas", "ovo_dragonita")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new com.swordmasters.classe.AliadoItem(nome)));
 		Equipamentos.registrar();
 		Monstros.registrar();
@@ -142,7 +149,21 @@ public class SwordMasters implements ModInitializer {
 		}
 	}
 
+	/** A janela do mod no criativo: tudo num lugar só, menos as fusões, que têm a própria aba. */
+	public static final net.minecraft.registry.RegistryKey<net.minecraft.item.ItemGroup> JANELA = RegistryKey.of(RegistryKeys.ITEM_GROUP, id("swordmasters"));
+
 	private static void abas() {
+		List<ItemConvertible> tudo = new ArrayList<>(PRINCIPAIS);
+		tudo.addAll(Arsenal.ITENS);
+		tudo.addAll(Magia.ITENS);
+		tudo.addAll(Equipamentos.ARMADURAS);
+		tudo.addAll(Equipamentos.FERRAMENTAS);
+		tudo.addAll(Equipamentos.ARTEFATOS);
+		tudo.addAll(MATERIAIS);
+		tudo.addAll(Monstros.SELOS);
+		tudo.addAll(Lugares.PEDESTAIS);
+		tudo.addAll(Monstros.OVOS);
+		aba("swordmasters", "espada_supremo", tudo);
 		aba("espadas", "espada_fogo", PRINCIPAIS);
 		aba("fusoes", "espada_fogo_5_agua", ESPADAS.stream().filter(e -> !PRINCIPAIS.contains(e)).toList());
 		aba("armaduras", "peitoral_dragao", Equipamentos.ARMADURAS);
@@ -150,6 +171,7 @@ public class SwordMasters implements ModInitializer {
 		aba("artefatos", "art_pena_fenix", Equipamentos.ARTEFATOS);
 		List<ItemConvertible> resto = new ArrayList<>(MATERIAIS);
 		resto.addAll(Monstros.SELOS);
+		resto.addAll(Lugares.PEDESTAIS);
 		aba("arsenal", "arco_fogo", Arsenal.ITENS);
 		aba("classes", "cajado_fogo", Magia.ITENS);
 		aba("materiais", "bancada_fusao", resto);
@@ -181,6 +203,7 @@ public class SwordMasters implements ModInitializer {
 			for (var p : servidor.getPlayerManager().getPlayerList()) {
 				Combate.cuidar(p, Agenda.agora());
 				Passivas.cuidar(p, Agenda.agora());
+				if (Agenda.agora() % 60 == 0) Lugares.cuidar(p);
 				Arsenal.cuidar(p);
 				if (Agenda.agora() % 20 == 0) {
 					Monarcas.cuidar(p);
@@ -191,10 +214,11 @@ public class SwordMasters implements ModInitializer {
 				if (Agenda.agora() % 50 == 0 && p.isAlive()) Missoes.conferir(p);
 			}
 			Arsenal.passar(Agenda.agora());
+			if (Agenda.agora() % 10 == 0) Masmorra.passar();
 			Niveis.passar(servidor, Agenda.agora());
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(Combate::podeFerir);
-		ServerLivingEntityEvents.ALLOW_DEATH.register((vitima, fonte, dano) -> !(vitima instanceof PlayerEntity p) || Passivas.podeMorrer(p, fonte) && Combate.podeMorrer(vitima, fonte) && Bonus.podeMorrer(p, fonte));
+		ServerLivingEntityEvents.ALLOW_DEATH.register((vitima, fonte, dano) -> !(vitima instanceof PlayerEntity p) || Passivas.podeMorrer(p, fonte) && Combate.podeMorrer(vitima, fonte) && Bonus.podeMorrer(p, fonte) && Masmorra.podeMorrer(p));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((vitima, fonte, base, dano, bloqueado) -> {
 			Combate.aoSerFerido(vitima, fonte);
 			Passivas.aoSerFerido(vitima, fonte, base);
@@ -209,6 +233,8 @@ public class SwordMasters implements ModInitializer {
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((rede, servidor) -> {
 			UUID quem = rede.player.getUuid();
+			Masmorra.esquecer(rede.player);
+			Lugares.esquecer(quem);
 			Companheiros.esquecer(quem);
 			Arsenal.esquecer(quem);
 			Combate.esquecer(quem);
@@ -229,11 +255,14 @@ public class SwordMasters implements ModInitializer {
 			Monarcas.limpar();
 			Companheiros.limpar();
 			Arsenal.limpar();
+			Lugares.limpar();
+			Masmorra.limpar();
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(Efeitos::ler);
 		ServerPlayConnectionEvents.JOIN.register((rede, envio, servidor) -> {
 			Rede.esquecer(rede.player.getUuid());
 			Niveis.aplicarCorpo(rede.player);
+			Masmorra.aoEntrar(rede.player);
 			Rede.enviarFicha(rede.player, Niveis.de(rede.player));
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((velho, novo, vivo) -> {
