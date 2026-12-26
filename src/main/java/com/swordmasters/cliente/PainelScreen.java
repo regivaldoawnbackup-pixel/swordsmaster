@@ -11,7 +11,6 @@ import net.minecraft.client.gui.screen.Screen;
 import net.minecraft.client.gui.screen.ingame.InventoryScreen;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.util.InputUtil;
-import net.minecraft.entity.attribute.EntityAttributes;
 import net.minecraft.item.ItemStack;
 import net.minecraft.item.Items;
 import net.minecraft.registry.Registries;
@@ -343,7 +342,7 @@ public class PainelScreen extends Screen {
 			float ly = y + 5 + i * passo;
 			boolean zero = linhas[i][1].matches("[+-]?0(%|\\.0)?");
 			d.texto(tr(linhas[i][0]), sx + 7, ly, e, CINZA);
-			d.direita(Text.literal(linhas[i][1]), sx + sw - 7, ly, e, zero ? APAGADO : BRANCO);
+			d.direita(Text.literal(zero ? "0" : linhas[i][1]), sx + sw - 7, ly, e, zero ? APAGADO : BRANCO);
 		}
 		EspadaItem arma = p == null ? null : EspadaItem.naMao(p);
 		float ay = cy + ch - 32;
@@ -356,7 +355,7 @@ public class PainelScreen extends Screen {
 			d.texto(tr("st.arma"), sx + 32, ay + 6, 0.6f, CINZA);
 			Text n = p.getMainHandStack().getName();
 			d.texto(n, sx + 32, ay + 13, Math.min(0.85f, (sw - 38) / Math.max(1, Desenho.largura(n, 1))), BRANCO);
-			d.texto(tr("st.dano").append(" " + Math.round(p.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE))), sx + 32, ay + 22, 0.7f, OURO);
+			d.texto(tr("st.dano").append(" " + (1 + Math.round(arma.getMaterial().getAttackDamage()))), sx + 32, ay + 22, 0.7f, OURO);
 		}
 	}
 
@@ -435,18 +434,18 @@ public class PainelScreen extends Screen {
 		d.poligono(hexagono(ox, oy, cr), 0xFF2B2438, 0xFF15121D);
 		d.tracado(hexagono(ox, oy, cr), true, 1.2f, OURO);
 		d.centro(Text.literal(String.valueOf(f.nivel)), ox, oy - 5.5f * base * 1.4f, 1.5f * base * 1.3f, BRANCO);
-		for (Hab.Arvore a : Hab.Arvore.values()) {
-			double giro = Math.toRadians(new int[]{-150, -30, 90}[a.ordinal()]);
-			int gasto = 0;
-			for (Hab h : Hab.values()) if (h.arvore == a) gasto += f.hab(h);
-			float lx = ox + (float) Math.cos(giro) * 116 * base, ly = oy + (float) Math.sin(giro) * 116 * 0.86f * base, e = Math.max(0.6f, 0.95f * base);
-			d.centro(a.nome(), lx, ly - 8 * e, e, a.cor);
-			d.centro(Text.literal(gasto + "/40"), lx, ly + 2 * e, e * 0.8f, gasto > 0 ? BRANCO : APAGADO);
-		}
 		for (Hab h : Hab.values()) no(f, h, ox, oy, base, aw);
 		c().disableScissor();
 		d.contorno(cx, cy, aw, ch, 6, 0.6f, 0x40FFFFFF);
 		d.direita(tr("arraste"), cx + aw - 6, cy + 9, Math.min(0.6f, (aw - 82) / Desenho.largura(tr("arraste"), 1)), APAGADO);
+		for (Hab.Arvore a : Hab.Arvore.values()) {
+			int gasto = 0;
+			for (Hab h : Hab.values()) if (h.arvore == a) gasto += f.hab(h);
+			float ly = cy + ch - 34 + a.ordinal() * 10;
+			d.circulo(cx + 9, ly + 3, 2, a.cor, a.cor);
+			d.texto(a.nome(), cx + 14, ly, 0.75f, a.cor);
+			d.direita(Text.literal(gasto + "/40"), cx + 74, ly, 0.75f, gasto > 0 ? BRANCO : APAGADO);
+		}
 		boolean pode = f.gastos() > 0;
 		botao("redis", cx + 5, cy + 5, 62, 13, tr("redistribuir"), CINZA, pode, () -> perguntar(tr("redistribuir"), tr("redistribuir.diz"), () -> SwordMastersCliente.pedir("redistribuir", 0, 0)));
 		ficha(f, cx + aw + 5, cy, 123, ch);
@@ -705,7 +704,7 @@ public class PainelScreen extends Screen {
 	}
 
 	private void breve() {
-		String[][] l = {{"classes", "espada_caos"}, {"artefatos", "essencia"}, {"companheiros", "dragonita"}, {"masmorra", "cabo_mestre"}, {"cla", "moeda_alma"}, {"estruturas", "soberanita"}};
+		String[][] l = {{"classes", "espada_caos"}, {"artefatos", "essencia"}, {"companheiros", "dragonita"}, {"masmorra", "bancada_fusao"}, {"cla", "moeda_alma"}, {"estruturas", "soberanita"}};
 		d.centro(tr("breve.titulo"), cx + cw / 2, cy + 4, 1, OURO);
 		float bw = (cw - 8) / 3, bh = (ch - 26) / 2;
 		for (int i = 0; i < l.length; i++) {
@@ -716,8 +715,9 @@ public class PainelScreen extends Screen {
 			c().getMatrices().push();
 			c().getMatrices().translate(0, 0, 200);
 			d.caixa(x, y, bw, bh, 6, 0x66100E17);
+			d.centro(tr("breve." + l[i][0]), x + bw / 2, y + bh / 2 + 13, 0.85f, 0xFFE4E0F0);
+			c().draw();
 			c().getMatrices().pop();
-			d.centro(tr("breve." + l[i][0]), x + bw / 2, y + bh / 2 + 13, 0.85f, 0xFFCFCBDC);
 		}
 	}
 
