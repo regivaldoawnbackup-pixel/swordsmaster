@@ -995,10 +995,10 @@ public class PainelScreen extends Screen {
 			}
 			for (int i = 0; i < temas; i++) {
 				int k = i;
-				float bw = (cw - 4 - 4 * (temas - 1)) / temas, bx = cx + i * (bw + 4);
-				bloco("t" + i, bx, y, bw, 44, item(TEMAS[i][1]), 20, tr("guia." + TEMAS[i][0]), OURO, () -> abrirGuia(k));
+				float bw = (cw - 12) / 3, bx = cx + i % 3 * (bw + 4);
+				bloco("t" + i, bx, y + i / 3 * 42, bw, 38, item(TEMAS[i][1]), 20, tr("guia." + TEMAS[i][0]), OURO, () -> abrirGuia(k));
 			}
-			y += 52;
+			y += (temas + 2) / 3 * 42 + 6;
 			d.texto(tr("guia.elementos"), cx + 2, y, 1, OURO);
 			y += 13;
 			int col = cw >= 330 ? 8 : 5;

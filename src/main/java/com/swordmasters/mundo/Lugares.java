@@ -91,7 +91,8 @@ public final class Lugares {
 	public static void indicar(PlayerEntity p, ServerWorld m, String chefe) {
 		Achado a = CAMINHO.get(p.getUuid());
 		if (a == null || !a.chefe.equals(chefe) || a.daqui.distanceTo(p.getPos()) > 400) {
-			BlockPos q = m.locateStructure(TagKey.of(RegistryKeys.STRUCTURE, SwordMasters.id(chefe)), p.getBlockPos(), 6, false);
+			boolean tem = m.getServer().getSaveProperties().getGeneratorOptions().shouldGenerateStructures();
+			BlockPos q = !tem ? null : m.locateStructure(TagKey.of(RegistryKeys.STRUCTURE, SwordMasters.id(chefe)), p.getBlockPos(), 4, false);
 			if (q == null) {
 				Barra.avisar(p, Text.translatable("swordmasters.aviso.sem_arena"));
 				return;

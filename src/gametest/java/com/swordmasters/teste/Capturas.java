@@ -57,7 +57,7 @@ public class Capturas implements ClientModInitializer {
 				mc.options.pauseOnLostFocus = false;
 				mc.getTutorialManager().setStep(net.minecraft.client.tutorial.TutorialStep.NONE);
 				mc.createIntegratedServerLoader().createAndStart("capturas", new LevelInfo("capturas", GameMode.SURVIVAL, false, Difficulty.EASY, true, new GameRules(), DataConfiguration.SAFE_MODE),
-						new GeneratorOptions(7, false, false), WorldPresets::createDemoOptions, mc.currentScreen);
+						new GeneratorOptions(7, true, false), WorldPresets::createDemoOptions, mc.currentScreen);
 			}
 			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
 			t++;
@@ -310,7 +310,10 @@ public class Capturas implements ClientModInitializer {
 				if (t == de) servidor(mc, p -> {
 					var w = p.getServer().getOverworld();
 					var e = w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).getEntry(SwordMasters.id(l)).orElseThrow();
-					var r = w.getChunkManager().getChunkGenerator().locateStructure(w, net.minecraft.registry.entry.RegistryEntryList.of(e), new net.minecraft.util.math.BlockPos(0, 64, 0), 40, false);
+					var r = w.getChunkManager().getChunkGenerator().locateStructure(w, net.minecraft.registry.entry.RegistryEntryList.of(e), new net.minecraft.util.math.BlockPos(0, 64, 0), 8, false);
+					long t0 = System.currentTimeMillis();
+					com.swordmasters.mundo.Lugares.indicar(p, w, "mestre");
+					System.out.println("CERTO selo levou " + (System.currentTimeMillis() - t0) + " ms");
 					exige(r != null, "estrutura " + l + ": " + (r == null ? "nenhuma" : r.getFirst()));
 					if (r == null) return;
 					var q = r.getFirst();

@@ -48,7 +48,7 @@ public final class Arma3D {
 		switch (modo) {
 			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> {
 				if (d) por(p, l, l ? 1 : -11, -2.5f, -11, 0, 180, -5, 0.9f);
-				else por(p, l, l ? 10 : -10, l ? 0 : 2, -10, 0, 180, 5, 1.25f);
+				else por(p, l, l ? 7 : -7, l ? -2.5f : -1, -10, 0, 180, 5, 0.85f);
 			}
 			case THIRD_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND -> {
 				if (d) por(p, l, l ? 13.51f : 3.51f, l ? 3 : 11, l ? 5 : -2, 45, 135, 0, 1);
