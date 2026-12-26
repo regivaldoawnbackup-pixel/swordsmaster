@@ -43,16 +43,19 @@ public class Capturas implements ClientModInitializer {
 	private static void vigiar(net.minecraft.server.MinecraftServer s) {
 		Thread v = new Thread(() -> {
 			try {
-				Thread.sleep(25000);
-				java.util.Map<String, Integer> pilhas = new java.util.HashMap<>();
-				for (int i = 0; i < 6000; i++) {
+				java.util.Map<String, Integer> pilhas = new java.util.LinkedHashMap<>();
+				long ini = System.currentTimeMillis();
+				while (System.currentTimeMillis() - ini < 25000) {
 					StringBuilder b = new StringBuilder();
 					for (var e : s.getThread().getStackTrace()) if (!e.getClassName().startsWith("java.")) b.append(" < ").append(e.getClassName().replaceAll(".*\\.", "")).append('.').append(e.getMethodName()).append(':').append(e.getLineNumber());
 					String t = b.toString();
-					if (t.contains("getChunk") || t.contains("addTicket") || t.contains("sword")) pilhas.merge(t, 1, Integer::sum);
-					Thread.sleep(1);
+					if (t.contains("getChunk") || t.contains("sword")) {
+						if (pilhas.size() < 4000) pilhas.merge((t.contains("shutdown") ? "FECHANDO " : "") + t, 1, Integer::sum);
+					}
+					Thread.sleep(0, 200000);
 				}
-				pilhas.entrySet().stream().sorted((x, y) -> y.getValue() - x.getValue()).limit(25).forEach(e -> System.out.println("PRESO pilha " + e.getValue() + e.getKey()));
+				pilhas.entrySet().stream().filter(e -> e.getKey().startsWith("FECH") || e.getKey().contains("sword")).limit(40).forEach(e -> System.out.println("PRESO pilha " + e.getValue() + e.getKey()));
+				for (Object r : (java.util.Collection<?>) ler(ler(s.getOverworld().getChunkManager(), "chunkLoadingManager"), "unloadTaskQueue")) System.out.println("PRESO fila " + r.getClass());
 				System.out.println("PRESO bilhetes " + String.valueOf(ler(ler(ler(s.getOverworld().getChunkManager(), "chunkLoadingManager"), "ticketManager"), "ticketsByPosition")).replaceAll("(.{1500}).*", "$1"));
 				for (var w : s.getWorlds()) {
 					Object g = ler(w.getChunkManager(), "chunkLoadingManager");

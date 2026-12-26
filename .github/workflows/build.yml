@@ -6,7 +6,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        modo: [P1, P2, P3, P4, P5, P6, Q1, Q2, Q3, Q4, Q5, Q6]
+        modo: [P1, P2, P3, P4, P5, P6, P7, P8, P9, Q1, Q2, Q3, Q4, Q5, Q6, Q7, Q8, Q9]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-java@v5
