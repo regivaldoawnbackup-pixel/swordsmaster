@@ -97,7 +97,7 @@ public final class Companheiros {
 
 	public static Text placa(Ficha f, String k) {
 		Ficha.Amigo a = f.pets.get(k);
-		return Classes.tr("pet.placa", a == null || a.nome.isEmpty() ? de(k).nome() : Text.literal(a.nome), a == null ? 1 : a.nivel).withColor(de(k).cor.cor);
+		return Classes.tr("pet.placa", a == null || a.nome.isEmpty() ? de(k).nome() : Text.literal(a.nome), a == null ? 1 : a.nivel).withColor(k.equals("dragao") ? 0xB07CF0 : de(k).cor.cor);
 	}
 
 	private static int nivel(PlayerEntity p, String k) {

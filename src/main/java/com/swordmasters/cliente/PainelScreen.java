@@ -753,12 +753,16 @@ public class PainelScreen extends Screen {
 		return k.equals("veloz") || k.equals("semfogo") ? "" : " +" + decimal(v).replace(".0", "") + (k.equals("mana") ? "" : k.equals("regen") ? "/s" : "%");
 	}
 
+	private static int corDoAmigo(Companheiros.Pet x) {
+		return x.id().equals("dragao") ? 0xFFB07CF0 : 0xFF000000 | x.cor().cor;
+	}
+
 	private void companheiros(Ficha f) {
 		lista(() -> {
 			float y = cy - rolagem, bw = (cw - 16) / 4;
 			for (int i = 0; i < 4; i++) {
 				var x = Companheiros.LISTA.get(i);
-				int q = i, cor = 0xFF000000 | x.cor().cor;
+				int q = i, cor = corDoAmigo(x);
 				Ficha.Amigo a = f.pets.get(x.id());
 				float px = cx + i * (bw + 4), s = suave("pt" + i, amigo == i ? 1 : sobre(px, y, bw, 66) ? 0.5f : 0, 14);
 				cartao(px, y, bw, 66, s, cor);
@@ -776,7 +780,7 @@ public class PainelScreen extends Screen {
 			y += 72;
 			var x = Companheiros.LISTA.get(amigo);
 			Ficha.Amigo a = f.pets.get(x.id());
-			int nv = a == null ? 1 : a.nivel, cor = 0xFF000000 | x.cor().cor;
+			int nv = a == null ? 1 : a.nivel, cor = corDoAmigo(x);
 			float lw = cw * 0.44f, rx = cx + lw + 4, rw = cw - 8 - lw, ey = y, dy = y;
 			// à esquerda: nível, bônus e botões
 			List<String> l = new ArrayList<>();

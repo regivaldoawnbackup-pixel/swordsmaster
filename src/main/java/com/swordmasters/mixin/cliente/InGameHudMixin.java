@@ -24,4 +24,10 @@ public abstract class InGameHudMixin {
 	private static int swordmasters$armadura(int fileiras) {
 		return Hud.trocaCoracoes() ? 1 : fileiras;
 	}
+
+	/** O dragão não se machuca: sem corações de montaria. */
+	@Inject(method = "getRiddenEntity", at = @At("RETURN"), cancellable = true)
+	private void swordmasters$semCoracoes(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.entity.LivingEntity> r) {
+		if (r.getReturnValue() instanceof com.swordmasters.monstro.DragaoAlado) r.setReturnValue(null);
+	}
 }

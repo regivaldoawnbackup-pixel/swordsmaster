@@ -221,6 +221,10 @@ public class Capturas implements ClientModInitializer {
 			if (t == 1055) foto(mc, "97-arco");
 			if (t == 1057) {
 				mc.options.useKey.setPressed(false);
+				mc.options.sneakKey.setPressed(true);
+			}
+			if (t == 1072) foto(mc, "971-defesa");
+			if (t == 1073) {
 				mc.options.setPerspective(net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT);
 				mc.options.sneakKey.setPressed(true);
 			}

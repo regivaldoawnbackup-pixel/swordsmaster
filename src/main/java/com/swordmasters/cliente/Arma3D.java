@@ -43,15 +43,16 @@ public final class Arma3D {
 	/** As mesmas posições do escudo do jogo, com o modelo de cada elemento. */
 	private static boolean escudo(ItemStack s, com.swordmasters.classe.EscudoItem x, ModelTransformationMode modo, boolean l, MatrixStack p, VertexConsumerProvider vcp, int luz, int sobre) {
 		boolean d = quem != null && com.swordmasters.classe.Arsenal.defendendo(quem);
+		if (modo.isFirstPerson() && quem != null && quem.getActiveItem().getItem() instanceof com.swordmasters.classe.ArcoItem) return true; // sai da frente da mira
 		p.push();
 		switch (modo) {
 			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> {
-				if (d) por(p, l, l ? -5 : -15, 5, -11, 0, 180, -5, 1.25f);
-				else por(p, l, -10, l ? 0 : 2, -10, 0, 180, 5, 1.25f);
+				if (d) por(p, l, l ? 5 : -15, 5, -11, 0, 180, -5, 1.25f);
+				else por(p, l, l ? 10 : -10, l ? 0 : 2, -10, 0, 180, 5, 1.25f);
 			}
 			case THIRD_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND -> {
-				if (d) por(p, l, l ? -13.51f : 3.51f, l ? 3 : 11, l ? 5 : -2, 45, 135, 0, 1);
-				else por(p, l, l ? -10 : 10, 6, l ? 12 : -4, 0, l ? -90 : 90, 0, 1);
+				if (d) por(p, l, l ? 13.51f : 3.51f, l ? 3 : 11, l ? 5 : -2, 45, 135, 0, 1);
+				else por(p, l, 10, 6, l ? 12 : -4, 0, 90, 0, 1);
 			}
 			case GROUND -> por(p, false, 2, 4, 2, 0, 0, 0, 0.35f);
 			default -> por(p, false, -4.5f, 4.5f, -5, 0, 180, 0, 0.55f);
