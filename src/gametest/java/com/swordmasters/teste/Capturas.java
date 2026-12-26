@@ -30,6 +30,52 @@ public class Capturas implements ClientModInitializer {
 	private int t = -1;
 	private boolean criou;
 
+	private static final String MODO = String.valueOf(System.getenv("SM_MODO"));
+
+	private static Object ler(Object o, String n) throws Exception {
+		for (Class<?> c = o.getClass(); c != null; c = c.getSuperclass()) for (var f : c.getDeclaredFields()) if (f.getName().equals(n)) {
+			f.setAccessible(true);
+			return f.get(o);
+		}
+		return null;
+	}
+
+	private static void vigiar(net.minecraft.server.MinecraftServer s) {
+		Thread v = new Thread(() -> {
+			try {
+				Thread.sleep(25000);
+				for (var w : s.getWorlds()) {
+					Object g = ler(w.getChunkManager(), "chunkLoadingManager");
+					for (String n : new String[]{"chunksToUnload", "currentChunkHolders", "unloadedChunks", "loaders", "pendingLoaders", "chunkLoaders"}) {
+						Object m = ler(g, n);
+						if (m == null) continue;
+						System.out.println("PRESO " + w.getRegistryKey().getValue() + " " + n + " " + (m instanceof java.util.Map<?, ?> a ? a.size() : m instanceof java.util.Collection<?> b ? b.size() : -1));
+						if (!(m instanceof java.util.Map<?, ?> a)) continue;
+						int i = 0;
+						for (Object h : a.values()) {
+							if (i++ > 12) break;
+							StringBuilder b = new StringBuilder("PRESO   " + ((net.minecraft.server.world.ChunkHolder) h).getPos());
+							for (Class<?> c = h.getClass(); c != Object.class; c = c.getSuperclass()) for (var f : c.getDeclaredFields()) {
+								if (java.lang.reflect.Modifier.isStatic(f.getModifiers())) continue;
+								f.setAccessible(true);
+								Object x = f.get(h);
+								String t = x instanceof java.util.concurrent.atomic.AtomicReferenceArray<?> r ? r.toString().replaceAll("java.util.concurrent.CompletableFuture@[0-9a-f]+", "") : String.valueOf(x);
+								b.append(' ').append(f.getName()).append('=').append(t, 0, Math.min(700, t.length()));
+							}
+							System.out.println(b);
+						}
+					}
+				}
+			} catch (Throwable e) {
+				System.out.println("PRESO " + e);
+			}
+			System.out.println("PRESO fim");
+			Runtime.getRuntime().halt(0);
+		});
+		v.setDaemon(true);
+		v.start();
+	}
+
 	private static void servidor(MinecraftClient mc, Consumer<ServerPlayerEntity> acao) {
 		var s = mc.getServer();
 		s.execute(() -> acao.accept(s.getPlayerManager().getPlayerList().get(0)));
@@ -57,10 +103,33 @@ public class Capturas implements ClientModInitializer {
 				mc.options.pauseOnLostFocus = false;
 				mc.getTutorialManager().setStep(net.minecraft.client.tutorial.TutorialStep.NONE);
 				mc.createIntegratedServerLoader().createAndStart("capturas", new LevelInfo("capturas", GameMode.SURVIVAL, false, Difficulty.EASY, true, new GameRules(), DataConfiguration.SAFE_MODE),
-						new GeneratorOptions(7, true, false), WorldPresets::createDemoOptions, mc.currentScreen);
+						new GeneratorOptions(7, !MODO.startsWith("V"), false), WorldPresets::createDemoOptions, mc.currentScreen);
 			}
 			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
 			t++;
+			if (t == 5) System.out.println("MODO " + MODO);
+			if (!MODO.equals("null")) {
+				int[][] l = {{-496, 544}, {192, 448}, {624, -560}};
+				for (int k = 0; k < 3; k++) if (t == 100 + k * 400) {
+					int[] q = l[k];
+					if (MODO.startsWith("M")) {
+						if (k == 0) servidor(mc, p -> com.swordmasters.mundo.Masmorra.entrar(p, 1));
+						if (k == 1) servidor(mc, p -> com.swordmasters.mundo.Masmorra.sair(p, null));
+						continue;
+					}
+					servidor(mc, p -> {
+						var w = p.getServer().getOverworld();
+						if (MODO.startsWith("L")) w.getChunkManager().getChunkGenerator().locateStructure(w, net.minecraft.registry.entry.RegistryEntryList.of(w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).getEntry(SwordMasters.id("mestre")).orElseThrow()), new net.minecraft.util.math.BlockPos(0, 64, 0), 8, false);
+						p.changeGameMode(GameMode.SPECTATOR);
+						p.teleport(w, q[0], 100, q[1], 0, 24);
+					});
+				}
+				if (t == 1300) {
+					vigiar(mc.getServer());
+					mc.scheduleStop();
+				}
+				return;
+			}
 			mc.getToastManager().clear();
 			mc.inGameHud.getChatHud().clear(false);
 			if (t == 40) servidor(mc, p -> {
