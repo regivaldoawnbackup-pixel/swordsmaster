@@ -126,7 +126,7 @@ public final class Arma3D {
 	private static void arco(Modelo m, ItemStack s, ModelTransformationMode modo, boolean l, MatrixStack p, VertexConsumerProvider vcp, int luz, int sobre) {
 		p.push();
 		switch (modo) {
-			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> por(p, l, 1.13f, 3.2f, 1.13f, 0, -90, 25, 0.68f);
+			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> por(p, l, -0.6f, 3, 0, 0, -90, 25, 0.62f);
 			case THIRD_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND -> por(p, l, -1, -2, 2.5f, -80, 260, -40, 0.9f);
 			case GROUND -> por(p, false, 0, 4, 0, 0, 0, 0, 0.6f);
 			case FIXED -> por(p, false, 0, 0, 0, 0, 180, 0, 1);
@@ -167,9 +167,9 @@ public final class Arma3D {
 		float l = esquerda ? -1 : 1;
 		switch (modo) {
 			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> {
-				p.translate(l * 1.13f / 16, 4.75f / 16, 1.7f / 16);
+				p.translate(l * -1.6f / 16, 4.2f / 16, -1.2f / 16);
 				Malha.girar(p, 0, -90 * l, 25 * l);
-				p.scale(0.82f, 0.82f, 0.82f);
+				p.scale(0.68f, 0.68f, 0.68f);
 			}
 			case THIRD_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND -> {
 				p.translate(0, 7.29f / 16, -0.08f / 16);

@@ -403,16 +403,17 @@ public class Capturas implements ClientModInitializer {
 				p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 5);
 			});
 		}
-		String[][] m = {{"martelo_raio_2", null}, {"cajado_vento_2", null}, {"adaga_sangue_2", "escudo_gelo_2"}, {"fusao_fogo_luz_5", "escudo_dragao_2"}};
+		String[][] m = {{"martelo_raio_2", null}, {"cajado_vento_2", null}, {"adaga_sangue_2", "escudo_gelo_2"}, {"fusao_fogo_luz", "escudo_dragao_2"}};
 		for (int i = 0; i < 4; i++) {
 			if (k == 130 + i * 40) maos(mc, m[i][0], m[i][1]);
-			if (k == 145 + i * 40) foto(mc, "B" + i + "-mao");
-			if (k == 147 + i * 40) {
+			if (k == 157 + i * 40) foto(mc, "B" + i + "-mao");
+			if (k == 158 + i * 40) {
 				mc.options.setPerspective(frente);
 				mc.player.setPitch(0);
+				mc.player.bodyYaw = mc.player.getYaw() + 35;
 			}
-			if (k == 160 + i * 40) foto(mc, "B" + i + "-corpo");
-			if (k == 162 + i * 40) mc.options.setPerspective(olhos);
+			if (k == 166 + i * 40) foto(mc, "B" + i + "-corpo");
+			if (k == 167 + i * 40) mc.options.setPerspective(olhos);
 		}
 		if (k == 292) servidor(mc, p -> {
 			p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, item("arco_agua_2"));
@@ -445,7 +446,7 @@ public class Capturas implements ClientModInitializer {
 		if (k == 392) servidor(mc, com.swordmasters.lendario.Trindade::danca);
 		if (k == 412) foto(mc, "D1-danca");
 		if (k == 460) {
-			mc.options.setPerspective(olhos);
+			mc.options.setPerspective(costas);
 			servidor(mc, p -> {
 				limpar(p.getServerWorld());
 				p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 0);
@@ -477,6 +478,7 @@ public class Capturas implements ClientModInitializer {
 			gema.setCount(30);
 			p.giveItemStack(gema);
 		});
+		if (k == 912) mc.options.setPerspective(olhos);
 		if (k == 945) foto(mc, "F0-mercador");
 		if (k == 947) servidor(mc, p -> p.getServerWorld().getEntitiesByClass(com.swordmasters.vila.Mercador.class, p.getBoundingBox().expand(9), e -> true).forEach(e -> com.swordmasters.vila.Loja.abrir(p, e)));
 		if (k == 980) {
@@ -499,6 +501,7 @@ public class Capturas implements ClientModInitializer {
 		if (k == 1085) foto(mc, "H0-lua");
 		if (k == 1087) mc.player.setPitch(-80);
 		if (k == 1160) foto(mc, "H1-lua");
+		if (k == 1161) mc.options.setPerspective(costas);
 		if (k == 1162) chefe(mc, "conde", 9);
 		if (k == 1230) foto(mc, "H2-conde");
 		if (k == 1240) servidor(mc, p -> limpar(p.getServerWorld()));
