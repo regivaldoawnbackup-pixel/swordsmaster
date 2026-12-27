@@ -6,7 +6,7 @@ repositories {
 	maven {
 		name = 'BlameJared'
 		url = 'https://maven.blamejared.com'
-		content { includeGroupByRegex 'mezz\\.jei.*|net\\.mezz.*|mezz\\..*' }
+		content { includeGroupByRegex 'mezz\\.jei.*|net\\.mezzdev.*' }
 	}
 }
 
@@ -50,6 +50,7 @@ dependencies {
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
 	// o JEI é opcional: serve para compilar e para ver as missões nas fotos
 	modCompileOnly("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}") { transitive = false }
+	modLocalRuntime("net.mezzdev.config:mezz_config-${project.minecraft_version}-fabric:0.7.1") { transitive = false }
 	modLocalRuntime("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}") { transitive = false }
 }
 
