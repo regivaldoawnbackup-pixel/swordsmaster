@@ -1,0 +1,16 @@
+COMO PUBLICAR NO CURSEFORGE
+
+1. Entre em https://authors.curseforge.com com a sua conta e crie um projeto: Minecraft > Mods.
+2. Nome: SwordMasters
+3. Resumo (summary):
+   Elemental swords, dual blades, classes, bosses that scale with you and an endless dungeon.
+4. Descrição: escolha o editor Markdown e cole o conteudo de "descricao.md".
+5. Logo: use "logo.png".
+6. Categorias: principal "Armor, Tools, and Weapons"; extras "Adventure and RPG", "Magic", "Mobs", "Structures".
+7. Licenca: "All Rights Reserved" se nao quiser que copiem, ou "MIT" se quiser liberar.
+8. Em Images, envie as fotos da pasta "galeria".
+9. Em Files, envie o arquivo SwordMasters-fabric-mc1.21.1-1.8.0.jar com:
+   - Release type: Beta (troque para Release quando voce tiver jogado bastante)
+   - Game version: 1.21.1, Fabric, Client e Server, Java 21
+   - Related projects: Fabric API, como "Required Dependency"
+10. Envie. O CurseForge revisa antes de aparecer para todo mundo.

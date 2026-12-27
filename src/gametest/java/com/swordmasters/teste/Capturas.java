@@ -290,6 +290,7 @@ public class Capturas implements ClientModInitializer {
 				ClientPlayNetworking.send(new Rede.AcaoPayload("pet", 3, 1));
 			}
 			if (t == 1150) mc.options.forwardKey.setPressed(true);
+			if (t > 1127 && t < 1190) mc.player.setPitch(-12); // a montaria pode zerar a mira ao subir
 			if (t == 1190) {
 				servidor(mc, p -> exige(p.getVehicle() instanceof com.swordmasters.monstro.DragaoAlado && p.getY() > 204, "voar no dragão: " + p.getY() + " " + p.getVehicle()));
 				foto(mc, "991-dragao");
