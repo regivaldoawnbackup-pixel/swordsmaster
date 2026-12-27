@@ -387,12 +387,12 @@ public class Ensaio implements ClientModInitializer {
 		// nome da arena, chefe, fúria, qual ataque, hora, filme, momentos das fotos
 		chefeAtaca("mestre", "mestre", false, 1, 3500, 0, 18, 33);
 		chefeAtaca("mestre", "mestre", false, 2, 3500, 44);
-		chefeAtaca("mestre", "mestre", true, 0, 13200, 0, 30);
+		chefeAtaca("mestre", "mestre", true, 0, 13200, 0, 32);
 		chefeAtaca("colosso", "colosso", true, 0, 0, 60);
 		chefeAtaca("colosso", "colosso", true, 1, 0, 0, 22, 32);
 		chefeAtaca("soberano", "soberano_2", false, 0, 0, 78);
 		chefeAtaca("soberano", "soberano_2", false, 3, 0, 0, 24, 34);
-		chefeAtaca("soberano", "soberano_2", false, 4, 0, 0, 45, 70);
+		chefeAtaca("soberano", "soberano_2", false, 4, 0, 84, 45, 70);
 		chefeAtaca("devorador", "devorador", false, 1, 0, 0, 34);
 		chefeAtaca("hidra", "hidra", true, 0, 3500, 0, 26);
 		chefeAtaca("hidra", "hidra", false, 1, 3500, 0, 38);
@@ -403,12 +403,12 @@ public class Ensaio implements ClientModInitializer {
 		chefeAtaca("mestre", "arauto", true, 0, 3500, 0, 34);
 		chefeAtaca("mestre", "arauto", true, 1, 3500, 0, 32);
 		chefeAtaca("soberano", "carcereiro", false, 0, 0, 0, 34);
-		chefeAtaca("soberano", "carcereiro", false, 1, 0, 0, 28);
+		chefeAtaca("soberano", "carcereiro", false, 1, 0, 50, 28);
 		chefeAtaca("soberano", "carcereiro", false, 2, 0, 0, 36);
-		chefeAtaca("mestre", "guarda_inverno", true, 1, 3500, 0, 33);
-		chefeAtaca("tita_areia", "guarda_tempestade", true, 0, 13400, 0, 28);
+		chefeAtaca("mestre", "guarda_inverno", true, 1, 3500, 44, 33);
+		chefeAtaca("tita_areia", "guarda_tempestade", true, 0, 13400, 60, 28);
 		chefeAtaca("soberano", "guarda_crepusculo", false, 2, 0, 0, 34);
-		chefeAtaca("devorador", "devorador", false, 0, 0, 0, 44, 57);
+		chefeAtaca("devorador", "devorador", false, 0, 0, 76, 44, 57);
 		for (String n : List.of("mestre", "yeti", "basilisco", "golem")) ataque("perto-" + n, 0, p -> {
 			hora(p, 3500);
 			longe = 1.3;
