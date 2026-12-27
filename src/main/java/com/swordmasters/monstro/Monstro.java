@@ -216,7 +216,7 @@ public class Monstro extends HostileEntity {
 
 	/** Quantos Fragmentos de Pesadelo o chefe vale. */
 	private int fragmentos() {
-		return especie.vida() >= 5000 ? 4 : especie.vida() >= 2000 ? 2 : 1;
+		return especie.vida() >= 7500 ? 4 : especie.vida() >= 3000 ? 2 : 1;
 	}
 
 	private void soltar(String item, int n) {

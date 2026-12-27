@@ -34,7 +34,7 @@ public class TesteMundo implements FabricGameTest {
 			for (int i = 0; i < 20; i++) itens += t.generateLoot(new LootContextParameterSet.Builder(m).add(LootContextParameters.ORIGIN, Vec3d.ZERO).build(LootContextTypes.CHEST)).size();
 			c.assertTrue(itens > 60, "pouco saque em " + p.nome + ": " + itens);
 		}
-		c.assertTrue(n == 34 || n == 35, "estruturas: " + n);
+		c.assertTrue(n == 50, "estruturas: " + n);
 		c.complete();
 	}
 }
