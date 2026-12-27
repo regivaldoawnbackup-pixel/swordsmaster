@@ -133,9 +133,9 @@ public class Monstro extends HostileEntity {
 	/** Dano por segundo que ele vem levando, e quanto o último golpe foi segurado. */
 	private float pressao = -1, freio = 1;
 
-	/** O ritmo de dano que dá a duração certa à luta: 1,6% da vida por segundo num chefe de 3000, menos nos maiores. */
+	/** O ritmo de dano que dá a duração certa à luta: quase 1% da vida por segundo num chefe de 3000, menos nos maiores. */
 	private float ritmoCerto() {
-		return getMaxHealth() * 0.016f * (float) Math.pow(especie.vida() / 3000, -0.6);
+		return getMaxHealth() * 0.0095f * (float) Math.pow(especie.vida() / 3000, -0.6);
 	}
 
 	/** Quem bate muito acima do esperado ainda vence mais rápido, mas não em dez segundos; quem bate pouco ganha uma ajuda. */
@@ -144,7 +144,7 @@ public class Monstro extends HostileEntity {
 		if (pressao < 0) zerarRitmo();
 		float cheio = tonto > 0 ? 1.5f : 1, d = dano * (float) Math.pow(especie.vida() / 3000, 0.4);
 		double x = (pressao + d * resiste / cheio / 3) / ritmoCerto();
-		freio = (float) Math.max(0.12, Math.min(1.35, 1 / Math.sqrt(x)));
+		freio = (float) Math.max(0.12, Math.min(6, Math.pow(x, x < 1 ? -0.7 : -0.5)));
 		return d * freio;
 	}
 

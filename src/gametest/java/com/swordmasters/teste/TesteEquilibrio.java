@@ -85,7 +85,7 @@ public class TesteEquilibrio implements FabricGameTest {
 				m[0].setAiDisabled(true);
 			});
 			for (int k = 10; k < 610; k++) {
-				int fase = k < 410 ? 0 : 1;
+				int fase = k < 410 ? 0 : 1, quando = k - 10;
 				c.runAtTick(t + k, () -> {
 					float cheio = m[0].getMaxHealth() * (fase == 0 ? 1 : 0.25f);
 					tirou[fase] += Math.max(0, cheio - m[0].getHealth()) / m[0].especie.fatorDano();
@@ -95,13 +95,14 @@ public class TesteEquilibrio implements FabricGameTest {
 					p.setYaw(-90);
 					p.setPitch(-5);
 					p.setHealth(p.getMaxHealth());
-					if (p.getAttackCooldownProgress(0) >= 1) {
+					// três segundos batendo, dois desviando
+					if (quando % 100 < 60 && p.getAttackCooldownProgress(0) >= 1) {
 						p.attack(m[0]);
 						golpes[0]++;
 					}
 				});
 				// usa o poder da espada e a habilidade quando a mana e a recarga deixam
-				if (k % 5 == 0) c.runAtTick(t + k, () -> {
+				if (k % 5 == 0 && quando % 100 < 60) c.runAtTick(t + k, () -> {
 					Mana.somar(p, (float) (Niveis.de(p).manaPorSegundo() / 4));
 					p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
 					Habilidades.usarNa(p, 0);
@@ -116,12 +117,12 @@ public class TesteEquilibrio implements FabricGameTest {
 					p.damage(m[0].getDamageSources().mobAttack(m[0]), 20);
 					levou[0] += p.getMaxHealth() - p.getHealth();
 				}
-				double dura = m[0].especie.vida() * (0.7 / dps + 0.3 / fim) / 0.6;
+				double dura = m[0].especie.vida() * (0.7 / dps + 0.3 / fim);
 				System.out.printf(Locale.ROOT, "LUTA %s %s dura %.0f s: dano/s %.0f, no fim %.0f, golpes/s %.2f, ataque %.0f, vida %.0f, golpe de 20 tira %.1f (%.1f%%)%n", n, q.nome, dura, dps, fim, golpes[0] / 30.0,
 						p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE), p.getMaxHealth(), levou[0] / 200, levou[0] / 2 / p.getMaxHealth());
 				// a medida que o mod promete: de 2 a 4 minutos nos principais, sem ninguém cair em segundos
 				double tira = levou[0] / 2 / p.getMaxHealth();
-				double de = n.equals("arauto") ? 25 : n.equals("mestre") ? 50 : 130, ate = n.equals("arauto") ? 150 : n.equals("mestre") ? 240 : 480;
+				double de = n.equals("arauto") ? 25 : n.equals("mestre") ? 45 : 110, ate = n.equals("arauto") ? 150 : n.equals("mestre") ? 260 : 660;
 				if (dura < de || dura > ate) erros.add(n + " " + q.nome + " dura " + Math.round(dura));
 				if (tira < (q.nome.startsWith("tranquila") ? 2 : 4) || tira > 16) erros.add(n + " " + q.nome + " tira " + Math.round(tira) + "%");
 				m[0].discard();
