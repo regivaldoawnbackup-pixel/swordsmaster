@@ -78,7 +78,7 @@ public final class Loja {
 			new Venda("gema_raio", 1, 1), new Venda("gema_sangue", 1, 1), new Venda("gema_luz", 1, 1), new Venda("gema_sombra", 1, 1), new Venda("gema_astral", 1, 2), new Venda("gema_vazio", 1, 2), new Venda("gema_caos", 1, 3));
 	/** As quatro primeiras estão sempre à venda; das outras, cinco por dia. */
 	public static final List<Oferta> OFERTAS = List.of(new Oferta("chave_masmorra", 1, 8, 5), new Oferta("elixir_vida", 1, 4, 10), new Oferta("elixir_mana", 1, 4, 10), new Oferta("pergaminho_xp", 1, 12, 5),
-			new Oferta("artefato", 1, 50, 1), new Oferta("essencia", 1, 45, 1), new Oferta("coracao_vida", 1, 40, 1), new Oferta("cristal_mana", 1, 40, 1), new Oferta("minecraft:netherite_ingot", 1, 15, 3), new Oferta("minecraft:enchanted_golden_apple", 1, 40, 1),
+			new Oferta("artefato", 1, 90, 1), new Oferta("essencia", 1, 45, 1), new Oferta("coracao_vida", 1, 40, 1), new Oferta("cristal_mana", 1, 40, 1), new Oferta("minecraft:netherite_ingot", 1, 15, 3), new Oferta("minecraft:enchanted_golden_apple", 1, 40, 1),
 			new Oferta("dragonita", 1, 18, 4), new Oferta("fragmento_wither", 1, 18, 4), new Oferta("laminita", 1, 20, 2), new Oferta("primordita", 1, 30, 2), new Oferta("soberanita", 1, 45, 1), new Oferta("gema_astral", 4, 16, 3), new Oferta("gema_vazio", 4, 16, 3), new Oferta("gema_caos", 4, 20, 3),
 			new Oferta("laco_almas", 1, 10, 3), new Oferta("orbe_xp", 2, 12, 3), new Oferta("orbe_lunar", 1, 14, 1));
 	private static final Map<UUID, Long> SINOS = new HashMap<>();

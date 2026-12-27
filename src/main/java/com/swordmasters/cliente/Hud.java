@@ -112,15 +112,15 @@ public final class Hud {
 				if (forte && w2 != null) break;
 				if (forte && m != null && m.tipo == com.swordmasters.classe.MagicoItem.Tipo.LIVRO) break;
 				String s = w2 != null ? "el_" + w2.tipo.id() : e != null ? "el_" + e.tipo.id() : com.swordmasters.classe.Magia.icone(f, m, forte);
-				relogio(c, x + 12 + i * 27, h - 13, Estado.falta(forte), Estado.total(forte), forte ? 0xFFFF55FF : 0xFFFFAA00, forte ? "+" : "", s);
+				relogio(c, x + 12 + i * 27, h - 13, Estado.falta(forte), Estado.total(forte), forte ? 0xFFFF55FF : 0xFFFFAA00, SwordMastersCliente.curta(forte ? SwordMastersCliente.SUPER : SwordMastersCliente.PODER), s);
 			}
 		}
 		Classes.Ativa a = Classes.escolhida(f);
 		if (a != null) {
 			int cor = 0xFF000000 | Classes.cor(a.grupo()).cor;
 			float x = w / 2f - 91 - (p.getOffHandStack().isEmpty() ? 18 : 47);
-			String tecla = SwordMastersCliente.HABILIDADE.getBoundKeyLocalizedText().getString();
-			relogio(c, x, h - 13, f.nivel >= a.nivel() ? Estado.faltaHab() : 0, Estado.totalHab(), f.nivel >= a.nivel() ? cor : 0xFF77747F, tecla.length() > 2 ? "*" : tecla, "hc_" + a.grupo() + "_" + a.i());
+			String tecla = SwordMastersCliente.curta(SwordMastersCliente.HABILIDADE);
+			relogio(c, x, h - 13, f.nivel >= a.nivel() ? Estado.faltaHab() : 0, Estado.totalHab(), f.nivel >= a.nivel() ? cor : 0xFF77747F, tecla, "hc_" + a.grupo() + "_" + a.i());
 			new Desenho(c).direita(a.nome(), x + 12, h - 34, 0.7f, cor);
 		}
 		long passou = Estado.agora() - Estado.xpQuando;
@@ -145,7 +145,7 @@ public final class Hud {
 			int h = Math.max(1, (int) Math.ceil(16 * Math.min(1, falta / total)));
 			c.fill(x0 + 3, y0 + 19 - h, x0 + 19, y0 + 19, 0x7FFFFFFF);
 			d.centro(Text.literal(falta >= 10 ? String.valueOf((int) Math.ceil(falta)) : String.format(java.util.Locale.ROOT, "%.1f", falta)), x0 + 11.5f, y0 + 7, 1, 0xFFFFFFFF);
-		} else if (!letra.isEmpty()) d.texto(letra, x0 + 14, y0 + 12, 1, cor);
+		} else if (!letra.isEmpty()) d.direita(Text.literal(letra), x0 + 20, y0 + (letra.length() > 1 ? 14 : 12), letra.length() > 1 ? 0.75f : 1, cor);
 		c.getMatrices().pop();
 	}
 }

@@ -123,6 +123,16 @@ public final class Monstros {
 		BiomeModifications.addSpawn(onde.and(BiomeSelectors.foundInOverworld().negate()), SpawnGroup.MONSTER, TIPOS.get(id), peso, 1, max);
 	}
 
+	/** Estes também nascem com o sol alto; à noite ficam mais raros. */
+	public static final java.util.Set<String> DIURNOS = java.util.Set.of("caranguejo", "escorpiao", "farao", "planta", "ent", "samurai", "lobo_gelo", "medusa");
+	/** De dia o jogo quase não cria monstros: sem este limite, os nossos encheriam o mapa. */
+	private static final int DE_DIA = 5;
+
+	private static boolean deDia(ServerWorldAccess m, net.minecraft.util.math.BlockPos q, net.minecraft.util.math.random.Random r) {
+		if (r.nextInt(6) != 0 || m.getLightLevel(net.minecraft.world.LightType.BLOCK, q) > 0) return false;
+		return m.toServerWorld().getEntitiesByClass(Monstro.class, new net.minecraft.util.math.Box(q).expand(72, 48, 72), e -> DIURNOS.contains(e.especie.id())).size() < DE_DIA;
+	}
+
 	private interface Lugar {
 		boolean serve(ServerWorldAccess m, net.minecraft.util.math.BlockPos q, int ceu);
 	}
@@ -133,7 +143,9 @@ public final class Monstros {
 			if (m.getDifficulty() == Difficulty.PEACEFUL || !HostileEntity.canMobSpawn(t, m, motivo, pos, r)) return false;
 			var onde = m.toServerWorld().getRegistryKey();
 			if (onde == World.NETHER || onde == World.END) return true;
-			return l.serve(m, pos, m.getLightLevel(net.minecraft.world.LightType.SKY, pos)) && HostileEntity.isSpawnDark(m, pos, r);
+			if (!l.serve(m, pos, m.getLightLevel(net.minecraft.world.LightType.SKY, pos))) return false;
+			if (DIURNOS.contains(id)) return m.toServerWorld().isDay() ? deDia(m, pos, r) : r.nextInt(3) == 0 && HostileEntity.isSpawnDark(m, pos, r);
+			return HostileEntity.isSpawnDark(m, pos, r);
 		});
 	}
 

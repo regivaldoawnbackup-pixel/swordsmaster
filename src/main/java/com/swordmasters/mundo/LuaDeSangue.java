@@ -50,8 +50,8 @@ import java.util.UUID;
 
 /** Lua de Sangue: algumas noites os monstros vêm mais fortes, valem o dobro de XP e, à meia-noite, chega o Conde Rubro. */
 public final class LuaDeSangue {
-	private static final float CHANCE = 0.12f, CHANCE_MOEDA = 0.45f, CHANCE_GEMA = 0.12f;
-	private static final int NO_MAXIMO = 9, DESCANSO = 3, POR_JOGADOR = 9, PREMIO = 8, COMECO = 13000, MEIO = 17500, AMANHECE = 23000;
+	private static final float CHANCE_MOEDA = 0.45f, CHANCE_GEMA = 0.12f;
+	private static final int INTERVALO = 10, POR_JOGADOR = 9, PREMIO = 8, COMECO = 13000, MEIO = 17500, AMANHECE = 23000;
 	private static final String ETIQUETA = "sm_lua";
 	private static final List<String> MONSTROS = List.of("minecraft:skeleton", "minecraft:spider", "cavaleiro_fogo", "cavaleiro_gelo", "cavaleiro_veneno", "samurai", "corvo", "viuva", "lobo_gelo");
 	private static final List<String> GEMAS = List.of("sangue", "sombra", "raio", "luz");
@@ -70,13 +70,14 @@ public final class LuaDeSangue {
 	}
 
 	private static final class Dados extends PersistentState {
-		long dia = -1, ultima = -4, inicio;
+		long inicio;
+		/** Dia da próxima, sorteado de 1 a 10 dias depois da última; -1 se ainda não foi. */
+		long proxima = -1;
 		boolean on, conde, desligada;
 
 		static Dados ler(NbtCompound n, RegistryWrapper.WrapperLookup r) {
 			Dados d = new Dados();
-			d.dia = n.getLong("dia");
-			d.ultima = n.getLong("ultima");
+			d.proxima = n.contains("proxima") ? n.getLong("proxima") : -1;
 			d.inicio = n.getLong("inicio");
 			d.on = n.getBoolean("on");
 			d.conde = n.getBoolean("conde");
@@ -86,8 +87,7 @@ public final class LuaDeSangue {
 
 		@Override
 		public NbtCompound writeNbt(NbtCompound n, RegistryWrapper.WrapperLookup r) {
-			n.putLong("dia", dia);
-			n.putLong("ultima", ultima);
+			n.putLong("proxima", proxima);
 			n.putLong("inicio", inicio);
 			n.putBoolean("on", on);
 			n.putBoolean("conde", conde);
@@ -175,11 +175,25 @@ public final class LuaDeSangue {
 		if (p.networkHandler != null && ServerPlayNetworking.canSend(p, Ceu.ID)) ServerPlayNetworking.send(p, new Ceu(ativa(p.getWorld())));
 	}
 
+	private static void sortear(ServerWorld m, Dados d) {
+		d.proxima = m.getTimeOfDay() / 24000 + 1 + m.random.nextInt(INTERVALO);
+		d.markDirty();
+	}
+
+	public static void sortear(ServerWorld m) {
+		sortear(m, dados(m.getServer()));
+	}
+
+	/** Em quantos dias vem a próxima; para os testes. */
+	public static long faltam(ServerWorld m) {
+		return dados(m.getServer()).proxima - m.getTimeOfDay() / 24000;
+	}
+
 	public static void comecar(ServerWorld m) {
 		Dados d = dados(m.getServer());
 		d.on = ligada = true;
 		d.conde = false;
-		d.dia = d.ultima = m.getTimeOfDay() / 24000;
+		sortear(m, d);
 		d.inicio = m.getTime();
 		d.markDirty();
 		PRESENTES.clear();
@@ -282,11 +296,9 @@ public final class LuaDeSangue {
 		boolean noite = hora >= COMECO && hora < AMANHECE, paz = m.getDifficulty() == Difficulty.PEACEFUL;
 		if (tick % 200 == 0) s.getPlayerManager().getPlayerList().forEach(LuaDeSangue::ceu);
 		if (!d.on) {
-			if (!noite || hora > COMECO + 3000 || d.dia == dia || d.desligada || paz || m.getPlayers().isEmpty()) return;
-			d.dia = dia;
-			d.markDirty();
-			long passou = dia - d.ultima;
-			if (passou > DESCANSO && m.random.nextFloat() < CHANCE || passou >= NO_MAXIMO) comecar(m);
+			// mundo novo, versão antiga ou relógio mudado por comando
+			if (d.proxima < 0 || d.proxima - dia > INTERVALO) sortear(m, d);
+			if (noite && hora <= COMECO + 3000 && dia >= d.proxima && !d.desligada && !paz && !m.getPlayers().isEmpty()) comecar(m);
 			return;
 		}
 		if (!noite || paz || m.getTime() - d.inicio > 12000) {

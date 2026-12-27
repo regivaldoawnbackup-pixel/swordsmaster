@@ -311,6 +311,11 @@ public class SwordMasters implements ModInitializer {
 			Masmorra.aoEntrar(rede.player);
 			Rede.enviarFicha(rede.player, Niveis.de(rede.player));
 		});
+		// o que não caiu na morte (keepInventory ou volta do End) segue com o jogador
+		ServerPlayerEvents.COPY_FROM.register((velho, novo, vivo) -> {
+			var a = com.swordmasters.equipamento.ArtefatosInventory.de(velho);
+			for (int i = 0; i < a.size(); i++) com.swordmasters.equipamento.ArtefatosInventory.de(novo).setStack(i, a.getStack(i));
+		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((velho, novo, vivo) -> {
 			com.swordmasters.mochila.Mochilas.esquecer(novo.getUuid());
 			Niveis.aplicarCorpo(novo);

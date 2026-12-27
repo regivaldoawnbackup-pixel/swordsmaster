@@ -9,6 +9,7 @@ Versão Fabric (Minecraft Java 1.21.1) do addon SwordMasters. Requer Fabric API.
 `ferramentas/porta.py` converte os dados do addon (itens, receitas, textos e texturas) para o formato do Java.
 
 ## Versões
+- **1.9.0**: aba com 32 espaços de artefato ao lado da armadura, artefatos mais raros, 8 monstros que andam de dia, Lua de Sangue a cada 1 a 10 dias e teclas próprias para poder, superpoder e cada habilidade.
 - **1.8.0**: 30 sons próprios (poderes, chefes, Lua de Sangue, combos), 4 mochilas que aparecem nas costas, tecla B e textos para o CurseForge.
 - **1.7.0**: 20 pedidos com história nos quatro ofícios, ataques à vila com ondas e Capitão, Berrante de Guerra, guardas na praça e Medalhão das Lâminas.
 - **1.6.0**: 2 habilidades novas para Arcano, Guardião, Sanguinário e Invocador, 12 combos e a União de Classes; títulos compridos encolhem para caber na tela.

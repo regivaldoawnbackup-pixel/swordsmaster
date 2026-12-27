@@ -75,6 +75,22 @@ public final class Habilidades {
 		avisar(p, "trocou", l.get(i).nome());
 	}
 
+	/** Tecla direta: escolhe e usa na mesma hora. */
+	public static void usarNa(PlayerEntity p, int i) {
+		Ficha f = Niveis.de(p);
+		List<Classes.Ativa> l = Classes.ativas(f);
+		if (i < 0 || i >= l.size()) return;
+		if (f.nivel < l.get(i).nivel()) {
+			avisar(p, "abre", l.get(i).nome(), l.get(i).nivel());
+			return;
+		}
+		if (f.ativa != i) {
+			f.ativa = i;
+			Niveis.salvar(p);
+		}
+		usar(p);
+	}
+
 	public static void proxima(PlayerEntity p) {
 		Ficha f = Niveis.de(p);
 		List<Classes.Ativa> l = Classes.ativas(f);

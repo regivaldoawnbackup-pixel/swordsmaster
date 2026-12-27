@@ -29,6 +29,24 @@ public class SwordMastersCliente implements ClientModInitializer {
 	public static final KeyBinding MOCHILA = new KeyBinding("key.swordmasters.mochila", GLFW.GLFW_KEY_B, "key.categories.swordmasters");
 	public static final KeyBinding TROCAR = new KeyBinding("key.swordmasters.trocar", GLFW.GLFW_KEY_G, "key.categories.swordmasters");
 
+	public static final KeyBinding PODER = new KeyBinding("key.swordmasters.poder", GLFW.GLFW_KEY_V, "key.categories.swordmasters");
+	public static final KeyBinding SUPER = new KeyBinding("key.swordmasters.super", GLFW.GLFW_KEY_H, "key.categories.swordmasters");
+	/** Uma tecla para cada habilidade, na ordem da aba Classe: teclado numérico, de 1 a 9. */
+	public static final KeyBinding[] DIRETAS = new KeyBinding[9];
+
+	static {
+		for (int i = 0; i < DIRETAS.length; i++) DIRETAS[i] = new KeyBinding("key.swordmasters.hab" + (i + 1), GLFW.GLFW_KEY_KP_1 + i, "key.categories.swordmasters");
+	}
+
+	/** O nome da tecla em até 3 letras, para caber no canto de um slot; vazio se não houver tecla. */
+	static String curta(KeyBinding k) {
+		if (k.isUnbound()) return "";
+		String s = k.getBoundKeyLocalizedText().getString(), id = k.getBoundKeyTranslationKey();
+		if (id.startsWith("key.keyboard.keypad.")) return "N" + id.substring(20, 21);
+		if (id.startsWith("key.mouse.")) return "M" + s.replaceAll("\\D", "");
+		return s.length() <= 3 ? s : s.substring(0, 3);
+	}
+
 	@Override
 	public void onInitializeClient() {
 		for (net.minecraft.item.Item a : com.swordmasters.classe.Arsenal.ARCOS) {
@@ -52,10 +70,14 @@ public class SwordMastersCliente implements ClientModInitializer {
 				Animacao.limpar();
 			}
 		});
-		for (KeyBinding k : new KeyBinding[]{PAINEL, HABILIDADE, TROCAR, MOCHILA}) KeyBindingHelper.registerKeyBinding(k);
+		for (KeyBinding k : new KeyBinding[]{PAINEL, HABILIDADE, TROCAR, PODER, SUPER, MOCHILA}) KeyBindingHelper.registerKeyBinding(k);
+		for (KeyBinding k : DIRETAS) KeyBindingHelper.registerKeyBinding(k);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (PAINEL.wasPressed()) if (mc.player != null && mc.currentScreen == null) mc.setScreen(new PainelScreen());
 			while (HABILIDADE.wasPressed()) if (mc.player != null) pedir("usar", 0, 0);
+			while (PODER.wasPressed()) if (mc.player != null) pedir("poder", 0, 0);
+			while (SUPER.wasPressed()) if (mc.player != null) pedir("poder", 1, 0);
+			for (int i = 0; i < DIRETAS.length; i++) while (DIRETAS[i].wasPressed()) if (mc.player != null) pedir("usar_n", i, 0);
 			while (MOCHILA.wasPressed()) if (mc.player != null && mc.currentScreen == null) pedir("mochila", 0, 0);
 			while (TROCAR.wasPressed()) if (mc.player != null) pedir("trocar", 0, 0);
 		});

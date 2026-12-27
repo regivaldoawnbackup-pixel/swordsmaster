@@ -135,7 +135,13 @@ public final class Equipamentos {
 
 				@Override
 				public TypedActionResult<ItemStack> use(World m, PlayerEntity p, Hand h) {
-					if (!m.isClient) com.swordmasters.Barra.avisar(p, ArmaduraItem.tr("art." + k));
+					if (!m.isClient) {
+						ItemStack s = p.getStackInHand(h);
+						Text n = s.getName();
+						boolean foi = ArtefatosInventory.de(p).guardar(s);
+						com.swordmasters.Barra.avisar(p, ArmaduraItem.tr(foi ? "aviso.art.foi" : "aviso.art.nao", n));
+						if (foi) p.playSoundToPlayer(net.minecraft.sound.SoundEvents.ITEM_ARMOR_EQUIP_GOLD.value(), net.minecraft.sound.SoundCategory.PLAYERS, 1, 1.2f);
+					}
 					return TypedActionResult.success(p.getStackInHand(h), m.isClient);
 				}
 			}));

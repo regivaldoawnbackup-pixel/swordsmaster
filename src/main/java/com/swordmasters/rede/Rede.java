@@ -108,6 +108,14 @@ public final class Rede {
 				Habilidades.usar(p);
 				return;
 			}
+			case "usar_n" -> {
+				Habilidades.usarNa(p, a.alvo);
+				return;
+			}
+			case "poder" -> {
+				poder(p, a.alvo == 1);
+				return;
+			}
 			case "trocar" -> Habilidades.proxima(p);
 			case "escolher" -> Habilidades.escolher(p, a.alvo);
 			case "classe" -> Monarcas.escolherClasse(p, a.alvo, a.n == 1);
@@ -164,6 +172,24 @@ public final class Rede {
 		}
 		Niveis.aplicarCorpo(p);
 		Niveis.salvar(p);
+	}
+
+	/** O poder da arma na mão pela tecla, sem precisar agachar para o superpoder. */
+	private static void poder(PlayerEntity p, boolean forte) {
+		var s = p.getMainHandStack();
+		var i = s.getItem();
+		if (!p.isAlive() || p.isSpectator() || !(i instanceof EspadaItem || i instanceof MagicoItem || i instanceof com.swordmasters.classe.ArmaItem || i instanceof com.swordmasters.lendario.TrindadeItem)) return;
+		boolean antes = p.isSneaking();
+		p.setSneaking(forte);
+		try {
+			var r = s.use(p.getWorld(), p, net.minecraft.util.Hand.MAIN_HAND);
+			if (r.getResult().isAccepted()) {
+				p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, r.getValue());
+				p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
+			}
+		} finally {
+			p.setSneaking(antes);
+		}
 	}
 
 	public static void enviarFicha(PlayerEntity p, Ficha f) {

@@ -98,8 +98,9 @@ public final class Bonus {
 		juntar(soma, Magia.bonus(p, f), 1);
 		juntar(soma, com.swordmasters.classe.Companheiros.bonus(p), 1);
 		Set<String> tem = new HashSet<>();
-		for (int i = 0; i < p.getInventory().size(); i++) {
-			ItemStack s = p.getInventory().getStack(i);
+		ArtefatosInventory bolsa = ArtefatosInventory.de(p);
+		for (int i = 0; i < p.getInventory().size() + bolsa.size(); i++) {
+			ItemStack s = i < p.getInventory().size() ? p.getInventory().getStack(i) : bolsa.getStack(i - p.getInventory().size());
 			if (s.isEmpty()) continue;
 			var id = Registries.ITEM.getId(s.getItem());
 			if (!id.getNamespace().equals(SwordMasters.MOD_ID) || !id.getPath().startsWith("art_")) continue;

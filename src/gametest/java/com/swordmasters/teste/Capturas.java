@@ -740,7 +740,43 @@ public class Capturas implements ClientModInitializer {
 			foto(mc, "P1-mochila");
 		}
 		if (k == 3142) mc.player.closeHandledScreen();
-		if (k >= 3150) mundos(mc, k - 3150);
+		if (k == 3150) servidor(mc, p -> {
+			p.getInventory().clear();
+			for (String i : new String[]{"presa_conde", "capa_rubra", "pena_fenix", "grimorio", "coroa_pesadelo", "anel_vibora", "olho_basilisco", "ankh_esquecido", "coracao_ferro", "lagrima_palida"}) com.swordmasters.equipamento.ArtefatosInventory.de(p).guardar(item("art_" + i));
+			p.giveItemStack(item("espada_fogo_5"));
+			p.giveItemStack(item("art_presa_gelida"));
+			com.swordmasters.Mana.somar(p, 999);
+		});
+		if (k == 3165) mc.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(mc.player));
+		if (k == 3180) {
+			exige(com.swordmasters.equipamento.ArtefatosInventory.de(mc.player).getStack(0).isOf(item("art_presa_conde").getItem()), "a aba não chegou ao cliente");
+			foto(mc, "Q0-aba");
+		}
+		if (k == 3182) {
+			mc.setScreen(null);
+			servidor(mc, p -> p.changeGameMode(GameMode.CREATIVE));
+		}
+		if (k == 3190) mc.setScreen(new net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen(mc.player, mc.world.getEnabledFeatures(), false));
+		if (k == 3194) {
+			double tx = (mc.currentScreen.width - 195) / 2 + 180, ty = (mc.currentScreen.height - 136) / 2 + 150;
+			mc.currentScreen.mouseClicked(tx, ty, 0);
+			mc.currentScreen.mouseReleased(tx, ty, 0);
+		}
+		if (k == 3206) foto(mc, "Q1-criativo");
+		if (k == 3208) aba(mc, PainelScreen.Aba.OPCOES, null);
+		if (k == 3230) foto(mc, "Q2-teclas");
+		if (k == 3232) {
+			var telas = new net.minecraft.client.gui.screen.option.KeybindsScreen(null, mc.options);
+			mc.setScreen(telas);
+		}
+		if (k == 3234) for (var x : mc.currentScreen.children()) if (x instanceof net.minecraft.client.gui.widget.EntryListWidget<?> l) l.setScrollAmount(l.getMaxScroll() * 0.93);
+		if (k == 3245) foto(mc, "Q3-controles");
+		if (k == 3247) {
+			mc.setScreen(null);
+			servidor(mc, p -> p.changeGameMode(GameMode.SURVIVAL));
+		}
+		if (k == 3258) foto(mc, "Q4-barra");
+		if (k >= 3262) mundos(mc, k - 3262);
 	}
 
 	private static void matar(net.minecraft.server.network.ServerPlayerEntity p) {
@@ -825,15 +861,15 @@ public class Capturas implements ClientModInitializer {
 			});
 		}
 		// uma noite no mundo e um tempo no Nether: quem nasce sozinho?
-		for (int i = 0; i < 2; i++) {
+		for (int i = 0; i < 3; i++) {
 			int de = 940 + i * 620;
-			boolean inferno = i == 1;
+			boolean inferno = i == 1, manha = i == 2;
 			if (j == de) mc.options.hudHidden = false;
 			if (j == de) servidor(mc, p -> {
 				var s = p.getServer();
 				var w = s.getOverworld();
 				limpar(w);
-				s.getOverworld().setTimeOfDay(24000 * 30 + 15000);
+				s.getOverworld().setTimeOfDay(24000 * 30 + (manha ? 1000 : 15000));
 				w.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(true, s);
 				p.changeGameMode(GameMode.CREATIVE);
 				p.getAbilities().flying = true;
@@ -848,10 +884,11 @@ public class Capturas implements ClientModInitializer {
 				p.getServerWorld().iterateEntities().forEach(e -> {
 					if (e instanceof net.minecraft.entity.mob.HostileEntity) c.merge((e.getY() > 60 ? "" : "caverna ") + net.minecraft.registry.Registries.ENTITY_TYPE.getId(e.getType()).toShortTranslationKey(), 1, Integer::sum);
 				});
-				System.out.println("NASCEU " + (inferno ? "floresta " : "planicie ") + c);
+				System.out.println("NASCEU " + (manha ? "de dia " : inferno ? "floresta " : "planicie ") + c);
 			});
 		}
-		if (j == 2190) servidor(mc, p -> {
+		int r = j - 620;
+		if (r == 2190) servidor(mc, p -> {
 			var w = p.getServer().getOverworld();
 			w.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, p.getServer());
 			limpar(w);
@@ -862,20 +899,20 @@ public class Capturas implements ClientModInitializer {
 			w.getChunk((q.getX() + 8) >> 4, (q.getZ() + 9) >> 4);
 			p.teleport(w, q.getX() + 8, w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, q.getX() + 8, q.getZ() + 9) + 1, q.getZ() + 9, 135, 5);
 		});
-		if (j == 2290) servidor(mc, p -> {
+		if (r == 2290) servidor(mc, p -> {
 			var c = com.swordmasters.vila.Ataque.centro(p.getServerWorld(), p.getBlockPos());
 			exige(c != null, "a vila não foi reconhecida");
 			int g = p.getServerWorld().getEntitiesByClass(com.swordmasters.monstro.Guarda.class, p.getBoundingBox().expand(60), e -> true).size();
 			exige(g == 2, "guardas na praça: " + g);
 			exige(com.swordmasters.vila.Ataque.comecar(p.getServerWorld(), c, 10, 60), "o ataque não começou");
 		});
-		if (j == 2320) foto(mc, "O0-perigo");
-		if (j == 2400 || j == 2520 || j == 2640) foto(mc, "O" + (j - 2280) / 120 + "-ataque");
-		if (j > 2350 && j < 2640 && j % 20 == 0) servidor(mc, p -> p.getServerWorld().getEntitiesByClass(com.swordmasters.monstro.Monstro.class, p.getBoundingBox().expand(70), e -> !(e instanceof com.swordmasters.monstro.Soldado)).stream().findFirst().ifPresent(e -> {
+		if (r == 2320) foto(mc, "O0-perigo");
+		if (r == 2400 || r == 2520 || r == 2640) foto(mc, "O" + (r - 2280) / 120 + "-ataque");
+		if (r > 2350 && r < 2640 && r % 20 == 0) servidor(mc, p -> p.getServerWorld().getEntitiesByClass(com.swordmasters.monstro.Monstro.class, p.getBoundingBox().expand(70), e -> !(e instanceof com.swordmasters.monstro.Soldado)).stream().findFirst().ifPresent(e -> {
 			var v = p.getEyePos().relativize(e.getEyePos());
 			p.teleport(p.getServerWorld(), p.getX(), p.getY(), p.getZ(), (float) (Math.toDegrees(Math.atan2(v.z, v.x)) - 90), 6);
 		}));
-		if (j == 2642) servidor(mc, p -> System.out.println("ATAQUE " + java.util.Arrays.toString(com.swordmasters.vila.Ataque.estado(p.getServerWorld(), p.getBlockPos())) + " moradores " + p.getServerWorld().getEntitiesByClass(net.minecraft.entity.passive.VillagerEntity.class, p.getBoundingBox().expand(60), e -> e.isAlive()).size() + " guardas " + p.getServerWorld().getEntitiesByClass(com.swordmasters.monstro.Guarda.class, p.getBoundingBox().expand(60), e -> e.isAlive()).size()));
-		if (j == 2650) mc.scheduleStop();
+		if (r == 2642) servidor(mc, p -> System.out.println("ATAQUE " + java.util.Arrays.toString(com.swordmasters.vila.Ataque.estado(p.getServerWorld(), p.getBlockPos())) + " moradores " + p.getServerWorld().getEntitiesByClass(net.minecraft.entity.passive.VillagerEntity.class, p.getBoundingBox().expand(60), e -> e.isAlive()).size() + " guardas " + p.getServerWorld().getEntitiesByClass(com.swordmasters.monstro.Guarda.class, p.getBoundingBox().expand(60), e -> e.isAlive()).size()));
+		if (r == 2650) mc.scheduleStop();
 	}
 }

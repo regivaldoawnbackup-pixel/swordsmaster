@@ -68,6 +68,8 @@ tx=js('textos.js');Tp,Te=arr('PT'),arr('EN')
 def dado(arq,n):return json.loads(re.search(r'export const '+n+r' = (\{.*?\n?\});?\s*(?=export|$)',js(arq),re.S).group(1))
 AD,FE,FU,TJ=(dado('armaduras_dados.js',n) for n in('ARMADURAS','FERRAMENTAS','FUSOES','TRAJES'))
 ART=dado('artefatos_dados.js','ARTEFATOS')
+# mais raros do que na addon: 40% da chance dela, ou metade quando o dono é um chefe
+raro=lambda c,m:round(c*(.5 if any(x.split(':')[-1] in('carcereiro','conde','warden') for x in m) else .4),1)
 bonus={'pecas':{},'conjuntos':{},'trajes':{},'artefatos':{},'fusoes':FU}
 def T2(k,s):a,b=tx2(s);pt[f'{M}.{k}'],en[f'{M}.{k}']=a,b
 for e,a in AD.items():
@@ -81,7 +83,7 @@ for e,a in TJ.items():
 for e,a in FE.items():
     for q,s in a['d'].items():T2(f'ferramenta.{e}.{q}',s)
 for k,a in ART.items():
-    T2('art.'+k,a['diz']);T2(f'art.{k}.onde',a['onde']);bonus['artefatos'][k]={'chance':a['chance'],'mobs':[m.replace('elementais:',M+':') for m in a['mobs']],'b':a['b'],'classe':a.get('classe','')}
+    T2('art.'+k,a['diz']);T2(f'art.{k}.onde',a['onde']);bonus['artefatos'][k]={'chance':raro(a['chance'],a['mobs']),'mobs':[m.replace('elementais:',M+':') for m in a['mobs']],'b':a['b'],'classe':a.get('classe','')}
 json.dump(bonus,open(R+'bonus.json','w'),separators=(',',':'))
 json.dump(FE and {e:{k:v for k,v in a.items() if k!='d'} for e,a in FE.items()},open(R+'ferramentas.json','w'),separators=(',',':'))
 # ---------- armaduras, ferramentas e artefatos ----------

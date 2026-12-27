@@ -133,6 +133,12 @@ public class Monstro extends HostileEntity {
 		return casa == null ? getPos() : casa;
 	}
 
+	/** Os diurnos não fogem da luz nem são recusados por ela na hora de nascer. */
+	@Override
+	public float getPathfindingFavor(net.minecraft.util.math.BlockPos q, net.minecraft.world.WorldView m) {
+		return Monstros.DIURNOS.contains(especie.id()) ? 0 : super.getPathfindingFavor(q, m);
+	}
+
 	/** O que o golpe de perto de cada monstro causa. */
 	@Override
 	public boolean tryAttack(net.minecraft.entity.Entity alvo) {

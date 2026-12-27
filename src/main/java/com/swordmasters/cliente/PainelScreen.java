@@ -668,6 +668,8 @@ public class PainelScreen extends Screen {
 			d.simbolo("hc_" + g + "_" + i, rx + 5, dy + bh / 2 - 12, 24, base < 0 || abre ? 1 : 0.4f);
 			d.texto(n, rx + 34, dy + 5, Math.min(0.9f, (rw - 76) / Desenho.largura(n, 1)), base >= 0 && !abre ? APAGADO : i == 3 ? OURO : BRANCO);
 			d.direita(usa ? tr("cl.escolhida") : tr("cl.nivel", a.nivel()), rx + rw - 7, dy + 5, 0.65f, usa ? OURO : abre ? VERDE : CINZA);
+			if (base >= 0 && k >= 0 && k < SwordMastersCliente.DIRETAS.length && !SwordMastersCliente.DIRETAS[k].isUnbound())
+				d.direita(tr("cl.tecla", SwordMastersCliente.DIRETAS[k].getBoundKeyLocalizedText()), rx + rw - 7, dy + bh - 9, 0.65f, OURO);
 			d.paragrafo(z, rx + 34, dy + 14, rw - 42, 0.7f, CINZA);
 			float seg = base >= 0 ? com.swordmasters.classe.Habilidades.espera(f, a) / 20f : a.gasto().seg();
 			d.texto(tr("cl.custo", base >= 0 ? (int) Math.ceil(a.gasto().mana() * f.fatorCusto()) : a.gasto().mana(), decimal(seg).replace(".0", "")), rx + 34, dy + bh - 9, 0.65f, 0xFF8CC2FF);
@@ -1142,6 +1144,12 @@ public class PainelScreen extends Screen {
 			y = tecla(y, "tecla", SwordMastersCliente.PAINEL);
 			y = tecla(y, "tecla_hab", SwordMastersCliente.HABILIDADE);
 			y = tecla(y, "tecla_troca", SwordMastersCliente.TROCAR);
+			y = tecla(y, "tecla_poder", SwordMastersCliente.PODER);
+			y = tecla(y, "tecla_super", SwordMastersCliente.SUPER);
+			y = tecla(y, "tecla_mochila", SwordMastersCliente.MOCHILA);
+			y = opcao(y, "controles", tr("op.abrir"), OURO, () -> {
+				if (client != null) client.setScreen(new net.minecraft.client.gui.screen.option.KeybindsScreen(this, client.options));
+			});
 			y = opcao(y, "barra", tr(f.barra ? "ligada" : "desligada"), f.barra ? VERDE : CINZA, () -> SwordMastersCliente.pedir("barra", 0, 0));
 			y = opcao(y, "dif", tr("op.dif." + f.dif), f.dif == 2 ? 0xFFFF5555 : f.dif == 0 ? VERDE : OURO, () -> SwordMastersCliente.pedir("dif", 0, 0));
 			y = opcao(y, "lua", tr(f.semLua ? "desligada" : "ligada"), f.semLua ? CINZA : 0xFFFF5555, () -> SwordMastersCliente.pedir("lua", 0, 0));
