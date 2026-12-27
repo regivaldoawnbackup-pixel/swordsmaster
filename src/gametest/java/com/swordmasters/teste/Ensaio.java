@@ -347,7 +347,6 @@ public class Ensaio implements ClientModInitializer {
 	}
 
 	private void roteiro() {
-		roteiroAntigo();
 		var olho = Perspective.FIRST_PERSON;
 		cena("zz-aquece", olho, false, p -> chefe(p, "mestre", "mestre", 0));
 		// arena, chefe, elemento do golpe, hora
@@ -393,8 +392,9 @@ public class Ensaio implements ClientModInitializer {
 		bichoAtaca("cao_infernal", 40);
 		bichoAtaca("yeti", 44);
 		for (String n : List.of("basilisco", "salamandra", "cogumelao", "golem", "sentinela", "cavaleiro_gelo")) bichoAtaca(n, 0, 27);
-		for (String n : List.of("vigia", "medusa")) bichoAtaca(n, 0, 12);
+		for (String n : List.of("vigia", "medusa")) bichoAtaca(n, 0, 26);
 		for (String n : List.of("farao", "necromante", "fenix", "espantalho", "ent", "carrasco", "samurai")) bichoAtaca(n, 0, 23);
+		roteiroAntigo();
 		String so = System.getenv("ENSAIO_SO");
 		if (so != null && so.contains("[so:")) {
 			String x = so.substring(so.indexOf("[so:") + 4, so.indexOf(']', so.indexOf("[so:")));
@@ -404,6 +404,7 @@ public class Ensaio implements ClientModInitializer {
 	}
 
 	private void roteiroAntigo() {
+		var olho = Perspective.FIRST_PERSON;
 		cena("heroi-guerreiro", Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "espada_fogo_5", null));
 		cena("heroi-vazio", Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "savana", new int[]{9, 9}, "vazio_5", "foice_estelar", null));
 		cena("heroi-dragao", Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "cerejeira", new int[]{9, 9}, "dragao_5", "lamina_brasas", "escudo_dragao_2"));
