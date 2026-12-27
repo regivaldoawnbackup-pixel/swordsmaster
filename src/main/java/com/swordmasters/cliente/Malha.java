@@ -118,6 +118,20 @@ public final class Malha {
 		p.pop();
 	}
 
+	/** Passa a pose deste modelo para outro com os mesmos ossos. */
+	Malha comoEm(Malha b) {
+		for (int i = 0; i < ossos.length && i < b.ossos.length; i++) {
+			Osso o = ossos[i], q = b.ossos[i];
+			q.ax = o.ax;
+			q.ay = o.ay;
+			q.az = o.az;
+			q.mx = o.mx;
+			q.my = o.my;
+			q.mz = o.mz;
+		}
+		return b;
+	}
+
 	int indice(String nome) {
 		for (int i = 0; i < ossos.length; i++) if (ossos[i].nome.equals(nome)) return i;
 		return -1;

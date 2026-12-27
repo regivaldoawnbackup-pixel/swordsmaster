@@ -82,6 +82,7 @@ def luz_de(mats,im,o,dx=0,dy=0):
         else:k=p[...,:3].astype(int).min(-1)>400
         o[dy+y:dy+y+h_,dx+x:dx+x+w_][k]=p[k]
 q0=q1=0
+for _d in('malhas/brilho','textures/entity/brilho'):shutil.rmtree(AS+_d,ignore_errors=True)
 for _p in sorted(glob.glob(AS+'malhas/monstro/*.bin')):
     n=_p.split('/')[-1][:-4];_t=AS+f'textures/entity/{n}.png'
     if not os.path.exists(_t):continue
@@ -117,5 +118,9 @@ for _p in sorted(glob.glob(AS+'malhas/monstro/*.bin')):
             im,lu=N,L2;Image.fromarray(im).save(_t)
         q1+=sum(len(o[3]) for o in O);malha('monstro/'+n,[(o[0],O[o[1]][0] if o[1]>=0 else None,o[2][:3],o[2][3:],o[3]) for o in O])
     if n=='caranguejo':lu[(lu[...,0]>lu[...,2])]=0 # só as pedras azuis dele brilham
-    if lu.any():png(Image.fromarray(lu),f'textures/entity/brilho/{n}.png')
+    if lu.any():
+        png(Image.fromarray(lu),f'textures/entity/brilho/{n}.png');O=le_malha(_p);hh,ww=lu.shape[:2];ac=lu[...,3]>0
+        def _tem(q):
+            u=[v*ww for v in q[3:20:5]];v=[k*hh for k in q[4:20:5]];x0,y0=int(min(u)+.01),int(min(v)+.01);return ac[y0:max(y0+1,int(math.ceil(max(v)-.01))),x0:max(x0+1,int(math.ceil(max(u)-.01)))].any()
+        malha('brilho/'+n,[(o[0],O[o[1]][0] if o[1]>=0 else None,o[2][:3],o[2][3:],[q for q in o[3] if _tem(q)]) for o in O]) # só o que acende é desenhado de novo
 print('chefes em relevo:',len(RELEVO),'quads',q0,'->',q1)

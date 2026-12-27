@@ -56,9 +56,10 @@ public class Ensaio implements ClientModInitializer {
 	private static final Map<String, BlockBox> CAIXAS = new HashMap<>();
 	private static final Map<String, BlockPos> LUGARES = new HashMap<>();
 	private static final List<Monstro> ATORES = new ArrayList<>();
+	private static com.swordmasters.Elemento golpe = com.swordmasters.Elemento.FOGO;
 	private boolean criou;
 	private volatile boolean pronto = true;
-	private int i = -1, t;
+	private int i = -1, t, passo;
 
 	// ---------- lugares ----------
 	private static ServerWorld mundo(ServerPlayerEntity p, String l) {
@@ -118,7 +119,6 @@ public class Ensaio implements ClientModInitializer {
 	private static void camera(ServerPlayerEntity p, ServerWorld w, Vec3d olho, Vec3d alvo) {
 		p.changeGameMode(GameMode.SPECTATOR);
 		Vec3d v = alvo.subtract(olho);
-		if (w.getRegistryKey() != World.OVERWORLD) p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 99999, 0, false, false));
 		p.teleport(w, olho.x, olho.y - 1.62, olho.z, (float) Math.toDegrees(Math.atan2(-v.x, v.z)), (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))));
 	}
 
@@ -310,29 +310,21 @@ public class Ensaio implements ClientModInitializer {
 	private void roteiro() {
 		var olho = Perspective.FIRST_PERSON;
 		cena("zz-aquece", olho, false, p -> chefe(p, "mestre", "mestre", 0));
-		String[][] chefes = {{"mestre", "mestre"}, {"hidra", "hidra"}, {"tita_areia", "tita_areia"}, {"colosso", "colosso"}, {"senhor_brasas", "senhor_brasas"}, {"soberano", "soberano_2"}, {"devorador", "devorador"}};
-		for (String[] c : chefes) for (int q = 0; q < 2; q++) {
+		// arena, chefe, elemento do golpe, hora
+		String[][] chefes = {{"mestre", "mestre", "caos", "3500"}, {"hidra", "hidra", "veneno", "3500"}, {"tita_areia", "tita_areia", "terra", "3500"}, {"colosso", "colosso", "fogo", "0"}, {"senhor_brasas", "senhor_brasas", "fogo", "0"}, {"soberano", "soberano_2", "supremo", "0"}, {"devorador", "devorador", "astral", "0"},
+				{"mestre", "conde", "sangue", "13200"}, {"mestre", "arauto", "luz", "3500"}, {"soberano", "carcereiro", "wither", "0"}, {"colosso", "guarda_cinzas", "fogo", "0"}, {"soberano", "guarda_crepusculo", "sombra", "0"}, {"mestre", "guarda_inverno", "gelo", "3500"}, {"mestre", "guarda_lua", "astral", "17500"}, {"hidra", "guarda_podridao", "veneno", "3500"}, {"tita_areia", "guarda_tempestade", "raio", "13400"}, {"soberano", "soberano", "vazio", "0"}};
+		for (int c0 = 0; c0 < chefes.length; c0++) for (int q = 0; q < 2; q++) {
+			String[] c = chefes[c0];
 			int k = q;
 			cena("chefe-" + c[1] + "-" + (q + 1), olho, q == 1, p -> {
-				hora(p, 3500);
+				hora(p, Integer.parseInt(c[3]));
+				golpe = com.swordmasters.Elemento.de(c[2]);
 				chefe(p, c[0], c[1], k);
 			});
 		}
 		for (String n : List.of("javali_runico", "yeti", "espantalho", "cogumelao", "mariposa", "salamandra", "carrasco", "brasalume", "sentinela", "arraia", "cavaleiro_estelar")) cena("monstro-" + n, olho, false, p -> {
 			hora(p, 4000);
 			bicho(p, n);
-		});
-		cena("vila-planicie", olho, false, p -> {
-			hora(p, 3500);
-			vila(p, "planicie", 34, 17, 34);
-		});
-		cena("vila-planicie-tarde", olho, false, p -> {
-			hora(p, 12400);
-			vila(p, "planicie", 16, 8, -13);
-		});
-		for (String e : List.of("savana", "selva", "neve", "cerejeira")) cena("vila-" + e, olho, false, p -> {
-			hora(p, 3500);
-			vila(p, e, 34, 19, 34);
 		});
 		cena("heroi-guerreiro", Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "espada_fogo_5", null));
 		cena("heroi-vazio", Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "savana", new int[]{9, 9}, "vazio_5", "foice_estelar", null));
@@ -359,7 +351,9 @@ public class Ensaio implements ClientModInitializer {
 			if (mc.currentScreen != null) mc.setScreen(null);
 			mc.options.hudHidden = true;
 			mc.getToastManager().clear();
-			if (!pronto) return;
+			int agora = mc.getServer().getTicks();
+			if (!pronto || agora == passo) return;
+			passo = agora;
 			t++;
 			if (i < 0) {
 				if (t < 60) return;
@@ -375,7 +369,13 @@ public class Ensaio implements ClientModInitializer {
 				return;
 			}
 			Cena c = cenas.get(i);
-			if (c.golpe && t == ESPERA - 9) servidor(mc, p -> ATORES.forEach(m -> AjudaChefe.pose(m, false)));
+			if (c.golpe && t == ESPERA - 9) servidor(mc, p -> ATORES.forEach(m -> {
+				AjudaChefe.pose(m, false);
+				com.swordmasters.Util.onda((ServerWorld) m.getWorld(), golpe, m.getPos(), 5 + m.getWidth());
+			}));
+			if (c.golpe && t == ESPERA - 4) servidor(mc, p -> ATORES.forEach(m -> com.swordmasters.Util.circulo((ServerWorld) m.getWorld(), golpe, m.getPos(), 2 + m.getWidth(), 14, 0)));
+			if (c.nome.startsWith("heroi") && t == ESPERA - 3) mc.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+			mc.options.getGamma().setValue(0.75);
 			if (t == ESPERA) {
 				ScreenshotRecorder.saveScreenshot(mc.runDirectory, c.nome + ".png", mc.getFramebuffer(), x -> System.out.println("FOTO " + c.nome));
 				if (i == cenas.size() - 1) mc.scheduleStop();

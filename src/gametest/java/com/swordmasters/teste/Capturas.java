@@ -28,7 +28,7 @@ import java.util.function.Consumer;
 /** Abre um mundo, passa por todas as abas e guarda uma foto de cada. */
 public class Capturas implements ClientModInitializer {
 	private static final java.util.concurrent.atomic.AtomicInteger pendentes = new java.util.concurrent.atomic.AtomicInteger();
-	private int t = -1;
+	private int t = -1, passo;
 	private boolean criou;
 
 	private static void servidor(MinecraftClient mc, Consumer<ServerPlayerEntity> acao) {
@@ -112,7 +112,10 @@ public class Capturas implements ClientModInitializer {
 						new GeneratorOptions(7, true, false), WorldPresets::createDemoOptions, mc.currentScreen);
 			}
 			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
-			if (t > 4420 && pendentes.get() > 0) return; // procurar estruturas demora: espera o servidor
+			// o roteiro anda no passo do servidor: a máquina dos testes desenha devagar
+			int agora = mc.getServer().getTicks();
+			if (t > 60 && (pendentes.get() > 0 || agora == passo)) return;
+			passo = agora;
 			t++;
 			mc.getToastManager().clear();
 			mc.inGameHud.getChatHud().clear(false);

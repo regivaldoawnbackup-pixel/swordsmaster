@@ -37,7 +37,7 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 		public void render(MatrixStack p, net.minecraft.client.render.VertexConsumerProvider v, int claridade, Monstro m, float andou, float passo, float delta, float idade, float y, float x) {
 			if (m.isInvisible()) return;
 			if (luz != null && m.squaredDistanceTo(net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 64 * 64)
-				getContextModel().render(p, v.getBuffer(RenderLayer.getEntityCutoutNoCull(luz)), 15728880, getOverlay(m, 0), -1);
+				getContextModel().malha().comoEm(Malha.de("brilho/" + m.especie.id())).desenhar(p, v.getBuffer(RenderLayer.getEntityCutoutNoCull(luz)), 15728880, getOverlay(m, 0), -1);
 			Auras.monstro(m, getContextModel().malha(), p);
 		}
 	}
