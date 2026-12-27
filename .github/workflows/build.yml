@@ -18,6 +18,7 @@ jobs:
         run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick > /dev/null
           mkdir -p build/capturas && printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nrenderDistance:4\nsimulationDistance:5\nmaxFps:60\nfov:0.0\nlang:pt_br\n' > build/capturas/options.txt
+          for i in 1 2 3 4 5 6; do gradle downloadAssets > baixa.log 2>&1 && break; sleep 20; done
           LIBGL_ALWAYS_SOFTWARE=1 timeout 1500 xvfb-run -a -s '-screen 0 1280x720x24' gradle runCapturas > cliente.log 2>&1 || true
           grep -E 'LUGAR|NASCEU|DIURNOS|ATAQUE|PAINEL_ERRO' cliente.log | head -200
           grep -E 'FOTO|CERTO|LUGAR|NASCEU|PAINEL_ERRO|swordmasters|Exception|Caused|at com.sword|error:' cliente.log | head -200
