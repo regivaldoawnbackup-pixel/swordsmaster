@@ -186,8 +186,7 @@ public final class LuaDeSangue {
 		for (ServerPlayerEntity p : m.getPlayers()) {
 			PRESENTES.add(p.getUuid());
 			Titulo.mostrar(p, Text.translatable("swordmasters.lua.nome").formatted(Formatting.DARK_RED, Formatting.BOLD), Text.translatable("swordmasters.lua.sub").formatted(Formatting.RED), 3.5);
-			Util.som(m, "ambient.cave", p.getPos(), 0.6, 1);
-			Util.som(m, "entity.wolf.growl", p.getPos(), 0.5, 1);
+			Util.som(m, "+lua", p.getPos(), 1, 1);
 		}
 		m.getServer().getPlayerManager().broadcast(Text.translatable("swordmasters.lua.nasceu").formatted(Formatting.RED), false);
 		m.getServer().getPlayerManager().getPlayerList().forEach(LuaDeSangue::ceu);
@@ -271,7 +270,7 @@ public final class LuaDeSangue {
 		d.conde = true;
 		d.markDirty();
 		Titulo.perto(m, p.getPos(), 80, Monstros.TIPOS.get("conde").getName().copy().formatted(Formatting.DARK_RED, Formatting.BOLD), Text.translatable("swordmasters.lua.conde").formatted(Formatting.RED), 3);
-		Util.som(m, "entity.wither.spawn", p.getPos(), 0.7, 1);
+		Util.som(m, "+chefe_surge", p.getPos(), 1.1, 1);
 	}
 
 	/** A cada 2 segundos. */

@@ -56,6 +56,7 @@ public final class Habilidades {
 		if (!(Classes.ehMonarca(a.grupo()) ? Monarcas.usar(a.chave(), p, m, d) : usar(a.chave(), p, m, d))) return;
 		Mana.somar(p, -custo);
 		ligar(p, "r:" + a.chave(), espera(f, a) / 20.0);
+		som(m, "+poder_" + Classes.cor(a.grupo()).id(), p.getPos(), a.i() == 3 ? 0.75 : 1.25, a.i() == 3 ? 1.6 : 0.8);
 		com.swordmasters.rede.Simbolos.lancar(p, Classes.cor(a.grupo()), "hc_" + a.grupo() + "_" + a.i(), a.i() == 3 ? 4 : 2.2);
 		avisar(p, "usou", a.nome());
 		Combos.depois(p, m, a, d);

@@ -718,8 +718,28 @@ public class Capturas implements ClientModInitializer {
 		if (k == 3050) foto(mc, "N2-conversa");
 		if (k == 3051) aba(mc, PainelScreen.Aba.MISSOES, null);
 		if (k == 3075) foto(mc, "N3-missoes");
-		if (k == 3077) mc.setScreen(null);
-		if (k >= 3080) mundos(mc, k - 3080);
+		if (k == 3077) {
+			mc.setScreen(null);
+			mc.options.setPerspective(costas);
+			servidor(mc, p -> {
+				limpar(p.getServerWorld());
+				p.getInventory().clear();
+				var s = new ItemStack(com.swordmasters.mochila.Mochilas.ITENS.get(2));
+				var l = new java.util.ArrayList<ItemStack>();
+				for (String i : new String[]{"gema_fogo", "gema_gelo", "gema_raio", "espada_fogo_5", "laminita", "essencia", "coracao_vida", "arco_vento", "martelo_agua"}) l.add(item(i));
+				s.set(net.minecraft.component.DataComponentTypes.CONTAINER, net.minecraft.component.type.ContainerComponent.fromStacks(l));
+				p.getInventory().setStack(1, s);
+			});
+		}
+		if (k == 3110) mc.player.setYaw(20);
+		if (k == 3118) foto(mc, "P0-costas");
+		if (k == 3120) ClientPlayNetworking.send(new Rede.AcaoPayload("mochila", 0, 0));
+		if (k == 3140) {
+			exige(mc.currentScreen instanceof net.minecraft.client.gui.screen.ingame.GenericContainerScreen, "a mochila abriu: " + mc.currentScreen);
+			foto(mc, "P1-mochila");
+		}
+		if (k == 3142) mc.player.closeHandledScreen();
+		if (k >= 3150) mundos(mc, k - 3150);
 	}
 
 	private static void matar(net.minecraft.server.network.ServerPlayerEntity p) {

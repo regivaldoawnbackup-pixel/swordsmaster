@@ -127,7 +127,7 @@ public final class Niveis {
 	}
 
 	private static void comemorar(PlayerEntity p, Ficha f, int antes) {
-		p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_PLAYER_LEVELUP, SoundCategory.PLAYERS, 1, 1.2f);
+		p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), com.swordmasters.Sons.de("nivel"), SoundCategory.PLAYERS, 0.8f, 1);
 		if (p.getWorld() instanceof ServerWorld m) m.spawnParticles(ParticleTypes.END_ROD, p.getX(), p.getBodyY(0.5), p.getZ(), 30, 0.5, 0.8, 0.5, 0.05);
 		if (!(p instanceof ServerPlayerEntity s) || s.networkHandler == null) return;
 		boolean mudou = Ficha.faixa(antes) != Ficha.faixa(f.nivel);

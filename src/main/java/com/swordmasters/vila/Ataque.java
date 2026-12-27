@@ -90,7 +90,7 @@ public final class Ataque {
 				else if (m.getDifficulty() == Difficulty.PEACEFUL) Util.avisar(p, "ms_paz");
 				else if (!comecar(m, c, Niveis.de(p).nivel, AVISO)) Util.avisar(p, "berrante.ja");
 				else {
-					Util.som(m, "event.raid.horn", p.getPos(), 0.8, 4);
+					Util.som(m, "+berrante", p.getPos(), 0.8, 4);
 					s.decrementUnlessCreative(1, p);
 					p.getItemCooldownManager().set(this, 100);
 				}
@@ -206,7 +206,7 @@ public final class Ataque {
 			s.nasceram++;
 		}
 		titulo(s, tr("at.onda", s.onda, s.total).formatted(Formatting.YELLOW), fim ? tr("at.ultima").formatted(Formatting.RED) : tr("ms.monstros", s.nasceram).formatted(Formatting.GRAY), 2);
-		tocar(s, "event.raid.horn", fim ? 0.7 : 1);
+		tocar(s, "+berrante", fim ? 0.8 : 1);
 		// o sino dá coragem: os moradores aguentam mais até o fim do ataque
 		for (VillagerEntity v : moradores(s)) Util.efeitoOculto(v, StatusEffects.RESISTANCE, 120, 2);
 		contar(s);
@@ -240,7 +240,7 @@ public final class Ataque {
 			Niveis.salvar(p);
 			Titulo.mostrar(p, tr("at.salva").formatted(Formatting.GOLD), tr("at.salva.sub", salvos).formatted(Formatting.GREEN), 3);
 		}
-		tocar(s, "ui.toast.challenge_complete", 1);
+		tocar(s, "+vitoria", 1);
 		Util.onda(s.m, Elemento.LUZ, Vec3d.ofCenter(s.c), 14);
 		// quem caiu na guarda ganha um substituto
 		for (int n = guardas(s).size(); n < GUARDAS; n++) guarda(s.m, s.c.add(n * 2 - 1, 0, 5));

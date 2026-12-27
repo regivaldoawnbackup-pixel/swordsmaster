@@ -423,7 +423,7 @@ final class Ataques {
 
 	static void ultimaForca(Monstro c, ServerWorld m) {
 		c.animar(true);
-		Util.som(m, "entity.wither.spawn", c.getPos(), 1.3, 2);
+		Util.som(m, "+chefe_furia", c.getPos(), 1.2, 3);
 		com.swordmasters.Titulo.perto(m, c.getPos(), 64, Text.literal(" "), Text.translatable("swordmasters.chefe.ultima", nome(c)).formatted(net.minecraft.util.Formatting.LIGHT_PURPLE), 2);
 		pesadelo(c, m, 1);
 		Agenda.depois(70, () -> {
@@ -515,7 +515,7 @@ final class Ataques {
 		c.animar(true);
 		Util.onda(m, Elemento.SANGUE, c.getPos(), 12);
 		com.swordmasters.rede.Simbolos.mostrar(m, c.getPos(), Elemento.SANGUE, "", 7);
-		Util.som(m, "entity.wither.spawn", c.getPos(), 0.8, 2);
+		Util.som(m, "+chefe_furia", c.getPos(), 1, 3);
 		c.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20 * 600, 0, false, false));
 		com.swordmasters.Titulo.perto(m, c.getPos(), 48, Text.literal(" "), Text.translatable("swordmasters.chefe.furia", nome(c)).formatted(net.minecraft.util.Formatting.RED), 2);
 		String quem = switch (c.especie.id()) {
@@ -549,7 +549,7 @@ final class Ataques {
 		}
 		PlayerEntity p = f.getAttacker() instanceof PlayerEntity a ? a : m.getClosestPlayer(c, 80);
 		com.swordmasters.Titulo.perto(m, pos, 80, Text.translatable("swordmasters.chefe.vitoria").formatted(net.minecraft.util.Formatting.GOLD), Text.translatable("swordmasters.chefe.derrotado", nome(c)), 3);
-		Util.som(m, "item.totem.use", pos, 0.8, 2);
+		Util.som(m, "+vitoria", pos, 1, 3);
 		Util.onda(m, Elemento.LUZ, pos, 14);
 		if (p == null || !c.especie.id().equals("mestre") || c.getRandom().nextFloat() >= 0.1f) return;
 		c.dropStack(new net.minecraft.item.ItemStack(com.swordmasters.lendario.Trindade.ITENS.get(0)));

@@ -273,6 +273,7 @@ public final class Masmorra {
 		titulo(s, tr("ms.andar", s.andar).copy().formatted(Formatting.AQUA), especial(s.andar) ? tr("ms.especial", Text.translatable("entity.swordmasters." + chefe(s.andar))).copy().formatted(Formatting.LIGHT_PURPLE)
 				: mal.isEmpty() ? tr("ms.sub", tr("masmorra." + s.tema), ondas(s.andar)).copy().formatted(Formatting.GRAY) : tr("mal." + mal).copy().formatted(mal.equals("dourada") ? Formatting.GOLD : Formatting.RED), 3);
 		if (!mal.isEmpty()) for (ServerPlayerEntity p : gente(s)) p.sendMessage(tr("mal." + mal).copy().formatted(Formatting.GOLD).append(Text.literal(": ").append(tr("mal." + mal + ".diz")).formatted(Formatting.GRAY)), false);
+		tocar(s, com.swordmasters.Sons.de("masmorra"), 1);
 		contar(s);
 	}
 
@@ -326,7 +327,7 @@ public final class Masmorra {
 		if (maldicao(s.andar).equals("gigante")) s.nasceram = (s.nasceram + 1) / 2;
 		for (int i = 0; i < s.nasceram; i++) nascer(s, l.get((int) (Math.pow(s.m.random.nextDouble(), 1.3) * alcance)), lugar(s));
 		titulo(s, tr("ms.onda", s.onda, ondas(s.andar)).copy().formatted(Formatting.YELLOW), tr("ms.monstros", s.vivos.size()).copy().formatted(Formatting.GRAY), 2);
-		tocar(s, SoundEvents.EVENT_RAID_HORN.value(), 1.1f);
+		tocar(s, com.swordmasters.Sons.de("berrante"), 1.15f);
 		contar(s);
 	}
 
@@ -335,7 +336,7 @@ public final class Masmorra {
 		s.fase = CHEFE;
 		nascer(s, "+" + chefe(s.andar), new Vec3d(s.c.getX() + 0.5, CHAO + 1, s.c.getZ() + 10.5));
 		titulo(s, Text.translatable("entity.swordmasters." + chefe(s.andar)).formatted(Formatting.AQUA, Formatting.BOLD), tr("ms.chefe").copy().formatted(Formatting.GRAY), 3);
-		tocar(s, SoundEvents.ENTITY_WITHER_SPAWN, 0.8f);
+		tocar(s, com.swordmasters.Sons.de("chefe_surge"), 1);
 		contar(s);
 	}
 
@@ -346,7 +347,7 @@ public final class Masmorra {
 		s.m.getEntitiesByClass(Monstro.class, new Box(s.c).expand(30), e -> e.isAlive() && !(e instanceof com.swordmasters.monstro.Soldado) && !(e instanceof com.swordmasters.monstro.Companheiro)).forEach(Entity::discard);
 		s.fase = FIM;
 		s.prazo = Agenda.agora() + 900;
-		tocar(s, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1);
+		tocar(s, com.swordmasters.Sons.de("vitoria"), 1);
 		for (ServerPlayerEntity p : gente(s)) premiar(s, p);
 		contar(s);
 		// o que ficou no chão vem até alguém do grupo

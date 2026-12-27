@@ -104,7 +104,7 @@ public final class Monstros {
 		if (e == null) return null;
 		e.refreshPositionAndAngles(pos.getX() + 0.5, pos.getY(), pos.getZ() + 0.5, giro, 0);
 		w.spawnEntity(e);
-		w.playSound(null, pos, net.minecraft.sound.SoundEvents.ENTITY_WITHER_SPAWN, net.minecraft.sound.SoundCategory.HOSTILE, 2, 0.8f);
+		w.playSound(null, pos, com.swordmasters.Sons.de("chefe_surge"), net.minecraft.sound.SoundCategory.HOSTILE, 3, 1);
 		return e;
 	}
 

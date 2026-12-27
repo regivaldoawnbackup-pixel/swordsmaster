@@ -165,7 +165,7 @@ public final class Pedidos {
 			for (Missoes.Premio x : q.premios) p.getInventory().offerOrDrop(x.pilha());
 			Niveis.darXp(p, 100 + etapa(f, quem) * 60 + f.nivel * 10);
 			Util.som(m, "entity.villager.yes", p.getPos(), 1, 1);
-			Util.som(m, "ui.toast.challenge_complete", p.getPos(), 1.3, 0.5);
+			Util.som(m, "+missao", p.getPos(), 1, 0.8);
 			if (total(f) == TODOS.values().stream().mapToInt(List::size).sum()) {
 				p.getInventory().offerOrDrop(new ItemStack(Loja.item("art_medalhao_laminas")));
 				f.fez.add("historia");

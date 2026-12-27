@@ -65,7 +65,7 @@ public final class Combos {
 			ULTIMAS.remove(p.getUuid());
 			Elemento outra = Classes.cor(u.grupo);
 			Titulo.mostrar(p, Text.literal(" "), Classes.tr("combo", Classes.tr("combo." + id)).formatted(net.minecraft.util.Formatting.GOLD, net.minecraft.util.Formatting.BOLD), 1);
-			som(m, "entity.player.levelup", p.getPos(), 1.8, 0.7);
+			som(m, "+combo", p.getPos(), 1, 0.9);
 			Agenda.depois(14, () -> com.swordmasters.vila.Guerra.como(p, () -> soltar(id, p, m, d, outra, Classes.cor(a.grupo()))));
 			return id;
 		}

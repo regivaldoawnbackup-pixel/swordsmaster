@@ -127,7 +127,7 @@ public final class Missoes {
 			Niveis.salvar(p);
 			for (Premio q : m.premios) p.getInventory().offerOrDrop(q.pilha());
 			p.sendMessage(Text.translatable("swordmasters.mis.cumprida", m.nome().copy().formatted(Formatting.WHITE)).formatted(Formatting.GOLD), false);
-			p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, SoundCategory.PLAYERS, 0.5f, 1.2f);
+			p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), com.swordmasters.Sons.de("missao"), SoundCategory.PLAYERS, 0.8f, 1);
 			return;
 		}
 	}

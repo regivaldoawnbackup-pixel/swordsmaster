@@ -120,3 +120,26 @@ for q,l in PED.items():
         for k,x,y in((str(i),a,b),(f'{i}.fala',c,d),(f'{i}.obrigado',e,f)):nv(f'ped.{q}.{k}',x,y)
 open(R+'pedidos.txt','w').write('\n'.join(_l)+'\n')
 for o,x in((pt,'\nPedidos: agache e clique em um dos quatro ofícios para ouvir a história dele. São 20 pedidos, e quem termina todos recebe o Medalhão das Lâminas. O brilho verde mostra quem tem algo a dizer.\nAtaques: de noite, do nível 10 em diante, monstros podem atacar a vila em que você está. O Berrante de Guerra chama um ataque na hora. Defenda os moradores e a recompensa vem no fim.\nDois guardas protegem a praça. Um lingote de ferro cura, e o Caçador vende contratos de guarda.'),(en,'\nRequests: sneak and click one of the four trades to hear their story. There are 20 requests, and finishing them all earns the Medallion of Blades. The green sparkle shows who has something to say.\nAttacks: at night, from level 10 on, monsters may attack the village you are in. The War Horn calls an attack right away. Defend the villagers and the reward comes at the end.\nTwo guards protect the square. An iron ingot heals them, and the Hunter sells guard contracts.')):o[f'{M}.guia.vila.texto']+=x
+# ---------- 1.8: sons ----------
+SOM=os.path.join(LOC,'..','arte','sons')
+_leg=dict(laminas=('Lâminas se cruzam','Blades clash'),combo=('Combo','Combo'),missao=('Missão cumprida','Quest complete'),nivel=('Nível sobe','Level up'),chefe_surge=('Chefe surge','Boss rises'),chefe_furia=('Chefe se enfurece','Boss rages'),chefe_cai=('Chefe cai','Boss falls'),lua=('Lua de Sangue','Blood Moon'),berrante=('Berrante toca','War horn sounds'),vitoria=('Vitória','Victory'),masmorra=('Porta da masmorra','Dungeon door'),mochila_abre=('Mochila abre','Backpack opens'),mochila_fecha=('Mochila fecha','Backpack closes'))
+_sj={};_nomes=sorted(f[:-4] for f in os.listdir(SOM) if f.endswith('.ogg'))
+os.makedirs(R+f'assets/{M}/sounds',exist_ok=True)
+for n in _nomes:
+    shutil.copy(f'{SOM}/{n}.ogg',R+f'assets/{M}/sounds/{n}.ogg')
+    a,b=_leg.get(n) or ('Poder elemental','Elemental power');nv('legenda.'+n,a,b);_sj[n]={'subtitle':f'{M}.legenda.{n}','sounds':[f'{M}:{n}']}
+w(f'assets/{M}/sounds.json',_sj);open(R+'sons.txt','w').write('\n'.join(_nomes)+'\n')
+# ---------- 1.8: mochilas ----------
+for i,(a,b) in enumerate((('Mochila de Ferro','Iron Backpack'),('Mochila de Ouro','Golden Backpack'),('Mochila de Diamante','Diamond Backpack'),('Mochila de Netherite','Netherite Backpack')),1):
+    item_novo(f'mochila_{i}',a,b);cp(RP+f'textures/items/mochila_{i}.png',f'item/mochila_{i}.png')
+    _d=json.load(open(sorted(glob.glob(RP+f'entity/mochila_{i}*.json'),key=len)[0]))['minecraft:client_entity']['description']
+    cp(RP+_d['textures']['default']+'.png',f'entity/mochila_{i}.png');malha(f'mochila_{i}',geo(GE[f'mochila_{i}']))
+_k={'L':IV('leather'),'F':IV('iron_ingot'),'B':IV('chest')}
+receita('mochila_1',['LTL','FBF','LTL'],{**_k,'T':IV('string')})
+receita('mochila_1',['LTL','FBF','LTL'],{**_k,'T':IV('cobweb')},nome='mochila_1_teia')
+for n,m_ in((2,'gold_ingot'),(3,'diamond')):w(f'data/{M}/recipe/mochila_{n}.json',{'type':f'{M}:mochila','pattern':['MMM','MBM','MMM'],'key':{'M':IV(m_),'B':IM(f'mochila_{n-1}')},'result':{'id':f'{M}:mochila_{n}','count':1}})
+w(f'data/{M}/recipe/mochila_4.json',{'type':'minecraft:smithing_transform','template':IV('netherite_upgrade_smithing_template'),'base':IM('mochila_3'),'addition':IV('netherite_ingot'),'result':{'id':f'{M}:mochila_4','count':1}})
+nvs(('mochila.espacos','%s de %s espaços ocupados','%s of %s slots used'),('mochila.mais','e mais %s...','and %s more...'),('mochila.melhora.1','8 barras de ouro em volta: vira de Ouro','8 gold ingots around it: becomes Golden'),('mochila.melhora.2','8 diamantes em volta: vira de Diamante','8 diamonds around it: becomes Diamond'),('mochila.melhora.3','Bancada de ferraria: molde e barra de netherite','Smithing table: netherite template and ingot'),
+ ('aviso.mochila.sem','Você não carrega nenhuma mochila','You carry no backpack'),
+ ('guia.mochila','Mochilas','Backpacks'),('guia.mochila.texto','Quatro mochilas: Ferro (18 espaços), Ouro (27), Diamante (45) e Netherite (54).\nMochila de Ferro, na bancada comum: 4 couros nos cantos, 2 linhas, 2 barras de ferro e 1 baú no meio.\nPara melhorar, cerque a mochila com 8 barras de ouro, depois 8 diamantes; a de Netherite sai da bancada de ferraria. O que estava dentro passa para a nova.\nBotão direito abre. A tecla B abre a maior que você carrega, sem precisar segurar.\nEla aparece nas suas costas. Uma mochila não cabe em outra, e a de Netherite não queima.','Four backpacks: Iron (18 slots), Golden (27), Diamond (45) and Netherite (54).\nIron Backpack, in a crafting table: 4 leather in the corners, 2 string, 2 iron ingots and 1 chest in the middle.\nTo upgrade, surround it with 8 gold ingots, then 8 diamonds; the Netherite one comes from the smithing table. Everything inside moves to the new one.\nRight-click opens it. The B key opens the largest one you carry, without holding it.\nIt shows on your back. One backpack does not fit in another, and the Netherite one does not burn.'))
+pt[f'key.{M}.mochila'],en[f'key.{M}.mochila']='Abrir mochila','Open backpack'

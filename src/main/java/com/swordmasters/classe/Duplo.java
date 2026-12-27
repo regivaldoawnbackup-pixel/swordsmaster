@@ -90,7 +90,7 @@ public final class Duplo {
 			faisca(m, cor(s), c);
 			if (cruz) {
 				xis(m, cor(p.getMainHandStack()), cor(s), c, plana(p), 1.6);
-				som(m, "entity.player.attack.crit", c, 0.9, 1);
+				som(m, "+laminas", c, 1.1, 0.6);
 				for (LivingEntity e : perto(m, alvo.getPos(), 2.5)) if (e != alvo) ferir(p, e, dano(s) * forca(p));
 			}
 			if (!p.isCreative() && n % 2 == 0) s.damage(1, p, EquipmentSlot.OFFHAND);

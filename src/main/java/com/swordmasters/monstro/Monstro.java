@@ -262,6 +262,6 @@ public class Monstro extends HostileEntity {
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return especie.chefe() ? SoundEvents.ENTITY_WITHER_DEATH : SoundEvents.ENTITY_WITHER_SKELETON_DEATH;
+		return especie.chefe() ? com.swordmasters.Sons.de("chefe_cai") : SoundEvents.ENTITY_WITHER_SKELETON_DEATH;
 	}
 }

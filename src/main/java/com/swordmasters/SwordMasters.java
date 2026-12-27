@@ -90,7 +90,10 @@ public class SwordMasters implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		if (net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH.value() instanceof com.swordmasters.mixin.LimiteAccessor vida) vida.swordmasters$maximo(1e9);
+		Sons.registrar();
 		blocos();
+		com.swordmasters.mochila.Mochilas.registrar();
+		MATERIAIS.addAll(com.swordmasters.mochila.Mochilas.ITENS);
 		for (String nome : Dados.linhas("materiais.txt")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new Item(new Item.Settings())));
 		for (String nome : List.of("elixir_vida", "elixir_mana", "pergaminho_xp", "coracao_vida", "cristal_mana"))
 			MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new ConsumivelItem(nome)));
@@ -232,6 +235,7 @@ public class SwordMasters implements ModInitializer {
 				Arsenal.cuidar(p);
 				Trindade.cuidar(p, Agenda.agora());
 				if (Agenda.agora() % 20 == 0) {
+					com.swordmasters.mochila.Mochilas.cuidar(p);
 					Monarcas.cuidar(p);
 					Companheiros.cuidar(p);
 				}
@@ -276,6 +280,7 @@ public class SwordMasters implements ModInitializer {
 			Niveis.esquecer(quem);
 			Bonus.esquecer(quem);
 			Estados.esquecer(quem);
+			com.swordmasters.mochila.Mochilas.esquecer(quem);
 			com.swordmasters.classe.Combos.esquecer(quem);
 			Passivas.esquecer(quem);
 			com.swordmasters.classe.Duplo.esquecer(quem);
@@ -307,6 +312,7 @@ public class SwordMasters implements ModInitializer {
 			Rede.enviarFicha(rede.player, Niveis.de(rede.player));
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((velho, novo, vivo) -> {
+			com.swordmasters.mochila.Mochilas.esquecer(novo.getUuid());
 			Niveis.aplicarCorpo(novo);
 			if (!vivo) novo.setHealth(novo.getMaxHealth());
 			Niveis.salvar(novo);
