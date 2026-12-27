@@ -233,7 +233,7 @@ final class Ataques {
 			Agenda.repetir(7, 2, i -> {
 				if (!Util.vale(c)) return;
 				Util.faisca(m, cor, c.getPos().add(0, c.getHeight() * 0.4, 0));
-				for (LivingEntity q : vitimas(c, m, 1.4)) if (c.getBoundingBox().expand(1.4).intersects(q.getBoundingBox()) && feridos.add(q)) {
+				for (LivingEntity q : vitimas(c, m, c.getWidth() + 4)) if (c.getBoundingBox().expand(1.4).intersects(q.getBoundingBox()) && feridos.add(q)) {
 					bater(c, q, dano);
 					Util.empurrarDe(q, c.getPos(), c.especie.chefe() ? 1.8 : 0.9, 0.5);
 					Golpes.preso(m, "corte", cor, c, q, dir, c.getWidth() + 1.6, 0, 8);
@@ -340,7 +340,14 @@ final class Ataques {
 			if (!Util.vale(c) || !Util.vale(p)) return;
 			Vec3d v = p.getRotationVector().multiply(1, 0, 1);
 			v = v.lengthSquared() < 0.01 ? new Vec3d(0, 0, 1) : v.normalize();
-			if (!c.teleport(p.getX() - v.x * 3, p.getY(), p.getZ() - v.z * 3, false)) return;
+			// atrás do alvo; se houver parede ali, tenta os lados até achar lugar
+			double perto = c.especie.chefe() ? 3 : 1.9;
+			boolean foi = false;
+			for (int i = 0; i < 8 && !foi; i++) {
+				Vec3d x = v.rotateY((i + 1) / 2 * (i % 2 == 0 ? 0.785f : -0.785f)).multiply(perto);
+				foi = c.teleport(p.getX() - x.x, p.getY(), p.getZ() - x.z, false);
+			}
+			if (!foi && c.squaredDistanceTo(p) > 36) return;
 			Vec3d pos = c.getPos();
 			Util.som(m, "entity.enderman.teleport", pos, 0.8, 2);
 			c.animar("giro");
