@@ -29,7 +29,6 @@ import net.minecraft.world.World;
 /** Qualquer monstro ou chefe do SwordMasters; o que muda entre eles está na espécie. */
 public class Monstro extends HostileEntity {
 	/** Avisos do servidor para o modelo levantar os braços. */
-	private static final byte GOLPE = 80, INVOCAR = 81;
 	public final Especie especie;
 	private final ServerBossBar barra;
 	private int espera = 60, ultimo = -1;
@@ -73,6 +72,7 @@ public class Monstro extends HostileEntity {
 	@Override
 	protected void mobTick() {
 		super.mobTick();
+		if (getWorld() instanceof ServerWorld w) talvezEspecial(w);
 		if (barra == null) return;
 		barra.setPercent(getHealth() / getMaxHealth());
 		if (!(getWorld() instanceof ServerWorld m)) return;
@@ -169,17 +169,43 @@ public class Monstro extends HostileEntity {
 		}
 	}
 
-	void animar(boolean invocar) {
-		getWorld().sendEntityStatus(this, invocar ? INVOCAR : GOLPE);
+	/** Poses de ataque que o cliente conhece; vão pelo número. */
+	private static final java.util.List<String> POSES = java.util.List.of("golpe", "invocar", "corte", "giro", "pisao", "investida", "feixe", "salto", "sopro");
+	private static final int POSE = 90;
+
+	void animar(String pose) {
+		getWorld().sendEntityStatus(this, (byte) (POSE + POSES.indexOf(pose)));
+	}
+
+	/** Onde ele estava nos últimos ticks, para os vultos da investida. */
+	public final Vec3d[] rastro = new Vec3d[6];
+
+	/** Ticks até o próximo golpe especial. */
+	private int descanso = 60;
+
+	/** Os monstros comuns também têm um golpe especial, de tempos em tempos. */
+	private void talvezEspecial(ServerWorld m) {
+		if (especie.chefe() || getClass() != Monstro.class) return;
+		LivingEntity t = getTarget();
+		if (t == null || !t.isAlive() || --descanso > 0) return;
+		double longe = Ataques.alcance(especie.id());
+		if (longe == 0 || distanceTo(t) > longe || Math.abs(t.getY() - getY()) > 5 || !canSee(t)) {
+			descanso = 10;
+			return;
+		}
+		descanso = 130 + random.nextInt(90);
+		getLookControl().lookAt(t, 60, 60);
+		getNavigation().stop();
+		Ataques.especial(this, m, t);
 	}
 
 	@Override
 	public void handleStatus(byte s) {
-		if (s != GOLPE && s != INVOCAR) {
+		if (s < POSE || s >= POSE + POSES.size()) {
 			super.handleStatus(s);
 			return;
 		}
-		especial = s == GOLPE ? "golpe" : "invocar";
+		especial = POSES.get(s - POSE);
 		especialDesde = age;
 	}
 
@@ -255,6 +281,10 @@ public class Monstro extends HostileEntity {
 	@Override
 	public void tick() {
 		super.tick();
+		if (getWorld().isClient) {
+			System.arraycopy(rastro, 0, rastro, 1, rastro.length - 1);
+			rastro[0] = getPos();
+		}
 		if (!getWorld().isClient || !especie.chefe() || !isAlive() || !isOnGround() || age % 9 != 0) return;
 		double dx = getX() - prevX, dz = getZ() - prevZ;
 		if (dx * dx + dz * dz < 0.0009) return;

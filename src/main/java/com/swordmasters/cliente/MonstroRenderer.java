@@ -38,7 +38,27 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 			if (m.isInvisible()) return;
 			if (luz != null && m.squaredDistanceTo(net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 64 * 64)
 				getContextModel().malha().comoEm(Malha.de("brilho/" + m.especie.id())).desenhar(p, v.getBuffer(RenderLayer.getEntityCutoutNoCull(luz)), 15728880, getOverlay(m, 0), -1);
+			vultos(p, v, m, delta);
 			Auras.monstro(m, getContextModel().malha(), p);
+		}
+
+		/** Cópias transparentes que ficam para trás na investida e no salto. */
+		private void vultos(MatrixStack p, net.minecraft.client.render.VertexConsumerProvider v, Monstro m, float delta) {
+			int t = m.age - m.especialDesde;
+			if (m.especial.isEmpty() || !m.especial.equals("investida") && !m.especial.equals("salto") || t < 10 || t > 34 || m.isDead()) return;
+			int cor = Auras.cor(m.especie.id()).cor;
+			net.minecraft.util.math.Vec3d aqui = m.getLerpedPos(delta);
+			for (int k = 1; k < 5; k++) {
+				var antes = m.rastro[k];
+				if (antes == null) return;
+				var d = (k + 1 < m.rastro.length && m.rastro[k + 1] != null ? m.rastro[k + 1].lerp(antes, delta) : antes).subtract(aqui);
+				if (d.lengthSquared() < 0.25) continue;
+				MatrixStack q = new MatrixStack();
+				q.translate(d.x, d.y, d.z);
+				q.peek().getPositionMatrix().mul(p.peek().getPositionMatrix());
+				q.peek().getNormalMatrix().set(p.peek().getNormalMatrix());
+				getContextModel().malha().desenhar(q, v.getBuffer(RenderLayer.getEntityTranslucentEmissive(getContextModel().foto())), 15728880, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, 120 - k * 22 << 24 | cor);
+			}
 		}
 	}
 
@@ -71,6 +91,10 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 		Modelo(Especie e) {
 			super(RenderLayer::getEntityCutoutNoCull);
 			especie = e;
+		}
+
+		private Identifier foto() {
+			return SwordMasters.id("textures/entity/" + especie.id() + ".png");
 		}
 
 		private Malha malha() {

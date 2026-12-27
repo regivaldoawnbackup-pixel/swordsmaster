@@ -90,6 +90,7 @@ public final class Rede {
 		PayloadTypeRegistry.playS2C().register(FichaPayload.ID, FichaPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(BarraPayload.ID, BarraPayload.CODEC);
 		Simbolos.registrar();
+		Golpes.registrar();
 		PayloadTypeRegistry.playC2S().register(AcaoPayload.ID, AcaoPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(TextoPayload.ID, TextoPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(TextoPayload.ID, (a, c) -> com.swordmasters.vila.Clas.agir(c.player(), a.acao, a.texto));

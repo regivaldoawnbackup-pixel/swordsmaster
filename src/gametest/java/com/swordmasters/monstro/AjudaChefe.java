@@ -29,6 +29,14 @@ public final class AjudaChefe {
 
 	/** Pose de golpe ou de invocação, para as fotos. */
 	public static void pose(Monstro m, boolean invocar) {
-		m.animar(invocar);
+		m.animar(invocar ? "invocar" : "golpe");
+	}
+
+	public static void especial(Monstro m, net.minecraft.entity.LivingEntity t) {
+		Ataques.especial(m, (ServerWorld) m.getWorld(), t);
+	}
+
+	public static double alcance(String id) {
+		return Ataques.alcance(id);
 	}
 }

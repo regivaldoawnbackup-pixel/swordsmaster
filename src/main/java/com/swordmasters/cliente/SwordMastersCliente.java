@@ -93,6 +93,9 @@ public class SwordMastersCliente implements ClientModInitializer {
 			while (TROCAR.wasPressed()) if (mc.player != null) pedir("trocar", 0, 0);
 		});
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(Magico::desenhar);
+		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(GolpesCliente::desenhar);
+		ClientTickEvents.END_CLIENT_TICK.register(GolpesCliente::passo);
+		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.rede.Golpes.Golpe.ID, (g, x) -> x.client().execute(() -> GolpesCliente.novo(g)));
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(OrbitaCliente::desenhar);
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(OrbeCliente::desenhar);
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.classe.Orbe.Asas.ID, (o, x) -> x.client().execute(() -> OrbeCliente.asas(o)));
@@ -129,6 +132,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 			OrbitaCliente.limpar();
 			OrbeCliente.limpar();
 			Auras.limpar();
+			GolpesCliente.limpar();
 		}));
 	}
 

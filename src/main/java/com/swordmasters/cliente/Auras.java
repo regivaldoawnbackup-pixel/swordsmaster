@@ -39,6 +39,8 @@ final class Auras {
 	private static final Map<Monstro, Map<String, Vector3f[]>> PONTAS = new WeakHashMap<>();
 	private static final Map<Monstro, Integer> TICK = new WeakHashMap<>();
 	private static final Map<AbstractClientPlayerEntity, Boolean> BATENDO = new WeakHashMap<>();
+	private static final Map<String, Elemento> CORES = new HashMap<>();
+	private static final Map<Monstro, Boolean> BATE = new WeakHashMap<>();
 	private static final float[] QUANTIDADE = {1, 0.5f, 0.2f};
 
 	private Auras() {}
@@ -61,6 +63,33 @@ final class Auras {
 		return fontes.getOrDefault(id, List.of());
 	}
 
+	/** O elemento das cores do monstro: o primeiro que aparece na lista dele. */
+	static Elemento cor(String id) {
+		return CORES.computeIfAbsent(id, k -> {
+			for (Fonte f : de(k)) for (var t : Po.TIPOS.entrySet()) if (t.getValue() == f.po.tipo()) {
+				Elemento e = valor(t.getKey());
+				if (e != null) return e;
+			}
+			return switch (k) {
+				case "javali_runico" -> Elemento.VAZIO;
+				case "brasalume", "escorpiao" -> Elemento.FOGO;
+				case "cogumelao" -> Elemento.CAOS;
+				case "arraia", "mariposa", "sentinela" -> Elemento.ASTRAL;
+				case "espantalho" -> Elemento.LUZ;
+				default -> Elemento.SOMBRA;
+			};
+		});
+	}
+
+	private static String bate(String id) {
+		return switch (id) {
+			case "lobo_gelo", "cao_infernal", "corvo", "fenix", "gargula", "guarda_lua", "yeti", "viuva", "arraia", "mariposa", "medusa", "vigia" -> "garra";
+			case "basilisco", "mimico", "planta", "salamandra", "hidra", "devorador", "brasalume" -> "mordida";
+			case "golem", "golem_cristal", "ent", "colosso", "guarda_cinzas", "sentinela", "tita_areia", "cogumelao", "caranguejo", "escorpiao", "javali_runico" -> "pancada";
+			default -> "arma";
+		};
+	}
+
 	private static float nivel() {
 		return QUANTIDADE[MathHelper.clamp(Estado.ficha.efeitos, 0, 2)];
 	}
@@ -76,13 +105,17 @@ final class Auras {
 		if (mc.world == null || mc.isPaused() || mc.world.getEntityById(m.getId()) != m || m.isInvisible()) return;
 		Integer ja = TICK.put(m, m.age);
 		if (ja != null && ja == m.age) return;
+		// o golpe de perto aparece quando o braço começa a descer
+		boolean desce = m.handSwingProgress > 0;
+		if (desce && !Boolean.TRUE.equals(BATE.put(m, true))) GolpesCliente.corteDe(m, bate(m.especie.id()), cor(m.especie.id()));
+		else if (!desce) BATE.put(m, false);
 		List<Fonte> l = de(m.especie.id());
 		Vec3d cam = mc.gameRenderer.getCamera().getPos();
 		double longe = m.squaredDistanceTo(cam);
 		if (l.isEmpty() || longe > 48 * 48) return;
 		Random r = m.getRandom();
 		float vezes = nivel() * (longe > 24 * 24 ? 0.5f : 1), t = m.especie.escala();
-		boolean furia = m.especie.chefe() && m.getHealth() < m.getMaxHealth() / 2, golpe = m.handSwingProgress > 0 || !m.especial.isEmpty() && m.age - m.especialDesde < 26;
+		boolean furia = m.especie.chefe() && m.getHealth() < m.getMaxHealth() / 2, golpe = m.handSwingProgress > 0 || !m.especial.isEmpty() && m.age - m.especialDesde < 40;
 		vezes *= m.especie.chefe() ? 2 : 3;
 		if (furia) vezes *= 1.7f;
 		if (m.deathTime > 0) vezes *= 3;
@@ -230,5 +263,7 @@ final class Auras {
 		PONTAS.clear();
 		TICK.clear();
 		BATENDO.clear();
+		BATE.clear();
+		CORES.clear();
 	}
 }

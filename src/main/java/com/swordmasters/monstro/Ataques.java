@@ -4,6 +4,7 @@ import com.swordmasters.Agenda;
 import com.swordmasters.Barra;
 import com.swordmasters.Elemento;
 import com.swordmasters.Util;
+import com.swordmasters.rede.Golpes;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.effect.StatusEffect;
 import net.minecraft.entity.effect.StatusEffectInstance;
@@ -21,11 +22,11 @@ import java.util.function.Consumer;
 
 /** Ataques especiais dos chefes: avisam no chão e só depois ferem. */
 final class Ataques {
-	private static final Consumer<PlayerEntity> NADA = p -> {};
+	private static final Consumer<LivingEntity> NADA = p -> {};
 
 	private Ataques() {}
 
-	private static Consumer<PlayerEntity> poe(RegistryEntry<StatusEffect> id, int seg, int n) {
+	private static Consumer<LivingEntity> poe(RegistryEntry<StatusEffect> id, int seg, int n) {
 		return p -> p.addStatusEffect(new StatusEffectInstance(id, seg * 20, n));
 	}
 
@@ -33,23 +34,33 @@ final class Ataques {
 		return m.getEntitiesByClass(PlayerEntity.class, c.getBoundingBox().expand(raio), p -> p.isAlive() && !p.isCreative() && !p.isSpectator());
 	}
 
+	/** Quem pode se ferir: os jogadores e, nas vilas, quem ele estiver caçando. */
+	private static List<LivingEntity> vitimas(Monstro c, ServerWorld m, double raio) {
+		List<LivingEntity> l = new java.util.ArrayList<>(alvos(c, m, raio));
+		LivingEntity t = c.getTarget();
+		if (t != null && t.isAlive() && !(t instanceof PlayerEntity)) l.add(t);
+		return l;
+	}
+
 	private static double plano(Vec3d a, Vec3d b) {
 		return Math.hypot(a.x - b.x, a.z - b.z);
 	}
 
-	private static void bater(Monstro c, PlayerEntity p, float dano) {
+	private static void bater(Monstro c, LivingEntity p, float dano) {
 		if (Util.vale(c) && Util.vale(p)) p.damage(c.getDamageSources().mobAttack(c), dano);
 	}
 
-	private static void zona(Monstro c, ServerWorld m, Elemento cor, Vec3d pos, double raio, float dano, int espera, Consumer<PlayerEntity> extra) {
-		// os golpes grandes desenham o círculo no chão
-		if (raio >= 2.8) com.swordmasters.rede.Simbolos.mostrar(m, pos, cor, "", raio);
-		for (int i = 0; i < Math.max(1, espera / 8); i++) Agenda.depois(i * 8 + 1, () -> Util.circulo(m, cor, pos, raio, 10 + (int) (raio * 2), 0));
+	private static void zona(Monstro c, ServerWorld m, Elemento cor, Vec3d pos, double raio, float dano, int espera, Consumer<LivingEntity> extra) {
+		zona(c, m, Golpes.forma(cor), cor, pos, raio, dano, espera, extra);
+	}
+
+	/** Avisa no chão e fere quem ainda estiver dentro. forma vazia: outro efeito já mostra o ataque. */
+	private static void zona(Monstro c, ServerWorld m, String forma, Elemento cor, Vec3d pos, double raio, float dano, int espera, Consumer<LivingEntity> extra) {
+		if (!forma.isEmpty()) Golpes.zona(m, forma, cor, pos, raio, espera, c.getPos().add(0, c.getHeight() * 0.7, 0));
 		Agenda.depois(espera, () -> {
 			if (!Util.vale(c)) return;
-			Util.onda(m, cor, pos, raio * 1.2);
-			Util.faisca(m, cor, pos.add(0, 1, 0));
-			for (PlayerEntity p : alvos(c, m, 80)) {
+			if (!forma.isEmpty()) Util.anel(m, cor.cor, pos, raio * 1.3);
+			for (LivingEntity p : vitimas(c, m, 80)) {
 				if (plano(p.getPos(), pos) > raio || Math.abs(p.getY() - pos.y) > 4) continue;
 				bater(c, p, dano);
 				extra.accept(p);
@@ -87,7 +98,7 @@ final class Ataques {
 			case "mestre" -> {
 				if (n == 0) chuva(c, m, l, furia, Elemento.LUZ, 16, NADA);
 				else if (n == 1) explosao(c, m, furia ? 8 : 6, Elemento.SANGUE, 20, NADA);
-				else investida(c, m, l, 18);
+				else investida(c, m, l, 18, Elemento.TRINDADE, NADA);
 			}
 			case "colosso" -> {
 				if (n == 0) pisao(c, m, furia);
@@ -121,7 +132,7 @@ final class Ataques {
 				if (n == 0) meteoros(c, m, l, furia);
 				else if (n == 1) for (int i = 0; i < (furia ? 3 : 2); i++) Agenda.depois(i * 18 + 1, () -> linha(c, m, l, furia, Elemento.FOGO, 22, p -> p.setOnFireForTicks(100)));
 				else for (int i = 0; i < (furia ? 3 : 2); i++) Agenda.depois(i * 32 + 1, () -> {
-					if (Util.vale(c)) investida(c, m, l, 26);
+					if (Util.vale(c)) investida(c, m, l, 26, Elemento.FOGO, NADA);
 				});
 			}
 			case "devorador" -> {
@@ -156,7 +167,7 @@ final class Ataques {
 					case "guarda_lua" -> Elemento.ASTRAL;
 					default -> Elemento.SOMBRA;
 				};
-				Consumer<PlayerEntity> e = switch (cor) {
+				Consumer<LivingEntity> e = switch (cor) {
 					case GELO -> poe(StatusEffects.SLOWNESS, 3, 1);
 					case FOGO -> p -> p.setOnFireForTicks(80);
 					case VENENO -> poe(StatusEffects.POISON, 4, 1);
@@ -166,7 +177,7 @@ final class Ataques {
 				if (n == 0) chuva(c, m, l, furia, cor, 13, e);
 				else if (n == 1) explosao(c, m, furia ? 8 : 6, cor, 18, e);
 				else if (cor == Elemento.FOGO) meteoros(c, m, l, furia);
-				else if (cor == Elemento.RAIO || cor == Elemento.ASTRAL) investida(c, m, l, 18);
+				else if (cor == Elemento.RAIO || cor == Elemento.ASTRAL) investida(c, m, l, 18, cor, NADA);
 				else linha(c, m, l, furia, cor, 15, e);
 			}
 		}
@@ -176,44 +187,57 @@ final class Ataques {
 		return (c.getRandom().nextDouble() - 0.5) * 2 * r;
 	}
 
-	private static void chuva(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia, Elemento cor, float dano, Consumer<PlayerEntity> e) {
-		c.animar(true);
+	private static void chuva(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia, Elemento cor, float dano, Consumer<LivingEntity> e) {
+		c.animar("invocar");
+		Golpes.preso(m, "carga", cor, c, null, Vec3d.ZERO, c.getWidth() * 0.8, 26, 0);
 		Util.som(m, "entity.evoker.cast_spell", c.getPos(), 0.7, 2);
 		for (PlayerEntity p : l)
 			for (int i = 0; i < (furia ? 7 : 5); i++) {
 				double r = i % 2 == 0 ? 0 : 4;
 				Agenda.depois(i * 7 + 1, () -> {
-					if (Util.vale(p)) zona(c, m, cor, p.getPos().add(acaso(c, r), 0, acaso(c, r)), 2.3, dano, 24, e);
+					if (Util.vale(p)) zona(c, m, cor == Elemento.LUZ || cor == Elemento.RAIO ? Golpes.forma(cor) : "queda", cor, p.getPos().add(acaso(c, r), 0, acaso(c, r)), 2.3, dano, 24, e);
 				});
 			}
 	}
 
-	private static void explosao(Monstro c, ServerWorld m, double raio, Elemento cor, float dano, Consumer<PlayerEntity> e) {
-		c.animar(false);
+	private static void explosao(Monstro c, ServerWorld m, double raio, Elemento cor, float dano, Consumer<LivingEntity> e) {
+		c.animar("golpe");
 		Vec3d pos = c.getPos();
-		zona(c, m, cor, pos, raio, dano, 28, p -> {
+		Golpes.preso(m, "carga", cor, c, null, Vec3d.ZERO, c.getWidth(), 26, 0);
+		zona(c, m, "cupula", cor, pos, raio, dano, 28, p -> {
 			Util.empurrarDe(p, pos, 1.5, 0.5);
 			e.accept(p);
 		});
 		Agenda.depois(28, () -> Util.som(m, "entity.generic.explode", pos, 0.7, 2));
 	}
 
-	private static void investida(Monstro c, ServerWorld m, List<PlayerEntity> l, float dano) {
-		PlayerEntity p = l.get(c.getRandom().nextInt(l.size()));
-		Util.som(m, "entity.ravager.roar", c.getPos(), 1.3, 2);
-		Util.circulo(m, Elemento.LUZ, c.getPos(), 2, 12, 0);
+	private static void investida(Monstro c, ServerWorld m, List<? extends LivingEntity> l, float dano) {
+		investida(c, m, l, dano, Elemento.LUZ, NADA);
+	}
+
+	/** Mostra o caminho, dispara deixando vultos e corta no fim. */
+	private static void investida(Monstro c, ServerWorld m, List<? extends LivingEntity> l, float dano, Elemento cor, Consumer<LivingEntity> e) {
+		LivingEntity p = l.get(c.getRandom().nextInt(l.size()));
+		c.animar("investida");
+		if (c.especie.chefe()) Util.som(m, "entity.ravager.roar", c.getPos(), 1.3, 2);
+		Vec3d o = c.getPos(), v = new Vec3d(p.getX() - o.x, 0, p.getZ() - o.z), dir = v.lengthSquared() < 0.01 ? new Vec3d(0, 0, 1) : v.normalize();
+		double longe = Math.min(16, v.horizontalLength() + 3);
+		Golpes.livre(m, "trilha", cor, o, dir.multiply(longe), Math.max(0.8, c.getWidth() * 0.6), 16, 6);
 		Agenda.depois(16, () -> {
-			if (!Util.vale(c) || !Util.vale(p)) return;
-			double dx = p.getX() - c.getX(), dz = p.getZ() - c.getZ(), d = Math.max(0.1, Math.hypot(dx, dz)), f = Math.min(2.6, 0.7 + d * 0.13);
-			c.setVelocity(dx / d * f, 0.35, dz / d * f);
+			if (!Util.vale(c)) return;
+			double f = Math.min(2.6, 0.7 + (longe - 3) * 0.13);
+			c.setVelocity(dir.x * f, c.especie.chefe() ? 0.35 : 0.28, dir.z * f);
 			c.velocityModified = true;
-			Set<PlayerEntity> feridos = new HashSet<>();
+			Util.som(m, "item.trident.riptide_2", c.getPos(), 0.8, 1.2);
+			Set<LivingEntity> feridos = new HashSet<>();
 			Agenda.repetir(7, 2, i -> {
 				if (!Util.vale(c)) return;
-				Util.faisca(m, Elemento.LUZ, c.getPos().add(0, 1.5, 0));
-				for (PlayerEntity q : alvos(c, m, 1.4)) if (feridos.add(q)) {
+				Util.faisca(m, cor, c.getPos().add(0, c.getHeight() * 0.4, 0));
+				for (LivingEntity q : vitimas(c, m, 1.4)) if (c.getBoundingBox().expand(1.4).intersects(q.getBoundingBox()) && feridos.add(q)) {
 					bater(c, q, dano);
-					Util.empurrarDe(q, c.getPos(), 1.8, 0.5);
+					Util.empurrarDe(q, c.getPos(), c.especie.chefe() ? 1.8 : 0.9, 0.5);
+					Golpes.preso(m, "corte", cor, c, q, dir, c.getWidth() + 1.6, 0, 8);
+					e.accept(q);
 				}
 			});
 		});
@@ -221,17 +245,18 @@ final class Ataques {
 
 	/** A onda corre pelo chão: pule para escapar. */
 	private static void pisao(Monstro c, ServerWorld m, boolean furia) {
-		c.animar(false);
+		c.animar("pisao");
 		Vec3d pos = c.getPos();
-		Util.circulo(m, Elemento.TERRA, pos, 4, 16, 0);
-		Set<PlayerEntity> feridos = new HashSet<>();
+		int voltas = furia ? 9 : 7;
+		Golpes.zona(m, "rachadura", Elemento.TERRA, pos, 4, 24, pos);
+		Golpes.livre(m, "terremoto", Elemento.TERRA, pos, Vec3d.ZERO, voltas * 2.2, 24, voltas * 3);
+		Set<LivingEntity> feridos = new HashSet<>();
 		Agenda.depois(24, () -> Util.som(m, "entity.generic.explode", pos, 0.5, 3));
-		for (int i = 1; i <= (furia ? 9 : 7); i++) {
+		for (int i = 1; i <= voltas; i++) {
 			double r = i * 2.2;
 			Agenda.depois(24 + i * 3, () -> {
 				if (!Util.vale(c)) return;
-				Util.circulo(m, Elemento.TERRA, pos, r, (int) (r * 4), 0);
-				for (PlayerEntity p : alvos(c, m, 30)) {
+				for (LivingEntity p : vitimas(c, m, 30)) {
 					if (!p.isOnGround() || Math.abs(plano(p.getPos(), pos) - r) > 1.6 || !feridos.add(p)) continue;
 					bater(c, p, 22);
 					Util.empurrarDe(p, pos, 0.8, 0.9);
@@ -241,47 +266,64 @@ final class Ataques {
 	}
 
 	private static void meteoros(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
-		c.animar(true);
+		c.animar("invocar");
 		Util.som(m, "entity.warden.roar", c.getPos(), 0.7, 2);
-		for (PlayerEntity p : l)
-			for (int i = 0; i < (furia ? 5 : 3); i++)
-				Agenda.depois(i * 14 + 1, () -> {
-					if (!Util.vale(p)) return;
-					Vec3d pos = p.getPos();
-					zona(c, m, Elemento.FOGO, pos, 3, 20, 28, q -> q.setOnFireForTicks(80));
-					for (int k = 0; k < 10; k++) {
-						int h = 10 - k;
-						Agenda.depois(18 + k, () -> Util.faisca(m, Elemento.FOGO, pos.add(h * 0.4, h * 1.4, 0)));
-					}
-					Agenda.depois(28, () -> {
-						Util.explosao(m, pos);
-						Util.som(m, "entity.generic.explode", pos, 0.9, 1.5);
-					});
-				});
+		for (PlayerEntity p : l) for (int i = 0; i < (furia ? 5 : 3); i++) Agenda.depois(i * 14 + 1, () -> meteoro(c, m, p, 3, 20));
 	}
 
-	private static void linha(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia, Elemento cor, float dano, Consumer<PlayerEntity> e) {
-		c.animar(false);
+	private static void meteoro(Monstro c, ServerWorld m, LivingEntity p, double raio, float dano) {
+		if (!Util.vale(p) || !Util.vale(c)) return;
+		Vec3d pos = p.getPos();
+		zona(c, m, "meteoro", Elemento.FOGO, pos, raio, dano, 28, q -> q.setOnFireForTicks(80));
+		Agenda.depois(8, () -> Util.som(m, "entity.ghast.shoot", pos.add(0, 8, 0), 0.5, 1.5));
+		Agenda.depois(28, () -> {
+			Util.explosao(m, pos);
+			Util.som(m, "entity.generic.explode", pos, 0.9, 1.5);
+		});
+	}
+
+	private static void linha(Monstro c, ServerWorld m, List<? extends LivingEntity> l, boolean furia, Elemento cor, float dano, Consumer<LivingEntity> e) {
+		linha(c, m, l, furia ? 9 : 7, cor, dano, e);
+	}
+
+	private static void linha(Monstro c, ServerWorld m, List<? extends LivingEntity> l, int quantas, Elemento cor, float dano, Consumer<LivingEntity> e) {
+		if (!Util.vale(c)) return;
+		c.animar("corte");
 		Vec3d o = c.getPos();
-		for (PlayerEntity p : l) {
-			Vec3d v = new Vec3d(p.getX() - o.x, 0, p.getZ() - o.z).normalize();
-			double y = p.getY();
-			for (int i = 1; i <= (furia ? 9 : 7); i++) {
-				Vec3d pos = new Vec3d(o.x + v.x * i * 2.4, y, o.z + v.z * i * 2.4);
-				Agenda.depois(i * 3, () -> zona(c, m, cor, pos, 1.8, dano, 20, e));
+		for (LivingEntity p : l) {
+			Vec3d v = new Vec3d(p.getX() - o.x, 0, p.getZ() - o.z).normalize().multiply(2.4), de = new Vec3d(o.x, p.getY(), o.z);
+			Golpes.linha(m, Golpes.forma(cor), cor, de, v, 1.8, 23, 3, quantas);
+			for (int i = 1; i <= quantas; i++) {
+				Vec3d pos = de.add(v.multiply(i));
+				int k = i;
+				Agenda.depois(i * 3, () -> zona(c, m, "", cor, pos, 1.8, dano, 20, e));
+				if (i % 2 == 1) Agenda.depois(i * 3 + 20, () -> Util.som(m, somDe(cor), pos, 0.8 + k * 0.05, 1));
 			}
 		}
 	}
 
+	private static String somDe(Elemento e) {
+		return switch (e) {
+			case FOGO -> "entity.blaze.shoot";
+			case GELO, ASTRAL -> "block.glass.break";
+			case RAIO -> "entity.lightning_bolt.impact";
+			case AGUA -> "entity.generic.splash";
+			case VENENO -> "block.slime_block.break";
+			case LUZ, SUPREMO -> "block.amethyst_block.resonate";
+			case TERRA -> "block.stone.break";
+			default -> "entity.evoker_fangs.attack";
+		};
+	}
+
 	private static void buracoNegro(Monstro c, ServerWorld m, boolean furia, float dano) {
-		c.animar(true);
+		c.animar("feixe");
 		Vec3d pos = c.getPos();
+		Golpes.livre(m, "buraco", Elemento.VAZIO, pos.add(0, c.getHeight() + 2.5, 0), pos, furia ? 7 : 6, 58, 10);
 		Util.som(m, "block.portal.travel", pos, 1.4, 0.6);
 		Agenda.repetir(9, 5, i -> {
-			Util.circulo(m, Elemento.VAZIO, pos, 9 - i, 14, 0);
-			for (PlayerEntity p : alvos(c, m, 18)) Util.empurrarDe(p, pos, -0.55, 0.05);
+			for (LivingEntity p : vitimas(c, m, 18)) Util.empurrarDe(p, pos, -0.55, 0.05);
 		});
-		zona(c, m, Elemento.VAZIO, pos, furia ? 7 : 6, dano, 58, NADA);
+		zona(c, m, "cupula", Elemento.VAZIO, pos, furia ? 7 : 6, dano, 58, NADA);
 		Agenda.depois(58, () -> Util.som(m, "entity.warden.sonic_boom", pos, 0.8, 2));
 	}
 
@@ -289,19 +331,22 @@ final class Ataques {
 		passo(c, m, l, cor, dano, NADA);
 	}
 
-	private static void passo(Monstro c, ServerWorld m, List<PlayerEntity> l, Elemento cor, float dano, Consumer<PlayerEntity> e) {
+	private static void passo(Monstro c, ServerWorld m, List<? extends LivingEntity> l, Elemento cor, float dano, Consumer<LivingEntity> e) {
 		if (!Util.vale(c)) return;
-		PlayerEntity p = l.get(c.getRandom().nextInt(l.size()));
-		Util.onda(m, cor, c.getPos(), 3);
+		LivingEntity p = l.get(c.getRandom().nextInt(l.size()));
+		Golpes.livre(m, "portal", cor, c.getPos(), Vec3d.ZERO, c.getHeight(), 0, 20);
 		Util.som(m, "entity.enderman.teleport", c.getPos(), 0.6, 2);
 		Agenda.depois(12, () -> {
 			if (!Util.vale(c) || !Util.vale(p)) return;
-			Vec3d v = Util.plana(p);
+			Vec3d v = p.getRotationVector().multiply(1, 0, 1);
+			v = v.lengthSquared() < 0.01 ? new Vec3d(0, 0, 1) : v.normalize();
 			if (!c.teleport(p.getX() - v.x * 3, p.getY(), p.getZ() - v.z * 3, false)) return;
 			Vec3d pos = c.getPos();
 			Util.som(m, "entity.enderman.teleport", pos, 0.8, 2);
-			c.animar(false);
-			zona(c, m, cor, pos, 4.2, dano, 24, q -> {
+			c.animar("giro");
+			double raio = c.especie.chefe() ? 4.2 : 2.6;
+			Golpes.livre(m, "portal", cor, pos, Vec3d.ZERO, c.getHeight(), 0, 20);
+			zona(c, m, "giro", cor, pos, raio, dano, 24, q -> {
 				Util.empurrarDe(q, pos, 1.4, 0.5);
 				e.accept(q);
 			});
@@ -309,42 +354,40 @@ final class Ataques {
 	}
 
 	private static void espiral(Monstro c, ServerWorld m, boolean furia) {
-		c.animar(true);
+		c.animar("giro");
 		Vec3d o = c.getPos();
 		Util.som(m, "block.beacon.activate", o, 0.8, 2);
 		for (int i = 0; i < (furia ? 26 : 18); i++) {
 			double a = i * 0.75, r = 2.5 + i * 0.6;
-			Agenda.depois(i * 3 + 1, () -> zona(c, m, Elemento.ASTRAL, o.add(Math.cos(a) * r, 0, Math.sin(a) * r), 2.1, 18, 22, NADA));
+			Agenda.depois(i * 3 + 1, () -> zona(c, m, "queda", Elemento.ASTRAL, o.add(Math.cos(a) * r, 0, Math.sin(a) * r), 2.1, 18, 22, NADA));
 		}
 	}
 
 	/** Linhas saem dele em todas as direções: fique entre elas. */
 	private static void cruz(Monstro c, ServerWorld m, boolean furia) {
-		c.animar(true);
+		c.animar("invocar");
 		Vec3d o = c.getPos();
 		double giro = c.getRandom().nextDouble() * Math.PI;
 		int linhas = furia ? 8 : 6;
 		for (int l = 0; l < linhas; l++) {
 			double a = giro + (double) l / linhas * Math.PI * 2;
-			for (int i = 1; i <= 8; i++) zona(c, m, Elemento.SUPREMO, o.add(Math.cos(a) * i * 2.6, 0, Math.sin(a) * i * 2.6), 1.5, 26, 30 + i, NADA);
+			Golpes.linha(m, "pilar", Elemento.SUPREMO, o, new Vec3d(Math.cos(a) * 2.6, 0, Math.sin(a) * 2.6), 1.5, 31, 1, 8);
+			for (int i = 1; i <= 8; i++) zona(c, m, "", Elemento.SUPREMO, o.add(Math.cos(a) * i * 2.6, 0, Math.sin(a) * i * 2.6), 1.5, 26, 30 + i, NADA);
 		}
 	}
 
 	/** Tudo explode, menos perto dele. */
 	private static void eclipse(Monstro c, ServerWorld m, List<PlayerEntity> l) {
-		c.animar(true);
+		c.animar("invocar");
 		Vec3d o = c.getPos();
 		Util.som(m, "block.beacon.activate", o, 0.5, 3);
 		for (PlayerEntity p : l) Barra.avisar(p, Text.translatable("swordmasters.aviso.eclipse"));
-		Agenda.repetir(8, 8, i -> {
-			Util.circulo(m, Elemento.LUZ, o, 5, 18, 0);
-			Util.circulo(m, Elemento.SUPREMO, o, 20 - i * 1.6, 26, 0);
-		});
+		Golpes.livre(m, "eclipse", Elemento.SUPREMO, o, new Vec3d(5, c.getHeight() + 7, 0), 24, 66, 16);
 		Agenda.depois(66, () -> {
 			if (!Util.vale(c)) return;
 			Util.onda(m, Elemento.SUPREMO, o, 24);
 			Util.som(m, "entity.warden.sonic_boom", o, 0.6, 3);
-			for (PlayerEntity p : alvos(c, m, 60)) {
+			for (LivingEntity p : vitimas(c, m, 60)) {
 				double d = plano(p.getPos(), o);
 				if (d > 5 && d < 24) bater(c, p, 34);
 			}
@@ -354,7 +397,7 @@ final class Ataques {
 	// ---------- Arauto, Carcereiro e Conde ----------
 	/** Braços de luz saem de cada jogador: fique entre eles. */
 	private static void cruzDeLuz(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
-		c.animar(true);
+		c.animar("invocar");
 		Util.som(m, "block.beacon.activate", c.getPos(), 1.8, 2);
 		for (PlayerEntity p : l) {
 			Vec3d o = p.getPos();
@@ -371,68 +414,66 @@ final class Ataques {
 
 	/** Puxa todos para perto e explode: corra para longe. */
 	private static void correntes(Monstro c, ServerWorld m, boolean furia) {
-		c.animar(true);
+		c.animar("invocar");
 		Vec3d pos = c.getPos();
 		Util.som(m, "block.chain.place", pos, 0.6, 3);
 		Agenda.repetir(6, 5, i -> {
 			for (PlayerEntity p : alvos(c, m, 26)) {
-				for (int k = 1; k < 7; k++) Util.faisca(m, Elemento.VAZIO, pos.lerp(p.getPos(), k / 7.0).add(0, 1, 0));
+				if (i == 0) Golpes.preso(m, "corrente", Elemento.VAZIO, c, p, Vec3d.ZERO, 0.4, 6, 34);
 				if (plano(p.getPos(), pos) > 3) Util.empurrarDe(p, pos, -0.7, 0.08);
 			}
 		});
-		zona(c, m, Elemento.VAZIO, pos, furia ? 7 : 5.5, 20, 62, p -> Util.empurrarDe(p, pos, 1.4, 0.4));
+		zona(c, m, "cupula", Elemento.VAZIO, pos, furia ? 7 : 5.5, 20, 62, p -> Util.empurrarDe(p, pos, 1.4, 0.4));
 		Agenda.depois(62, () -> Util.som(m, "entity.generic.explode", pos, 0.8, 2));
 	}
 
 	/** Grades se fecham em volta de cada um: saia do círculo antes. */
 	private static void cela(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
-		c.animar(false);
+		c.animar("golpe");
 		for (PlayerEntity p : l)
 			for (int i = 0; i < (furia ? 3 : 2); i++) Agenda.depois(i * 26 + 1, () -> {
 				if (!Util.vale(p) || !Util.vale(c)) return;
 				Vec3d pos = p.getPos();
 				Util.som(m, "block.vault.close_shutter", pos, 0.7, 2);
-				zona(c, m, Elemento.AGUA, pos, 2.8, 15, 26, poe(StatusEffects.SLOWNESS, 3, 3));
-				Agenda.depois(20, () -> {
-					for (int g = 0; g < 8; g++) for (int y = 0; y < 4; y++) Util.faisca(m, Elemento.AGUA, pos.add(Math.cos(g * 0.785) * 2.6, y * 0.7, Math.sin(g * 0.785) * 2.6));
-				});
+				zona(c, m, "cela", Elemento.WITHER, pos, 2.8, 15, 26, poe(StatusEffects.SLOWNESS, 3, 3));
 			});
 	}
 
 	/** Anéis que saem dele: fique entre eles. */
 	private static void aneis(Monstro c, ServerWorld m, boolean furia) {
-		c.animar(false);
+		c.animar("golpe");
 		Vec3d pos = c.getPos();
 		Util.som(m, "entity.ravager.roar", pos, 0.8, 2);
 		for (int k = 0; k < (furia ? 3 : 2); k++) {
 			double r = 3 + k * 5;
 			int t = 26 + k * (furia ? 14 : 18), n = (int) Math.round(r * 2.2);
+			Golpes.livre(m, "anel", Elemento.CAOS, pos, Vec3d.ZERO, r, t, 14);
 			for (int g = 0; g < n; g++) {
 				double a = (double) g / n * Math.PI * 2;
-				zona(c, m, Elemento.CAOS, pos.add(Math.cos(a) * r, 0, Math.sin(a) * r), 1.3, 15, t, NADA);
+				zona(c, m, "", Elemento.CAOS, pos.add(Math.cos(a) * r, 0, Math.sin(a) * r), 1.3, 15, t, NADA);
 			}
 		}
 	}
 
 	/** Morcegos perseguem você: não pare de correr. */
 	private static void enxame(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
-		c.animar(true);
+		c.animar("invocar");
 		Util.som(m, "entity.bat.takeoff", c.getPos(), 0.7, 3);
 		for (PlayerEntity p : l)
 			for (int i = 0; i < (furia ? 9 : 6); i++) Agenda.depois(i * 10 + 1, () -> {
 				if (!Util.vale(p) || !Util.vale(c)) return;
-				zona(c, m, Elemento.SANGUE, p.getPos(), 2, 13, 18, q -> c.heal(25));
+				zona(c, m, "morcegos", Elemento.SANGUE, p.getPos(), 2, 13, 18, q -> c.heal(25));
 				Util.som(m, "entity.bat.ambient", p.getPos(), 0.8, 1);
 			});
 	}
 
 	private static void gotas(Monstro c, ServerWorld m, boolean furia) {
-		c.animar(true);
+		c.animar("invocar");
 		Vec3d o = c.getPos();
 		Util.som(m, "entity.evoker.prepare_summon", o, 0.6, 3);
 		for (int i = 0; i < (furia ? 24 : 16); i++) Agenda.depois(i * 3 + 1, () -> {
 			double a = c.getRandom().nextDouble() * Math.PI * 2, r = Math.sqrt(c.getRandom().nextDouble()) * 13;
-			zona(c, m, Elemento.SANGUE, o.add(Math.cos(a) * r, 0, Math.sin(a) * r), 2, 15, 22, NADA);
+			zona(c, m, "queda", Elemento.SANGUE, o.add(Math.cos(a) * r, 0, Math.sin(a) * r), 2, 15, 22, NADA);
 		});
 	}
 
@@ -453,7 +494,7 @@ final class Ataques {
 	}
 
 	static void ultimaForca(Monstro c, ServerWorld m) {
-		c.animar(true);
+		c.animar("invocar");
 		Util.som(m, "+chefe_furia", c.getPos(), 1.2, 3);
 		com.swordmasters.Titulo.perto(m, c.getPos(), 64, Text.literal(" "), Text.translatable("swordmasters.chefe.ultima", nome(c)).formatted(net.minecraft.util.Formatting.LIGHT_PURPLE), 2);
 		pesadelo(c, m, 1);
@@ -472,19 +513,16 @@ final class Ataques {
 
 	/** Quatro feixes giram em volta dele: corra junto ou pule por cima. */
 	private static void feixes(Monstro c, ServerWorld m) {
-		c.animar(true);
+		c.animar("invocar");
 		Vec3d o = c.getPos();
 		double comeca = c.getRandom().nextDouble() * Math.PI, lado = c.getRandom().nextBoolean() ? 1 : -1;
 		Util.som(m, "block.beacon.activate", o, 0.5, 3);
+		Golpes.livre(m, "feixes", Elemento.CAOS, o, new Vec3d(comeca, lado, 0), 15, 24, 84);
 		java.util.Map<PlayerEntity, Integer> feridos = new java.util.HashMap<>();
 		Agenda.repetir(36, 3, i -> {
 			if (!Util.vale(c)) return;
 			boolean aviso = i < 8;
 			double g = comeca + lado * Math.max(0, i - 8) * 0.075;
-			for (int b = 0; b < 4; b++) {
-				double a = g + b * Math.PI / 2;
-				for (double r = 2; r < 15; r += aviso ? 2.6 : 1.5) Util.faisca(m, aviso ? Elemento.LUZ : Elemento.CAOS, o.add(Math.cos(a) * r, 0.5, Math.sin(a) * r));
-			}
 			if (aviso) return;
 			if (i % 4 == 0) Util.som(m, "entity.guardian.attack", o, 1.4, 1.2);
 			for (PlayerEntity p : alvos(c, m, 18)) {
@@ -503,31 +541,26 @@ final class Ataques {
 
 	/** O chão explode em xadrez, primeiro umas casas e depois as outras: troque de casa. */
 	private static void xadrez(Monstro c, ServerWorld m) {
-		c.animar(false);
+		c.animar("golpe");
 		Vec3d o = c.getPos();
 		Util.som(m, "entity.warden.roar", o, 1.2, 2);
 		for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
 			Vec3d q = o.add(x * 5, 0, z * 5);
 			boolean par = (x + z) % 2 == 0;
-			Agenda.depois(par ? 1 : 34, () -> zona(c, m, par ? Elemento.CAOS : Elemento.SOMBRA, q, 2.7, 20, 32, NADA));
+			Agenda.depois(par ? 1 : 34, () -> zona(c, m, "pilar", par ? Elemento.CAOS : Elemento.VAZIO, q, 2.7, 20, 32, NADA));
 		}
 		for (int t : new int[]{33, 66}) Agenda.depois(t, () -> Util.som(m, "entity.generic.explode", o, 1.1, 2));
 	}
 
 	/** Só um círculo de luz é seguro: chegue lá antes da explosão. */
 	private static void refugio(Monstro c, ServerWorld m) {
-		c.animar(true);
+		c.animar("invocar");
 		Vec3d o = c.getPos();
 		double a = c.getRandom().nextDouble() * Math.PI * 2;
 		Vec3d q = o.add(Math.cos(a) * 7, 0, Math.sin(a) * 7);
 		Util.som(m, "block.bell.resonate", o, 0.6, 3);
 		for (PlayerEntity p : alvos(c, m, 24)) Barra.avisar(p, Text.translatable("swordmasters.aviso.refugio"));
-		com.swordmasters.rede.Simbolos.mostrar(m, q, Elemento.LUZ, "", 3.6f);
-		Agenda.repetir(9, 8, i -> {
-			Util.circulo(m, Elemento.LUZ, q, 3.6, 16, i * 0.2);
-			for (double y = 0; y < 6; y += 1.5) Util.faisca(m, Elemento.LUZ, q.add(0, y, 0));
-			Util.circulo(m, Elemento.CAOS, o, 22 - i * 1.8, 26, 0);
-		});
+		Golpes.livre(m, "refugio", Elemento.CAOS, o, q, 23, 74, 16);
 		Agenda.depois(74, () -> {
 			if (!Util.vale(c)) return;
 			Util.onda(m, Elemento.CAOS, o, 22);
@@ -543,7 +576,8 @@ final class Ataques {
 
 	/** Na metade da vida: fica mais rápido e chama ajuda. */
 	static void enfurecer(Monstro c, ServerWorld m) {
-		c.animar(true);
+		c.animar("invocar");
+		Golpes.zona(m, "cupula", Elemento.SANGUE, c.getPos(), 9, 12, c.getPos());
 		Util.onda(m, Elemento.SANGUE, c.getPos(), 12);
 		m.spawnParticles(com.swordmasters.Po.de("runa", 0xFF4040, 1.5f), c.getX(), c.getBodyY(0.5), c.getZ(), 30, c.getWidth(), c.getHeight() * 0.4, c.getWidth(), 0.08);
 		m.spawnParticles(com.swordmasters.Po.de("brasa", 0xFF5030, 1.6f), c.getX(), c.getBodyY(0.4), c.getZ(), 50, c.getWidth() * 0.7, c.getHeight() * 0.4, c.getWidth() * 0.7, 0.2);
@@ -597,6 +631,7 @@ final class Ataques {
 	/** O Soberano cai, o vazio se abre e ele volta na forma verdadeira. */
 	private static void despertar(ServerWorld m, Vec3d pos) {
 		com.swordmasters.Titulo.perto(m, pos, 80, Text.translatable("swordmasters.chefe.ainda").formatted(net.minecraft.util.Formatting.DARK_PURPLE), Text.translatable("swordmasters.chefe.abrindo").formatted(net.minecraft.util.Formatting.GRAY), 2.5);
+		Golpes.livre(m, "buraco", Elemento.SUPREMO, pos.add(0, 7, 0), pos, 9, 92, 12);
 		Util.som(m, "entity.wither.break_block", pos, 0.6, 3);
 		for (int i = 0; i < 18; i++) {
 			int k = i;
@@ -611,8 +646,136 @@ final class Ataques {
 			if (n == null) return;
 			Util.explosao(m, pos.add(0, 2, 0));
 			Util.som(m, "entity.ender_dragon.growl", pos, 0.6, 3);
-			n.animar(true);
+			n.animar("invocar");
 			com.swordmasters.Titulo.perto(m, pos, 80, Text.translatable("swordmasters.chefe.verdadeira").formatted(net.minecraft.util.Formatting.DARK_PURPLE, net.minecraft.util.Formatting.BOLD), Text.translatable("swordmasters.chefe.despertou", nome(n)).formatted(net.minecraft.util.Formatting.GRAY), 2.5);
+		});
+	}
+
+	// ---------- Monstros comuns ----------
+	/** Alcance do ataque especial de cada um; 0 = não tem. */
+	static double alcance(String id) {
+		return switch (id) {
+			case "golem", "cogumelao", "carrasco" -> 4.5;
+			case "basilisco", "cao_infernal", "salamandra", "mariposa" -> 6.5;
+			case "escorpiao", "ent", "planta", "viuva", "caranguejo" -> 9;
+			case "corvo", "lobo_gelo", "samurai", "javali_runico", "arraia", "yeti", "gargula" -> 11;
+			case "cavaleiro_fogo", "cavaleiro_gelo", "cavaleiro_veneno", "golem_cristal", "sentinela", "espectro" -> 12;
+			case "farao", "fenix", "medusa", "necromante", "vigia", "espantalho", "brasalume", "cavaleiro_estelar" -> 15;
+			default -> 0;
+		};
+	}
+
+	/** O golpe especial, sempre com aviso antes. Dói um pouco menos que o golpe de perto. */
+	static void especial(Monstro c, ServerWorld m, LivingEntity t) {
+		float d = c.especie.dano() * 0.8f;
+		List<LivingEntity> l = List.of(t);
+		switch (c.especie.id()) {
+			case "basilisco" -> sopro(c, m, t, Elemento.VENENO, d, poe(StatusEffects.POISON, 3, 0));
+			case "cao_infernal", "salamandra" -> sopro(c, m, t, Elemento.FOGO, d, e -> e.setOnFireForTicks(60));
+			case "mariposa" -> sopro(c, m, t, Elemento.LUZ, d * 0.7f, poe(StatusEffects.BLINDNESS, 2, 0));
+			case "golem" -> explosao(c, m, 4, Elemento.TERRA, d, NADA);
+			case "cogumelao" -> explosao(c, m, 3.8, Elemento.VENENO, d * 0.8f, poe(StatusEffects.NAUSEA, 5, 0));
+			case "carrasco" -> {
+				c.animar("giro");
+				zona(c, m, "giro", Elemento.FOGO, c.getPos(), 4, d, 24, e -> e.setOnFireForTicks(60));
+			}
+			case "escorpiao", "planta" -> brota(c, m, t, Elemento.VENENO, d, poe(StatusEffects.POISON, 3, 0));
+			case "ent" -> brota(c, m, t, Elemento.TERRA, d, poe(StatusEffects.SLOWNESS, 2, 3));
+			case "viuva" -> brota(c, m, t, Elemento.SOMBRA, d, poe(StatusEffects.SLOWNESS, 3, 2));
+			case "caranguejo" -> linha(c, m, l, 4, Elemento.AGUA, d, NADA);
+			case "corvo" -> investida(c, m, l, d, Elemento.SOMBRA, NADA);
+			case "lobo_gelo" -> investida(c, m, l, d, Elemento.GELO, poe(StatusEffects.SLOWNESS, 2, 1));
+			case "samurai" -> investida(c, m, l, d * 1.2f, Elemento.SANGUE, NADA);
+			case "javali_runico" -> investida(c, m, l, d * 1.1f, Elemento.TERRA, NADA);
+			case "arraia" -> investida(c, m, l, d, Elemento.ASTRAL, NADA);
+			case "yeti" -> salto(c, m, t, Elemento.GELO, d, poe(StatusEffects.SLOWNESS, 3, 1));
+			case "gargula" -> salto(c, m, t, Elemento.TERRA, d, NADA);
+			case "cavaleiro_fogo" -> linha(c, m, l, 5, Elemento.FOGO, d, e -> e.setOnFireForTicks(60));
+			case "cavaleiro_gelo" -> linha(c, m, l, 5, Elemento.GELO, d, poe(StatusEffects.SLOWNESS, 2, 1));
+			case "cavaleiro_veneno" -> linha(c, m, l, 5, Elemento.VENENO, d, poe(StatusEffects.POISON, 3, 0));
+			case "golem_cristal" -> linha(c, m, l, 5, Elemento.RAIO, d, NADA);
+			case "sentinela" -> linha(c, m, l, 5, Elemento.ASTRAL, d, NADA);
+			case "espectro" -> passo(c, m, l, Elemento.VAZIO, d);
+			case "vigia" -> raio(c, m, t, Elemento.VAZIO, d);
+			case "medusa" -> raio(c, m, t, Elemento.ASTRAL, d);
+			case "farao" -> varias(c, m, t, 2, 12, "pilar", Elemento.LUZ, d, NADA);
+			case "necromante" -> varias(c, m, t, 3, 9, "queda", Elemento.WITHER, d * 0.8f, poe(StatusEffects.WITHER, 2, 0));
+			case "cavaleiro_estelar" -> varias(c, m, t, 3, 9, "queda", Elemento.ASTRAL, d * 0.8f, NADA);
+			case "espantalho" -> varias(c, m, t, 3, 10, "morcegos", Elemento.SOMBRA, d * 0.7f, NADA);
+			case "fenix", "brasalume" -> {
+				c.animar("invocar");
+				for (int i = 0; i < 2; i++) Agenda.depois(i * 16 + 1, () -> meteoro(c, m, t, 2.2, d));
+			}
+			default -> { }
+		}
+		Util.som(m, "entity.evoker.prepare_attack", c.getPos(), 1.3, 0.7);
+	}
+
+	private static void brota(Monstro c, ServerWorld m, LivingEntity t, Elemento cor, float dano, Consumer<LivingEntity> e) {
+		c.animar("golpe");
+		Vec3d q = t.getPos();
+		zona(c, m, "espinhos", cor, q, 2.2, dano, 24, e);
+		Agenda.depois(24, () -> Util.som(m, "entity.evoker_fangs.attack", q, 0.8, 1));
+	}
+
+	private static void varias(Monstro c, ServerWorld m, LivingEntity t, int n, int passo, String forma, Elemento cor, float dano, Consumer<LivingEntity> e) {
+		c.animar("invocar");
+		Golpes.preso(m, "carga", cor, c, null, Vec3d.ZERO, 0.6, 20, 0);
+		for (int i = 0; i < n; i++) Agenda.depois(i * passo + 1, () -> {
+			if (Util.vale(c) && Util.vale(t)) zona(c, m, forma, cor, t.getPos(), 1.9, dano, 22, e);
+		});
+	}
+
+	/** Leque na frente dele: saia para o lado. */
+	private static void sopro(Monstro c, ServerWorld m, LivingEntity t, Elemento cor, float dano, Consumer<LivingEntity> e) {
+		c.animar("sopro");
+		Vec3d o = c.getPos(), v = new Vec3d(t.getX() - o.x, 0, t.getZ() - o.z).normalize();
+		double longe = 6;
+		Golpes.preso(m, "sopro", cor, c, null, v, longe, 18, 16);
+		Agenda.depois(18, () -> Util.som(m, cor == Elemento.FOGO ? "entity.blaze.shoot" : "entity.ender_dragon.flap", o, cor == Elemento.FOGO ? 0.6 : 1.4, 1.2));
+		for (int k = 0; k < 2; k++) Agenda.depois(20 + k * 8, () -> {
+			if (!Util.vale(c)) return;
+			for (LivingEntity p : vitimas(c, m, longe + 1)) {
+				Vec3d x = new Vec3d(p.getX() - o.x, 0, p.getZ() - o.z);
+				if (x.length() > longe || Math.abs(p.getY() - o.y) > 3 || x.length() > 0.8 && x.normalize().dotProduct(v) < 0.8) continue;
+				bater(c, p, dano * 0.6f);
+				e.accept(p);
+			}
+		});
+	}
+
+	/** Pula em cima de onde o alvo estava. */
+	private static void salto(Monstro c, ServerWorld m, LivingEntity t, Elemento cor, float dano, Consumer<LivingEntity> e) {
+		c.animar("salto");
+		Vec3d q = t.getPos(), v = q.subtract(c.getPos());
+		zona(c, m, "rachadura", cor, q, 2.8, dano, 26, p -> {
+			Util.empurrarDe(p, q, 0.6, 0.5);
+			e.accept(p);
+		});
+		Agenda.depois(10, () -> {
+			if (!Util.vale(c)) return;
+			c.setVelocity(v.x * 0.085, 0.62 + Math.max(0, v.y) * 0.06, v.z * 0.085);
+			c.velocityModified = true;
+		});
+		Agenda.depois(26, () -> Util.som(m, "item.mace.smash_ground", q, 0.7, 1.2));
+	}
+
+	/** Mira por um instante e dispara um feixe reto: saia da linha quando ela parar de seguir você. */
+	private static void raio(Monstro c, ServerWorld m, LivingEntity t, Elemento cor, float dano) {
+		c.animar("feixe");
+		Agenda.depois(14, () -> {
+			if (!Util.vale(c) || !Util.vale(t)) return;
+			Vec3d de = c.getPos().add(0, c.getHeight() * 0.75, 0), v = t.getPos().add(0, t.getHeight() * 0.5, 0).subtract(de).normalize();
+			Golpes.livre(m, "raio", cor, de, v.multiply(17), 0.45, 10, 8);
+			Agenda.depois(10, () -> {
+				if (!Util.vale(c)) return;
+				Util.som(m, "entity.guardian.attack", de, 1.5, 1.5);
+				for (LivingEntity p : vitimas(c, m, 18)) {
+					Vec3d x = p.getPos().add(0, p.getHeight() * 0.5, 0).subtract(de);
+					double k = x.dotProduct(v);
+					if (k > 0 && k < 17 && x.subtract(v.multiply(k)).length() < 1.1) bater(c, p, dano);
+				}
+			});
 		});
 	}
 
