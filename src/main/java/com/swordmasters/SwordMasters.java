@@ -89,6 +89,7 @@ public class SwordMasters implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		if (net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH.value() instanceof com.swordmasters.mixin.LimiteAccessor vida) vida.swordmasters$maximo(1e9);
 		blocos();
 		for (String nome : Dados.linhas("materiais.txt")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new Item(new Item.Settings())));
 		for (String nome : List.of("elixir_vida", "elixir_mana", "pergaminho_xp", "coracao_vida", "cristal_mana"))

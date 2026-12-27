@@ -48,19 +48,17 @@ public class ConsumivelItem extends Item {
 				avisar(p, "turbo", f.minutosTurbo());
 			}
 			case "coracao_vida" -> {
-				if (f.frutoVida >= Ficha.MAX_FRUTO) return cheio(p, s);
 				f.frutoVida++;
 				fruto = true;
 				Niveis.aplicarCorpo(p);
 				Agenda.depois(2, () -> p.heal(4));
-				avisar(p, "coracao", f.frutoVida, Ficha.MAX_FRUTO);
+				avisar(p, "coracao", f.frutoVida);
 			}
 			case "cristal_mana" -> {
-				if (f.frutoMana >= Ficha.MAX_FRUTO) return cheio(p, s);
 				f.frutoMana++;
 				fruto = true;
 				Mana.somar(p, 20);
-				avisar(p, "cristal", f.frutoMana, Ficha.MAX_FRUTO);
+				avisar(p, "cristal", f.frutoMana);
 			}
 			default -> { }
 		}
@@ -69,11 +67,6 @@ public class ConsumivelItem extends Item {
 		p.getItemCooldownManager().set(this, 10);
 		Niveis.salvar(p);
 		return TypedActionResult.success(s, false);
-	}
-
-	private static TypedActionResult<ItemStack> cheio(PlayerEntity p, ItemStack s) {
-		avisar(p, "limite", Ficha.MAX_FRUTO, Ficha.MAX_FRUTO);
-		return TypedActionResult.fail(s);
 	}
 
 	private static void avisar(PlayerEntity p, String k, Object... a) {

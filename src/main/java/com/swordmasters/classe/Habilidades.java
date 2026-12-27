@@ -245,7 +245,7 @@ public final class Habilidades {
 				som(m, "item.totem.use", pos, 0.8, 2);
 				for (PlayerEntity q : aliados(p, 14)) {
 					ligar(q, "intocavel", 8);
-					q.heal(9999);
+					q.heal(q.getMaxHealth());
 					Agenda.repetir(8, 20, i -> {
 						if (aqui(q, m)) roda(m, LUZ, q.getPos(), 1.1, 6, i * 0.5, 1);
 					});
@@ -298,7 +298,7 @@ public final class Habilidades {
 					risco(m, SANGUE, peito(e), pos.add(0, 1, 0), 0.9);
 					ferir(p, e, d * 4);
 				}
-				p.heal(9999);
+				p.heal(p.getMaxHealth());
 				efeito(p, StatusEffects.ABSORPTION, 20, 4);
 			}
 			// Invocador

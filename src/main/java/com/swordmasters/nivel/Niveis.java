@@ -44,6 +44,7 @@ import java.util.UUID;
 public final class Niveis {
 	private static final AttachmentType<NbtCompound> SALVO = AttachmentRegistry.<NbtCompound>builder()
 			.persistent(NbtCompound.CODEC).copyOnDeath().buildAndRegister(SwordMasters.id("ficha"));
+	private static final Identifier GOLPE_RAPIDO = SwordMasters.id("velocidade");
 	private static final Identifier VIDA_EXTRA = SwordMasters.id("vitalidade");
 	private static final int CHEFE = 250;
 	private static final int VALE_GOLPE = 200;
@@ -221,6 +222,14 @@ public final class Niveis {
 			else if (v > 0 && (tem == null || tem.value() != v * 4))
 				vida.overwritePersistentModifier(new EntityAttributeModifier(VIDA_EXTRA, v * 4, EntityAttributeModifier.Operation.ADD_VALUE));
 			if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
+		}
+		var golpe = p.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_SPEED);
+		double rapido = 0.03 * f.hab(Hab.VELOCIDADE);
+		if (golpe != null) {
+			var tem = golpe.getModifier(GOLPE_RAPIDO);
+			if (rapido == 0 && tem != null) golpe.removeModifier(GOLPE_RAPIDO);
+			else if (rapido > 0 && (tem == null || tem.value() != rapido))
+				golpe.overwritePersistentModifier(new EntityAttributeModifier(GOLPE_RAPIDO, rapido, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 		}
 		int a = f.hab(Hab.AGIL);
 		if (a >= 3) p.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 120, a >= 5 ? 1 : 0, true, false, true));

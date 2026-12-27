@@ -27,7 +27,9 @@ public final class Hud {
 	private Hud() {}
 
 	public static boolean trocaCoracoes() {
-		return Estado.ficha.barra;
+		// com muita vida, os corações encheriam a tela
+		var p = MinecraftClient.getInstance().player;
+		return Estado.ficha.barra || p != null && p.getMaxHealth() > 200;
 	}
 
 	private static float tempo() {

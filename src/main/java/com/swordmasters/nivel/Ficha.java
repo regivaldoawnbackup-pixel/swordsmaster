@@ -15,7 +15,6 @@ import java.util.Set;
 /** Nível, pontos e missões de um jogador. O servidor guarda; o painel recebe uma cópia. */
 public class Ficha {
 	public static final int NIVEL_MAX = 200;
-	public static final int MAX_FRUTO = 20;
 	private static final int[] TITULOS = {200, 175, 150, 125, 100, 75, 50, 35, 20, 10, 1};
 
 	public int nivel = 1;
@@ -108,7 +107,7 @@ public class Ficha {
 
 	/** Só melhora se couber e houver pontos. */
 	public boolean melhorar(Hab h, int n) {
-		if (n < 1 || n > pontos() || hab(h) + n > Hab.MAX) return false;
+		if (n < 1 || n > pontos() || hab(h) + n > h.limite()) return false;
 		hab[h.ordinal()] += n;
 		return true;
 	}
@@ -233,7 +232,7 @@ public class Ficha {
 		}
 		if (!f.pets.containsKey(f.petAtivo)) f.petAtivo = "";
 		if (n.getIntArray("fenda").length == 2) f.fenda = n.getIntArray("fenda");
-		for (Hab h : Hab.values()) f.hab[h.ordinal()] = Math.max(0, Math.min(Hab.MAX, n.getInt("hab_" + h.id())));
+		for (Hab h : Hab.values()) f.hab[h.ordinal()] = Math.max(0, Math.min(h.limite(), n.getInt("hab_" + h.id())));
 		n.getList("feitas", NbtElement.STRING_TYPE).forEach(e -> f.feitas.add(e.asString()));
 		n.getList("fez", NbtElement.STRING_TYPE).forEach(e -> f.fez.add(e.asString()));
 		n.getList("artefatos", NbtElement.STRING_TYPE).forEach(e -> f.artefatos.add(e.asString()));

@@ -74,7 +74,7 @@ public final class Duplo {
 		if (p.getAttackCooldownProgress(0.5f) < 0.85f || !(p.getWorld() instanceof ServerWorld m)) return;
 		boolean dois = tem(p);
 		// golpes rápidos não podem se perder na invulnerabilidade do golpe anterior
-		if (dois || p.getMainHandStack().getItem() instanceof ArmaItem a && !a.martelo) alvo.timeUntilRegen = 0;
+		if (dois || Niveis.hab(p, com.swordmasters.nivel.Hab.VELOCIDADE) > 0 || p.getMainHandStack().getItem() instanceof ArmaItem a && !a.martelo) alvo.timeUntilRegen = 0;
 		if (!dois) return;
 		ItemStack s = p.getOffHandStack();
 		Agenda.depois(4, () -> {

@@ -5,15 +5,25 @@ import net.minecraft.text.Text;
 
 import java.util.Locale;
 
-/** As 12 habilidades, de 0 a 25 pontos cada. */
+/** As 13 habilidades, de 0 a 25 pontos cada; Vitalidade e Mana Máxima não têm limite. */
 public enum Hab {
 	FORCA(Arvore.COMBATE, "espada_dragao"), CRITICO(Arvore.COMBATE, "laminita"), EXECUCAO(Arvore.COMBATE, "espada_sombra"), ROUBO(Arvore.COMBATE, "gema_sangue"),
 	MANA(Arvore.MAGIA, "gema_agua"), REGEN(Arvore.MAGIA, "cristal_mana"), ECONOMIA(Arvore.MAGIA, "gema_vazio"), RECARGA(Arvore.MAGIA, "gema_raio"),
-	VIDA(Arvore.DEFESA, "coracao_vida"), DEFESA(Arvore.DEFESA, "gema_terra"), AGIL(Arvore.DEFESA, "gema_vento"), CACADOR(Arvore.DEFESA, "gema_astral");
+	VIDA(Arvore.DEFESA, "coracao_vida"), DEFESA(Arvore.DEFESA, "gema_terra"), AGIL(Arvore.DEFESA, "gema_vento"), CACADOR(Arvore.DEFESA, "gema_astral"),
+	/** Fica no fim para não mudar o número das outras. */
+	VELOCIDADE(Arvore.COMBATE, "adaga_vento");
 
 	public static final int MAX = 25;
 	/** Acima de 15, os bônus que não podem chegar a 100% crescem 1% por ponto. */
 	private static final int CHEIO = 15;
+
+	public boolean semLimite() {
+		return this == VIDA || this == MANA;
+	}
+
+	public int limite() {
+		return semLimite() ? 1_000_000 : MAX;
+	}
 
 	private static int porCento(int n, int cada) {
 		return cada * Math.min(n, CHEIO) + Math.max(0, n - CHEIO);
@@ -75,6 +85,7 @@ public enum Hab {
 		String k = "swordmasters.diz." + id();
 		return switch (this) {
 			case FORCA -> Text.translatable(k, 6 * n);
+			case VELOCIDADE -> Text.translatable(k, 3 * n);
 			case EXECUCAO -> Text.translatable(k, 10 * n);
 			case CRITICO -> Text.translatable(k, 4 * n);
 			case RECARGA -> Text.translatable(k, recarga(n));

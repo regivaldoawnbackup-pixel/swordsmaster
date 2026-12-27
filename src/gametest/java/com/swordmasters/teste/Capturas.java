@@ -557,7 +557,23 @@ public class Capturas implements ClientModInitializer {
 			aba(mc, PainelScreen.Aba.CLASSE, null);
 		}
 		if (k == 1220) foto(mc, "H3-classe");
-		if (k == 1222) mc.setScreen(null);
+		if (k == 1222) {
+			servidor(mc, p -> {
+				Ficha f = Niveis.de(p);
+				f.redistribuir();
+				f.melhorar(Hab.VIDA, 40);
+				f.melhorar(Hab.VELOCIDADE, 12);
+				f.frutoVida = 300;
+				Niveis.aplicarCorpo(p);
+				p.setHealth(p.getMaxHealth());
+				Niveis.salvar(p);
+			});
+			aba(mc, PainelScreen.Aba.HABILIDADES, Hab.VELOCIDADE);
+		}
+		if (k == 1238) foto(mc, "H4-velocidade");
+		if (k == 1239) aba(mc, PainelScreen.Aba.STATUS, null);
+		if (k == 1252) foto(mc, "H5-status");
+		if (k == 1253) mc.setScreen(null);
 		if (k == 1260) foto(mc, "H1-lua");
 		if (k == 1261) mc.options.setPerspective(costas);
 		if (k == 1262) chefe(mc, "conde", 9);

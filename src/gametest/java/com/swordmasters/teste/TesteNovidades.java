@@ -458,7 +458,24 @@ public class TesteNovidades implements FabricGameTest {
 		for (int i = 0; i < 900; i++) Niveis.darXp(p, 1_000_000);
 		c.assertTrue(f.nivel == 200, "nível máximo: " + f.nivel);
 		for (Hab h : Hab.values()) f.melhorar(h, 99);
-		for (Hab h : Hab.values()) c.assertTrue(f.hab(h) <= Hab.MAX, "limite de " + h);
+		for (Hab h : Hab.values()) c.assertTrue(f.hab(h) <= h.limite(), "limite de " + h);
+		// vida e mana não têm limite; as outras param em 25
+		f.redistribuir();
+		c.assertTrue(f.melhorar(Hab.VIDA, 100) && f.melhorar(Hab.MANA, 60) && !f.melhorar(Hab.FORCA, 26) && f.melhorar(Hab.VELOCIDADE, 25), "pontos");
+		f.frutoVida = 400;
+		f.frutoMana = 100;
+		Niveis.aplicarCorpo(p);
+		c.assertTrue(p.getMaxHealth() == 20 + 4 * 500, "vida acima de 1024: " + p.getMaxHealth());
+		c.assertTrue(f.manaMax() == 100 + 20 * 160, "mana: " + f.manaMax());
+		p.heal(p.getMaxHealth());
+		c.assertTrue(p.getHealth() == 2020, "cura: " + p.getHealth());
+		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("coracao_vida")));
+		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+		c.assertTrue(f.frutoVida == 401, "o Coração da Vida ainda tem limite");
+		p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
+		c.assertTrue(Math.abs(p.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED) - 7) < 0.01, "velocidade de ataque: " + p.getAttributeValue(EntityAttributes.GENERIC_ATTACK_SPEED));
+		Ficha copia = Ficha.ler(f.gravar());
+		c.assertTrue(copia.hab(Hab.VIDA) == 100 && copia.hab(Hab.VELOCIDADE) == 25 && copia.frutoVida == 401, "não salvou");
 		c.complete();
 	}
 }

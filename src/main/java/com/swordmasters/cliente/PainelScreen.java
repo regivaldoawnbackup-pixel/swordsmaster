@@ -324,7 +324,7 @@ public class PainelScreen extends Screen {
 	}
 
 	// ---------- Status ----------
-	private static final Hab[][] EIXOS = {{Hab.FORCA, Hab.EXECUCAO}, {Hab.CRITICO, Hab.ROUBO}, {Hab.AGIL, Hab.CACADOR}, {Hab.VIDA, Hab.DEFESA}, {Hab.ECONOMIA, Hab.RECARGA}, {Hab.MANA, Hab.REGEN}};
+	private static final Hab[][] EIXOS = {{Hab.FORCA, Hab.EXECUCAO, Hab.VELOCIDADE}, {Hab.CRITICO, Hab.ROUBO}, {Hab.AGIL, Hab.CACADOR}, {Hab.VIDA, Hab.DEFESA}, {Hab.ECONOMIA, Hab.RECARGA}, {Hab.MANA, Hab.REGEN}};
 	private static final String[] NOMES = {"ataque", "precisao", "agilidade", "corpo", "foco", "magia"};
 
 	private static final net.minecraft.item.Item[] FIGURAS = {Items.IRON_SWORD, Items.TARGET, Items.FEATHER, Items.IRON_CHESTPLATE, Items.CLOCK, Items.ENCHANTED_BOOK};
@@ -342,13 +342,18 @@ public class PainelScreen extends Screen {
 		float rw = (cw - mw) * 0.5f, rx = cx + mw, linha = (ch - 4) / 6;
 		cartao(rx, cy, rw, ch, 0, OURO);
 		for (int i = 0; i < 6; i++) {
-			int soma = f.hab(EIXOS[i][0]) + f.hab(EIXOS[i][1]);
+			int soma = 0, cheio = Hab.MAX * EIXOS[i].length;
+			boolean infinito = false;
+			for (Hab h : EIXOS[i]) {
+				soma += f.hab(h);
+				infinito |= h.semLimite();
+			}
 			float ly = cy + 2 + i * linha, t = Math.min(20, linha - 4), g = Math.max(5, Math.min(9, (rw - t - 18) / 10 - 1));
 			d.slot(rx + 6, ly + linha / 2 - t / 2, t);
 			d.item(new ItemStack(FIGURAS[i]), Math.round(rx + 6) + t / 18, Math.round(ly + linha / 2 - t / 2) + t / 18, t * 16 / 18);
 			d.texto(tr("raio." + NOMES[i]), rx + 11 + t, ly + linha / 2 - 9, 0.8f, soma > 0 ? BRANCO : CINZA);
-			d.direita(Text.literal(soma + "/" + 2 * Hab.MAX), rx + rw - 7, ly + linha / 2 - 9, 0.8f, soma > 0 ? VERDE : APAGADO);
-			d.gomos(rx + 11 + t, ly + linha / 2 + 1, g, Math.round(cresce("r:" + i, 10f * soma / (2 * Hab.MAX))), 10, CORES[i]);
+			d.direita(Text.literal(infinito ? "" + soma : soma + "/" + cheio), rx + rw - 7, ly + linha / 2 - 9, 0.8f, soma > 0 ? VERDE : APAGADO);
+			d.gomos(rx + 11 + t, ly + linha / 2 + 1, g, Math.min(10, Math.round(cresce("r:" + i, 10f * soma / cheio))), 10, CORES[i]);
 		}
 		// atributos
 		float sx = cx + mw + rw + 4, sw = cw - mw - rw - 4, y = cy;
@@ -366,9 +371,9 @@ public class PainelScreen extends Screen {
 				{"st.dano", "+" + Math.round(6 * f.hab(Hab.FORCA) + f.bonus("dano")) + "%"}, {"st.critico", Math.round(4 * f.hab(Hab.CRITICO) + f.bonus("critico")) + "%"},
 				{"st.execucao", "+" + 10 * f.hab(Hab.EXECUCAO) + "%"}, {"st.roubo", decimal(0.4 * f.hab(Hab.ROUBO) + f.bonus("roubo"))},
 				{"st.regen", decimal(f.manaPorSegundo())}, {"st.custo", "-" + Math.round(100 * (1 - f.fatorCusto())) + "%"},
-				{"st.recarga", "-" + Math.round(100 * (1 - f.fatorRecarga())) + "%"}, {"st.defesa", "-" + Math.round(100 * (1 - (1 - 0.04 * f.hab(Hab.DEFESA)) * (1 - f.bonus("defesa") / 100))) + "%"},
-				{"st.desvio", Math.round(2 * Math.max(0, f.hab(Hab.AGIL) - 5) + f.bonus("desvio")) + "%"}, {"st.xp", "+" + Math.round(10 * f.hab(Hab.CACADOR) + f.bonus("xp")) + "%"},
-				{"st.frutos", f.frutoVida + "/" + Ficha.MAX_FRUTO}, {"st.cristais", f.frutoMana + "/" + Ficha.MAX_FRUTO}};
+				{"st.recarga", "-" + Math.round(100 * (1 - f.fatorRecarga())) + "%"}, {"st.defesa", "-" + Math.round(100 * (1 - (1 - Hab.defesa(f.hab(Hab.DEFESA)) / 100f) * (1 - f.bonus("defesa") / 100))) + "%"},
+				{"st.desvio", Math.round(Hab.desvio(f.hab(Hab.AGIL)) + f.bonus("desvio")) + "%"}, {"st.xp", "+" + Math.round(10 * f.hab(Hab.CACADOR) + f.bonus("xp")) + "%"},
+				{"st.velataque", "+" + 3 * f.hab(Hab.VELOCIDADE) + "%"}, {"st.frutos", "" + f.frutoVida}, {"st.cristais", "" + f.frutoMana}};
 		c().draw();
 		float altura = ch - 43 - 37, passo = Math.min(11, (altura - 8) / linhas.length), e = Math.min(0.8f, passo / 9.5f);
 		cartao(sx, y, sw, passo * linhas.length + 8, 0, OURO);
@@ -401,9 +406,11 @@ public class PainelScreen extends Screen {
 	/** Posição de cada nó no ramo: distância do centro e desvio para o lado. */
 	private static final float[][] LUGAR = {{56, 0}, {104, -34}, {104, 34}, {152, 0}};
 	private static final int[][] FIOS = {{-1, 0}, {0, 1}, {0, 2}, {1, 3}, {2, 3}};
+	/** O combate tem um nó a mais, a Velocidade de Ataque, ligado à Execução. */
+	private static final int[][] FIOS_COMBATE = {{-1, 0}, {0, 1}, {0, 2}, {1, 3}, {2, 3}, {2, 12}};
 
 	private static float[] lugar(Hab h) {
-		float[] q = LUGAR[h.ordinal() % 4];
+		float[] q = h == Hab.VELOCIDADE ? new float[]{152, 66} : LUGAR[h.ordinal() % 4];
 		return switch (h.arvore) {
 			case COMBATE -> new float[]{-q[0], q[1] - 22};
 			case MAGIA -> new float[]{q[0], q[1] - 22};
@@ -430,7 +437,7 @@ public class PainelScreen extends Screen {
 		c().getMatrices().pop();
 		for (Hab.Arvore a : Hab.Arvore.values()) {
 			int primeira = a.ordinal() * 4;
-			for (int passada = 0; passada < 2; passada++) for (int[] fio : FIOS) {
+			for (int passada = 0; passada < 2; passada++) for (int[] fio : a == Hab.Arvore.COMBATE ? FIOS_COMBATE : FIOS) {
 				Hab ate = Hab.values()[primeira + fio[1]];
 				boolean aceso = f.hab(ate) > 0;
 				if (aceso != (passada == 1)) continue;
@@ -465,7 +472,7 @@ public class PainelScreen extends Screen {
 			float ly = cy + ch - 34 + a.ordinal() * 10;
 			d.gomos(cx + 6, ly + 0.5f, 6, 1, 1, a.cor);
 			d.texto(a.nome(), cx + 14, ly, 0.75f, a.cor);
-			d.direita(Text.literal(gasto + "/" + 4 * Hab.MAX), cx + 74, ly, 0.75f, gasto > 0 ? BRANCO : APAGADO);
+			d.direita(Text.literal("" + gasto), cx + 74, ly, 0.75f, gasto > 0 ? BRANCO : APAGADO);
 		}
 		boolean pode = f.gastos() > 0;
 		botao("redis", cx + 5, cy + 5, 62, 13, tr("redistribuir"), CINZA, pode, () -> perguntar(tr("redistribuir"), tr("redistribuir.diz"), () -> SwordMastersCliente.pedir("redistribuir", 0, 0)));
@@ -481,14 +488,14 @@ public class PainelScreen extends Screen {
 		r *= 1 + 0.12f * s;
 		int n = f.hab(h), cor = h.arvore.cor;
 		float q2 = r * 2.1f;
-		d.jogo("advancements/" + (n >= Hab.MAX ? "challenge" : h.ordinal() % 4 == 3 ? "goal" : "task") + (n > 0 ? "_frame_obtained" : "_frame_unobtained"), x - q2 / 2, y - q2 / 2, q2, q2);
+		d.jogo("advancements/" + (n >= h.limite() ? "challenge" : h.ordinal() % 4 == 3 ? "goal" : "task") + (n > 0 ? "_frame_obtained" : "_frame_unobtained"), x - q2 / 2, y - q2 / 2, q2, q2);
 		if (escolhida == h) d.contorno(x - q2 / 2 - 2, y - q2 / 2 - 2, q2 + 4, q2 + 4, OURO);
 		float t = q2 * 16 / 26;
 		d.item(item(h.icone), Math.round(x - q2 / 2) + (q2 - t) / 2, Math.round(y - q2 / 2) + (q2 - t) / 2, t);
 		c().draw();
 		float e = Math.max(0.5f, 0.72f * base);
 		d.centro(h.nome(), x, y + r + 3, e, s > 0.5f ? BRANCO : 0xFFCFCBDC);
-		d.centro(Text.literal(n + "/" + Hab.MAX), x, y + r + 3 + 9 * e, e, n >= Hab.MAX ? OURO : n > 0 ? cor : APAGADO);
+		d.centro(Text.literal(h.semLimite() ? "" + n : n + "/" + Hab.MAX), x, y + r + 3 + 9 * e, e, n >= h.limite() ? OURO : n > 0 ? cor : APAGADO);
 		if (dentro) zona(x - r, y - r, r * 2, r * 2, () -> {
 			if (escolhida != h) clique();
 			escolhida = h;
@@ -504,22 +511,22 @@ public class PainelScreen extends Screen {
 			return;
 		}
 		int n = f.hab(e), cor = e.arvore.cor, tem = f.pontos();
-		d.jogo("advancements/" + (n >= Hab.MAX ? "challenge" : "task") + (n > 0 ? "_frame_obtained" : "_frame_unobtained"), x + w / 2 - 15, y + 7, 30, 30);
+		d.jogo("advancements/" + (n >= e.limite() ? "challenge" : "task") + (n > 0 ? "_frame_obtained" : "_frame_unobtained"), x + w / 2 - 15, y + 7, 30, 30);
 		d.item(item(e.icone), x + w / 2 - 9, y + 13, 18);
 		c().draw();
 		d.centro(e.nome(), x + w / 2, y + 39, Math.min(1, (w - 10) / Desenho.largura(e.nome(), 1)), BRANCO);
 		d.centro(e.arvore.nome(), x + w / 2, y + 50, 0.7f, cor);
-		d.barra(x + 10, y + 59, w - 20, 5, suave("fb", (float) n / Hab.MAX, 10), Desenho.mistura(cor, 0xFFFFFFFF, 0.35f), cor);
-		d.centro(Text.literal(n + "/" + Hab.MAX), x + w / 2, y + 66, 0.75f, CINZA);
+		d.barra(x + 10, y + 59, w - 20, 5, suave("fb", Math.min(1, (float) n / Hab.MAX), 10), Desenho.mistura(cor, 0xFFFFFFFF, 0.35f), cor);
+		d.centro(Text.literal(e.semLimite() ? n + " (" + tr("sem_limite").getString() + ")" : n + "/" + Hab.MAX), x + w / 2, y + 66, 0.75f, CINZA);
 		float ty = y + 77;
 		d.texto(tr("agora"), x + 8, ty, 0.7f, CINZA);
 		ty += 8 + d.paragrafo(n > 0 ? e.diz(n) : tr("nada"), x + 8, ty + 8, w - 16, 0.75f, n > 0 ? BRANCO : APAGADO) + 4;
-		if (n < Hab.MAX) {
+		if (n < e.limite()) {
 			d.texto(tr("proximo"), x + 8, ty, 0.7f, CINZA);
 			d.paragrafo(e.diz(n + 1), x + 8, ty + 8, w - 16, 0.75f, VERDE);
 		} else d.texto(tr("maximo"), x + 8, ty, 0.8f, OURO);
 		float by = y + h - 20, bw = (w - 24) / 3;
-		int cabe = Math.min(Hab.MAX - n, tem);
+		int cabe = Math.min(e.limite() - n, tem);
 		int[] quanto = {1, 5, cabe};
 		for (int i = 0; i < 3; i++) {
 			int k = quanto[i];
