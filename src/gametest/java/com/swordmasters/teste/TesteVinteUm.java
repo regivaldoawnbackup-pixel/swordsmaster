@@ -96,7 +96,7 @@ public class TesteVinteUm implements FabricGameTest {
 	public void forca(TestContext c) {
 		PlayerEntity p = jogador(c);
 		Ficha f = Niveis.de(p);
-		f.pontos = 200;
+		f.nivel = 200;
 		c.assertTrue(Hab.FORCA.limite() == 50 && Hab.CRITICO.limite() == 25, "limites");
 		c.assertTrue(f.melhorar(Hab.FORCA, 50) && !f.melhorar(Hab.FORCA, 1) && f.hab(Hab.FORCA) == 50, "força: " + f.hab(Hab.FORCA));
 		double antes = 0;
