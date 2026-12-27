@@ -494,7 +494,9 @@ public class PainelScreen extends Screen {
 		d.item(item(h.icone), Math.round(x - q2 / 2) + (q2 - t) / 2, Math.round(y - q2 / 2) + (q2 - t) / 2, t);
 		c().draw();
 		float e = Math.max(0.5f, 0.72f * base);
-		d.centro(h.nome(), x, y + r + 3, e, s > 0.5f ? BRANCO : 0xFFCFCBDC);
+		// perto da borda, o nome chega para dentro em vez de sair cortado
+		float meio = Desenho.largura(h.nome(), e) / 2, tx = Math.max(x - 26, Math.min(x + 26, Math.max(cx + 4 + meio, Math.min(cx + aw - 4 - meio, x))));
+		d.centro(h.nome(), tx, y + r + 3, e, s > 0.5f ? BRANCO : 0xFFCFCBDC);
 		d.centro(Text.literal(h.semLimite() ? "" + n : n + "/" + Hab.MAX), x, y + r + 3 + 9 * e, e, n >= h.limite() ? OURO : n > 0 ? cor : APAGADO);
 		if (dentro) zona(x - r, y - r, r * 2, r * 2, () -> {
 			if (escolhida != h) clique();
