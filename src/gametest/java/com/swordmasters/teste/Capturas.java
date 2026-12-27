@@ -838,7 +838,8 @@ public class Capturas implements ClientModInitializer {
 			w.setWeather(999999, 0, false, false);
 			var q = achar(w, "vila_planicie", 40);
 			p.changeGameMode(GameMode.CREATIVE);
-			p.teleport(w, q.getX() + 8, w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, q.getX() + 8, q.getZ()) + 1, q.getZ() + 9, 135, 5);
+			w.getChunk((q.getX() + 8) >> 4, (q.getZ() + 9) >> 4);
+			p.teleport(w, q.getX() + 8, w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, q.getX() + 8, q.getZ() + 9) + 1, q.getZ() + 9, 135, 5);
 		});
 		if (j == 2290) servidor(mc, p -> {
 			var c = com.swordmasters.vila.Ataque.centro(p.getServerWorld(), p.getBlockPos());
