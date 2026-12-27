@@ -317,7 +317,7 @@ public class TesteNovidades implements FabricGameTest {
 	public void nascimentos(TestContext c) {
 		var s = c.getWorld().getServer();
 		var faltam = new java.util.TreeSet<String>();
-		for (var e : Monstros.TIPOS.entrySet()) if (!Monstros.ESPECIES.get(e.getKey()).chefe() && !e.getKey().startsWith("pet_") && !List.of("soldado", "mercador").contains(e.getKey())) faltam.add(e.getKey());
+		for (var e : Monstros.TIPOS.entrySet()) if (!Monstros.ESPECIES.get(e.getKey()).chefe() && !e.getKey().startsWith("pet_") && !List.of("soldado", "mercador", "guarda_vila").contains(e.getKey())) faltam.add(e.getKey());
 		var biomas = s.getRegistryManager().get(net.minecraft.registry.RegistryKeys.BIOME);
 		var com = new java.util.TreeMap<String, Integer>();
 		for (var b : biomas) for (var x : b.getSpawnSettings().getSpawnEntries(net.minecraft.entity.SpawnGroup.MONSTER).getEntries()) {

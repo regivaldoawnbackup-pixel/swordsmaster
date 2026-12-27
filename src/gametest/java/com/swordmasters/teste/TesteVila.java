@@ -44,12 +44,13 @@ public class TesteVila implements FabricGameTest {
 		PlayerEntity p = jogador(c);
 		g.damage(p.getDamageSources().playerAttack(p), 50);
 		c.assertTrue(g.getHealth() == g.getMaxHealth(), "jogador feriu o guarda");
-		c.addFinalTaskWithDuration(240, () -> {
+		c.runAtTick(240, () -> {
 			c.assertTrue(z.getHealth() < 500, "o guarda não lutou");
 			c.assertTrue(g.isAlive() && g.shouldSave(), "o guarda sumiu");
 			g.discard();
 			golem.discard();
 			z.discard();
+			c.complete();
 		});
 	}
 
@@ -116,7 +117,6 @@ public class TesteVila implements FabricGameTest {
 			maior[0] = Math.max(maior[0], s[1]);
 			for (Monstro e : c.getWorld().getEntitiesByClass(Monstro.class, p.getBoundingBox().expand(60), e -> e.isAlive() && !(e instanceof Soldado))) {
 				capitao[0] |= e.hasCustomName();
-				if (e.age < 8) continue;
 				e.timeUntilRegen = 0;
 				e.damage(p.getDamageSources().playerAttack(p), 9_000_000);
 			}
