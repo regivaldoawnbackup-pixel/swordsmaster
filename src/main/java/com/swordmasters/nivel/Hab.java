@@ -43,7 +43,7 @@ public enum Hab {
 
 	/** Chance de desviar, a partir de 6 pontos de Agilidade. */
 	public static int desvio(int n) {
-		return n <= 5 ? 0 : Math.min(20, desvio(n)) + Math.max(0, n - CHEIO);
+		return n <= 5 ? 0 : Math.min(20, 2 * (n - 5)) + Math.max(0, n - CHEIO);
 	}
 
 	public enum Arvore {

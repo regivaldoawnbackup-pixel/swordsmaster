@@ -1,0 +1,138 @@
+package com.swordmasters.teste;
+
+import com.swordmasters.Mana;
+import com.swordmasters.SwordMasters;
+import com.swordmasters.classe.Habilidades;
+import com.swordmasters.equipamento.ArtefatosInventory;
+import com.swordmasters.equipamento.Bonus;
+import com.swordmasters.monstro.Monstro;
+import com.swordmasters.monstro.Monstros;
+import com.swordmasters.nivel.Ficha;
+import com.swordmasters.nivel.Hab;
+import com.swordmasters.nivel.Niveis;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameMode;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+
+/** Mede quanto tempo cada chefe dura e quantos golpes o jogador aguenta em cada fase do mod. */
+public class TesteEquilibrio implements FabricGameTest {
+	/** Pontos = nível + nível/5. */
+	private record Perfil(int nivel, String espada, String armadura, Map<Hab, Integer> pontos, List<String> artefatos) {}
+
+	private static final List<Perfil> PERFIS = List.of(
+			new Perfil(10, "espada_fogo", "fogo_1", Map.of(Hab.FORCA, 6, Hab.VIDA, 4, Hab.CRITICO, 2), List.of()),
+			new Perfil(30, "espada_fogo_3", "fogo_2", Map.of(Hab.FORCA, 16, Hab.VIDA, 10, Hab.CRITICO, 5, Hab.DEFESA, 5), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro")),
+			new Perfil(50, "espada_fogo_4", "fogo_3", Map.of(Hab.FORCA, 24, Hab.VIDA, 14, Hab.CRITICO, 10, Hab.DEFESA, 8, Hab.VELOCIDADE, 4), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali")),
+			new Perfil(100, "espada_dragao_5", "dragao_5", Map.of(Hab.FORCA, 40, Hab.VIDA, 24, Hab.CRITICO, 20, Hab.DEFESA, 12, Hab.VELOCIDADE, 14, Hab.EXECUCAO, 10), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali", "medalhao_laminas", "coleira_infernal", "presa_conde", "eco_profundo")),
+			new Perfil(200, "espada_supremo_5", "vazio_5", Map.of(Hab.FORCA, 50, Hab.VIDA, 60, Hab.CRITICO, 25, Hab.DEFESA, 25, Hab.VELOCIDADE, 25, Hab.EXECUCAO, 25, Hab.ROUBO, 15, Hab.RECARGA, 15), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali", "medalhao_laminas", "coleira_infernal", "presa_conde", "eco_profundo", "coroa_pesadelo", "brasa_real", "elo_almas", "areia_eterna")));
+
+	private static ItemStack item(String n) {
+		var i = Registries.ITEM.get(SwordMasters.id(n));
+		if (i == net.minecraft.item.Items.AIR) throw new IllegalStateException("item ausente: " + n);
+		return new ItemStack(i);
+	}
+
+	private static void vestir(PlayerEntity p, Perfil q) {
+		Ficha f = Niveis.de(p);
+		f.nivel = q.nivel;
+		f.classe = "guerreiro";
+		f.redistribuir();
+		q.pontos.forEach((h, n) -> {
+			if (!f.melhorar(h, n)) throw new IllegalStateException(q.nivel + " sem pontos para " + h);
+		});
+		p.setStackInHand(Hand.MAIN_HAND, item(q.espada));
+		String[] peca = {"botas", "calcas", "peitoral", "elmo"};
+		EquipmentSlot[] slot = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+		String a = q.armadura.endsWith("_1") ? q.armadura.substring(0, q.armadura.length() - 2) : q.armadura;
+		for (int i = 0; i < 4; i++) p.equipStack(slot[i], item(peca[i] + "_" + a));
+		for (int i = 0; i < 15; i++) ArtefatosInventory.de(p).setStack(i, i < q.artefatos.size() ? item("art_" + q.artefatos.get(i)) : ItemStack.EMPTY);
+		Bonus.contar(p);
+		Niveis.aplicarCorpo(p);
+		p.setHealth(p.getMaxHealth());
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "equilibrio", tickLimit = 6000)
+	public void duracaoDasLutas(TestContext c) {
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		p.setPosition(c.getAbsolutePos(new BlockPos(2, 1, 4)).toBottomCenterPos());
+		p.setYaw(-90);
+		c.getWorld().spawnEntity(p);
+		List<String> erros = new ArrayList<>();
+		int t = 5;
+		for (Perfil q : PERFIS) {
+			Monstro[] m = {null};
+			double[] tirou = {0, 0};
+			int[] golpes = {0};
+			c.runAtTick(t, () -> {
+				vestir(p, q);
+				m[0] = c.spawnEntity(Monstros.TIPOS.get("mestre"), new BlockPos(5, 1, 4));
+				m[0].setAiDisabled(true);
+			});
+			for (int k = 10; k < 610; k++) {
+				int fase = k < 410 ? 0 : 1;
+				c.runAtTick(t + k, () -> {
+					float cheio = m[0].getMaxHealth() * (fase == 0 ? 1 : 0.25f);
+					tirou[fase] += Math.max(0, cheio - m[0].getHealth()) / m[0].especie.fatorDano();
+					m[0].setHealth(cheio);
+					p.setPosition(c.getAbsolutePos(new BlockPos(2, 1, 4)).toBottomCenterPos());
+					p.setVelocity(0, 0, 0);
+					p.setYaw(-90);
+					p.setPitch(-5);
+					p.setHealth(p.getMaxHealth());
+					if (p.getAttackCooldownProgress(0) >= 1) {
+						p.attack(m[0]);
+						golpes[0]++;
+					}
+				});
+				// usa o poder da espada e a habilidade quando a mana e a recarga deixam
+				if (k % 5 == 0) c.runAtTick(t + k, () -> {
+					Mana.somar(p, (float) (Niveis.de(p).manaPorSegundo() / 4));
+					p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+					Habilidades.usarNa(p, 0);
+				});
+			}
+			c.runAtTick(t + 612, () -> {
+				double dps = tirou[0] / 20, fim = tirou[1] / 10;
+				double[] levou = {0};
+				for (int i = 0; i < 200; i++) {
+					p.setHealth(p.getMaxHealth());
+					p.timeUntilRegen = 0;
+					p.damage(m[0].getDamageSources().mobAttack(m[0]), 20);
+					levou[0] += p.getMaxHealth() - p.getHealth();
+				}
+				StringBuilder s = new StringBuilder();
+				for (var e : Monstros.ESPECIES.values()) if (e.chefe()) s.append(String.format(Locale.ROOT, " %s=%.0f", e.id(), e.vida() * (0.7 / dps + 0.3 / fim) / 0.6));
+				System.out.printf(Locale.ROOT, "LUTA nivel %d: dano/s %.0f, no fim %.0f, golpes/s %.2f, ataque %.0f, vida %.0f, golpe de 20 tira %.1f (%.0f%%), segundos:%s%n", q.nivel, dps, fim, golpes[0] / 30.0,
+						p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE), p.getMaxHealth(), levou[0] / 200, levou[0] / 2 / p.getMaxHealth(), s);
+				m[0].discard();
+			});
+			t += 620;
+		}
+		c.runAtTick(t, () -> {
+			p.discard();
+			Niveis.esquecer(p.getUuid());
+			c.assertTrue(erros.isEmpty(), "fora da medida: " + erros);
+			c.complete();
+		});
+	}
+
+	/** Agilidade alta já travou o jogo: toda habilidade tem de responder em todo nível. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+	public void habilidadesEmTodoNivel(TestContext c) {
+		for (Hab h : Hab.values()) for (int n = 0; n <= Math.min(60, h.limite()); n++) h.diz(n).getString();
+		c.assertTrue(Hab.desvio(5) == 0 && Hab.desvio(6) == 2 && Hab.desvio(15) == 20 && Hab.desvio(25) == 30, "desvio");
+		c.complete();
+	}
+}
