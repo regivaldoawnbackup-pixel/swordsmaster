@@ -549,7 +549,13 @@ public class Capturas implements ClientModInitializer {
 		}
 		if (k == 1185) foto(mc, "H0-lua");
 		if (k == 1187) mc.player.setPitch(-80);
-		if (k == 1190) aba(mc, PainelScreen.Aba.CLASSE, null);
+		if (k == 1190) {
+			servidor(mc, p -> {
+				Niveis.de(p).monarca = "";
+				Niveis.salvar(p);
+			});
+			aba(mc, PainelScreen.Aba.CLASSE, null);
+		}
 		if (k == 1220) foto(mc, "H3-classe");
 		if (k == 1222) mc.setScreen(null);
 		if (k == 1260) foto(mc, "H1-lua");
@@ -641,21 +647,24 @@ public class Capturas implements ClientModInitializer {
 			if (j == de) mc.options.hudHidden = false;
 			if (j == de) servidor(mc, p -> {
 				var s = p.getServer();
-				var w = inferno ? s.getWorld(net.minecraft.world.World.NETHER) : s.getOverworld();
+				var w = s.getOverworld();
+				limpar(w);
 				s.getOverworld().setTimeOfDay(24000 * 30 + 15000);
 				w.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(true, s);
 				p.changeGameMode(GameMode.CREATIVE);
 				p.getAbilities().flying = true;
 				p.sendAbilitiesUpdate();
-				w.getChunk(300 >> 4, 300 >> 4);
-				p.teleport(w, 300, inferno ? 60 : w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, 300, 300) + 6, 300, 0, 40);
+				// terra firme: planície, depois floresta
+				var q = w.locateBiome(b -> b.matchesKey(inferno ? net.minecraft.world.biome.BiomeKeys.FOREST : net.minecraft.world.biome.BiomeKeys.PLAINS), new net.minecraft.util.math.BlockPos(1500, 64, 1500), 6400, 32, 64).getFirst();
+				w.getChunk(q.getX() >> 4, q.getZ() >> 4);
+				p.teleport(w, q.getX(), w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, q.getX(), q.getZ()) + 6, q.getZ(), 0, 40);
 			});
 			if (j > de && j < de + 600 && j % 100 == 0) servidor(mc, p -> {
 				var c = new java.util.TreeMap<String, Integer>();
 				p.getServerWorld().iterateEntities().forEach(e -> {
-					if (e instanceof net.minecraft.entity.mob.MobEntity) c.merge(net.minecraft.registry.Registries.ENTITY_TYPE.getId(e.getType()).toShortTranslationKey(), 1, Integer::sum);
+					if (e instanceof net.minecraft.entity.mob.HostileEntity) c.merge((e.getY() > 60 ? "" : "caverna ") + net.minecraft.registry.Registries.ENTITY_TYPE.getId(e.getType()).toShortTranslationKey(), 1, Integer::sum);
 				});
-				System.out.println("NASCEU " + (inferno ? "nether " : "noite ") + c);
+				System.out.println("NASCEU " + (inferno ? "floresta " : "planicie ") + c);
 			});
 		}
 		if (j == 2190) mc.scheduleStop();
