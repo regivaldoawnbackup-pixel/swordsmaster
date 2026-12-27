@@ -93,7 +93,7 @@ public class TesteClasses implements FabricGameTest {
 			c.runAtTick(2 + i * 160, () -> {
 				arrumar(c, p);
 				e[0] = alvo(c);
-				f.ativa = (m ? 4 : 0) + i;
+				f.ativa = Classes.ativas(f).stream().map(Classes.Ativa::chave).toList().indexOf(g + i);
 				Classes.Ativa x = Classes.escolhida(f);
 				c.assertTrue(x.chave().equals(g + i), "escolhida errada: " + x.chave());
 				Habilidades.usar(p);
@@ -222,7 +222,7 @@ public class TesteClasses implements FabricGameTest {
 		Rede.agir(p, new Rede.AcaoPayload("classe", 2, 1));
 		c.assertTrue(f.segunda.isEmpty(), "repetiu a mesma classe");
 		Rede.agir(p, new Rede.AcaoPayload("classe", 0, 1));
-		c.assertTrue(f.segunda.equals("guerreiro") && Classes.ativas(f).size() == 7, "segunda classe");
+		c.assertTrue(f.segunda.equals("guerreiro") && Classes.ativas(f).size() == 9, "segunda classe");
 		// monarca
 		f.monarca = "inverno";
 		f.nivel = 50;
@@ -233,7 +233,7 @@ public class TesteClasses implements FabricGameTest {
 		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
 		c.assertTrue(!Classes.venceu(f), "monarca cedo demais");
 		derrotar(c, p, "guarda_inverno");
-		c.assertTrue(Classes.venceu(f) && Classes.ativas(f).size() == 11 && Classes.passiva(f, "inverno", 0), "monarca");
+		c.assertTrue(Classes.venceu(f) && Classes.ativas(f).size() == 13 && Classes.passiva(f, "inverno", 0), "monarca");
 		Ficha copia = Ficha.ler(f.gravar());
 		c.assertTrue(copia.classe.equals("arcano") && copia.segunda.equals("guerreiro") && copia.monarca.equals("inverno") && Classes.venceu(copia), "não salvou");
 		Monarcas.esquecer(p.getUuid());

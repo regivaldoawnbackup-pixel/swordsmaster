@@ -338,6 +338,119 @@ public class TesteNovidades implements FabricGameTest {
 		c.complete();
 	}
 
+	/** Golpe da outra mão, velocidade e as quatro habilidades. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "duplo", tickLimit = 900)
+	public void duasLaminas(TestContext c) {
+		PlayerEntity p = jogador(c);
+		c.getWorld().spawnEntity(p);
+		Ficha f = Niveis.de(p);
+		f.nivel = 60;
+		LivingEntity[] e = {alvo(c)};
+		ItemStack fogo = new ItemStack(item("espada_fogo_5")), vento = new ItemStack(item("espada_gelo_5"));
+		p.setStackInHand(Hand.MAIN_HAND, fogo);
+		p.setStackInHand(Hand.OFF_HAND, vento);
+		c.assertTrue(!com.swordmasters.classe.Duplo.tem(p), "sem classe não luta com duas");
+		f.classe = "guerreiro";
+		c.assertTrue(com.swordmasters.classe.Duplo.tem(p), "guerreiro com duas espadas");
+		p.setStackInHand(Hand.OFF_HAND, new ItemStack(item("martelo_fogo")));
+		c.assertTrue(!com.swordmasters.classe.Duplo.tem(p), "martelo precisa das duas mãos");
+		p.setStackInHand(Hand.OFF_HAND, vento);
+		com.swordmasters.classe.Duplo.cuidar(p);
+		c.assertTrue(p.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_SPEED).getModifiers().stream().anyMatch(x -> x.id().getPath().equals("duas_laminas")), "velocidade");
+		float[] v = {0};
+		c.runAtTick(40, () -> {
+			por(c, p);
+			com.swordmasters.classe.Duplo.acertar(p, e[0]);
+			v[0] = e[0].getHealth();
+		});
+		c.runAtTick(50, () -> {
+			c.assertTrue(e[0].getHealth() < v[0], "a segunda mão não feriu");
+			c.assertTrue(e[0].hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS), "o elemento da segunda mão não valeu");
+		});
+		String[] l = {"guerreiro4", "guerreiro5", "assassino4", "assassino5"};
+		for (int k = 0; k < 4; k++) {
+			int i = k;
+			c.runAtTick(100 + k * 160, () -> {
+				e[0].discard();
+				e[0] = alvo(c);
+				por(c, p);
+				Mana.somar(p, 999);
+				if (i == 2) {
+					p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("adaga_sombra")));
+					p.setStackInHand(Hand.OFF_HAND, new ItemStack(item("adaga_veneno_2")));
+				}
+				f.classe = l[i].substring(0, l[i].length() - 1);
+				f.ativa = com.swordmasters.classe.Classes.ativas(f).stream().map(com.swordmasters.classe.Classes.Ativa::chave).toList().indexOf(l[i]);
+				com.swordmasters.classe.Habilidades.usar(p);
+				c.assertTrue(com.swordmasters.classe.Estados.falta(p, "r:" + l[i]) > 0, "não funcionou: " + l[i]);
+			});
+			c.runAtTick(100 + k * 160 + 120, () -> {
+				System.out.println("DUPLO " + l[i] + " " + (1000 - e[0].getHealth()));
+				c.assertTrue(e[0].getHealth() < 1000, l[i] + " não feriu");
+				if (i < 3) return;
+				p.setStackInHand(Hand.OFF_HAND, ItemStack.EMPTY);
+				com.swordmasters.classe.Estados.limpar();
+				com.swordmasters.classe.Habilidades.usar(p);
+				c.assertTrue(com.swordmasters.classe.Estados.falta(p, "r:" + l[i]) == 0, "funcionou com uma lâmina só");
+				p.discard();
+				c.complete();
+			});
+		}
+	}
+
+	/** Os quatro ofícios: bloco, emprego e trocas possíveis. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "oficios", tickLimit = 700)
+	public void oficios(TestContext c) {
+		c.assertTrue(com.swordmasters.vila.Oficios.TODOS.size() == 4, "ofícios");
+		for (var l : com.swordmasters.vila.Oficios.TROCAS.entrySet()) for (var t : l.getValue()) {
+			for (String n : new String[]{t.a(), t.b(), t.sai()}) c.assertTrue(n.isEmpty() || com.swordmasters.vila.Oficios.item(n) != net.minecraft.item.Items.AIR, l.getKey() + ": item " + n);
+			c.assertTrue(t.na() <= 64 && t.nb() <= 64, "pilha grande demais em " + l.getKey());
+			com.swordmasters.vila.Oficios.oferta(t);
+		}
+		// um aldeão desempregado ao lado do bloco aprende o ofício
+		c.getWorld().setTimeOfDay(2000);
+		c.setBlockState(new BlockPos(3, 1, 3), Registries.BLOCK.get(SwordMasters.id("lapidadora")).getDefaultState());
+		VillagerEntity a = c.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 1, 5));
+		c.addFinalTaskWithDuration(1, () -> {});
+		c.addInstantFinalTask(() -> {
+			c.assertTrue(a.getVillagerData().getProfession() == com.swordmasters.vila.Oficios.TODOS.get("joalheiro"), "não virou joalheiro: " + a.getVillagerData().getProfession());
+			c.assertTrue(a.getOffers().size() == 2, "trocas: " + a.getOffers().size());
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "blocos_oficio", tickLimit = 100)
+	public void blocosDeTrabalho(TestContext c) {
+		PlayerEntity p = jogador(c);
+		BlockPos q = new BlockPos(3, 1, 3);
+		c.setBlockState(q, Registries.BLOCK.get(SwordMasters.id("lapidadora")).getDefaultState());
+		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("gema_terra"), 3));
+		c.useBlock(q, p);
+		int gemas = 0;
+		for (int i = 0; i < p.getInventory().size(); i++) if (Registries.ITEM.getId(p.getInventory().getStack(i).getItem()).getPath().startsWith("gema_")) gemas += p.getInventory().getStack(i).getCount();
+		c.assertTrue(gemas == 1 && p.getInventory().count(item("gema_terra")) == 0, "lapidadora: " + gemas);
+		c.setBlockState(q, Registries.BLOCK.get(SwordMasters.id("mesa_arcana")).getDefaultState());
+		Mana.somar(p, -60);
+		int antes = Mana.de(p);
+		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(net.minecraft.item.Items.LAPIS_LAZULI, 2));
+		c.useBlock(q, p);
+		c.assertTrue(Mana.de(p) == antes + 40 && p.getMainHandStack().getCount() == 1, "mesa arcana: " + antes + " -> " + Mana.de(p));
+		c.setBlockState(q, Registries.BLOCK.get(SwordMasters.id("quadro_caca")).getDefaultState());
+		c.useBlock(q, p);
+		Ficha f = Niveis.de(p);
+		c.assertTrue(!f.caca.isEmpty() && f.cacaFalta > 0, "caça");
+		f.caca = "minecraft:husk";
+		f.cacaFalta = 1;
+		LivingEntity e = alvo(c);
+		com.swordmasters.vila.OficioBlock.derrotou(p, e);
+		c.assertTrue(f.cacaFalta == 0, "não contou a presa");
+		c.useBlock(q, p);
+		c.assertTrue(p.getInventory().count(item("moeda_alma")) == 5 && f.caca.isEmpty(), "recompensa");
+		c.useBlock(q, p);
+		c.assertTrue(f.caca.isEmpty(), "duas caças no mesmo dia");
+		e.discard();
+		c.complete();
+	}
+
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "limites", tickLimit = 40)
 	public void limites(TestContext c) {
 		PlayerEntity p = jogador(c);

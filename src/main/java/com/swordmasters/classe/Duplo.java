@@ -119,7 +119,7 @@ public final class Duplo {
 	}
 
 	// ---------- As quatro habilidades ----------
-	static boolean usar(String qual, PlayerEntity p, ServerWorld m, double d) {
+	public static boolean usar(String qual, PlayerEntity p, ServerWorld m, double d) {
 		if (!tem(p)) {
 			avisar(p, "duas_laminas");
 			return false;
