@@ -73,6 +73,11 @@ public final class Golpes {
 		enviar(m, new Golpe(tipo, "", e, pos, d, (float) raio, espera, dura, -1, -1));
 	}
 
+	/** Cópia fantasma de quem ataca, que corre de um ponto a outro. */
+	public static void vulto(ServerWorld m, Elemento e, Entity quem, Vec3d de, Vec3d anda, int espera, int dura) {
+		enviar(m, new Golpe("vulto", "", e, de, anda, quem.getWidth(), espera, dura, quem.getId(), -1));
+	}
+
 	/** Preso em quem ataca e, se houver, no alvo. */
 	public static void preso(ServerWorld m, String tipo, Elemento e, Entity quem, Entity alvo, Vec3d d, double raio, int espera, int dura) {
 		enviar(m, new Golpe(tipo, "", e, quem.getPos(), d, (float) raio, espera, dura, quem.getId(), alvo == null ? -1 : alvo.getId()));

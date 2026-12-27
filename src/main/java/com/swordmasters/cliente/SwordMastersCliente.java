@@ -95,6 +95,18 @@ public class SwordMastersCliente implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(Magico::desenhar);
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(GolpesCliente::desenhar);
 		ClientTickEvents.END_CLIENT_TICK.register(GolpesCliente::passo);
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((s, x, tipo, l) -> {
+			if (!com.swordmasters.classe.Maestria.serve(s)) return;
+			int n = com.swordmasters.classe.Maestria.nivel(s), cheio = Math.round(10 * com.swordmasters.classe.Maestria.andou(s));
+			if (n == 0 && com.swordmasters.classe.Maestria.pontos(s) == 0) return;
+			var linha = Text.translatable("swordmasters.maestria", n == 0 ? "0" : com.swordmasters.mundo.Revanche.romano(n)).formatted(net.minecraft.util.Formatting.GOLD);
+			linha.append(Text.literal("  " + "▮".repeat(cheio)).formatted(net.minecraft.util.Formatting.YELLOW)).append(Text.literal("▮".repeat(10 - cheio)).formatted(net.minecraft.util.Formatting.DARK_GRAY));
+			int onde = Math.min(1, l.size());
+			l.add(onde++, linha);
+			if (n > 0) l.add(onde++, Text.translatable("swordmasters.maestria.dano", 3 * n).formatted(net.minecraft.util.Formatting.GRAY));
+			for (String q : new String[]{"afiada", "sedenta", "desperta"})
+				if (n >= (q.equals("afiada") ? com.swordmasters.classe.Maestria.AFIADA : q.equals("sedenta") ? com.swordmasters.classe.Maestria.SEDENTA : com.swordmasters.classe.Maestria.DESPERTA)) l.add(onde++, Text.translatable("swordmasters.maestria." + q).formatted(net.minecraft.util.Formatting.AQUA));
+		});
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.rede.Golpes.Golpe.ID, (g, x) -> x.client().execute(() -> GolpesCliente.novo(g)));
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(OrbitaCliente::desenhar);
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(OrbeCliente::desenhar);

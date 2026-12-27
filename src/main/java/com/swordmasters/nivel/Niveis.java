@@ -184,6 +184,7 @@ public final class Niveis {
 		if (!chefe) com.swordmasters.vila.Pedidos.derrotou(ultimo, morto);
 		Bonus.aoDerrotar(ultimo, morto);
 		Passivas.aoDerrotar(ultimo, morto);
+		com.swordmasters.classe.Maestria.aprender(ultimo, chefe ? 60 : morto instanceof Monstro ? 3 : 1);
 		if (ultimo.getRandom().nextFloat() < 0.04f * hab(ultimo, Hab.CACADOR))
 			morto.dropStack(new ItemStack(Registries.ITEM.get(SwordMasters.id("gema_" + GEMAS.get(ultimo.getRandom().nextInt(GEMAS.size()))))));
 	}
@@ -197,7 +198,8 @@ public final class Niveis {
 		dano = Arsenal.flecha(p, fonte.getSource(), alvo, dano);
 		dano = Passivas.danoCausado(p, alvo, fonte, Bonus.danoCausado(p, alvo, dano)) * (1 + 0.06f * f.hab(Hab.FORCA));
 		if (alvo.getHealth() < alvo.getMaxHealth() * 0.3f) dano *= 1 + 0.1f * f.hab(Hab.EXECUCAO);
-		if (p.getRandom().nextFloat() < 0.04f * f.hab(Hab.CRITICO)) {
+		dano *= com.swordmasters.classe.Maestria.dano(p);
+		if (p.getRandom().nextFloat() < 0.04f * f.hab(Hab.CRITICO) || com.swordmasters.classe.Maestria.afiou(p)) {
 			dano *= 2;
 			m.spawnParticles(ParticleTypes.CRIT, alvo.getX(), alvo.getBodyY(0.6), alvo.getZ(), 14, 0.3, 0.3, 0.3, 0.4);
 			m.playSound(null, alvo.getX(), alvo.getY(), alvo.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, SoundCategory.PLAYERS, 1, 1.3f);

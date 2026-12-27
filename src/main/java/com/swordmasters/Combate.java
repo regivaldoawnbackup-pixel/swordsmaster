@@ -130,7 +130,7 @@ public final class Combate {
 	public static boolean usar(PlayerEntity p, ServerWorld m, EspadaItem e, boolean ehSuper) {
 		if (falta(p, e.tipo, ehSuper) > 0) return false;
 		int base = e.tipo == SUPREMO ? (ehSuper ? 60 : 25) : (ehSuper ? 50 : 20);
-		int custo = p.isCreative() ? 0 : (int) Math.ceil(base * Niveis.de(p).fatorCusto());
+		int custo = p.isCreative() ? 0 : (int) Math.ceil(base * Niveis.de(p).fatorCusto() * com.swordmasters.classe.Maestria.custo(p));
 		if (Mana.de(p) < custo) {
 			avisar(p, "mana", custo);
 			return false;

@@ -51,7 +51,7 @@ public final class GolpesCliente {
 			lado = MathHelper.clamp(MathHelper.ceil(switch (g.tipo()) {
 				case "linha" -> d * g.quem() + r * 2;
 				case "trilha" -> d + r;
-				case "feixes", "raio", "corrente", "portal", "carga", "corte", "tonto" -> 3;
+				case "feixes", "raio", "corrente", "portal", "carga", "corte", "tonto", "vulto", "marcado" -> 6;
 				default -> r * 1.6 + 2;
 			}) + 2, 3, 42);
 			semente = tick * 31 + (int) (g.pos().x * 7 + g.pos().z * 13);
@@ -202,6 +202,15 @@ public final class GolpesCliente {
 							mc.world.addParticle(Po.de(g.elemento(), 1.4f), q.x, q.y, q.z, x.x, x.y, x.z);
 						}
 					} else if (t == g.espera()) tremer(g.pos(), 1.6f);
+				}
+				case "nevasca" -> {
+					for (int i = 0; i < 5 * vezes; i++) {
+						Vec3d q = g.pos().add((acaso(t * 7 + i) - 0.5) * 30, 0.5 + acaso(t * 3 + i * 5) * 4, (acaso(t * 13 + i * 3) - 0.5) * 30);
+						mc.world.addParticle(Po.de(g.elemento(), 1), q.x, q.y, q.z, g.d().x * 0.45, -0.03, g.d().z * 0.45);
+					}
+				}
+				case "metade" -> {
+					if (t == g.espera()) tremer(g.pos(), 1.3f);
 				}
 				case "sopro" -> {
 					if (t < g.espera() || t > g.espera() + g.dura() - 4) break;
@@ -359,6 +368,53 @@ public final class GolpesCliente {
 			}
 			case "tonto" -> tonto(mc, g, t, delta);
 			case "cura" -> cura(mc, g, cor, t);
+			case "nevasca" -> nevasca(g, cor, t);
+			case "marcado" -> {
+				Entity x = mc.world.getEntityById(g.quem());
+				if (x == null || t > e) return;
+				Vec3d o = x.getLerpedPos(delta).subtract(g.pos());
+				p.translate(o.x, o.y, o.z);
+				colado = false;
+				aviso(g.elemento(), cor, r, t, e);
+				float k = 1 - f(t / e);
+				chao(tex("aviso"), r * (1 + k * 1.4f), 0.08f, 0xFFFFFF, (int) (200 * (1 - k)), -t * 5);
+				colado = true;
+				coluna(0.35f, 9, cor, (int) (150 * f(t / e)), t * 2);
+			}
+			case "poca" -> {
+				p.translate(0, oy, 0);
+				if (d < 0) aviso(g.elemento(), cor, r, t, e);
+				else {
+					float some = f(d / 5) * f((g.dura() - d) / 14), z = r * (0.96f + 0.04f * MathHelper.sin(d * 0.2f));
+					chao(tex("miolo"), z, 0.05f, cor, (int) (235 * some), d * 0.6f);
+					chao(tex("disco"), z * 0.9f, 0.06f, cor, (int) (170 * some), -d * 1.1f);
+					chao(tex("aviso"), z, 0.07f, cor, (int) (150 * some), d * 0.8f);
+					for (int i = 0; i < 6; i++) { // bolhas que sobem e estouram
+						float s = d * 0.035f + i * 0.37f, q = s % 1, a = acaso(v.semente + i + (int) s * 7) * 6.283f, w = z * 0.75f * acaso(v.semente + i * 3), b = 0.16f * MathHelper.sin(q * 3.1416f) * some;
+						if (b >= 0.02f) caixa(duro(tex("m_" + g.elemento().id())), MathHelper.cos(a) * w, q * 0.35f, MathHelper.sin(a) * w, b, b, b, 0xFFFFFFFF);
+					}
+				}
+			}
+			case "metade" -> {
+				p.translate(0, oy, 0);
+				float a0 = (float) Math.atan2(g.d().z, g.d().x) - 1.5708f, k = f(t / e);
+				if (d < 0) {
+					int q = e - t < 6 && ((int) t & 1) == 0 ? 0xFFFFFF : cor;
+					setor(tex("cupula"), 0.2f, r * sai(t / 7), 0.05f, a0, 3.1416f, 28, q, 190, 230);
+					setor(tex("feixe"), 0.2f, r * k, 0.055f, a0, 3.1416f, 28, q, 60, 150);
+					setor(tex("feixe"), r - 0.35f, r, 0.06f, a0, 3.1416f, 28, q, 230, 230);
+				} else { // a lâmina varre a metade marcada
+					float some = 1 - f(d / 10);
+					p.push();
+					p.translate(0, 1.1f, 0);
+					p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-a0 * 57.3f - 180));
+					arco(r * 0.35f, r, 180 * sai((d + 1) / 4), 34, cor, (int) (255 * some));
+					arco(r * 0.8f, r * 1.02f, 180 * sai((d + 1) / 4), 34, 0xFFFFFF, (int) (235 * some));
+					p.pop();
+					setor(tex("feixe"), 0.2f, r, 0.07f, a0, 3.1416f, 28, cor, (int) (170 * some), (int) (220 * some));
+				}
+			}
+			case "vulto" -> vulto(mc, g, cor, t, d);
 			default -> { }
 		}
 	}
@@ -831,6 +887,37 @@ public final class GolpesCliente {
 			colado = true;
 			p.pop();
 		}
+		p.pop();
+	}
+
+	/** Riscos de vento cruzando a área, com neve ou areia. */
+	private static void nevasca(Golpe g, int cor, float t) {
+		float fim = g.espera() + g.dura(), some = f(t / g.espera()) * f((fim - t) / 10), r = g.raio();
+		Vec3d v = g.d(), l = new Vec3d(-v.z, 0, v.x);
+		for (int i = 0; i < 44; i++) {
+			float q = (t * (0.05f + acaso(i) * 0.03f) + acaso(i * 7)) % 1, lado = (acaso(i * 3 + 1) - 0.5f) * 2 * r, y = 0.2f + acaso(i * 5) * 4.6f;
+			Vec3d o = v.multiply((q * 2 - 1) * r).add(l.multiply(lado)).add(0, y + MathHelper.sin(t * 0.2f + i) * 0.25f, 0);
+			p.push();
+			p.translate(o.x, o.y, o.z);
+			feixe(v.multiply(1.6 + acaso(i * 11) * 2.2), 0.03f + acaso(i * 13) * 0.035f, i % 3 == 0 ? 0xFFFFFF : cor, (int) (210 * some * MathHelper.sin(q * 3.1416f)), t);
+			p.pop();
+		}
+		p.push();
+		p.translate(0, oy, 0);
+		tapete(tex("seta"), (float) v.x, (float) v.z, 2.2f, -r * 0.7f, r * 0.7f, 0.05f, cor, (int) (120 * some), t * 0.14f, 4);
+		p.pop();
+	}
+
+	/** Cópia transparente do chefe que atravessa a trilha. */
+	private static void vulto(MinecraftClient mc, Golpe g, int cor, float t, float d) {
+		if (!(mc.world.getEntityById(g.quem()) instanceof Monstro m)) return;
+		float k = d < 0 ? 0 : f(d / 6), some = d < 0 ? f(t / 10) * 0.7f : 1 - f((d - 4) / 5), z = m.especie.escala();
+		p.push();
+		p.translate(g.d().x * k, oy, g.d().z * k);
+		p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees((float) Math.toDegrees(Math.atan2(g.d().x, g.d().z)) + 180));
+		p.scale(-z, -z, z);
+		p.translate(0, -1.501f, 0);
+		Malha.de("monstro/" + m.especie.id()).desenhar(p, luz(SwordMasters.id("textures/entity/" + m.especie.id() + ".png")), CLARO, OverlayTexture.DEFAULT_UV, argb(cor, (int) (190 * some)));
 		p.pop();
 	}
 

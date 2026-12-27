@@ -34,7 +34,7 @@ public class PainelScreen extends Screen {
 	static final int OURO = 0xFFFFAA00, ROXO = 0xFFD9A86C, BRANCO = 0xFFFFFFFF, CINZA = 0xFFC6B79E, APAGADO = 0xFF85785F, VERDE = 0xFF55FF55;
 
 	public enum Aba {
-		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), CLASSE("calice_graal"), COMPANHEIROS("apito_almas"), MISSOES("pergaminho_xp"), MASMORRA("chave_masmorra"), CLA("moeda_alma"), OPCOES(null);
+		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), CLASSE("calice_graal"), COMPANHEIROS("apito_almas"), MISSOES("pergaminho_xp"), MASMORRA("chave_masmorra"), CHEFES("selo_soberano"), CLA("moeda_alma"), OPCOES(null);
 
 		final String icone;
 
@@ -211,6 +211,7 @@ public class PainelScreen extends Screen {
 			case MISSOES -> missoes(f);
 			case OPCOES -> opcoes(f);
 			case MASMORRA -> masmorra(f);
+			case CHEFES -> chefes(f);
 			case CLA -> cla(f);
 		}
 		pilha.pop();
@@ -1114,6 +1115,30 @@ public class PainelScreen extends Screen {
 	}
 
 	// ---------- Masmorra ----------
+	/** Um cartão por chefe: revanche, melhor tempo e quantas vezes caiu. */
+	private void chefes(Ficha f) {
+		lista(() -> {
+			float y = recado(tr("rv.diz"), cy - rolagem) + 1;
+			for (String id : com.swordmasters.mundo.Revanche.LISTA) {
+				if (!com.swordmasters.monstro.Monstros.TIPOS.containsKey(id)) continue;
+				int r = f.revanche(id), t = f.recorde(id), v = f.chefes.getCompound(id).getInt("v");
+				boolean foi = r >= 0;
+				cartao(cx, y, cw - 4, 34, suave("rv" + id, sobre(cx, y, cw - 4, 34) ? 1 : foi ? 0.3f : 0, 12), r >= 10 ? 0xFFFF7BE0 : foi ? OURO : APAGADO);
+				d.jogo("advancements/" + (r >= 5 ? "challenge" : "task") + (foi ? "_frame_obtained" : "_frame_unobtained"), cx + 5, y + 4, 26, 26);
+				d.item(item("ovo_" + id), cx + 10, y + 9, 16);
+				d.texto(Text.translatable("entity.swordmasters." + id), cx + 37, y + 5, 0.95f, foi ? BRANCO : CINZA);
+				if (foi) {
+					d.gomos(cx + 37, y + 19, 7, r, 10, r >= 10 ? 0xFFFF7BE0 : OURO);
+					d.texto(r == 0 ? tr("rv.nenhuma") : tr("rv.nivel", com.swordmasters.mundo.Revanche.romano(r)), cx + 122, y + 19, 0.75f, r > 0 ? OURO : CINZA);
+					d.direita(t > 0 ? tr("rv.tempo", com.swordmasters.mundo.Revanche.tempo(t)) : tr("rv.semtempo"), cx + cw - 12, y + 6, 0.85f, t > 0 ? VERDE : APAGADO);
+					if (v > 0) d.direita(tr("rv.vezes", v), cx + cw - 12, y + 19, 0.75f, CINZA);
+				} else d.texto(tr("rv.falta", com.swordmasters.nivel.Dificuldade.feitoPara(id)), cx + 37, y + 18, 0.75f, APAGADO);
+				y += 38;
+			}
+			alturaLista = y + rolagem - cy;
+		});
+	}
+
 	private void masmorra(Ficha f) {
 		lista(() -> {
 			float y = cy - rolagem;

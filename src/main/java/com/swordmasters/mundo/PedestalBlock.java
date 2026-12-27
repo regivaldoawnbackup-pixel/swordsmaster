@@ -1,6 +1,5 @@
 package com.swordmasters.mundo;
 
-import com.swordmasters.Barra;
 import com.swordmasters.SwordMasters;
 import net.minecraft.block.Block;
 import net.minecraft.block.BlockState;
@@ -11,7 +10,6 @@ import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.server.world.ServerWorld;
-import net.minecraft.text.Text;
 import net.minecraft.util.ActionResult;
 import net.minecraft.util.Hand;
 import net.minecraft.util.ItemActionResult;
@@ -45,7 +43,7 @@ public class PedestalBlock extends Block {
 
 	@Override
 	protected ActionResult onUse(BlockState b, World m, BlockPos pos, PlayerEntity p, BlockHitResult hit) {
-		if (!m.isClient()) Barra.avisar(p, Text.translatable("swordmasters.aviso.pedestal", Text.translatable("item.swordmasters.selo_" + chefe)));
+		if (!m.isClient()) Revanche.escolher(p, chefe);
 		return ActionResult.success(m.isClient());
 	}
 }

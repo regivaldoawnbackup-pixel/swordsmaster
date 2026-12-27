@@ -42,6 +42,11 @@ public class Monstro extends HostileEntity {
 	/** Quantas vezes mais aguenta; cresce com o andar da masmorra. */
 	public float resiste = 1;
 	private PlayerEntity premiado;
+	/** Revanche de 0 a 10 e quando a luta começou. */
+	public int revanche;
+	private long comecou;
+	private final java.util.Set<java.util.UUID> lutaram = new java.util.HashSet<>();
+	private int perigo = 120;
 	/** Só no cliente: animação especial em andamento. */
 	public String especial = "";
 	public int especialDesde;
@@ -105,6 +110,10 @@ public class Monstro extends HostileEntity {
 			Ataques.enfurecer(this, m);
 			return;
 		}
+		if (getTarget() != null && (furioso || revanche >= 5) && --perigo <= 0) {
+			perigo = 190 - 6 * revanche;
+			Ataques.arena(this, m);
+		}
 		if (getTarget() == null || --espera > 0) return;
 		if (pesadelo && ++golpes % 3 == 0) {
 			Ataques.pesadelo(this, m, golpes / 3 % 3);
@@ -116,7 +125,7 @@ public class Monstro extends HostileEntity {
 			return;
 		}
 		ultimo = Ataques.atacar(this, m, furioso, ultimo);
-		espera = Ataques.pausa(especie.id(), furioso);
+		espera = Math.round(Ataques.pausa(especie.id(), furioso) * (1 - 0.03f * revanche));
 	}
 
 	// ---------- postura, cura e descanso dos chefes ----------
@@ -239,6 +248,8 @@ public class Monstro extends HostileEntity {
 		heal(getMaxHealth() * Math.min(1, parte));
 		if (getHealth() < getMaxHealth()) return;
 		quebras = curas = 0;
+		comecou = 0;
+		lutaram.clear();
 		zerarRitmo();
 		ultimaForca = false;
 		if (furioso) {
@@ -261,6 +272,32 @@ public class Monstro extends HostileEntity {
 			segunda.setColor(t.equals("tonto") ? BossBar.Color.WHITE : t.equals("cura") ? BossBar.Color.GREEN : BossBar.Color.YELLOW);
 		}
 		segunda.setPercent(Math.max(0, Math.min(1, tonto > 0 ? (float) tonto / TONTO : cura > 0 ? 1 - ferida / (getMaxHealth() * 0.02f) : postura / limite())));
+	}
+
+	/** Mais vida, mais dano, ataques mais juntos; o nome mostra o número. */
+	public void tornarRevanche(int n) {
+		revanche = n;
+		if (n <= 0 || barra == null) return;
+		resiste *= com.swordmasters.mundo.Revanche.vida(n);
+		vestirRevanche();
+	}
+
+	private void vestirRevanche() {
+		barra.setName(getType().getName().copy().append(" ✦" + com.swordmasters.mundo.Revanche.romano(revanche)).formatted(net.minecraft.util.Formatting.GOLD));
+	}
+
+	/** Quem bateu nele nesta luta e continua no mundo. */
+	java.util.List<PlayerEntity> lutadores(ServerWorld m) {
+		java.util.List<PlayerEntity> l = new java.util.ArrayList<>();
+		for (var id : lutaram) {
+			PlayerEntity p = m.getPlayerByUuid(id);
+			if (p != null) l.add(p);
+		}
+		return l;
+	}
+
+	int durou(ServerWorld m) {
+		return comecou == 0 ? 0 : (int) Math.min(20 * 3600, m.getTime() - comecou);
 	}
 
 	public void tornarPesadelo(ServerWorld m) {
@@ -311,6 +348,7 @@ public class Monstro extends HostileEntity {
 		n.putLong("visto", getWorld().getTime());
 		n.putInt("quebras", quebras);
 		n.putInt("curas", curas);
+		n.putInt("revanche", revanche);
 	}
 
 	@Override
@@ -322,6 +360,8 @@ public class Monstro extends HostileEntity {
 		visto = n.getLong("visto");
 		quebras = n.getInt("quebras");
 		curas = n.getInt("curas");
+		revanche = n.getInt("revanche");
+		if (revanche > 0 && barra != null) vestirRevanche();
 		if (n.contains("pesadelo")) {
 			decidiu = true;
 			pesadelo = n.getBoolean("pesadelo");
@@ -379,9 +419,13 @@ public class Monstro extends HostileEntity {
 		if (!especie.chefe() || getWorld().isClient) return super.damage(fonte, dano * especie.fatorDano() / resiste);
 		float antes = getHealth();
 		freio = 1;
+		if (fonte.getAttacker() instanceof PlayerEntity p) {
+			if (comecou == 0) comecou = getWorld().getTime();
+			lutaram.add(p.getUuid());
+		}
 		boolean foi = super.damage(fonte, dano * especie.fatorDano() / resiste * (tonto > 0 ? 1.5f : 1));
 		pressao += (antes - getHealth()) * resiste / (tonto > 0 ? 1.5f : 1) / freio / 3;
-		if (foi && isAlive() && fonte.getAttacker() != null) sofrer(antes - getHealth());
+		if (isAlive() && foi && fonte.getAttacker() != null) sofrer(antes - getHealth());
 		return foi;
 	}
 

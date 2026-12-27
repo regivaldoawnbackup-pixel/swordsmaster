@@ -69,6 +69,26 @@ public class Ficha {
 	/** Em que primeiro passo está, e se desligou o cartão. */
 	public int passo;
 	public boolean semGuia;
+	/** Chefes vencidos: maior revanche e melhor tempo em ticks. E a revanche escolhida em cada pedestal. */
+	public NbtCompound chefes = new NbtCompound(), escolha = new NbtCompound();
+
+	/** Maior revanche vencida; 0 é a luta normal e -1 é nunca. */
+	public int revanche(String chefe) {
+		return chefes.contains(chefe) ? chefes.getCompound(chefe).getInt("r") : fez.contains(chefe) ? 0 : -1;
+	}
+
+	public int recorde(String chefe) {
+		return chefes.getCompound(chefe).getInt("t");
+	}
+
+	public void anotarChefe(String chefe, int r, int ticks) {
+		NbtCompound n = new NbtCompound();
+		n.putInt("r", r);
+		n.putInt("t", ticks);
+		n.putInt("v", chefes.getCompound(chefe).getInt("v") + 1);
+		chefes.put(chefe, n);
+	}
+
 	/** Já ganhou o livro-guia. */
 	public boolean livro;
 	public final Set<String> feitas = new LinkedHashSet<>();
@@ -200,6 +220,8 @@ public class Ficha {
 		n.putInt("conjunto", conjunto);
 		n.putBoolean("livro", livro);
 		n.putInt("passo", passo);
+		n.put("chefes", chefes.copy());
+		n.put("escolha", escolha.copy());
 		n.putBoolean("semGuia", semGuia);
 		NbtCompound b = new NbtCompound();
 		bonus.forEach(b::putFloat);
@@ -260,6 +282,8 @@ public class Ficha {
 		// quem já jogava antes do guia não volta para o começo
 		f.passo = n.contains("passo") ? n.getInt("passo") : f.nivel > 5 || !f.classe.isEmpty() ? Passos.TODOS.size() : 0;
 		f.semGuia = n.getBoolean("semGuia");
+		f.chefes = n.getCompound("chefes").copy();
+		f.escolha = n.getCompound("escolha").copy();
 		NbtCompound b = n.getCompound("bonus");
 		for (String k : b.getKeys()) f.bonus.put(k, b.getFloat(k));
 		return f;

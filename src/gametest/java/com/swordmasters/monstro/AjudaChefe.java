@@ -8,7 +8,7 @@ import java.util.List;
 /** Abre os ataques dos chefes para os testes. */
 public final class AjudaChefe {
 	public static int ataques(Monstro m) {
-		return m.especie.id().equals("soberano_2") ? 6 : 3;
+		return Ataques.quantos(m.especie.id());
 	}
 
 	public static void soltar(Monstro m, PlayerEntity p, boolean furia, int qual) {

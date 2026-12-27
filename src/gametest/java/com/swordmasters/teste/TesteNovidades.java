@@ -258,7 +258,7 @@ public class TesteNovidades implements FabricGameTest {
 		});
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "chefes", tickLimit = 24000)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "chefes", tickLimit = 30000)
 	public void ataquesDosChefes(TestContext c) {
 		int t = 5;
 		List<String> l = Monstros.TIPOS.keySet().stream().filter(n -> Monstros.ESPECIES.get(n).chefe()).toList();
@@ -275,7 +275,7 @@ public class TesteNovidades implements FabricGameTest {
 				if (f) AjudaChefe.enfurecer(m[0]);
 			});
 			t += f ? 60 : 5;
-			int total = n.equals("soberano_2") ? 6 : 3;
+			int total = n.equals("soberano_2") ? 6 : n.startsWith("guarda_") ? 4 : 3;
 			for (int k = 0; k < total; k++) {
 				int q = k;
 				c.runAtTick(t, () -> {

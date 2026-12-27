@@ -124,7 +124,7 @@ public class ArmaItem extends Item {
 		if (p.getOffHandStack().getItem() instanceof EscudoItem && !p.isSneaking()) return TypedActionResult.pass(s);
 		if (!(mundo instanceof ServerWorld m)) return TypedActionResult.success(s, true);
 		if (falta(p) > 0) return TypedActionResult.fail(s);
-		int custo = p.isCreative() ? 0 : (int) Math.ceil((martelo ? MANA_MARTELO : MANA_ADAGA) * Niveis.de(p).fatorCusto());
+		int custo = p.isCreative() ? 0 : (int) Math.ceil((martelo ? MANA_MARTELO : MANA_ADAGA) * Maestria.custo(p) * Niveis.de(p).fatorCusto());
 		if (Mana.de(p) < custo) {
 			avisar(p, "mana", custo);
 			return TypedActionResult.fail(s);

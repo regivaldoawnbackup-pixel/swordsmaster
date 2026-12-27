@@ -113,6 +113,7 @@ public final class Lugares {
 			RITUAIS.remove(pos);
 			var c = Monstros.chamar(m, chefe, ali, p.getYaw() + 180);
 			if (c == null) return;
+			c.tornarRevanche(Revanche.escolhida(p, chefe));
 			Util.explosao(m, chao.add(0, 1, 0));
 			com.swordmasters.Titulo.perto(m, chao, 64, c.getName().copy().formatted(Formatting.DARK_RED), Text.translatable("swordmasters.chefe.acordou").formatted(Formatting.GRAY), 2.5);
 		});

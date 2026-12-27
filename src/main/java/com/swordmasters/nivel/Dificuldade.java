@@ -39,13 +39,17 @@ public final class Dificuldade {
 	// ---------- os chefes do mod ----------
 	/** Nível em que cada chefe costuma ser enfrentado; acima dele, a luta vai ficando mais fácil. */
 	private static final java.util.Map<String, Integer> FEITO_PARA = java.util.Map.ofEntries(java.util.Map.entry("arauto", 20), java.util.Map.entry("carcereiro", 30), java.util.Map.entry("conde", 30), java.util.Map.entry("hidra", 40),
-			java.util.Map.entry("mestre", 50), java.util.Map.entry("tita_areia", 55), java.util.Map.entry("colosso", 70), java.util.Map.entry("senhor_brasas", 80), java.util.Map.entry("soberano", 100), java.util.Map.entry("devorador", 110), java.util.Map.entry("soberano_2", 120));
+			java.util.Map.entry("mestre", 50), java.util.Map.entry("tita_areia", 55), java.util.Map.entry("colosso", 70), java.util.Map.entry("senhor_brasas", 80), java.util.Map.entry("soberano", 100), java.util.Map.entry("devorador", 110), java.util.Map.entry("soberano_2", 120), java.util.Map.entry("forjador", 150));
 	/** Quanto cresce o dano de quem joga: medido no TesteEquilibrio com o equipamento de cada nível. */
 	private static final double[][] FORCA = {{1, 1}, {10, 1.35}, {30, 3.9}, {50, 8}, {100, 26}, {200, 56}};
 
+	public static int feitoPara(String chefe) {
+		return FEITO_PARA.getOrDefault(chefe, 45);
+	}
+
 	/** Até o nível do chefe ele acompanha você por inteiro; daí em diante, só 40%. */
 	private static double nivelDaLuta(Ficha f, Monstro c) {
-		int feito = FEITO_PARA.getOrDefault(c.especie.id(), 45);
+		int feito = feitoPara(c.especie.id());
 		return f.nivel <= feito ? f.nivel : feito + (f.nivel - feito) * 0.4;
 	}
 
@@ -79,7 +83,7 @@ public final class Dificuldade {
 		Ficha f = Niveis.de(p);
 		if (bruto <= 0 || fora <= 0) return passou;
 		double resta = Math.max(0.0005, Math.min(1, passou / (bruto * fora)));
-		double parte = bruto * 0.008 * Math.pow(resta, 0.2) * fora * new double[]{0.5, 1, 1.3}[f.dif] * Math.sqrt(nivelDaLuta(f, c) / f.nivel);
+		double parte = com.swordmasters.mundo.Revanche.dano(c.revanche) * bruto * 0.008 * Math.pow(resta, 0.2) * fora * new double[]{0.5, 1, 1.3}[f.dif] * Math.sqrt(nivelDaLuta(f, c) / f.nivel);
 		parte *= switch (p.getWorld().getDifficulty()) {
 			case EASY -> 0.7;
 			case HARD -> 1.2;
@@ -101,6 +105,7 @@ public final class Dificuldade {
 		if (!monstro(e)) return 1;
 		Ficha f = Niveis.de(p);
 		float n = (1 + quanto(f) * ESCALA[f.dif] * 0.6f) * DANO[f.dif] * LuaDeSangue.dano(e);
+		if (e instanceof Monstro c) n *= com.swordmasters.mundo.Revanche.dano(c.revanche);
 		return e instanceof LivingEntity v && Bonus.chefe(v) ? n * corpo(p, f) * Math.min(1.5f, 1 + 0.1f * grupo(e)) : n;
 	}
 

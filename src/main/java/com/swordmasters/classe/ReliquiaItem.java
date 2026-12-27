@@ -130,7 +130,7 @@ public class ReliquiaItem extends SwordItem {
 		if (h != Hand.MAIN_HAND) return TypedActionResult.pass(s);
 		if (!(mundo instanceof ServerWorld m)) return TypedActionResult.success(s, true);
 		if (falta(p) > 0) return TypedActionResult.fail(s);
-		int custo = p.isCreative() ? 0 : (int) Math.ceil(MANA * Niveis.de(p).fatorCusto());
+		int custo = p.isCreative() ? 0 : (int) Math.ceil(MANA * Niveis.de(p).fatorCusto() * Maestria.custo(p));
 		if (Mana.de(p) < custo) {
 			avisar(p, "mana", custo);
 			return TypedActionResult.fail(s);
