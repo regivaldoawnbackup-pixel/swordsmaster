@@ -385,6 +385,21 @@ public class Ensaio implements ClientModInitializer {
 			bicho(p, n);
 		});
 		// nome da arena, chefe, fúria, qual ataque, hora, filme, momentos das fotos
+		for (int k : new int[]{0, 1, 2, 4, 5, 6, 7, 8}) ataque("hud-guia-" + k, 0, p -> {
+			hora(p, 5000);
+			heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "espada_terra", null);
+			if (k < 2) p.getInventory().clear();
+			p.changeGameMode(GameMode.SURVIVAL);
+			var f = Niveis.de(p);
+			f.passo = k;
+			f.classe = k > 4 ? "guerreiro" : "";
+			f.nivel = k == 6 ? 6 : 12;
+			if (k == 0) p.getInventory().insertStack(new ItemStack(item("gema_terra").getItem(), 2));
+			Niveis.salvar(p);
+		}, p -> {
+			if (k == 0) p.getInventory().insertStack(new ItemStack(item("gema_terra").getItem(), 2));
+			com.swordmasters.nivel.Passos.conferir(p);
+		}, k == 2 ? new int[]{1, 24} : new int[]{1, 3});
 		for (String n : List.of("quebra", "hud-quebra")) ataque(n, n.startsWith("hud") ? 0 : 96, p -> {
 			hora(p, 3500);
 			longe = 1.4;
@@ -484,6 +499,7 @@ public class Ensaio implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		if (!Boolean.getBoolean("swordmasters.ensaio")) return;
+		System.setProperty("swordmasters.guia", "14000");
 		roteiro();
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (!criou && mc.currentScreen instanceof TitleScreen && mc.getOverlay() == null) {

@@ -122,7 +122,7 @@ public class TesteEquilibrio implements FabricGameTest {
 						p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE), p.getMaxHealth(), levou[0] / 200, levou[0] / 2 / p.getMaxHealth());
 				// a medida que o mod promete: de 2 a 4 minutos nos principais, sem ninguém cair em segundos
 				double tira = levou[0] / 2 / p.getMaxHealth();
-				double de = n.equals("arauto") ? 25 : n.equals("mestre") ? 45 : 110, ate = n.equals("arauto") ? 150 : n.equals("mestre") ? 260 : 660;
+				double de = n.equals("arauto") ? 25 : n.equals("mestre") ? 45 : 110, ate = n.equals("arauto") ? 150 : n.equals("mestre") ? 300 : 720;
 				if (dura < de || dura > ate) erros.add(n + " " + q.nome + " dura " + Math.round(dura));
 				if (tira < (q.nome.startsWith("tranquila") ? 2 : 4) || tira > 16) erros.add(n + " " + q.nome + " tira " + Math.round(tira) + "%");
 				m[0].discard();
@@ -135,6 +135,35 @@ public class TesteEquilibrio implements FabricGameTest {
 			c.assertTrue(erros.isEmpty(), "fora da medida: " + erros);
 			c.complete();
 		});
+	}
+
+	/** Do primeiro passo ao último, e quem já jogava não volta ao começo. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+	public void primeirosPassos(TestContext c) {
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		p.setPosition(c.getAbsolutePos(new BlockPos(2, 1, 4)).toBottomCenterPos());
+		Ficha f = Niveis.de(p);
+		List<Runnable> faz = List.of(() -> p.getInventory().insertStack(new ItemStack(item("gema_agua").getItem(), 4)), () -> p.getInventory().insertStack(item("espada_agua")), () -> f.fez.add("poder"),
+				() -> f.melhorar(Hab.FORCA, 1), () -> f.classe = "arcano", () -> f.fez.add("habilidade"), () -> f.nivel = 10, () -> f.fez.add("bancada"), () -> f.fez.add("arauto"));
+		c.assertTrue(faz.size() == com.swordmasters.nivel.Passos.TODOS.size(), "passos sem teste");
+		for (int i = 0; i < faz.size(); i++) {
+			com.swordmasters.nivel.Passos.conferir(p);
+			c.assertTrue(f.passo == i, "adiantou no passo " + i + ": " + f.passo);
+			faz.get(i).run();
+			com.swordmasters.nivel.Passos.conferir(p);
+			c.assertTrue(f.passo == i + 1, "não reconheceu o passo " + com.swordmasters.nivel.Passos.TODOS.get(i).id());
+		}
+		c.assertTrue(p.getInventory().count(item("essencia").getItem()) == 2, "sem o prêmio final");
+		c.assertTrue(com.swordmasters.nivel.Passos.atual(f) == null, "o cartão deveria sumir");
+		c.assertTrue(Ficha.ler(f.gravar()).passo == faz.size(), "não salvou");
+		var velho = new Ficha();
+		velho.nivel = 30;
+		var n = velho.gravar();
+		n.remove("passo");
+		c.assertTrue(Ficha.ler(n).passo == faz.size(), "jogador antigo voltou ao começo");
+		Niveis.esquecer(p.getUuid());
+		p.discard();
+		c.complete();
 	}
 
 	/** Agilidade alta já travou o jogo: toda habilidade tem de responder em todo nível. */

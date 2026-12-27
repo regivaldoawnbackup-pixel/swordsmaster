@@ -144,7 +144,7 @@ public class Monstro extends HostileEntity {
 		if (pressao < 0) zerarRitmo();
 		float cheio = tonto > 0 ? 1.5f : 1, d = dano * (float) Math.pow(especie.vida() / 3000, 0.4);
 		double x = (pressao + d * resiste / cheio / 3) / ritmoCerto();
-		freio = (float) Math.max(0.12, Math.min(6, Math.pow(x, x < 1 ? -0.7 : -0.5)));
+		freio = (float) Math.max(0.12, Math.min(8, Math.pow(x, x < 1 ? -0.8 : -0.5)));
 		return d * freio;
 	}
 

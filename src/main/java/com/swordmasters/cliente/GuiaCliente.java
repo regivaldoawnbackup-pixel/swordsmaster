@@ -16,7 +16,7 @@ final class GuiaCliente {
 	private static final float L = 166;
 	private static final String[] RECEITA = {"swordmasters:gema_terra", "minecraft:coal", "swordmasters:gema_terra", "swordmasters:gema_terra", "minecraft:coal", "swordmasters:gema_terra", "", "minecraft:stick", ""};
 	/** Quanto tempo fica aberto e quanto dura o "Feito!", em milissegundos. */
-	private static final long ABERTO = 45_000, FEITO = 1_600;
+	private static final long ABERTO = Long.getLong("swordmasters.guia", 45_000), FEITO = 1_600;
 	private static int passo = -1, tinha;
 	private static long mudou;
 	private static float altura = 60;
