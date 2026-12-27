@@ -47,7 +47,7 @@ import java.util.function.Consumer;
 
 /** Fotos de divulgação: chefes nas arenas, monstros na natureza, vilas e armas, sem a interface na frente. */
 public class Ensaio implements ClientModInitializer {
-	private static final int ESPERA = 230;
+	private static final int ESPERA = 200;
 
 	/** O que montar no servidor, a câmera do jogador e a pose dois segundos antes da foto. */
 	private record Cena(String nome, Perspective olhar, Consumer<ServerPlayerEntity> monta, boolean golpe) {}
