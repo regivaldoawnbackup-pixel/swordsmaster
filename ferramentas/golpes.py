@@ -61,16 +61,19 @@ for i in range(4):
             d=abs(x-c)
             if d<l:_g[y,x]=1;_gk[y,x]=1 if d<l*.45 else .72
 png(_branco(_g,_gk),_G+'garra.png')
-_m=np.zeros((32,32))
-for cima in(1,-1):
-    for i in range(5):
-        cx=4+i*6;alt=(9,12,8,12,9)[i];base=3 if cima>0 else 28
+_m=np.zeros((48,48));_mk=np.ones((48,48))
+for cima in(1,-1): # duas arcadas curvas com presas de tamanhos diferentes
+    for x in range(2,46):
+        b=3+((x-23.5)/23.5)**2*7;y=int(round(b if cima>0 else 47-b))
+        for q in range(2):_m[y+cima*q,x]=1;_mk[y+cima*q,x]=.42
+    for cx,alt,lar in((5,9,2.4),(12,17,3.4),(19,11,2.5),(23.5,8,1.9),(28,11,2.5),(35,17,3.4),(42,9,2.4)):
+        b=4+((cx-23.5)/23.5)**2*7
         for k in range(alt):
-            l=2.6*(1-k/alt);
-            for x in range(32):
-                if abs(x-cx)<=l:_m[base+cima*k,x]=1
-    _m[2 if cima>0 else 29,2:30]=1
-png(_branco(_m),_G+'mordida.png')
+            l=lar*(1-k/alt)**.8;y=int(round(b+k if cima>0 else 47-b-k))
+            for x in range(48):
+                d=x-cx
+                if abs(d)<=max(l,.5):_m[y,x]=1;_mk[y,x]=1 if -l*.7<d<l*.25 else .66
+png(_branco(_m,_mk),_G+'mordida.png')
 # material das pontas que saem do chão, um por elemento
 MAT=dict(fogo=('brilho','fff0a0','ff6a10'),gelo=('cristal','f4fdff','5cc0f4'),raio=('cristal','ffffff','ffd21c'),agua=('cristal','d8f6ff','2c8ee8'),vento=('cristal','ffffff','9cdcd0'),terra=('pedra','8a6a48'),veneno=('madeira','4c8a1c'),luz=('cristal','ffffff','ffd860'),sombra=('cristal','6a3cb8','1a0e30'),
  sangue=('cristal','ff6a70','8a0c1c'),astral=('cristal','ffffff','7a94f8'),vazio=('cristal','40e0c8','06201e'),wither=('metal','5a6470','1c2026'),dragao=('cristal','ffc8ff','8a34d0'),caos=('cristal','ffd0f8','c04dff'),supremo=('cristal','fff4d0','a850ff'),trindade=('metal','ffe08a','a8741c'))

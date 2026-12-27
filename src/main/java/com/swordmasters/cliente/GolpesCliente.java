@@ -83,6 +83,15 @@ public final class GolpesCliente {
 		return c;
 	}
 
+	private static int misto(int cor, float branco) {
+		int c = 0;
+		for (int s = 16; s >= 0; s -= 8) {
+			int v = cor >> s & 255;
+			c |= (int) (v + (255 - v) * branco) << s;
+		}
+		return c;
+	}
+
 	private static Identifier tex(String n) {
 		return TEXTURAS.computeIfAbsent(n, k -> SwordMasters.id("textures/golpe/" + k + ".png"));
 	}
@@ -820,7 +829,7 @@ public final class GolpesCliente {
 				p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(boca ? 0 : (g.quem() + tickDe(t)) % 2 == 0 ? 24 : -24));
 				float z = (0.45f + r * 0.22f) * (0.7f + 0.4f * sai(t / 3));
 				VertexConsumer b = luz(tex(g.forma()));
-				int c = argb(cor, (int) (245 * some)), fecha = 0;
+				int c = argb(boca ? misto(cor, 0.5f) : cor, (int) (245 * some));
 				if (boca) {
 					float q = 0.34f * (1 - sai(t / 3.5f)) * z;
 					retangulo(b, -z, q, z, z + q, 0, 0, 1, 0.5f, c, true);
@@ -835,11 +844,11 @@ public final class GolpesCliente {
 				colado = true;
 			}
 			default -> { // arma: arco grande, inclinado
-				float abre = 170 * sai(t / 4), giro = (g.quem() & 1) == 0 ? 16 : -20;
+				float abre = 170 * sai(t / 4), giro = (g.quem() + tickDe(t)) % 2 == 0 ? 48 : -48;
 				p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(giro));
 				p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-85));
-				arco(r * 0.6f, r * 1.25f, abre, 18, cor, (int) (255 * some));
-				arco(r * 1.0f, r * 1.3f, abre, 18, 0xFFFFFF, (int) (230 * some));
+				arco(r * 0.45f, r * 1.3f, abre, 18, cor, (int) (255 * some));
+				arco(r * 0.95f, r * 1.34f, abre, 18, 0xFFFFFF, (int) (230 * some));
 			}
 		}
 		p.pop();
