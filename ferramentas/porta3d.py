@@ -115,6 +115,37 @@ for i in mats:
     for t in c.get('minecraft:tags',{}).get('tags',[]):
         if t.startswith('elementais:'):tags.setdefault(t[11:],[]).append(f'{M}:{i}')
 # ---------- monstros ----------
+# As armas planas da addon viram as espadas 3D do mod, dentro da malha e da textura do próprio monstro
+LAMINA=dict(arauto='luz',cavaleiro_fogo='fogo',cavaleiro_gelo='gelo',cavaleiro_veneno='veneno',conde='sangue',espectro='vazio',farao='luz',gargula='terra',guarda_crepusculo='vazio',guarda_inverno='gelo',guarda_podridao='vazio',guarda_tempestade='raio',mestre='caos',necromante='vazio',samurai='sangue',soberano='vazio',soberano_2='supremo',soldado='sombra')
+LAMINA2={'lamina0':'fogo','lamina1':'vento','lamina2':'sangue','arma_e':'vazio'}
+def monstro3d(n,tex,g):
+    g=json.loads(json.dumps(g));A=[]
+    for b in g['bones']:
+        for c in list(b.get('cubes',[])):
+            if min(c['size'])==0 and max(c['size'])>12 and n in LAMINA:
+                b['cubes'].remove(c);A.append((b['name'],LAMINA2.get(b['name'],LAMINA[n]),c))
+    L=geo(g);im=Image.open(tex).convert('RGBA')
+    if not A:cp(tex,f'entity/{n}.png');malha('monstro/'+n,L);return
+    T={e:Image.open(AS+f'textures/arma/{e}_5.png').convert('RGBA') for _,e,_ in A}
+    W=max(im.width,sum(t.width for t in T.values()));H=im.height+max(t.height for t in T.values())
+    o=Image.new('RGBA',(W,H));o.paste(im);px={};x=0
+    for e,t in T.items():o.paste(t,(x,im.height));px[e]=x;x+=t.width
+    for _,_,_,_,Q in L:
+        for q in Q:
+            for k in range(0,20,5):q[k+3]*=im.width/W;q[k+4]*=im.height/H
+    r=math.sqrt(.5)
+    for osso,e,c in A:
+        z=open(AS+f'malhas/espada/{e}_5.bin','rb').read();N=struct.unpack('>i',z[4:8])[0];V=[struct.unpack('>20h3b',z[8+i*43:51+i*43]) for i in range(N)]
+        d=[(q[k]+q[k+1])/800*r for q in V for k in range(0,20,5)];d0,d1=min(d),max(d)
+        # o cabo fica na mão, a lâmina sobe e a parte curva olha para trás, como na addon
+        esc=c['size'][1]/(d1-d0);ox,oy,oz=c['origin'][0],c['origin'][1],c['origin'][2]+c['size'][2]/2;Q=[]
+        for q in V:
+            f=[]
+            for k in range(0,20,5):
+                X,Y,Z=(v/800 for v in q[k:k+3]);f+=[ox+(Z-8)*esc,24-(oy+((X+Y)*r-d0)*esc),oz-(X-Y)*r*esc*(-1 if e=='vazio' else 1),(q[k+3]/8192*T[e].width+px[e])/W,(q[k+4]/8192*T[e].height+im.height)/H]
+            a,b2,c2=(v/127 for v in q[20:]);Q.append(f+[c2,-(a+b2)*r,-(a-b2)*r*(-1 if e=='vazio' else 1)])
+        next(l for l in L if l[0]==osso)[4].extend(Q)
+    png(o,f'textures/entity/{n}.png');malha('monstro/'+n,L)
 FORA=('mochila','fenda','orbita');Lm=[]
 cr=js('criaturas.js');dr=cr[cr.index('const DROPS'):cr.index('// Drop ultra raro')]
 hb=js('habilidades.js');XM={a:int(b) for a,b in re.findall(r'(\w+): (\d+)',hb[hb.index('const XP_MOD'):hb.index('const REPARTE')])}
@@ -136,7 +167,7 @@ for p in sorted(glob.glob(BP+'entities/*.json')):
     if n.startswith(FORA):continue
     c=json.load(open(p))['minecraft:entity']['components'];d=json.load(open(sorted(glob.glob(RP+f'entity/{n}*.json'),key=len)[0]))['minecraft:client_entity']['description']
     fam=c['minecraft:type_family']['family'];an=[d['animations'][a].split('.')[-1] for a in d['scripts']['animate'] if isinstance(a,str)];usa|=set(an)
-    cp(RP+d['textures']['default']+'.png',f'entity/{n}.png');malha('monstro/'+n,geo(GE[d['geometry']['default'].split('.')[-1]]))
+    monstro3d(n,RP+d['textures']['default']+'.png',GE[d['geometry']['default'].split('.')[-1]])
     b=c['minecraft:collision_box'];xp=c.get('minecraft:experience_reward',{}).get('on_death','0');xp=re.findall(r'\d+',str(xp));cor=d.get('spawn_egg',{})
     chefe=int('swordmasters_chefe' in fam);kb=c.get('minecraft:knockback_resistance',{}).get('value',0)
     Lm.append(' '.join(map(str,(n,c['minecraft:health']['max'],c.get('minecraft:attack',{}).get('damage',8),c['minecraft:movement']['value'],b['width'],b['height'],d['scripts'].get('scale',1),int('minecraft:fire_immune' in c),int('undead' in fam),chefe,kb,max(map(int,xp or [0])),XM.get(n,0),cor.get('base_color','#222222'),cor.get('overlay_color','#aa44ff'),','.join(an),drops(n)))))
@@ -150,3 +181,4 @@ print(len(La),'armaduras',len(Lf),'ferramentas',len(Lr),'artefatos',len(Lm),'mon
 exec(open(LOC+'classes.py',encoding='utf-8').read())
 exec(open(LOC+'aliados.py',encoding='utf-8').read())
 exec(open(LOC+'estruturas.py',encoding='utf-8').read())
+exec(open(LOC+'vilas.py',encoding='utf-8').read())

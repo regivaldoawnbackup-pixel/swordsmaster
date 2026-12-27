@@ -1,0 +1,1 @@
+{"parent":"minecraft:block/cube","textures":{"particle":"swordmasters:block/quadro_caca_lado","up":"swordmasters:block/quadro_caca_cima","down":"swordmasters:block/quadro_caca_baixo","north":"swordmasters:block/quadro_caca_frente","south":"swordmasters:block/quadro_caca_frente","east":"swordmasters:block/quadro_caca_lado","west":"swordmasters:block/quadro_caca_lado"}}

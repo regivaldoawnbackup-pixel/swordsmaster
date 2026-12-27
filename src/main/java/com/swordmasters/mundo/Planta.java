@@ -18,6 +18,8 @@ public final class Planta {
 	public final String nome, tipo, bicho;
 	public final int raio, altura, yMin, yMax, monstros;
 	public final boolean livre;
+	/** Quantos aldeões nascem com a construção. */
+	public final int gente;
 	/** Alicerce para não flutuar em barrancos; null se não precisa. */
 	public final BlockState base;
 	public final int[][] baus;
@@ -37,6 +39,7 @@ public final class Planta {
 		yMax = o.getAsJsonArray("y").get(1).getAsInt();
 		monstros = o.get("monstros").getAsInt();
 		livre = o.get("livre").getAsBoolean();
+		gente = o.has("gente") ? o.get("gente").getAsInt() : 0;
 		String b = o.get("base").getAsString();
 		base = b.isEmpty() ? null : bloco(b);
 		JsonArray l = o.getAsJsonArray("baus");

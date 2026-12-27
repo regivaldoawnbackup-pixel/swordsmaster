@@ -178,6 +178,7 @@ public final class Niveis {
 		}
 		if (!chefe && morto instanceof Monstro) Missoes.anotar(ultimo, id.getPath());
 		com.swordmasters.mundo.LuaDeSangue.aoMorrer(morto, fonte, ultimo);
+		com.swordmasters.vila.OficioBlock.derrotou(ultimo, morto);
 		Bonus.aoDerrotar(ultimo, morto);
 		Passivas.aoDerrotar(ultimo, morto);
 		if (ultimo.getRandom().nextFloat() < 0.04f * hab(ultimo, Hab.CACADOR))

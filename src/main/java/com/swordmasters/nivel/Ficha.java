@@ -14,9 +14,9 @@ import java.util.Set;
 
 /** Nível, pontos e missões de um jogador. O servidor guarda; o painel recebe uma cópia. */
 public class Ficha {
-	public static final int NIVEL_MAX = 150;
-	public static final int MAX_FRUTO = 15;
-	private static final int[] TITULOS = {150, 125, 100, 75, 50, 35, 20, 10, 1};
+	public static final int NIVEL_MAX = 200;
+	public static final int MAX_FRUTO = 20;
+	private static final int[] TITULOS = {200, 175, 150, 125, 100, 75, 50, 35, 20, 10, 1};
 
 	public int nivel = 1;
 	public int xp;
@@ -44,6 +44,10 @@ public class Ficha {
 	/** O que já comprou do mercador hoje. */
 	public long diaCompra = -1;
 	public int[] compras = new int[0];
+	/** Caça do dia do Quadro de Caça: presa, quantas faltam e o dia em que foi pega. */
+	public String caca = "";
+	public int cacaFalta;
+	public long cacaDia = -1;
 	/** Só no painel: o clã e a Lua de Sangue. */
 	public NbtCompound cla = new NbtCompound();
 	public boolean semLua;
@@ -132,11 +136,11 @@ public class Ficha {
 	}
 
 	public float fatorCusto() {
-		return Math.max(0.15f, (1 - 0.05f * hab(Hab.ECONOMIA)) * (1 - bonus("custo") / 100));
+		return Math.max(0.15f, (1 - Hab.economia(hab(Hab.ECONOMIA)) / 100f) * (1 - bonus("custo") / 100));
 	}
 
 	public float fatorRecarga() {
-		return Math.max(0.2f, (1 - 0.04f * hab(Hab.RECARGA)) * (1 - bonus("recarga") / 100));
+		return Math.max(0.2f, (1 - Hab.recarga(hab(Hab.RECARGA)) / 100f) * (1 - bonus("recarga") / 100));
 	}
 
 	public NbtCompound gravar() {
@@ -160,6 +164,9 @@ public class Ficha {
 		n.putInt("dif", dif + 1);
 		n.putLong("diaCompra", diaCompra);
 		n.putIntArray("compras", compras);
+		n.putString("caca", caca);
+		n.putInt("cacaFalta", cacaFalta);
+		n.putLong("cacaDia", cacaDia);
 		n.put("cla", cla);
 		n.putBoolean("semLua", semLua);
 		if (masmorra != null) n.putIntArray("masmorra", masmorra);
@@ -206,6 +213,9 @@ public class Ficha {
 		f.dif = n.contains("dif") ? Math.max(0, Math.min(2, n.getInt("dif") - 1)) : 1;
 		f.diaCompra = n.contains("diaCompra") ? n.getLong("diaCompra") : -1;
 		f.compras = n.getIntArray("compras");
+		f.caca = n.getString("caca");
+		f.cacaFalta = n.getInt("cacaFalta");
+		f.cacaDia = n.contains("cacaDia") ? n.getLong("cacaDia") : -1;
 		f.cla = n.getCompound("cla");
 		f.semLua = n.getBoolean("semLua");
 		if (n.getIntArray("masmorra").length == 5) f.masmorra = n.getIntArray("masmorra");

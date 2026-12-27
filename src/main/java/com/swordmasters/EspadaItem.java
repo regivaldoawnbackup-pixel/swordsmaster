@@ -72,7 +72,14 @@ public class EspadaItem extends SwordItem {
 	public TypedActionResult<ItemStack> use(World mundo, PlayerEntity p, Hand mao) {
 		ItemStack stack = p.getStackInHand(mao);
 		if (mao != Hand.MAIN_HAND) return TypedActionResult.pass(stack);
-		if (mundo instanceof ServerWorld m) Combate.usar(p, m, this, p.isSneaking());
+		if (mundo instanceof ServerWorld m) {
+			// com duas espadas, a da outra mão solta o poder dela enquanto esta recarrega
+			EspadaItem outra = de(p.getOffHandStack());
+			boolean s = p.isSneaking();
+			if (outra != null && outra.tipo != tipo && Combate.falta(p, tipo, s) > 0 && Combate.falta(p, outra.tipo, s) == 0 && com.swordmasters.classe.Duplo.tem(p)) {
+				if (Combate.usar(p, m, outra, s)) p.swingHand(Hand.OFF_HAND, true);
+			} else Combate.usar(p, m, this, s);
+		}
 		return TypedActionResult.success(stack, mundo.isClient());
 	}
 

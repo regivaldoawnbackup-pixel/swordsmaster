@@ -64,6 +64,10 @@ public class ArmaItem extends Item {
 		return p.getMainHandStack().getItem() instanceof ArmaItem x ? x : null;
 	}
 
+	public int dano() {
+		return dano;
+	}
+
 	private String chave() {
 		return "r:" + (martelo ? "martelo" : "adaga");
 	}
@@ -73,7 +77,7 @@ public class ArmaItem extends Item {
 	}
 
 	public int espera(PlayerEntity p) {
-		return (int) Math.round((martelo ? SEG_MARTELO : SEG_ADAGA) * (real ? 0.75 : 1) * Niveis.de(p).fatorRecarga() * 20);
+		return (int) Math.round((martelo ? SEG_MARTELO : SEG_ADAGA) * (real ? 0.75 : 1) * (Duplo.tem(p) ? 0.65 : 1) * Niveis.de(p).fatorRecarga() * 20);
 	}
 
 	private double forca(PlayerEntity p) {

@@ -153,6 +153,9 @@ public final class Habilidades {
 					som(m, "entity.player.attack.strong", p.getPos(), 1.4 + i % 3 * 0.2, 1);
 				});
 			}
+			case "guerreiro4", "guerreiro5", "assassino4", "assassino5" -> {
+				return Duplo.usar(qual, p, m, d);
+			}
 			// Arcano
 			case "arcano0" -> {
 				som(m, "entity.evoker.cast_spell", pos, 1.6, 1);

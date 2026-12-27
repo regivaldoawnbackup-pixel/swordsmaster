@@ -23,7 +23,7 @@ public class TesteMundo implements FabricGameTest {
 		int n = 0;
 		for (Planta p : Planta.todas().values()) {
 			for (int i = 0; i < p.ops.length; i += 7) c.assertTrue(p.ops[i] >= 0 && p.ops[i] < p.blocos.length && p.ops[i + 1] <= p.ops[i + 4], "caixa errada em " + p.nome);
-			if (p.tipo.equals("masmorra")) continue;
+			if (p.tipo.equals("masmorra") || p.tipo.equals("vila")) continue;
 			n++;
 			c.assertTrue(registro.containsId(SwordMasters.id(p.nome)), "estrutura sem registro: " + p.nome);
 			c.assertTrue(p.monstros == 0 || net.minecraft.registry.Registries.ENTITY_TYPE.containsId(net.minecraft.util.Identifier.of(p.bicho)), "monstro de " + p.nome);

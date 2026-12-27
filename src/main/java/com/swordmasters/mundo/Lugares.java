@@ -48,6 +48,8 @@ import java.util.UUID;
 public final class Lugares {
 	public static final StructureType<EstruturaPlanta> TIPO = () -> EstruturaPlanta.CODEC;
 	public static final StructurePieceType PECA = (c, n) -> new PecaPlanta(n);
+	public static final StructureType<EstruturaVila> VILA = () -> EstruturaVila.CODEC;
+	public static final StructurePieceType RUA = (c, n) -> new PecaRua(n);
 	public static final List<Item> PEDESTAIS = new ArrayList<>();
 	private static final int RENASCE = 3600;
 	/** Estrutura -> tick em que os monstros podem voltar. */
@@ -63,6 +65,8 @@ public final class Lugares {
 	public static void registrar() {
 		Registry.register(Registries.STRUCTURE_TYPE, SwordMasters.id("planta"), TIPO);
 		Registry.register(Registries.STRUCTURE_PIECE, SwordMasters.id("planta"), PECA);
+		Registry.register(Registries.STRUCTURE_TYPE, SwordMasters.id("vila"), VILA);
+		Registry.register(Registries.STRUCTURE_PIECE, SwordMasters.id("rua"), RUA);
 		for (String k : List.of("mestre", "colosso", "soberano")) {
 			Block b = Registry.register(Registries.BLOCK, SwordMasters.id("pedestal_" + k), new PedestalBlock(k));
 			PEDESTAIS.add(Registry.register(Registries.ITEM, SwordMasters.id("pedestal_" + k), new BlockItem(b, new Item.Settings())));
@@ -140,8 +144,12 @@ public final class Lugares {
 		ChunkPos c = p.getChunkPos();
 		Set<StructureStart> perto = new HashSet<>();
 		for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++)
-			if (m.isChunkLoaded(c.x + x, c.z + z)) perto.addAll(m.getStructureAccessor().getStructureStarts(new ChunkPos(c.x + x, c.z + z), s -> s instanceof EstruturaPlanta));
+			if (m.isChunkLoaded(c.x + x, c.z + z)) perto.addAll(m.getStructureAccessor().getStructureStarts(new ChunkPos(c.x + x, c.z + z), s -> s instanceof EstruturaPlanta || s instanceof EstruturaVila));
 		for (StructureStart s : perto) {
+			if (s.getStructure() instanceof EstruturaVila && s.hasChildren()) {
+				var c0 = s.getBoundingBox();
+				if (c0.contains(p.getBlockPos())) descobrir(p, "vila");
+			}
 			if (!(s.getStructure() instanceof EstruturaPlanta e) || s.getChildren().isEmpty()) continue;
 			var caixa = s.getBoundingBox();
 			BlockPos o = new BlockPos((caixa.getMinX() + caixa.getMaxX()) / 2, caixa.getMinY() + 12, (caixa.getMinZ() + caixa.getMaxZ()) / 2);

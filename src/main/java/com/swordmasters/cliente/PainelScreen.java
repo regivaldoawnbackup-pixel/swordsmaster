@@ -632,7 +632,7 @@ public class PainelScreen extends Screen {
 		int cor = corDe(g);
 		d.texto(tr("cl.passivas"), cx + 2, y, 0.85f, OURO);
 		d.texto(tr("cl.ativas"), rx + 2, y, 0.85f, OURO);
-		for (int i = 0; i < 3; i++) {
+		for (int i = 0; i < Classes.passivas(g); i++) {
 			int min = m ? Classes.PASSIVA_M[i] : Classes.PASSIVA[i];
 			Text n = tr((m ? "monarca." : "classe.") + g + ".p" + i), z = tr((m ? "monarca." : "classe.") + g + ".p" + i + ".diz");
 			boolean tem = base >= 0 && f.nivel >= min && (!m || Classes.venceu(f));
@@ -648,9 +648,8 @@ public class PainelScreen extends Screen {
 			d.texto(tr("cl.graal").append(": +50%"), cx + 8, ey + 2, 0.75f, OURO);
 			ey += 12;
 		}
-		for (int i = 0; i < (suprema ? 4 : 3); i++) {
-			Classes.Ativa a = new Classes.Ativa(g, i, m ? Classes.ATIVA_M[i] : i == 3 ? Classes.GRAAL : Classes.ATIVA[i]);
-			int k = base + i;
+		for (Classes.Ativa a : Classes.doGrupo(g, suprema)) {
+			int i = a.i(), k = Classes.ativas(f).indexOf(a);
 			boolean abre = base >= 0 && f.nivel >= a.nivel() && (!m || Classes.venceu(f)), usa = base >= 0 && a.equals(Classes.escolhida(f));
 			Text z = a.diz();
 			float bh = Math.max(34, 26 + Desenho.altura(z, rw - 42, 0.7f));
@@ -919,7 +918,7 @@ public class PainelScreen extends Screen {
 	}
 
 	// ---------- Guia ----------
-	private static final String[][] TEMAS = {{"armas", "espada_fogo"}, {"bancada", "bancada_fusao"}, {"nivel", "coracao_vida"}, {"classes", "calice_graal"}, {"aliados", "arco_fogo"}, {"mundo", "pedestal_soberano"}, {"lendas", "trindade_fogo"}, {"lua", "orbe_lunar"}, {"clas", "sino_mercador"}};
+	private static final String[][] TEMAS = {{"armas", "espada_fogo"}, {"bancada", "bancada_fusao"}, {"nivel", "coracao_vida"}, {"classes", "calice_graal"}, {"aliados", "arco_fogo"}, {"mundo", "pedestal_soberano"}, {"lendas", "trindade_fogo"}, {"lua", "orbe_lunar"}, {"clas", "sino_mercador"}, {"vila", "quadro_caca"}, {"duplo", "espada_vento_3"}};
 	private static final String[] ORDEM = {"terra", "vento", "agua", "veneno", "gelo", "fogo", "raio", "sangue", "luz", "sombra", "astral", "vazio", "caos", "wither", "dragao", "supremo"};
 
 	private void guia() {
@@ -1200,7 +1199,7 @@ public class PainelScreen extends Screen {
 	private void mundo(Ficha f) {
 		lista(() -> {
 			float y = cy - rolagem;
-			var todas = com.swordmasters.mundo.Planta.todas().values().stream().filter(p -> !p.tipo.equals("masmorra") && p.ped == null).toList();
+			var todas = com.swordmasters.mundo.Planta.todas().values().stream().filter(p -> !p.tipo.equals("masmorra") && !p.tipo.equals("vila") && p.ped == null).toList();
 			long achou = todas.stream().filter(p -> f.fez.contains("lugar_" + p.nome)).count();
 			d.texto(tr("lu.descobertas"), cx + 2, y + 1, 1, OURO);
 			d.direita(tr("mis.feitas", achou, todas.size()), cx + cw - 6, y + 2, 0.8f, CINZA);
@@ -1221,6 +1220,13 @@ public class PainelScreen extends Screen {
 				d.paragrafo(tr("lu." + ARENAS[i]), x + 6, y + 39, tw - 12, 0.6f, CINZA);
 			}
 			y += 68;
+			boolean viu = f.fez.contains("lugar_vila");
+			cartao(cx, y, cw - 4, 34, viu ? 0.6f : 0.15f, OURO);
+			d.item(new ItemStack(Registries.ITEM.get(net.minecraft.util.Identifier.ofVanilla("bell"))), cx + 7, y + 7, 20);
+			c().draw();
+			d.texto(com.swordmasters.mundo.Lugares.nome("vila"), cx + 34, y + 5, 0.9f, viu ? VERDE : BRANCO);
+			d.paragrafo(tr("lugar.vila.onde"), cx + 34, y + 15, cw - 46, 0.65f, CINZA);
+			y += 40;
 			for (boolean livre : new boolean[]{false, true}) {
 				d.texto(tr(livre ? "lu.exploracao" : "lu.habitats"), cx + 2, y + 2, 0.95f, OURO);
 				y += 13;

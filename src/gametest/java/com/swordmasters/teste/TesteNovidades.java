@@ -343,8 +343,8 @@ public class TesteNovidades implements FabricGameTest {
 		PlayerEntity p = jogador(c);
 		Ficha f = Niveis.de(p);
 		f.dif = 0;
-		for (int i = 0; i < 400; i++) Niveis.darXp(p, 1_000_000);
-		c.assertTrue(f.nivel == 150, "nível máximo: " + f.nivel);
+		for (int i = 0; i < 900; i++) Niveis.darXp(p, 1_000_000);
+		c.assertTrue(f.nivel == 200, "nível máximo: " + f.nivel);
 		for (Hab h : Hab.values()) f.melhorar(h, 99);
 		for (Hab h : Hab.values()) c.assertTrue(f.hab(h) <= Hab.MAX, "limite de " + h);
 		c.complete();

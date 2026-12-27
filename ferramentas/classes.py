@@ -14,6 +14,14 @@ for g,src,ini,fim,ch in(('classe','classes.js','export const CLASSES','// ------
         cv(f'{g}.{c}',re.search(r'nome: "([^"]+)"',b).group(1));cv(f'{g}.{c}.resumo',re.search(r'resumo: "([^"]+)"',b).group(1))
         for i,(n,d) in enumerate(re.findall(r'\["([^"]+)", "([^"]+)"\]',b)[:3]):cv(f'{g}.{c}.p{i}',n);cv(f'{g}.{c}.p{i}.diz',d)
         for i,(n,m,s,d) in enumerate(re.findall(AT,b)):cv(f'hc.{c}.{i}',n);cv(f'hc.{c}.{i}.diz',d);HL.append(f'{c} {i} {m} {s}')
+for c,l in dict(guerreiro=(('Ciclone de Lâminas','Blade Cyclone','gira por 2,5 s puxando e cortando em volta, e termina numa explosão; precisa de duas lâminas','spins for 2.5 s pulling and cutting around, ending in a blast; needs two blades',30,14),('Corte em X','Cross Slash','lança dois cortes de 18 blocos, um de cada elemento; precisa de duas lâminas','launches two 18-block slashes, one of each element; needs two blades',45,22)),
+ assassino=(('Dança das Adagas','Dagger Dance','passa por até 7 inimigos cortando duas vezes cada, sem poder ser ferido, e volta; precisa de duas lâminas','dashes through up to 7 enemies, cutting twice each, untouchable, then returns; needs two blades',30,14),('Leque Sombrio','Shadow Fan','lança 10 lâminas que ferem na ida e na volta; precisa de duas lâminas','throws 10 blades that hit on the way out and back; needs two blades',45,22))).items():
+    for i,(a,b_,d,e,m,s) in enumerate(l,4):
+        for k,q in((f'hc.{c}.{i}',(a,b_)),(f'hc.{c}.{i}.diz',(d,e))):pt[f'{M}.{k}'],en[f'{M}.{k}']=q
+        HL.append(f'{c} {i} {m} {s}')
+for c,q in dict(guerreiro=('Segure uma lâmina em cada mão: a outra bate junto (70% do dano com duas espadas), você ataca 25% mais rápido e, a cada 5 golpes, solta um corte em X.','Hold a blade in each hand: the other strikes too (70% damage with two swords), you attack 25% faster and every 5 hits release a cross slash.'),assassino=('Segure uma lâmina em cada mão: a outra bate junto (80% do dano com duas adagas), você ataca 25% mais rápido e, a cada 5 golpes, solta um corte em X.','Hold a blade in each hand: the other strikes too (80% damage with two daggers), you attack 25% faster and every 5 hits release a cross slash.')).items():
+    pt[f'{M}.classe.{c}.p3'],en[f'{M}.classe.{c}.p3']='Duas Lâminas','Dual Blades';pt[f'{M}.classe.{c}.p3.diz'],en[f'{M}.classe.{c}.p3.diz']=(x.replace('%','%%') for x in q)
+pt[f'{M}.aviso.duas_laminas'],en[f'{M}.aviso.duas_laminas']='Segure uma espada ou adaga em cada mão','Hold a sword or dagger in each hand'
 mg=js('magias.js')
 ar=mg[mg.index('const ARMAS'):]
 for q in 'martelo_guerra kunai_sombria maca_sagrada ceifa_rubra orbe_laminas'.split():

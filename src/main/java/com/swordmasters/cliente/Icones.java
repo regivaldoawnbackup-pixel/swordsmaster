@@ -21,8 +21,8 @@ final class Icones {
 
 	static {
 		// ":" na frente = item do Minecraft
-		lista("hc_guerreiro_", ":iron_sword :mace :goat_horn espada_luz_5");
-		lista("hc_assassino_", ":ender_pearl :black_dye adaga_sombra adaga_sombra_2");
+		lista("hc_guerreiro_", ":iron_sword :mace :goat_horn espada_luz_5 espada_fogo_3 espada_vento_5");
+		lista("hc_assassino_", ":ender_pearl :black_dye adaga_sombra adaga_sombra_2 adaga_sangue_2 kunai_sombria_3");
 		lista("hc_arcano_", ":amethyst_shard :snowball gema_astral :nether_star");
 		lista("hc_guardiao_", ":shield escudo_luz :bricks escudo_luz_2");
 		lista("hc_sanguinario_", ":redstone gema_sangue :clock calice_graal");
@@ -33,8 +33,8 @@ final class Icones {
 		lista("hc_tempestade_", ":lightning_rod gema_raio :copper_block :trident");
 		lista("hc_podridao_", ":slime_ball :rotten_flesh :spider_eye :poisonous_potato");
 		lista("hc_lua_", ":bone :lead :rabbit_foot :end_stone");
-		lista("pa_guerreiro_", "elixir_vida :diamond_axe martelo_fogo");
-		lista("pa_assassino_", "kunai_sombria :feather :target");
+		lista("pa_guerreiro_", "elixir_vida :diamond_axe martelo_fogo espada_raio");
+		lista("pa_assassino_", "kunai_sombria :feather :target adaga_vento");
 		lista("pa_arcano_", ":enchanted_book cristal_mana :experience_bottle");
 		lista("pa_guardiao_", ":iron_chestplate :cactus :obsidian");
 		lista("pa_sanguinario_", "elixir_vida :beetroot_soup coracao_vida");

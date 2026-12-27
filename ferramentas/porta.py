@@ -70,7 +70,7 @@ for b in blocos:
         silk={'type':'minecraft:item','name':f'{M}:{b}','conditions':[{'condition':'minecraft:match_tool','predicate':{'predicates':{'minecraft:enchantments':[{'enchantments':'minecraft:silk_touch','levels':{'min':1}}]}}}]}
         drop={'type':'minecraft:alternatives','children':[silk,{'type':'minecraft:item','name':f'{M}:gema_{e}','functions':[{'function':'minecraft:apply_bonus','enchantment':'minecraft:fortune','formula':'minecraft:ore_drops'}]}]}
     w(f'data/{M}/loot_table/blocks/{b}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[drop]}]})
-w('data/minecraft/tags/block/mineable/pickaxe.json',{'values':[f'{M}:{b}' for b in blocos if b!='barril_xp']})
+w('data/minecraft/tags/block/mineable/pickaxe.json',{'values':[f'{M}:{b}' for b in blocos if b!='barril_xp']+[f'{M}:lapidadora']})
 for n,t in ((1,'needs_stone_tool'),(2,'needs_iron_tool'),(3,'needs_diamond_tool')):w(f'data/minecraft/tags/block/{t}.json',{'values':tool[n]})
 # geracao: veios, tamanho, y
 G=dict(terra=(8,9,-20,56),vento=(6,8,0,56),agua=(5,7,-40,56),veneno=(4,6,-60,16),gelo=(2.5,6,-60,30),fogo=(2,6,-60,10),raio=(1.3,5,-60,0),sangue=(1,4,-60,-10),luz=(.7,3,-60,-10),sombra=(.5,3,-60,-35),astral=(1.6,4,10,60),vazio=(.8,3,10,60),caos=(.7,2,8,22))

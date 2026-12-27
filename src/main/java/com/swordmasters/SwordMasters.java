@@ -124,6 +124,13 @@ public class SwordMasters implements ModInitializer {
 		Block bancada = new BancadaFusaoBlock(AbstractBlock.Settings.create().mapColor(MapColor.PURPLE).strength(2.5f, 1200)
 				.requiresTool().sounds(BlockSoundGroup.STONE).luminance(s -> 8));
 		bloco("bancada_fusao", bancada);
+		var mesa = new com.swordmasters.vila.OficioBlock("mesa_arcana", AbstractBlock.Settings.create().mapColor(MapColor.PURPLE).strength(2.5f).sounds(BlockSoundGroup.WOOD).burnable());
+		var lapidadora = new com.swordmasters.vila.OficioBlock("lapidadora", AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(2.5f, 6).requiresTool().sounds(BlockSoundGroup.STONE));
+		var quadro = new com.swordmasters.vila.OficioBlock("quadro_caca", AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).strength(2.5f).sounds(BlockSoundGroup.WOOD).burnable());
+		bloco("mesa_arcana", mesa);
+		bloco("lapidadora", lapidadora);
+		bloco("quadro_caca", quadro);
+		com.swordmasters.vila.Oficios.registrar(bancada, mesa, lapidadora, quadro);
 		bloco("barril_xp", new com.swordmasters.nivel.BarrilXpBlock(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).strength(1, 1200).sounds(BlockSoundGroup.WOOD).luminance(s -> 10)));
 		for (int n = 4; n < 6; n++) MATERIAIS.add(Registry.register(Registries.ITEM, id("runa_saque_" + n), new com.swordmasters.equipamento.RunaSaqueItem(n)));
 		MINERIOS.forEach((tipo, nivel) -> {
@@ -224,7 +231,10 @@ public class SwordMasters implements ModInitializer {
 					Monarcas.cuidar(p);
 					Companheiros.cuidar(p);
 				}
-				if (Agenda.agora() % 10 == 0) Mineracao.cuidar(p);
+				if (Agenda.agora() % 10 == 0) {
+					Mineracao.cuidar(p);
+					com.swordmasters.classe.Duplo.cuidar(p);
+				}
 				if (Agenda.agora() % 20 == 0 && p.isAlive()) Bonus.cuidar(p);
 				if (Agenda.agora() % 50 == 0 && p.isAlive()) Missoes.conferir(p);
 			}
@@ -261,6 +271,7 @@ public class SwordMasters implements ModInitializer {
 			Bonus.esquecer(quem);
 			Estados.esquecer(quem);
 			Passivas.esquecer(quem);
+			com.swordmasters.classe.Duplo.esquecer(quem);
 			Magia.esquecer(quem);
 			Monarcas.esquecer(quem);
 			Rede.esquecer(quem);
@@ -297,6 +308,7 @@ public class SwordMasters implements ModInitializer {
 				Niveis.roubarVida(p);
 				Bonus.aoAcertar(p, e);
 				Passivas.acertar(p, e);
+				com.swordmasters.classe.Duplo.acertar(p, e);
 			}
 			return ActionResult.PASS;
 		});

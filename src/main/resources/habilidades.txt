@@ -46,6 +46,10 @@ lua 0 20 7
 lua 1 35 35
 lua 2 45 30
 lua 3 100 120
+guerreiro 4 30 14
+guerreiro 5 45 22
+assassino 4 30 14
+assassino 5 45 22
 martelo_guerra 0 10 3
 martelo_guerra 1 30 14
 kunai_sombria 0 4 0.6

@@ -36,7 +36,7 @@ public final class Classes {
 
 	public static final List<String> LISTA = List.of("guerreiro", "assassino", "arcano", "guardiao", "sanguinario", "invocador");
 	public static final List<String> MONARCAS = List.of("crepusculo", "inverno", "cinzas", "tempestade", "podridao", "lua");
-	public static final int[] PASSIVA = {1, 10, 25}, ATIVA = {1, 15, 35}, PASSIVA_M = {50, 60, 75}, ATIVA_M = {50, 65, 80, 100};
+	public static final int[] PASSIVA = {1, 10, 25, 1}, ATIVA = {1, 15, 35, 40, 5, 30}, PASSIVA_M = {50, 60, 75}, ATIVA_M = {50, 65, 80, 100};
 	public static final int PROVA = 25, CHAVE = 35, GRAAL = 40, MONARCA = 50, PONTOS_DOM = 10;
 	private static final float AUGE = 1.5f;
 	private static final Map<String, List<Gasto>> GASTOS = new HashMap<>();
@@ -128,15 +128,33 @@ public final class Classes {
 		return graal(f) && f.classe.equals(c) ? AUGE : 1;
 	}
 
+	/** Guerreiro e Assassino têm uma passiva e duas habilidades a mais, para as duas lâminas. */
+	public static boolean duplo(String g) {
+		return g.equals("guerreiro") || g.equals("assassino");
+	}
+
+	public static int passivas(String g) {
+		return duplo(g) ? 4 : 3;
+	}
+
+	/** As habilidades de uma classe ou monarca, na ordem do painel. */
+	public static List<Ativa> doGrupo(String g, boolean suprema) {
+		List<Ativa> l = new ArrayList<>();
+		boolean m = ehMonarca(g);
+		for (int i = 0; i < 3; i++) l.add(new Ativa(g, i, m ? ATIVA_M[i] : ATIVA[i]));
+		if (duplo(g)) for (int i = 4; i < 6; i++) l.add(new Ativa(g, i, ATIVA[i]));
+		if (suprema) l.add(new Ativa(g, 3, m ? ATIVA_M[3] : GRAAL));
+		return l;
+	}
+
 	/** Todas as habilidades do jogador, na ordem da troca: principal, suprema, segunda classe e monarca. */
 	public static List<Ativa> ativas(Ficha f) {
 		List<Ativa> l = new ArrayList<>();
 		if (!f.classe.isEmpty()) {
-			for (int i = 0; i < 3; i++) l.add(new Ativa(f.classe, i, ATIVA[i]));
-			l.add(new Ativa(f.classe, 3, GRAAL));
-			if (!f.segunda.isEmpty()) for (int i = 0; i < 3; i++) l.add(new Ativa(f.segunda, i, ATIVA[i]));
+			l.addAll(doGrupo(f.classe, true));
+			if (!f.segunda.isEmpty()) l.addAll(doGrupo(f.segunda, false));
 		}
-		if (venceu(f)) for (int i = 0; i < 4; i++) l.add(new Ativa(f.monarca, i, ATIVA_M[i]));
+		if (venceu(f)) l.addAll(doGrupo(f.monarca, true));
 		return l;
 	}
 
