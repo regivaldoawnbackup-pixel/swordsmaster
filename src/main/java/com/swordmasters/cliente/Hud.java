@@ -98,6 +98,7 @@ public final class Hud {
 			c.drawTextWithShadow(mc.textRenderer, t, (w - mc.textRenderer.getWidth(t)) / 2, h / 2 - 24, 0xFFFFE070);
 		}
 		Ficha f = Estado.ficha;
+		GuiaCliente.desenhar(c, p);
 		c.getMatrices().push();
 		c.getMatrices().translate(0, 0, 60); // na frente do chat
 		boolean vivo = mc.interactionManager != null && mc.interactionManager.hasStatusBars();

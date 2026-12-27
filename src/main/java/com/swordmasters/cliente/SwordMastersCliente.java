@@ -133,6 +133,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 			OrbeCliente.limpar();
 			Auras.limpar();
 			GolpesCliente.limpar();
+			GuiaCliente.esquecer();
 		}));
 	}
 

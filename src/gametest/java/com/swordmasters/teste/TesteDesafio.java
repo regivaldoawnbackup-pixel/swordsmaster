@@ -34,7 +34,7 @@ public class TesteDesafio implements FabricGameTest {
 		PlayerEntity p = jogador(c);
 		Ficha f = Niveis.de(p);
 		f.dif = 1;
-		f.nivel = 10;
+		f.nivel = 1;
 		p.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(40);
 		Monstro m = c.spawnEntity(Monstros.TIPOS.get("mestre"), new BlockPos(6, 1, 4));
 		var z = c.spawnEntity(EntityType.HUSK, new BlockPos(6, 1, 6));

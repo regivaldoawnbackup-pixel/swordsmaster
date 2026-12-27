@@ -1087,6 +1087,7 @@ public class PainelScreen extends Screen {
 				if (client != null) client.setScreen(new net.minecraft.client.gui.screen.option.KeybindsScreen(this, client.options));
 			});
 			y = opcao(y, "barra", tr(f.barra ? "ligada" : "desligada"), f.barra ? VERDE : CINZA, () -> SwordMastersCliente.pedir("barra", 0, 0));
+			if (f.passo < com.swordmasters.nivel.Passos.TODOS.size()) y = opcao(y, "guia", tr(f.semGuia ? "desligada" : "ligada"), f.semGuia ? CINZA : VERDE, () -> SwordMastersCliente.pedir("guia", 0, 0));
 			y = opcao(y, "dif", tr("op.dif." + f.dif), f.dif == 2 ? 0xFFFF5555 : f.dif == 0 ? VERDE : OURO, () -> SwordMastersCliente.pedir("dif", 0, 0));
 			y = opcao(y, "lua", tr(f.semLua ? "desligada" : "ligada"), f.semLua ? CINZA : 0xFFFF5555, () -> SwordMastersCliente.pedir("lua", 0, 0));
 			y = opcao(y, "efeitos", tr("op.efeitos." + f.efeitos), ROXO, () -> SwordMastersCliente.pedir("efeitos", 0, 0));

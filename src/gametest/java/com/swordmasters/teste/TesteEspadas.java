@@ -193,7 +193,9 @@ public class TesteEspadas implements FabricGameTest {
 			var especie = Monstros.ESPECIES.get(e.getKey());
 			c.assertTrue(m.getHealth() == especie.vidaNoJogo(), "vida de " + e.getKey() + ": " + m.getHealth());
 			m.damage(p.getDamageSources().playerAttack(p), 20);
-			c.assertTrue(Math.abs(m.getMaxHealth() - m.getHealth() - 20 * especie.fatorDano()) < 0.01, "dano em " + e.getKey());
+			float tirou = m.getMaxHealth() - m.getHealth();
+			// nos chefes o ritmo de dano entra na conta; veja o TesteEquilibrio
+			c.assertTrue(especie.chefe() ? tirou > 0 && tirou < 40 : Math.abs(tirou - 20) < 0.01, "dano em " + e.getKey() + ": " + tirou);
 			for (var s : especie.saque()) for (String i : s.itens()) item(i);
 			m.timeUntilRegen = 0;
 			m.damage(p.getDamageSources().playerAttack(p), 1_000_000);

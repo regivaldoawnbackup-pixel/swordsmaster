@@ -29,14 +29,17 @@ import java.util.Map;
 /** Mede quanto tempo cada chefe dura e quantos golpes o jogador aguenta em cada fase do mod. */
 public class TesteEquilibrio implements FabricGameTest {
 	/** Pontos = nível + nível/5. */
-	private record Perfil(int nivel, String espada, String armadura, Map<Hab, Integer> pontos, List<String> artefatos) {}
+	private record Perfil(String nome, int nivel, String espada, String armadura, Map<Hab, Integer> pontos, List<String> artefatos) {}
 
 	private static final List<Perfil> PERFIS = List.of(
-			new Perfil(10, "espada_fogo", "fogo_1", Map.of(Hab.FORCA, 6, Hab.VIDA, 4, Hab.CRITICO, 2), List.of()),
-			new Perfil(30, "espada_fogo_3", "fogo_2", Map.of(Hab.FORCA, 16, Hab.VIDA, 10, Hab.CRITICO, 5, Hab.DEFESA, 5), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro")),
-			new Perfil(50, "espada_fogo_4", "fogo_3", Map.of(Hab.FORCA, 24, Hab.VIDA, 14, Hab.CRITICO, 10, Hab.DEFESA, 8, Hab.VELOCIDADE, 4), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali")),
-			new Perfil(100, "espada_dragao_5", "dragao_5", Map.of(Hab.FORCA, 40, Hab.VIDA, 24, Hab.CRITICO, 20, Hab.DEFESA, 12, Hab.VELOCIDADE, 14, Hab.EXECUCAO, 10), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali", "medalhao_laminas", "coleira_infernal", "presa_conde", "eco_profundo")),
-			new Perfil(200, "espada_supremo_5", "vazio_5", Map.of(Hab.FORCA, 50, Hab.VIDA, 60, Hab.CRITICO, 25, Hab.DEFESA, 25, Hab.VELOCIDADE, 25, Hab.EXECUCAO, 25, Hab.ROUBO, 15, Hab.RECARGA, 15), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali", "medalhao_laminas", "coleira_infernal", "presa_conde", "eco_profundo", "coroa_pesadelo", "brasa_real", "elo_almas", "areia_eterna")));
+			new Perfil("nivel 10", 10, "espada_fogo", "fogo_1", Map.of(Hab.FORCA, 6, Hab.VIDA, 4, Hab.CRITICO, 2), List.of()),
+			new Perfil("nivel 30", 30, "espada_fogo_3", "fogo_2", Map.of(Hab.FORCA, 16, Hab.VIDA, 10, Hab.CRITICO, 5, Hab.DEFESA, 5), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro")),
+			new Perfil("nivel 50", 50, "espada_fogo_4", "fogo_3", Map.of(Hab.FORCA, 24, Hab.VIDA, 14, Hab.CRITICO, 10, Hab.DEFESA, 8, Hab.VELOCIDADE, 4), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali")),
+			new Perfil("nivel 100", 100, "espada_dragao_5", "dragao_5", Map.of(Hab.FORCA, 40, Hab.VIDA, 24, Hab.CRITICO, 20, Hab.DEFESA, 12, Hab.VELOCIDADE, 14, Hab.EXECUCAO, 10), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali", "medalhao_laminas", "coleira_infernal", "presa_conde", "eco_profundo")),
+			new Perfil("nivel 200", 200, "espada_supremo_5", "vazio_5", Map.of(Hab.FORCA, 50, Hab.VIDA, 60, Hab.CRITICO, 25, Hab.DEFESA, 25, Hab.VELOCIDADE, 25, Hab.EXECUCAO, 25, Hab.ROUBO, 15, Hab.RECARGA, 15), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali", "medalhao_laminas", "coleira_infernal", "presa_conde", "eco_profundo", "coroa_pesadelo", "brasa_real", "elo_almas", "areia_eterna")),
+			new Perfil("fraco 100", 100, "espada_fogo_3", "fogo_2", Map.of(Hab.FORCA, 15, Hab.VIDA, 50, Hab.DEFESA, 15), List.of()),
+			new Perfil("pesadelo 100", 100, "espada_dragao_5", "dragao_5", Map.of(Hab.FORCA, 40, Hab.VIDA, 24, Hab.CRITICO, 20, Hab.DEFESA, 12, Hab.VELOCIDADE, 14, Hab.EXECUCAO, 10), List.of("medalhao_laminas", "coleira_infernal", "presa_conde", "eco_profundo")),
+			new Perfil("tranquila 50", 50, "espada_fogo_4", "fogo_3", Map.of(Hab.FORCA, 24, Hab.VIDA, 14, Hab.CRITICO, 10, Hab.DEFESA, 8), List.of()));
 
 	private static ItemStack item(String n) {
 		var i = Registries.ITEM.get(SwordMasters.id(n));
@@ -48,9 +51,10 @@ public class TesteEquilibrio implements FabricGameTest {
 		Ficha f = Niveis.de(p);
 		f.nivel = q.nivel;
 		f.classe = "guerreiro";
+		f.dif = q.nome.startsWith("pesadelo") ? 2 : q.nome.startsWith("tranquila") ? 0 : 1;
 		f.redistribuir();
 		q.pontos.forEach((h, n) -> {
-			if (!f.melhorar(h, n)) throw new IllegalStateException(q.nivel + " sem pontos para " + h);
+			if (!f.melhorar(h, n)) throw new IllegalStateException(q.nome + " sem pontos para " + h);
 		});
 		p.setStackInHand(Hand.MAIN_HAND, item(q.espada));
 		String[] peca = {"botas", "calcas", "peitoral", "elmo"};
@@ -63,7 +67,7 @@ public class TesteEquilibrio implements FabricGameTest {
 		p.setHealth(p.getMaxHealth());
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "equilibrio", tickLimit = 14000)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "equilibrio", tickLimit = 20000)
 	public void duracaoDasLutas(TestContext c) {
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
 		p.setPosition(c.getAbsolutePos(new BlockPos(2, 1, 4)).toBottomCenterPos());
@@ -113,8 +117,13 @@ public class TesteEquilibrio implements FabricGameTest {
 					levou[0] += p.getMaxHealth() - p.getHealth();
 				}
 				double dura = m[0].especie.vida() * (0.7 / dps + 0.3 / fim) / 0.6;
-				System.out.printf(Locale.ROOT, "LUTA %s nivel %d dura %.0f s: dano/s %.0f, no fim %.0f, golpes/s %.2f, ataque %.0f, vida %.0f, golpe de 20 tira %.1f (%.1f%%)%n", n, q.nivel, dura, dps, fim, golpes[0] / 30.0,
+				System.out.printf(Locale.ROOT, "LUTA %s %s dura %.0f s: dano/s %.0f, no fim %.0f, golpes/s %.2f, ataque %.0f, vida %.0f, golpe de 20 tira %.1f (%.1f%%)%n", n, q.nome, dura, dps, fim, golpes[0] / 30.0,
 						p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE), p.getMaxHealth(), levou[0] / 200, levou[0] / 2 / p.getMaxHealth());
+				// a medida que o mod promete: de 2 a 4 minutos nos principais, sem ninguém cair em segundos
+				double tira = levou[0] / 2 / p.getMaxHealth();
+				double de = n.equals("arauto") ? 25 : n.equals("mestre") ? 50 : 130, ate = n.equals("arauto") ? 150 : n.equals("mestre") ? 240 : 480;
+				if (dura < de || dura > ate) erros.add(n + " " + q.nome + " dura " + Math.round(dura));
+				if (tira < (q.nome.startsWith("tranquila") ? 2 : 4) || tira > 16) erros.add(n + " " + q.nome + " tira " + Math.round(tira) + "%");
 				m[0].discard();
 			});
 			t += 620;

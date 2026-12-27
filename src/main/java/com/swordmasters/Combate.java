@@ -143,6 +143,7 @@ public final class Combate {
 		Mana.somar(p, -custo);
 		de(p).recargas.put(chave(e.tipo, ehSuper), Agenda.agora() + espera(p, e, ehSuper));
 		if (e.nivel >= 2) Agenda.depois(12, () -> eco(p, e.par));
+		com.swordmasters.nivel.Missoes.anotar(p, "poder");
 		return true;
 	}
 

@@ -151,6 +151,7 @@ public final class Rede {
 				com.swordmasters.mochila.Mochilas.abrirPrimeira(p);
 				return;
 			}
+			case "guia" -> f.semGuia = !f.semGuia;
 			case "dif" -> f.dif = (f.dif + 1) % com.swordmasters.nivel.Dificuldade.MODOS;
 			case "lua" -> {
 				if (p.getServer() == null || !p.getServer().isSingleplayer() && !p.hasPermissionLevel(2)) return;

@@ -66,6 +66,9 @@ public class Ficha {
 	public Set<String> artefatos = new HashSet<>();
 	/** Menor nível do conjunto elemental vestido; 0 sem conjunto. */
 	public int conjunto;
+	/** Em que primeiro passo está, e se desligou o cartão. */
+	public int passo;
+	public boolean semGuia;
 	/** Já ganhou o livro-guia. */
 	public boolean livro;
 	public final Set<String> feitas = new LinkedHashSet<>();
@@ -196,6 +199,8 @@ public class Ficha {
 		n.put("artefatos", lista(artefatos));
 		n.putInt("conjunto", conjunto);
 		n.putBoolean("livro", livro);
+		n.putInt("passo", passo);
+		n.putBoolean("semGuia", semGuia);
 		NbtCompound b = new NbtCompound();
 		bonus.forEach(b::putFloat);
 		n.put("bonus", b);
@@ -252,6 +257,9 @@ public class Ficha {
 		n.getList("fez", NbtElement.STRING_TYPE).forEach(e -> f.fez.add(e.asString()));
 		n.getList("artefatos", NbtElement.STRING_TYPE).forEach(e -> f.artefatos.add(e.asString()));
 		f.conjunto = n.getInt("conjunto");
+		// quem já jogava antes do guia não volta para o começo
+		f.passo = n.contains("passo") ? n.getInt("passo") : f.nivel > 5 || !f.classe.isEmpty() ? Passos.TODOS.size() : 0;
+		f.semGuia = n.getBoolean("semGuia");
 		NbtCompound b = n.getCompound("bonus");
 		for (String k : b.getKeys()) f.bonus.put(k, b.getFloat(k));
 		return f;

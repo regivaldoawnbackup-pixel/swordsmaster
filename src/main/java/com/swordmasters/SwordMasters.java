@@ -261,6 +261,7 @@ public class SwordMasters implements ModInitializer {
 				}
 				if (Agenda.agora() % 20 == 0 && p.isAlive()) Bonus.cuidar(p);
 				if (Agenda.agora() % 50 == 0 && p.isAlive()) Missoes.conferir(p);
+				if (Agenda.agora() % 20 == 7 && p.isAlive()) com.swordmasters.nivel.Passos.conferir(p);
 			}
 			Arsenal.passar(Agenda.agora());
 			com.swordmasters.mundo.Dia.passar(servidor.getOverworld(), Agenda.agora());
