@@ -156,6 +156,10 @@ public final class Rede {
 				p.getServer().getPlayerManager().getPlayerList().forEach(q -> enviarFicha(q, Niveis.de(q)));
 				return;
 			}
+			case "laminas" -> {
+				com.swordmasters.classe.Orbe.atacar(p);
+				return;
+			}
 			case "fenda" -> f.fenda = null;
 			case "redistribuir" -> f.redistribuir();
 			case "recomecar" -> f.recomecar();
@@ -179,6 +183,11 @@ public final class Rede {
 		var s = p.getMainHandStack();
 		var i = s.getItem();
 		if (!p.isAlive() || p.isSpectator() || !(i instanceof EspadaItem || i instanceof MagicoItem || i instanceof com.swordmasters.classe.ArmaItem || i instanceof com.swordmasters.lendario.TrindadeItem)) return;
+		if (i instanceof EspadaItem e && e.tridente()) {
+			e.poder(p.getWorld(), p, forte);
+			p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
+			return;
+		}
 		boolean antes = p.isSneaking();
 		p.setSneaking(forte);
 		try {

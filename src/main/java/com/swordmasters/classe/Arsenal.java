@@ -258,15 +258,20 @@ public final class Arsenal {
 			}
 			case VENENO -> area(m, k, p, a, pos, 3.5, n * 0.2, q -> efeito(q, StatusEffects.POISON, 5, 1));
 			case GELO -> {
-				efeito(a, StatusEffects.SLOWNESS, 3, Bonus.chefe(a) ? 1 : 6);
+				congelar(m, a, 3, Bonus.chefe(a) ? 1 : 6);
 				roda(m, k, pos, 1, 12, 0, 0.5);
 			}
 			case FOGO -> {
-				area(m, k, p, a, pos, 3, n * 0.5, q -> queimar(q, 5));
-				queimar(a, 5);
+				area(m, k, p, a, pos, 3, n * 0.5, q -> incendiar(m, q, 5));
+				incendiar(m, a, 8);
 				som(m, "entity.generic.explode", pos, 1.6, 0.4);
 			}
 			case RAIO -> {
+				// o raio cai no alvo e salta para os vizinhos
+				if (Estados.falta(p, "raio_arma") == 0) {
+					Estados.ligar(p, "raio_arma", 1);
+					relampago(p, m, pos);
+				}
 				List<LivingEntity> l = monstros(m, pos, 7);
 				l.remove(a);
 				for (int i = 0; i < Math.min(3, l.size()); i++) {
@@ -281,6 +286,7 @@ public final class Arsenal {
 			case SANGUE -> p.heal((float) Math.min(6, n * 0.12));
 			case LUZ -> {
 				efeito(a, StatusEffects.WEAKNESS, 4, 0);
+				efeito(a, StatusEffects.GLOWING, 4, 0);
 				roda(m, k, pos, 0.8, 10, 0, 0.5);
 			}
 			case SOMBRA -> efeito(a, StatusEffects.BLINDNESS, 3, 0);
@@ -304,7 +310,10 @@ public final class Arsenal {
 				efeito(a, StatusEffects.WEAKNESS, 5, 0);
 			}
 			case DRAGAO -> {
-				area(m, k, p, a, pos, 4.5, n * 0.7, q -> empurrarDe(q, pos, 0.8, 0.35));
+				area(m, k, p, a, pos, 4.5, n * 0.7, q -> {
+					empurrarDe(q, pos, 0.8, 0.35);
+					incendiar(m, q, 5);
+				});
 				som(m, "entity.generic.explode", pos, 1, 0.8);
 			}
 			case SUPREMO -> {

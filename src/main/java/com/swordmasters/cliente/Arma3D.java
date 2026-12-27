@@ -51,6 +51,10 @@ public final class Arma3D {
 			}
 			if (Registries.ITEM.getId(k).getNamespace().equals(SwordMasters.MOD_ID) && n.matches("(arco|escudo|cajado|adaga|martelo)_(?!guerra)[a-z]+(_2)?"))
 				return new Modelo("arma/" + n, SwordMasters.id("textures/arma/" + n + ".png"));
+			if (n.matches("orbe_laminas(_[234])?")) {
+				n = "orbe_" + (n.length() > 12 ? n.substring(13) : "1");
+				return new Modelo("arma/" + n, SwordMasters.id("textures/arma/" + n + ".png"));
+			}
 			return NENHUM;
 		});
 	}
@@ -150,6 +154,28 @@ public final class Arma3D {
 		p.pop();
 	}
 
+	/** Só o modelo, sem a posição da mão. */
+	static void solta(ItemStack s, MatrixStack p, VertexConsumerProvider vcp, int luz, int sobre) {
+		Modelo m = modelo(s.getItem());
+		if (m != NENHUM) malha(m, s, p, vcp, luz, sobre);
+	}
+
+	/** O orbe não encosta na mão: flutua logo acima dela, girando devagar. */
+	private static void orbe(Modelo m, ItemStack s, ModelTransformationMode modo, boolean l, MatrixStack p, VertexConsumerProvider vcp, int luz, int sobre) {
+		float t = (System.currentTimeMillis() % 360000) / 1000f, sobe = (float) Math.sin(t * 2) * 0.5f;
+		p.push();
+		switch (modo) {
+			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> por(p, l, 0, 5 + sobe * 0.6f, -1, 0, 0, 0, 0.6f);
+			case THIRD_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND -> por(p, l, 0, 3, -6 - sobe, 0, 0, 0, 0.85f);
+			case GROUND -> por(p, false, 0, 5, 0, 0, 0, 0, 0.7f);
+			case HEAD -> por(p, false, 0, 14, 0, 0, 0, 0, 1);
+			default -> { }
+		}
+		p.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Y.rotationDegrees(t * 40));
+		malha(m, s, p, vcp, net.minecraft.client.render.LightmapTextureManager.MAX_LIGHT_COORDINATE, sobre);
+		p.pop();
+	}
+
 	/** Devolve true se desenhou no lugar do jogo. */
 	public static boolean desenhar(ItemStack s, ModelTransformationMode modo, boolean esquerda, MatrixStack p, VertexConsumerProvider vcp, int luz, int sobre) {
 		if (modo == ModelTransformationMode.GUI || s.isEmpty()) return false;
@@ -163,9 +189,27 @@ public final class Arma3D {
 			arco(m, s, modo, esquerda, p, vcp, luz, sobre);
 			return true;
 		}
+		if (m.malha.startsWith("arma/orbe_")) {
+			orbe(m, s, modo, esquerda, p, vcp, luz, sobre);
+			return true;
+		}
 		p.push();
 		float l = esquerda ? -1 : 1;
-		switch (modo) {
+		// o tridente erguido para o arremesso aponta para a frente
+		boolean mira = quem != null && s.getItem() instanceof EspadaItem e && e.tridente() && quem.isUsingItem() && quem.getActiveItem() == s;
+		if (mira) switch (modo) {
+			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> {
+				p.translate(l * -3f / 16, 9f / 16, 1f / 16);
+				Malha.girar(p, 0, -90 * l, 25 * l);
+				p.scale(0.85f, 0.85f, 0.85f);
+			}
+			case THIRD_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND -> {
+				p.translate(0, -4f / 16, 0);
+				Malha.girar(p, 0, 90 * l, 180);
+				p.scale(1.2f, 1.2f, 1.2f);
+			}
+			default -> { }
+		} else switch (modo) {
 			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> {
 				p.translate(l * -1.6f / 16, 4.2f / 16, -1.2f / 16);
 				Malha.girar(p, 0, -90 * l, 25 * l);

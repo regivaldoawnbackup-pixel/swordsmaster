@@ -61,6 +61,7 @@ public final class Magia {
 	private Magia() {}
 
 	public static void registrar() {
+		Orbe.registrar();
 		for (String l : Dados.linhas("habilidades.txt")) {
 			String[] c = l.split(" ");
 			if (c[0].startsWith("forca_")) FORCA.put(Elemento.de(c[0].substring(6)), Float.parseFloat(c[3]));
@@ -165,7 +166,7 @@ public final class Magia {
 			}
 			default -> {
 				double d = Classes.dano(f) * (Classes.tem(f, classeDaArma(x.nome)) ? 1.3 : 0.7) * NIVEL_ARMA[x.nivel - 1];
-				if (!soltar(p, f, x, forte, Classes.tr("hc." + x.nome + (forte ? ".1" : ".0")), () -> arma(x.nome, forte, p, m, d))) return false;
+				if (!soltar(p, f, x, forte, Classes.tr("hc." + x.nome + (forte ? ".1" : ".0")), () -> arma(x, forte, p, m, d))) return false;
 				Missoes.anotar(p, "arma_classe");
 				return true;
 			}
@@ -523,9 +524,9 @@ public final class Magia {
 	}
 
 	// ---------- Armas de classe ----------
-	private static boolean arma(String nome, boolean forte, PlayerEntity p, ServerWorld m, double d) {
+	private static boolean arma(MagicoItem x, boolean forte, PlayerEntity p, ServerWorld m, double d) {
 		Vec3d o = p.getPos(), f = plana(p);
-		switch (nome + (forte ? 1 : 0)) {
+		switch (x.nome + (forte ? 1 : 0)) {
 			case "martelo_guerra0" -> {
 				Vec3d c = o.add(f.multiply(2.5));
 				som(m, "block.anvil.land", c, 0.6, 0.6);
@@ -604,22 +605,15 @@ public final class Magia {
 			case "orbe_laminas0" -> {
 				List<LivingEntity> l = naFrente(p, 24, 0.4);
 				if (l.isEmpty()) return semAlvo(p);
-				Agenda.repetir(3, ritmo(l), i -> {
-					if (!aqui(p, m)) return;
-					som(m, "item.trident.throw", p.getPos(), 1.5, 0.6);
-					perseguir(p, m, l.get(i % l.size()), VAZIO, p.getEyePos().add((i - 1) * 1.1, 0.7, 0), (e, q) -> ferir(p, e, d * 0.45));
-				});
+				Orbe.lancar(p, m, l, x.nivel, d * 1.5);
 			}
 			case "orbe_laminas1" -> {
 				som(m, "entity.evoker.prepare_summon", o, 1.3, 1.5);
-				Agenda.repetir(40, 5, i -> {
+				Agenda.repetir(14, 15, i -> {
 					if (!aqui(p, m)) return;
-					roda(m, VAZIO, p.getPos(), 1.8, 3, i * 0.5, 1);
-					if (i % 3 != 0) return;
+					roda(m, VAZIO, p.getPos(), 1.8, 6, i * 0.5, 1);
 					List<LivingEntity> l = monstros(p, 10);
-					if (l.isEmpty()) return;
-					risco(m, VAZIO, p.getPos().add(0, 2, 0), peito(l.get(0)), 0.8);
-					ferir(p, l.get(0), d * 0.6);
+					if (!l.isEmpty()) Orbe.uma(p, m, l.get(0), i % Orbe.quantas(x.nivel), d * 0.6);
 				});
 			}
 			default -> {

@@ -1,0 +1,213 @@
+package com.swordmasters.lendario;
+
+import com.swordmasters.Combate;
+import com.swordmasters.EspadaItem;
+import com.swordmasters.SwordMasters;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.SpawnGroup;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.data.DataTracker;
+import net.minecraft.entity.data.TrackedData;
+import net.minecraft.entity.data.TrackedDataHandlerRegistry;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.PersistentProjectileEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.nbt.NbtCompound;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvent;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.util.hit.EntityHitResult;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+
+import java.util.HashSet;
+import java.util.Set;
+import java.util.UUID;
+
+/** O tridente no ar: acerta, solta o efeito do elemento e volta sozinho para a mão do dono. */
+public class TridenteLancado extends PersistentProjectileEntity {
+	public static final EntityType<TridenteLancado> TIPO = EntityType.Builder.<TridenteLancado>create(TridenteLancado::new, SpawnGroup.MISC)
+			.dimensions(0.5f, 0.5f).maxTrackingRange(8).trackingTickInterval(2).build();
+	private static final TrackedData<ItemStack> ITEM = DataTracker.registerData(TridenteLancado.class, TrackedDataHandlerRegistry.ITEM_STACK);
+	private static final Set<TridenteLancado> VOANDO = new HashSet<>();
+	/** Tempo no ar antes de desistir e voltar. */
+	private static final int LONGE = 40;
+
+	private UUID quem;
+	private int vaga = -1;
+	private float dano;
+	private boolean volta, copia;
+	private int voltando;
+
+	public TridenteLancado(EntityType<? extends TridenteLancado> t, World m) {
+		super(t, m);
+	}
+
+	private TridenteLancado(PlayerEntity p, World m, ItemStack s) {
+		super(TIPO, p, m, s, null);
+		dataTracker.set(ITEM, s.copy());
+		quem = p.getUuid();
+	}
+
+	public static void registrar() {
+		Registry.register(Registries.ENTITY_TYPE, SwordMasters.id("tridente_lancado"), TIPO);
+	}
+
+	public static TridenteLancado lancar(PlayerEntity p, ServerWorld m, ItemStack s) {
+		float dano = (float) p.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE) * 1.1f;
+		s.damage(1, p, EquipmentSlot.MAINHAND);
+		if (s.isEmpty()) return null;
+		TridenteLancado t = new TridenteLancado(p, m, s);
+		t.dano = dano;
+		t.copia = p.isCreative();
+		t.pickupType = t.copia ? PickupPermission.CREATIVE_ONLY : PickupPermission.ALLOWED;
+		t.vaga = p.getInventory().selectedSlot;
+		t.setVelocity(p, p.getPitch(), p.getYaw(), 0, 2.6f, 0.4f);
+		m.spawnEntity(t);
+		if (!t.copia) p.getInventory().removeOne(s);
+		VOANDO.add(t);
+		m.playSoundFromEntity(null, t, SoundEvents.ITEM_TRIDENT_THROW.value(), SoundCategory.PLAYERS, 1, 1);
+		return t;
+	}
+
+	/** Quem sai do mundo leva os tridentes que ainda estavam no ar. */
+	public static void recolher(PlayerEntity p) {
+		for (TridenteLancado t : Set.copyOf(VOANDO)) if (!t.isRemoved() && p.getUuid().equals(t.quem)) t.pegar(p);
+	}
+
+	public static void limpar() {
+		VOANDO.clear();
+	}
+
+	public ItemStack item() {
+		return dataTracker.get(ITEM);
+	}
+
+	@Override
+	protected void initDataTracker(DataTracker.Builder b) {
+		super.initDataTracker(b);
+		b.add(ITEM, ItemStack.EMPTY);
+	}
+
+	private PlayerEntity dono() {
+		if (getOwner() instanceof PlayerEntity p) return p;
+		return getServer() == null || quem == null ? null : getServer().getPlayerManager().getPlayer(quem);
+	}
+
+	private void pegar(PlayerEntity p) {
+		if (!copia) {
+			ItemStack s = getItemStack().copy();
+			var i = p.getInventory();
+			if (vaga >= 0 && vaga < 9 && i.getStack(vaga).isEmpty()) i.setStack(vaga, s);
+			else if (!i.insertStack(s)) p.dropItem(s, false);
+		}
+		getWorld().playSound(null, p.getBlockPos(), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.6f, 0.8f);
+		discard();
+	}
+
+	@Override
+	public void remove(RemovalReason r) {
+		VOANDO.remove(this);
+		super.remove(r);
+	}
+
+	@Override
+	public void tick() {
+		boolean abismo = getY() < getWorld().getBottomY() - 6;
+		if (inGroundTime > 2 || age > LONGE || abismo) volta = true;
+		if (volta || isNoClip()) {
+			PlayerEntity p = getWorld().isClient ? (getOwner() instanceof PlayerEntity q ? q : null) : dono();
+			if (p != null && !getWorld().isClient) {
+				if (!p.isAlive()) { // o dono caiu: fica onde ele caiu
+					if (!copia) p.dropStack(getItemStack().copy());
+					discard();
+					return;
+				}
+				if (p.getWorld() != getWorld() || p.squaredDistanceTo(this) < 3.2) {
+					pegar(p);
+					return;
+				}
+			}
+			if (p != null) {
+				setNoClip(true);
+				Vec3d v = p.getEyePos().subtract(0, 0.5, 0).subtract(getPos());
+				setVelocity(v.normalize().multiply(Math.min(v.length(), 1.2 + voltando * 0.03)));
+				if (voltando++ == 0) playSound(SoundEvents.ITEM_TRIDENT_RETURN, 2, 1);
+			} else if (abismo) setVelocity(Vec3d.ZERO);
+		}
+		super.tick();
+	}
+
+	@Override
+	protected EntityHitResult getEntityCollision(Vec3d a, Vec3d b) {
+		return volta || isNoClip() ? null : super.getEntityCollision(a, b);
+	}
+
+	@Override
+	protected void onEntityHit(EntityHitResult h) {
+		if (getWorld().isClient) return;
+		Entity e = h.getEntity(), d = getOwner();
+		volta = true;
+		if (e.damage(getDamageSources().trident(this, d == null ? this : d), dano) && e instanceof LivingEntity a && d instanceof PlayerEntity p && getItemStack().getItem() instanceof EspadaItem x) {
+			knockback(a, getDamageSources().trident(this, d));
+			Combate.aoAcertar(p, a, x);
+		}
+		setVelocity(getVelocity().multiply(-0.01, -0.1, -0.01));
+		playSound(SoundEvents.ITEM_TRIDENT_HIT, 1, 1);
+	}
+
+	@Override
+	public void onPlayerCollision(PlayerEntity p) {
+		if (!getWorld().isClient && (inGround || isNoClip()) && p.getUuid().equals(quem)) pegar(p);
+	}
+
+	@Override
+	protected ItemStack getDefaultItemStack() {
+		return new ItemStack(Items.TRIDENT);
+	}
+
+	@Override
+	protected SoundEvent getHitSound() {
+		return SoundEvents.ITEM_TRIDENT_HIT_GROUND;
+	}
+
+	@Override
+	protected void age() {}
+
+	@Override
+	protected float getDragInWater() {
+		return 0.99f;
+	}
+
+	@Override
+	public boolean shouldRender(double x, double y, double z) {
+		return true;
+	}
+
+	@Override
+	public void writeCustomDataToNbt(NbtCompound n) {
+		super.writeCustomDataToNbt(n);
+		if (quem != null) n.putUuid("quem", quem);
+		n.putInt("vaga", vaga);
+		n.putFloat("golpe", dano);
+		n.putBoolean("copia", copia);
+	}
+
+	@Override
+	public void readCustomDataFromNbt(NbtCompound n) {
+		super.readCustomDataFromNbt(n);
+		if (n.containsUuid("quem")) quem = n.getUuid("quem");
+		vaga = n.getInt("vaga");
+		dano = n.getFloat("golpe");
+		copia = n.getBoolean("copia");
+		volta = true;
+		dataTracker.set(ITEM, getItemStack());
+	}
+}

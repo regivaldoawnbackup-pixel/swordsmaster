@@ -68,6 +68,25 @@ public final class Util {
 		if (vale(e)) e.setOnFireForTicks(segundos * 20);
 	}
 
+	/** Põe fogo de verdade no alvo, com as chamas subindo na hora. */
+	public static void incendiar(ServerWorld m, LivingEntity e, int segundos) {
+		if (!vale(e)) return;
+		e.setFrozenTicks(0);
+		queimar(e, segundos);
+		m.spawnParticles(ParticleTypes.FLAME, e.getX(), e.getBodyY(0.5), e.getZ(), 18, e.getWidth() * 0.4, e.getHeight() * 0.3, e.getWidth() * 0.4, 0.03);
+		m.spawnParticles(ParticleTypes.LAVA, e.getX(), e.getBodyY(0.5), e.getZ(), 3, 0.2, 0.2, 0.2, 0);
+		som(m, "item.firecharge.use", e.getPos(), 1.2, 0.5);
+	}
+
+	/** Lento e coberto de gelo, como quem afundou na neve fofa. */
+	public static void congelar(ServerWorld m, LivingEntity e, int segundos, int nivel) {
+		if (!vale(e)) return;
+		efeito(e, net.minecraft.entity.effect.StatusEffects.SLOWNESS, segundos, nivel);
+		if (e.canFreeze()) e.setFrozenTicks(e.getMinFreezeDamageTicks() + segundos * 20);
+		m.spawnParticles(ParticleTypes.SNOWFLAKE, e.getX(), e.getBodyY(0.6), e.getZ(), 16, 0.35, 0.4, 0.35, 0.03);
+		som(m, "block.glass.break", e.getPos(), 1.5, 0.5);
+	}
+
 	public static void empurrar(LivingEntity e, double x, double z, double cima) {
 		if (!vale(e)) return;
 		double k = e instanceof PlayerEntity ? 1 : 1 - e.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE);

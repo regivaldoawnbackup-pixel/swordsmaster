@@ -104,6 +104,7 @@ public class SwordMasters implements ModInitializer {
 		Magia.registrar();
 		Arsenal.registrar();
 		Trindade.registrar();
+		com.swordmasters.lendario.TridenteLancado.registrar();
 		LuaDeSangue.registrar();
 		Loja.registrar();
 		MATERIAIS.add(LuaDeSangue.orbe);
@@ -271,6 +272,7 @@ public class SwordMasters implements ModInitializer {
 		});
 		ServerPlayConnectionEvents.DISCONNECT.register((rede, servidor) -> {
 			UUID quem = rede.player.getUuid();
+			com.swordmasters.lendario.TridenteLancado.recolher(rede.player);
 			Masmorra.esquecer(rede.player);
 			Lugares.esquecer(quem);
 			Trindade.esquecer(quem);
@@ -299,6 +301,7 @@ public class SwordMasters implements ModInitializer {
 			Arsenal.limpar();
 			Lugares.limpar();
 			Trindade.limpar();
+			com.swordmasters.lendario.TridenteLancado.limpar();
 			LuaDeSangue.limpar();
 			Loja.limpar();
 			Clas.limpar();

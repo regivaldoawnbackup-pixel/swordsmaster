@@ -3,6 +3,9 @@ package com.swordmasters;
 import net.minecraft.block.Block;
 import net.minecraft.component.DataComponentTypes;
 import net.minecraft.component.type.UnbreakableComponent;
+import net.minecraft.enchantment.EnchantmentHelper;
+import net.minecraft.enchantment.Enchantments;
+import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.Item;
@@ -11,6 +14,7 @@ import net.minecraft.item.SwordItem;
 import net.minecraft.item.ToolMaterial;
 import net.minecraft.item.tooltip.TooltipType;
 import net.minecraft.recipe.Ingredient;
+import net.minecraft.registry.RegistryKeys;
 import net.minecraft.registry.tag.BlockTags;
 import net.minecraft.registry.tag.TagKey;
 import net.minecraft.server.world.ServerWorld;
@@ -19,6 +23,7 @@ import net.minecraft.util.Formatting;
 import net.minecraft.util.Hand;
 import net.minecraft.util.Rarity;
 import net.minecraft.util.TypedActionResult;
+import net.minecraft.util.UseAction;
 import net.minecraft.world.World;
 
 import java.util.EnumSet;
@@ -68,26 +73,75 @@ public class EspadaItem extends SwordItem {
 		return super.postHit(stack, alvo, atacante);
 	}
 
+	public boolean tridente() {
+		return tipo.estilo == Elemento.Estilo.TRIDENTE;
+	}
+
 	@Override
 	public TypedActionResult<ItemStack> use(World mundo, PlayerEntity p, Hand mao) {
 		ItemStack stack = p.getStackInHand(mao);
 		if (mao != Hand.MAIN_HAND) return TypedActionResult.pass(stack);
+		if (tridente()) { // segurar arremessa; um toque rápido solta o poder
+			p.setCurrentHand(mao);
+			return TypedActionResult.consume(stack);
+		}
+		poder(mundo, p, p.isSneaking());
+		return TypedActionResult.success(stack, mundo.isClient());
+	}
+
+	@Override
+	public UseAction getUseAction(ItemStack s) {
+		return tridente() ? UseAction.SPEAR : super.getUseAction(s);
+	}
+
+	@Override
+	public int getMaxUseTime(ItemStack s, LivingEntity quem) {
+		return tridente() ? 72000 : super.getMaxUseTime(s, quem);
+	}
+
+	@Override
+	public void onStoppedUsing(ItemStack s, World mundo, LivingEntity quem, int resta) {
+		if (!tridente() || !(quem instanceof PlayerEntity p)) return;
+		if (getMaxUseTime(s, quem) - resta < 8) poder(mundo, p, p.isSneaking());
+		else if (mundo instanceof ServerWorld m) com.swordmasters.lendario.TridenteLancado.lancar(p, m, s);
+	}
+
+	/** Todo tridente nasce com Lealdade III. */
+	private void lealdade(ItemStack s, World mundo) {
+		if (!tridente() || mundo.isClient) return;
+		mundo.getRegistryManager().get(RegistryKeys.ENCHANTMENT).getEntry(Enchantments.LOYALTY).ifPresent(e -> {
+			if (EnchantmentHelper.getLevel(e, s) == 0) s.addEnchantment(e, 3);
+		});
+	}
+
+	@Override
+	public void onCraft(ItemStack s, World mundo) {
+		super.onCraft(s, mundo);
+		lealdade(s, mundo);
+	}
+
+	@Override
+	public void inventoryTick(ItemStack s, World mundo, Entity quem, int vaga, boolean naMao) {
+		super.inventoryTick(s, mundo, quem, vaga, naMao);
+		if (mundo.getTime() % 10 == 0) lealdade(s, mundo);
+	}
+
+	public void poder(World mundo, PlayerEntity p, boolean s) {
 		if (mundo instanceof ServerWorld m) {
 			// com duas espadas, a da outra mão solta o poder dela enquanto esta recarrega
 			EspadaItem outra = de(p.getOffHandStack());
-			boolean s = p.isSneaking();
 			if (outra != null && outra.tipo != tipo && Combate.falta(p, tipo, s) > 0 && Combate.falta(p, outra.tipo, s) == 0 && com.swordmasters.classe.Duplo.tem(p)) {
 				if (Combate.usar(p, m, outra, s)) p.swingHand(Hand.OFF_HAND, true);
 			} else Combate.usar(p, m, this, s);
 		}
-		return TypedActionResult.success(stack, mundo.isClient());
 	}
 
 	@Override
 	public void appendTooltip(ItemStack stack, Item.TooltipContext contexto, List<Text> linhas, TooltipType t) {
 		String chave = "espada.swordmasters." + tipo.id() + ".";
 		linhas.add(Text.translatable("swordmasters.dica.golpe", Text.translatable(chave + "golpe")).formatted(Formatting.GRAY));
-		linhas.add(Text.translatable("swordmasters.dica.poder", Text.translatable(chave + "poder")).formatted(Formatting.GOLD));
+		linhas.add(Text.translatable(tridente() ? "swordmasters.dica.toque" : "swordmasters.dica.poder", Text.translatable(chave + "poder")).formatted(Formatting.GOLD));
+		if (tridente()) linhas.add(Text.translatable("swordmasters.dica.arremesso").formatted(Formatting.GREEN));
 		linhas.add(Text.translatable("swordmasters.dica.super", Text.translatable(chave + "super")).formatted(Formatting.LIGHT_PURPLE));
 		linhas.add(Text.translatable("swordmasters.dica.passiva", Text.translatable(chave + "passiva")).formatted(Formatting.AQUA));
 	}

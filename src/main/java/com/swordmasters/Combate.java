@@ -11,6 +11,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.damage.DamageTypes;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.tag.DamageTypeTags;
 import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
@@ -157,7 +158,7 @@ public final class Combate {
 	}
 
 	// ---------- Acertar um golpe ----------
-	static void aoAcertar(PlayerEntity p, LivingEntity alvo, EspadaItem e) {
+	public static void aoAcertar(PlayerEntity p, LivingEntity alvo, EspadaItem e) {
 		ServerWorld m = (ServerWorld) p.getWorld();
 		faisca(m, e.tipo, alvo.getPos().add(0, 1, 0));
 		de(p).forca = forca(p, e);
@@ -182,44 +183,78 @@ public final class Combate {
 		if (tipo != null) golpear(tipo, p, alvo);
 	}
 
+	/** Efeitos que caem do céu saem a cada golpe, mas não várias vezes no mesmo segundo. */
+	private static boolean pode(PlayerEntity p, String nome, int ticks) {
+		var r = de(p).recargas;
+		if (r.getOrDefault("golpe:" + nome, 0L) > Agenda.agora()) return false;
+		r.put("golpe:" + nome, Agenda.agora() + ticks);
+		return true;
+	}
+
 	private static void golpe(Elemento tipo, PlayerEntity p, LivingEntity alvo) {
 		if (!(p.getWorld() instanceof ServerWorld m)) return;
 		float sorte = p.getRandom().nextFloat();
 		switch (tipo) {
-			case FOGO -> queimar(alvo, 5);
-			case GELO -> efeito(alvo, StatusEffects.SLOWNESS, 3, 2);
+			case FOGO -> incendiar(m, alvo, 8);
+			case GELO -> congelar(m, alvo, 4, 2);
 			case RAIO -> {
-				if (sorte < 0.3f) Agenda.depois(10, () -> {
-					if (vale(alvo) && vale(p)) relampago(p, m, alvo.getPos());
+				if (pode(p, "raio", 20)) Agenda.depois(10, () -> {
+					if (alvo.getWorld() == m && vale(p)) relampago(p, m, alvo.getPos());
 				});
 			}
 			case VENENO -> {
+				m.spawnParticles(ParticleTypes.ITEM_SLIME, alvo.getX(), alvo.getBodyY(0.6), alvo.getZ(), 10, 0.3, 0.4, 0.3, 0.02);
 				if (mortoVivo(alvo)) efeito(alvo, StatusEffects.WITHER, 4, 1);
 				else efeito(alvo, StatusEffects.POISON, 5, 1);
 			}
-			case VENTO -> Agenda.depois(2, () -> empurrar(alvo, 0, 0, 0.75));
+			case VENTO -> {
+				m.spawnParticles(ParticleTypes.GUST, alvo.getX(), alvo.getBodyY(0.5), alvo.getZ(), 1, 0, 0, 0, 0);
+				Agenda.depois(2, () -> empurrar(alvo, 0, 0, 0.75));
+			}
 			case TERRA -> {
+				// o chão racha sempre; o atordoamento continua sendo sorte
+				var chao = alvo.getSteppingBlockState();
+				if (chao.isAir()) chao = net.minecraft.block.Blocks.STONE.getDefaultState();
+				m.spawnParticles(new net.minecraft.particle.BlockStateParticleEffect(ParticleTypes.BLOCK, chao), alvo.getX(), alvo.getY() + 0.2, alvo.getZ(), 26, 0.7, 0.1, 0.7, 0.1);
+				som(m, "block.stone.break", alvo.getPos(), 0.6, 1);
+				onda(m, TERRA, alvo.getPos(), 2);
+				efeito(alvo, StatusEffects.SLOWNESS, 2, 1);
 				if (sorte >= 0.35f) return;
 				efeito(alvo, StatusEffects.SLOWNESS, 2, 9);
 				efeito(alvo, StatusEffects.WEAKNESS, 2, 4);
-				onda(m, TERRA, alvo.getPos(), 2);
 			}
 			case AGUA -> {
 				Vec3d d = plana(p);
+				m.spawnParticles(ParticleTypes.SPLASH, alvo.getX(), alvo.getBodyY(0.6), alvo.getZ(), 40, 0.5, 0.4, 0.5, 0.2);
+				som(m, "entity.generic.splash", alvo.getPos(), 1.3, 0.5);
+				alvo.extinguish();
 				Agenda.depois(2, () -> empurrar(alvo, d.x * 1.6, d.z * 1.6, 0.3));
 				if (alvo.hurtByWater() || alvo instanceof net.minecraft.entity.mob.MagmaCubeEntity) ferirDepois(p, alvo, 8, AGUA);
 			}
-			case SOMBRA -> efeito(alvo, StatusEffects.WEAKNESS, 3, 0);
+			case SOMBRA -> {
+				m.spawnParticles(ParticleTypes.LARGE_SMOKE, alvo.getX(), alvo.getBodyY(0.7), alvo.getZ(), 10, 0.3, 0.3, 0.3, 0.01);
+				efeito(alvo, StatusEffects.WEAKNESS, 3, 0);
+				efeito(alvo, StatusEffects.BLINDNESS, 3, 0);
+			}
 			case LUZ -> {
+				m.spawnParticles(ParticleTypes.END_ROD, alvo.getX(), alvo.getBodyY(0.6), alvo.getZ(), 12, 0.3, 0.4, 0.3, 0.06);
+				efeito(alvo, StatusEffects.GLOWING, 4, 0);
 				if (mortoVivo(alvo)) ferirDepois(p, alvo, 8, LUZ);
 			}
-			case SANGUE -> p.heal(de(p).furia > Agenda.agora() ? 4 : 2);
-			case ASTRAL -> {
-				if (sorte < 0.35f) Poderes.estrela(p, m, alvo.getPos(), 6);
+			case SANGUE -> {
+				m.spawnParticles(ParticleTypes.DAMAGE_INDICATOR, alvo.getX(), alvo.getBodyY(0.6), alvo.getZ(), 4, 0.2, 0.2, 0.2, 0.1);
+				p.heal(de(p).furia > Agenda.agora() ? 4 : 2);
 			}
-			case VAZIO -> efeito(alvo, StatusEffects.LEVITATION, 1, 2);
+			case ASTRAL -> {
+				if (pode(p, "estrela", 24)) Poderes.estrela(p, m, alvo.getPos(), 6);
+			}
+			case VAZIO -> {
+				m.spawnParticles(ParticleTypes.REVERSE_PORTAL, alvo.getX(), alvo.getBodyY(0.5), alvo.getZ(), 24, 0.4, 0.6, 0.4, 0.04);
+				efeito(alvo, StatusEffects.LEVITATION, 1, 2);
+			}
 			case DRAGAO -> {
-				queimar(alvo, 6);
+				m.spawnParticles(ParticleTypes.DRAGON_BREATH, alvo.getX(), alvo.getBodyY(0.5), alvo.getZ(), 14, 0.4, 0.5, 0.4, 0.02);
+				incendiar(m, alvo, 8);
 				efeito(alvo, StatusEffects.WEAKNESS, 3, 1);
 			}
 			case WITHER -> efeito(alvo, StatusEffects.WITHER, 6, 1);
@@ -255,6 +290,7 @@ public final class Combate {
 					if (e == alvo) continue;
 					ferir(p, e, 4);
 					faisca(m, tipo, e.getPos().add(0, 1, 0));
+					if (tipo == FOGO || tipo == TRINDADE) incendiar(m, e, 5);
 				}
 			}
 			case MONTANTE -> {
