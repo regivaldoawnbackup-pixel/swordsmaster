@@ -14,7 +14,7 @@ import net.minecraft.util.Identifier;
 final class GuiaCliente {
 	private static final int CLARO = 0xFFFFFFFF, CINZA = 0xFFC8C8C8, OURO = 0xFFFFD75A, VERDE = 0xFF7BE06A;
 	private static final float L = 166;
-	private static final String[] RECEITA = {"swordmasters:gema_terra", "minecraft:coal", "swordmasters:gema_terra", "swordmasters:gema_terra", "minecraft:coal", "swordmasters:gema_terra", "", "minecraft:stick", ""};
+	private static final String[] RECEITA = {"swordmasters:gema_terra", "minecraft:coal", "swordmasters:gema_terra", "swordmasters:gema_terra", "minecraft:coal", "swordmasters:gema_terra", "", "swordmasters:graveto_divino", ""}, GRAVETO = {"", "minecraft:gold_ingot", "", "", "minecraft:iron_ingot", "", "", "minecraft:gold_ingot", ""};
 	/** Quanto tempo fica aberto e quanto dura o "Feito!", em milissegundos. */
 	private static final long ABERTO = Long.getLong("swordmasters.guia", 45_000), FEITO = 1_600;
 	private static int passo = -1, tinha;
@@ -36,7 +36,7 @@ final class GuiaCliente {
 		return switch (id) {
 			case "poder" -> Text.translatable(k, MinecraftClient.getInstance().options.useKey.getBoundKeyLocalizedText(), SwordMastersCliente.nome(SwordMastersCliente.PODER));
 			case "ponto", "classe" -> Text.translatable(k, SwordMastersCliente.nome(SwordMastersCliente.PAINEL));
-			case "habilidade" -> Text.translatable(k, SwordMastersCliente.nome(SwordMastersCliente.HABILIDADE), 15);
+			case "habilidade" -> Text.translatable(k, SwordMastersCliente.nome(SwordMastersCliente.HABILIDADE));
 			case "chefe" -> Text.translatable(k, com.swordmasters.classe.Classes.PROVA);
 			default -> Text.translatable(k);
 		};
@@ -62,9 +62,9 @@ final class GuiaCliente {
 		// entra pela esquerda, sai do mesmo jeito
 		float entra = feito ? t > FEITO - 250 ? (FEITO - t) / 250f : 1 : Math.min(1, t / 260f);
 		entra = 1 - (1 - entra) * (1 - entra);
-		boolean aberto = feito || t < ABERTO || x.id().equals("espada") && mc.currentScreen != null;
+		boolean monta = x.id().equals("espada") || x.id().equals("graveto"), aberto = feito || t < ABERTO || monta && mc.currentScreen != null;
 		Text titulo = Text.translatable("swordmasters.passo." + x.id()), como = como(f, p, x.id());
-		boolean receita = x.id().equals("espada") && aberto && !feito;
+		boolean receita = monta && aberto && !feito;
 		float alvo = !aberto ? 19 : 31 + Desenho.altura(como, L - 34, 0.75f) + (x.meta() > 1 && !feito ? 9 : 0) + (receita ? 42 : 0) + (x.id().equals("pedra") && !feito ? 9 : 0);
 		altura += (alvo - altura) * 0.25f;
 		if (Math.abs(alvo - altura) < 0.6f) altura = alvo;
@@ -101,11 +101,12 @@ final class GuiaCliente {
 			for (int k = 0; k < 9; k++) {
 				float a = x0 + 34 + k % 3 * 12.5f, b = y + 1 + k / 3 * 12.5f;
 				d.slot(a, b, 12);
-				if (!RECEITA[k].isEmpty()) d.item(item(RECEITA[k]), a + 1.5f, b + 1.5f, 9);
+				String q = (x.id().equals("espada") ? RECEITA : GRAVETO)[k];
+				if (!q.isEmpty()) d.item(item(q), a + 1.5f, b + 1.5f, 9);
 			}
 			d.texto(Text.literal("→"), x0 + 77, y + 14, 1.2f, CINZA);
 			d.slot(x0 + 92, y + 9, 20);
-			d.item(item("swordmasters:espada_terra"), x0 + 94, y + 11, 16);
+			d.item(item(x.icone()), x0 + 94, y + 11, 16);
 			y += 42;
 		}
 		if (!feito && x.meta() > 1) {

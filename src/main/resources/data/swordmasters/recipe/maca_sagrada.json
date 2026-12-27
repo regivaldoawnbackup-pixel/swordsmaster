@@ -1,1 +1,1 @@
-{"type":"minecraft:crafting_shaped","pattern":[" L ","LOL"," S "],"key":{"L":{"item":"swordmasters:gema_luz"},"O":{"item":"minecraft:gold_ingot"},"S":{"item":"minecraft:stick"}},"result":{"id":"swordmasters:maca_sagrada","count":1},"category":"misc"}
+{"type":"minecraft:crafting_shaped","pattern":[" L ","LOL"," S "],"key":{"L":{"item":"swordmasters:gema_luz"},"O":{"item":"minecraft:gold_ingot"},"S":{"item":"swordmasters:graveto_divino"}},"result":{"id":"swordmasters:maca_sagrada","count":1},"category":"misc"}

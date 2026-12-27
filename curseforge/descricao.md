@@ -63,4 +63,6 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional: wi
 
 **Como começar:** siga o cartão Primeiros Passos no canto da tela. Ele leva você da primeira pedra elemental ao primeiro chefe, uma coisa de cada vez. A tecla **K** abre o painel, e o livro que você ganha ao entrar explica o resto.
 
+**Cabo das armas e ferramentas:** Graveto Divino, com 1 barra de ferro no meio e 2 de ouro, uma em cima e outra embaixo.
+
 **Precisa de:** Minecraft Java 1.21.1, Fabric Loader e Fabric API. O JEI é opcional: com ele, missões e fusões aparecem lá. No multiplayer, o servidor e os jogadores precisam do mod.

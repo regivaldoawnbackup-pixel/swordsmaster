@@ -1,1 +1,1 @@
-{"type":"minecraft:crafting_shaped","pattern":["GMG","GMG"," S "],"key":{"G":{"item":"swordmasters:dragonita"},"M":{"item":"minecraft:netherite_ingot"},"S":{"item":"minecraft:stick"}},"result":{"id":"swordmasters:espada_dragao","count":1},"category":"equipment"}
+{"type":"minecraft:crafting_shaped","pattern":["GMG","GMG"," S "],"key":{"G":{"item":"swordmasters:dragonita"},"M":{"item":"minecraft:netherite_ingot"},"S":{"item":"swordmasters:graveto_divino"}},"result":{"id":"swordmasters:espada_dragao","count":1},"category":"equipment"}

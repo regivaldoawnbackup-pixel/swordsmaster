@@ -184,3 +184,4 @@ moeda_alma
 orbe_xp
 aro_encantado
 fragmento_pesadelo
+graveto_divino

@@ -17,7 +17,7 @@ import java.util.List;
 public final class Passos {
 	public record Passo(String id, String icone, int meta) {}
 
-	public static final List<Passo> TODOS = List.of(new Passo("pedra", "swordmasters:gema_terra", 4), new Passo("espada", "swordmasters:espada_terra", 1), new Passo("poder", "minecraft:blaze_powder", 1),
+	public static final List<Passo> TODOS = List.of(new Passo("pedra", "swordmasters:gema_terra", 4), new Passo("graveto", "swordmasters:graveto_divino", 1), new Passo("espada", "swordmasters:espada_terra", 1), new Passo("poder", "minecraft:blaze_powder", 1),
 			new Passo("ponto", "minecraft:experience_bottle", 1), new Passo("classe", "minecraft:iron_chestplate", 1), new Passo("habilidade", "minecraft:nether_star", 1), new Passo("nivel", "minecraft:golden_sword", 10),
 			new Passo("bancada", "swordmasters:bancada_fusao", 1), new Passo("chefe", "swordmasters:calice_graal", 1));
 	private static final String[] PEDRAS = {"terra", "agua", "vento", "veneno", "gelo", "fogo", "raio", "sangue", "luz", "sombra", "astral"};
@@ -36,6 +36,7 @@ public final class Passos {
 				for (String e : PEDRAS) maior = Math.max(maior, p.getInventory().count(Registries.ITEM.get(SwordMasters.id("gema_" + e))));
 				yield Math.min(x.meta, maior);
 			}
+			case "graveto" -> tem(p, f) || p.getInventory().count(Registries.ITEM.get(SwordMasters.id("graveto_divino"))) > 0 ? 1 : 0;
 			case "espada" -> tem(p, f) ? 1 : 0;
 			case "poder" -> f.fez.contains("poder") ? 1 : 0;
 			case "ponto" -> f.gastos() > 0 ? 1 : 0;

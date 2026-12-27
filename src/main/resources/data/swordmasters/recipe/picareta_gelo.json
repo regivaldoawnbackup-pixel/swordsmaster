@@ -1,1 +1,1 @@
-{"type":"minecraft:crafting_shaped","pattern":["GMG"," S "," S "],"key":{"G":{"item":"swordmasters:gema_gelo"},"M":{"item":"minecraft:lapis_lazuli"},"S":{"item":"minecraft:stick"}},"result":{"id":"swordmasters:picareta_gelo","count":1},"category":"misc"}
+{"type":"minecraft:crafting_shaped","pattern":["GMG"," S "," S "],"key":{"G":{"item":"swordmasters:gema_gelo"},"M":{"item":"minecraft:lapis_lazuli"},"S":{"item":"swordmasters:graveto_divino"}},"result":{"id":"swordmasters:picareta_gelo","count":1},"category":"misc"}

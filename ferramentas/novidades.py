@@ -34,15 +34,23 @@ nvs(('chefe.pesadelo','%s do Pesadelo','Nightmare %s'),('chefe.pesadelo.sub','At
  ('aviso.refugio','Corra para o círculo de luz!','Run to the circle of light!'),
  ('op.dif.diz','Só sua: monstros e chefes crescem com o seu nível. No Pesadelo eles aguentam 50%% e batem 30%% a mais, dão 50%% a mais de XP, e os chefes ganham 3 ataques, o dobro do saque e Fragmentos de Pesadelo.','Yours only: monsters and bosses grow with your level. On Nightmare they are 50%% tougher, hit 30%% harder, give 50%% more XP, and bosses gain 3 attacks, double loot and Nightmare Shards.'))
 for _l,_a,_f in((pt,'Atordoado','Firme'),(en,'Stunned','Steady')):_l[f'effect.{M}.atordoado']=_a;_l[f'effect.{M}.firme']=_f
+# ---------- 2.5: graveto divino, o cabo de todo equipamento ----------
+item_novo('graveto_divino','Graveto Divino','Divine Stick','handheld')
+pixel('graveto_divino',['............kkk.','...........kywk.','..........kyyok.','.........kyyok..','........kyook...','.......kfook....','......kwfsk.....','.....kwffsk.....','.....kfsssk.....','....kyfssk......','...kyyok........','..kyyok.........','.kyyok..........','kywok...........','kyok............','.kk.............'],dict(k='3a2408',w='fffbe0',y='ffd84a',o='d9921c',f='f2f4f8',s='a4acba'))
+acresc('materiais.txt','graveto_divino')
+receita('graveto_divino',['O','F','O'],{'O':IV('gold_ingot'),'F':IV('iron_ingot')})
+for _k in('arma','magia'):
+    pt[f'{M}.missao.{_k}.como']=pt[f'{M}.missao.{_k}.como'].replace('1 graveto','1 Graveto Divino');en[f'{M}.missao.{_k}.como']=en[f'{M}.missao.{_k}.como'].replace('1 stick','1 Divine Stick')
 # ---------- 2.5: primeiros passos ----------
 nvs(('passo.topo','PRIMEIROS PASSOS','FIRST STEPS'),('passo.feito','FEITO!','DONE!'),('passo.fim','Você terminou os primeiros passos! Ganhou 2 Essências e 20 Moedas das Almas. O próximo objetivo está na aba Missões.','You finished the first steps! You got 2 Essences and 20 Soul Coins. Your next goal is in the Quests tab.'),
  ('passo.pedra','Pedras elementais','Elemental gems'),('passo.pedra.como','Minere 4 pedras do mesmo elemento. A Terranita é a mais fácil: qualquer picareta serve.','Mine 4 gems of the same element. Terranite is the easiest: any pickaxe works.'),
  ('passo.camada.boa','Camada %s: tem Terranita aqui','Layer %s: Terranite spawns here'),('passo.camada.alta','Camada %s: desça até a 56','Layer %s: go down to 56'),('passo.camada.baixa','Camada %s: suba até a -20','Layer %s: go up to -20'),
+ ('passo.graveto','Graveto Divino','Divine Stick'),('passo.graveto.como','Junte 1 ferro no meio e 2 ouros, um em cima e outro embaixo. É o cabo de toda arma e ferramenta do mod.','Put 1 iron in the middle and 2 gold, one above and one below. It is the handle of every weapon and tool in the mod.'),
  ('passo.espada','Sua primeira espada','Your first sword'),('passo.espada.como','Monte assim na bancada de trabalho. Com outra pedra, muda o material do meio.','Craft it like this on a crafting table. Other gems use a different middle material.'),
  ('passo.poder','Solte o poder','Unleash the power'),('passo.poder.como','Com a espada na mão, aperte %s ou %s. Gasta a barra azul de mana.','Holding the sword, press %s or %s. It uses the blue mana bar.'),
  ('passo.ponto','Fique mais forte','Get stronger'),('passo.ponto.como','Aperte %s e gaste 1 ponto na aba Habilidades. Força aumenta o dano.','Press %s and spend 1 point in the Skills tab. Strength raises your damage.'),
  ('passo.classe','Escolha sua classe','Choose your class'),('passo.classe.como','Aperte %s e abra a aba Classe. A escolha é para sempre.','Press %s and open the Class tab. The choice is forever.'),
- ('passo.habilidade','Golpe da classe','Class ability'),('passo.habilidade.como','Aperte %s para usar a habilidade da sua classe. A primeira gasta %s de mana.','Press %s to use your class ability. The first one costs %s mana.'),
+ ('passo.habilidade','Golpe da classe','Class ability'),('passo.habilidade.como','Aperte %s para usar a habilidade da sua classe. Ela gasta mana e demora um pouco para voltar.','Press %s to use your class ability. It costs mana and takes a moment to recharge.'),
  ('passo.nivel','Chegue ao nível 10','Reach level 10'),('passo.nivel.como','Derrote monstros para ganhar XP. À noite aparecem os do SwordMasters, que valem mais.','Defeat monsters to earn XP. The SwordMasters ones come at night and are worth more.'),
  ('passo.bancada','Bancada de Fusão','Fusion Table'),('passo.bancada.como','Faça com 5 obsidianas, 2 ametistas, 1 diamante e 1 bancada de trabalho, e abra. Ela evolui as espadas.','Make it with 5 obsidian, 2 amethyst, 1 diamond and 1 crafting table, then open it. It upgrades swords.'),
  ('passo.chefe','O primeiro chefe','The first boss'),('passo.chefe.como','No nível %s você recebe o Cálice da Provação. Use-o ao ar livre e vença o Arauto do Graal.','At level %s you receive the Trial Chalice. Use it in the open and beat the Grail Herald.'),

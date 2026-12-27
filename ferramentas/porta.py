@@ -153,6 +153,12 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/dois.py',encoding='utf-8'
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/mundo21.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/chefes3d.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/particulas.py',encoding='utf-8').read())
+# o graveto comum não serve mais: todo equipamento leva o Graveto Divino
+_gr=0
+for _p in glob.glob(f'{R}data/{M}/recipe/*.json'):
+    _t=open(_p,encoding='utf-8').read()
+    if '"minecraft:stick"' in _t:open(_p,'w',encoding='utf-8').write(_t.replace('"minecraft:stick"',f'"{M}:graveto_divino"'));_gr+=1
+print(_gr,'receitas com graveto divino')
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/golpes.py',encoding='utf-8').read(),dict(globals())) # à parte, para não misturar os nomes curtos
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/livro.py',encoding='utf-8').read())
 for l,o in (('pt_br',pt),('pt_pt',pt),('en_us',en)):w(f'assets/{M}/lang/{l}.json',o)

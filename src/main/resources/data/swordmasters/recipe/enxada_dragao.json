@@ -1,1 +1,1 @@
-{"type":"minecraft:crafting_shaped","pattern":["GM"," S"," S"],"key":{"G":{"item":"swordmasters:dragonita"},"M":{"item":"minecraft:netherite_ingot"},"S":{"item":"minecraft:stick"}},"result":{"id":"swordmasters:enxada_dragao","count":1},"category":"misc"}
+{"type":"minecraft:crafting_shaped","pattern":["GM"," S"," S"],"key":{"G":{"item":"swordmasters:dragonita"},"M":{"item":"minecraft:netherite_ingot"},"S":{"item":"swordmasters:graveto_divino"}},"result":{"id":"swordmasters:enxada_dragao","count":1},"category":"misc"}

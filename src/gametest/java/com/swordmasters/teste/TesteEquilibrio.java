@@ -143,7 +143,7 @@ public class TesteEquilibrio implements FabricGameTest {
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
 		p.setPosition(c.getAbsolutePos(new BlockPos(2, 1, 4)).toBottomCenterPos());
 		Ficha f = Niveis.de(p);
-		List<Runnable> faz = List.of(() -> p.getInventory().insertStack(new ItemStack(item("gema_agua").getItem(), 4)), () -> p.getInventory().insertStack(item("espada_agua")), () -> f.fez.add("poder"),
+		List<Runnable> faz = List.of(() -> p.getInventory().insertStack(new ItemStack(item("gema_agua").getItem(), 4)), () -> p.getInventory().insertStack(item("graveto_divino")), () -> p.getInventory().insertStack(item("espada_agua")), () -> f.fez.add("poder"),
 				() -> f.melhorar(Hab.FORCA, 1), () -> f.classe = "arcano", () -> f.fez.add("habilidade"), () -> f.nivel = 10, () -> f.fez.add("bancada"), () -> f.fez.add("arauto"));
 		c.assertTrue(faz.size() == com.swordmasters.nivel.Passos.TODOS.size(), "passos sem teste");
 		for (int i = 0; i < faz.size(); i++) {
@@ -164,6 +164,40 @@ public class TesteEquilibrio implements FabricGameTest {
 		Niveis.esquecer(p.getUuid());
 		p.discard();
 		c.complete();
+	}
+
+	/** O cabo dos equipamentos: ouro, ferro e ouro na vertical, e nenhuma receita do mod com graveto comum. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+	public void gravetoDivino(TestContext c) {
+		var o = new ItemStack(net.minecraft.item.Items.GOLD_INGOT);
+		var f = new ItemStack(net.minecraft.item.Items.IRON_INGOT);
+		var graveto = montar(c, 1, 3, o, f, o);
+		c.assertTrue(graveto.isOf(item("graveto_divino").getItem()) && graveto.getCount() == 1, "graveto divino: " + graveto);
+		c.assertTrue(!montar(c, 1, 3, f, o, f).isOf(graveto.getItem()), "a ordem importa");
+		var g = item("gema_terra");
+		var m = new ItemStack(net.minecraft.item.Items.COAL);
+		var e = ItemStack.EMPTY;
+		c.assertTrue(montar(c, 3, 3, g, m, g, g, m, g, e, graveto, e).isOf(item("espada_terra").getItem()), "espada com graveto divino");
+		c.assertTrue(montar(c, 3, 3, g, m, g, g, m, g, e, new ItemStack(net.minecraft.item.Items.STICK), e).isEmpty(), "o graveto comum ainda serve");
+		int usa = 0;
+		for (var r : c.getWorld().getRecipeManager().values()) {
+			if (!r.id().getNamespace().equals(SwordMasters.MOD_ID)) continue;
+			for (var x : r.value().getIngredients()) {
+				if (x.isEmpty()) continue;
+				c.assertTrue(!x.test(new ItemStack(net.minecraft.item.Items.STICK)), "graveto comum em " + r.id());
+				if (x.test(graveto)) {
+					usa++;
+					break;
+				}
+			}
+		}
+		c.assertTrue(usa >= 125, "receitas com graveto divino: " + usa);
+		c.complete();
+	}
+
+	private static ItemStack montar(TestContext c, int l, int a, ItemStack... s) {
+		var in = net.minecraft.recipe.input.CraftingRecipeInput.create(l, a, List.of(s));
+		return c.getWorld().getRecipeManager().getFirstMatch(net.minecraft.recipe.RecipeType.CRAFTING, in, c.getWorld()).map(r -> r.value().craft(in, c.getWorld().getRegistryManager())).orElse(ItemStack.EMPTY);
 	}
 
 	/** Agilidade alta já travou o jogo: toda habilidade tem de responder em todo nível. */

@@ -1,1 +1,1 @@
-{"type":"minecraft:crafting_shaped","category":"equipment","pattern":[" G","M ","S "],"key":{"G":{"item":"swordmasters:gema_raio"},"M":{"item":"minecraft:gold_ingot"},"S":{"item":"minecraft:stick"}},"result":{"id":"swordmasters:adaga_raio","count":1}}
+{"type":"minecraft:crafting_shaped","category":"equipment","pattern":[" G","M ","S "],"key":{"G":{"item":"swordmasters:gema_raio"},"M":{"item":"minecraft:gold_ingot"},"S":{"item":"swordmasters:graveto_divino"}},"result":{"id":"swordmasters:adaga_raio","count":1}}

@@ -385,25 +385,26 @@ public class Ensaio implements ClientModInitializer {
 			bicho(p, n);
 		});
 		// nome da arena, chefe, fúria, qual ataque, hora, filme, momentos das fotos
-		for (int k : new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}) ataque("hud-guia-" + k, 0, p -> {
+		for (int k : new int[]{0, 1, 2, 8, 10}) ataque("hud-guia-" + k, 0, p -> {
 			hora(p, 5000);
 			heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "espada_terra", null);
-			if (k < 2) p.getInventory().clear();
+			if (k < 3) p.getInventory().clear();
 			p.changeGameMode(GameMode.SURVIVAL);
 			var f = Niveis.de(p);
-			f.passo = 9;
-			f.classe = k > 4 && k < 9 ? "guerreiro" : "";
-			f.nivel = k == 6 ? 6 : 12;
+			f.passo = 10;
+			f.feitas.clear();
+			f.classe = k > 5 && k < 10 ? "guerreiro" : "";
+			f.nivel = k == 7 ? 6 : 12;
 			if (k == 0) p.getInventory().insertStack(new ItemStack(item("gema_terra").getItem(), 2));
-			if (k == 9) f.passo = 4;
+			if (k == 10) f.passo = 5;
 			Niveis.salvar(p);
 		}, p -> {
 			var f = Niveis.de(p);
-			if (k < 9) f.passo = k;
+			if (k < 10) f.passo = k;
 			else f.classe = "guerreiro";
 			Niveis.salvar(p);
-			if (k == 9) com.swordmasters.nivel.Passos.conferir(p);
-		}, k == 9 ? 3 : 9);
+			if (k == 10) com.swordmasters.nivel.Passos.conferir(p);
+		}, k == 10 ? 3 : 9);
 		for (String n : List.of("quebra", "hud-quebra")) ataque(n, n.startsWith("hud") ? 0 : 96, p -> {
 			hora(p, 3500);
 			longe = 1.4;
