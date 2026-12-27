@@ -3,7 +3,6 @@ package com.swordmasters.cliente;
 import com.swordmasters.Elemento;
 import com.swordmasters.SwordMasters;
 import com.swordmasters.Util;
-import com.swordmasters.classe.MagicoItem;
 import com.swordmasters.classe.Orbe;
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext;
 import net.minecraft.client.MinecraftClient;
@@ -20,7 +19,7 @@ import net.minecraft.util.math.Vec3d;
 import java.util.HashMap;
 import java.util.Map;
 
-/** A roda de lâminas nas costas de quem segura o orbe, e o voo delas até o inimigo. */
+/** A roda de lâminas nas costas de quem carrega o orbe (asas, quando ele voa) e o voo delas até o inimigo. */
 final class OrbeCliente {
 	private static final double RAIO = 0.8, COSTAS = 0.6, ALTURA = 1.15;
 
@@ -39,6 +38,39 @@ final class OrbeCliente {
 	private static final Map<Integer, Map<Integer, Voo>> VOOS = new HashMap<>();
 	private static long pediu;
 
+	private static final class Asas {
+		int nivel;
+		boolean voando;
+		long visto;
+		/** 0 = roda, 1 = asas abertas. */
+		float aberta;
+	}
+
+	private static final Map<Integer, Asas> ASAS = new HashMap<>();
+
+	static void asas(Orbe.Asas o) {
+		MinecraftClient mc = MinecraftClient.getInstance();
+		if (mc.world == null) return;
+		Asas a = ASAS.computeIfAbsent(o.quem(), k -> new Asas());
+		a.nivel = o.nivel();
+		a.voando = o.voando();
+		a.visto = mc.world.getTime();
+	}
+
+	/** O orbe deste jogador, ou null: o dele mesmo sai do inventário, o dos outros vem do servidor. */
+	private static Asas de(PlayerEntity e, long agora) {
+		if (e == MinecraftClient.getInstance().player) {
+			int n = Orbe.guardado(e);
+			if (n == 0) return null;
+			Asas a = ASAS.computeIfAbsent(e.getId(), k -> new Asas());
+			a.nivel = n;
+			a.voando = e.getAbilities().flying;
+			return a;
+		}
+		Asas a = ASAS.get(e.getId());
+		return a == null || Math.abs(agora - a.visto) > 30 ? null : a;
+	}
+
 	private OrbeCliente() {}
 
 	static void novo(Orbe.Voo v) {
@@ -50,6 +82,7 @@ final class OrbeCliente {
 
 	static void limpar() {
 		VOOS.clear();
+		ASAS.clear();
 	}
 
 	/** O botão de atacar com o orbe na mão manda as lâminas; o servidor confere o alvo e a espera. */
@@ -66,6 +99,12 @@ final class OrbeCliente {
 		return new Vec3d(x * Math.cos(a) - z * Math.sin(a), y, x * Math.sin(a) + z * Math.cos(a));
 	}
 
+	/** Lugar da lâmina k aberta em asa: metade para cada lado, batendo devagar. A que sobra fica em pé no meio. */
+	private static double asa(int k, int n, float t) {
+		if (n % 2 == 1 && k == n - 1) return 0;
+		return Math.toRadians((k % 2 == 0 ? 1 : -1) * (42 + k / 2 * 34 + Math.sin(t * 0.22 - k / 2 * 0.5) * 11));
+	}
+
 	static void desenhar(WorldRenderContext c) {
 		MinecraftClient mc = MinecraftClient.getInstance();
 		MatrixStack p = c.matrixStack();
@@ -73,12 +112,16 @@ final class OrbeCliente {
 		Vec3d cam = c.camera().getPos();
 		float delta = c.tickCounter().getTickDelta(false), agora = mc.world.getTime() + delta;
 		for (PlayerEntity e : mc.world.getPlayers()) {
-			MagicoItem orbe = Orbe.naMao(e);
+			Asas orbe = de(e, mc.world.getTime());
 			var voos = VOOS.getOrDefault(e.getId(), Map.of());
 			if (orbe == null || e.isInvisible() || e.isSpectator()) {
 				VOOS.remove(e.getId());
+				ASAS.remove(e.getId());
 				continue;
 			}
+			float quadro = c.tickCounter().getLastFrameDuration();
+			orbe.aberta = MathHelper.clamp(orbe.aberta + (orbe.voando ? quadro : -quadro) / 8, 0, 1);
+			float aberta = orbe.aberta * orbe.aberta * (3 - 2 * orbe.aberta);
 			int n = Orbe.quantas(orbe.nivel);
 			float corpo = MathHelper.lerpAngleDegrees(delta, e.prevBodyYaw, e.bodyYaw), t = e.age + delta;
 			Vec3d pes = e.getLerpedPos(delta);
@@ -86,7 +129,8 @@ final class OrbeCliente {
 			String nome = "lamina_orbe_" + orbe.nivel;
 			var v = c.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(SwordMasters.id("textures/arma/" + nome + ".png")));
 			for (int k = 0; k < n; k++) {
-				double giro = Math.toRadians(t * 7 + k * 360f / n);
+				double giro = Math.toRadians(MathHelper.wrapDegrees(t * 7 + k * 360f / n));
+				if (aberta > 0) giro = Math.toRadians(MathHelper.lerpAngleDegrees(aberta, (float) Math.toDegrees(giro), (float) Math.toDegrees(asa(k, n, t))));
 				Vec3d casa = pes.add(lugar(corpo, giro)), q = casa;
 				Voo o = voos.get(k);
 				float passou = o == null ? -1 : agora - o.saiu;

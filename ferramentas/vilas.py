@@ -100,7 +100,7 @@ def horta(k):
 def poste(k):
     o=Obra(k,1);o.B('air',-1,1,-1,1,5,1);o.B('{p}',-1,0,-1,1,0,1);o.B('{c}',0,1,0,0,3,0);o.B('{c}',-1,3,0,1,3,0);o.B('lantern[hanging=true]',-1,2,0);o.B('lantern[hanging=true]',1,2,0)
     return o,0
-PV=json.load(open(R+'plantas.json'))
+PV=json.load(open(R+'plantas.json'));VILA_JA=set(ESTILO) # estes estilos já saem daqui
 VILAS={}
 for e,k in ESTILO.items():
     for n,f in dict(praca=praca,forja=forja,torre=torre,caca=caca,joia=joia,casa1=casa1,casa2=casa2,horta=horta,poste=poste).items():

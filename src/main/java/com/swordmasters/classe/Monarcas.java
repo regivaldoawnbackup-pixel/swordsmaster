@@ -51,9 +51,16 @@ public final class Monarcas {
 	/** O jogador escolheu no painel. Trocar é livre; a segunda exige a provação. */
 	public static void escolherClasse(PlayerEntity p, int i, boolean segunda) {
 		Ficha f = Niveis.de(p);
+		if (segunda ? !f.segunda.isEmpty() : !f.classe.isEmpty()) {
+			com.swordmasters.Util.avisar(p, "classe_fixa");
+			return;
+		}
+		if (i == -1) { // o destino escolhe
+			do i = p.getRandom().nextInt(Classes.LISTA.size()); while (Classes.LISTA.get(i).equals(f.classe));
+		}
 		if (i < 0 || i >= Classes.LISTA.size()) return;
 		String c = Classes.LISTA.get(i);
-		if (segunda ? !Classes.provou(f) || c.equals(f.classe) : f.classe.equals(c)) return;
+		if (segunda && (!Classes.provou(f) || c.equals(f.classe))) return;
 		if (segunda) f.segunda = c;
 		else {
 			f.classe = c;

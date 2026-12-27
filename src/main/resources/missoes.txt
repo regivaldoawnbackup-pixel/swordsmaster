@@ -43,3 +43,7 @@
 5 pet50 1 essencia*3 moeda_alma*20
 5 montou 1 essencia*3 moeda_alma*15
 5 nivel100 1 essencia*5 minecraft:enchanted_golden_apple*5
+5 hidra 1 essencia*2 coracao_vida*1
+5 tita_areia 1 essencia*2 cristal_mana*1
+5 senhor_brasas 1 essencia*3 coracao_vida*2
+5 devorador 1 essencia*4 cristal_mana*2

@@ -48,7 +48,7 @@ import java.util.Map;
 /** Ataque à Vila das Lâminas: ondas de monstros que chegam de noite ou quando alguém toca o Berrante. */
 public final class Ataque {
 	public static final int PAUSA = 1, ONDA = 2;
-	private static final List<String> ESTILOS = List.of("planicie", "neve", "deserto", "savana");
+	private static final List<String> ESTILOS = List.of("planicie", "neve", "deserto", "savana", "taiga", "pantano", "selva", "cerejeira");
 	private static final List<String> TROPA = List.of("cavaleiro_veneno", "cavaleiro_fogo", "samurai", "cavaleiro_gelo", "viuva", "necromante", "gargula", "basilisco");
 	private static final List<String> GEMAS = List.of("fogo", "gelo", "raio", "sangue", "luz", "sombra");
 	private static final int AVISO = 300, ENTRE = 120, MAX = 16, RAIO = 96, LIMITE = 14400, NIVEL = 10, GUARDAS = 2;

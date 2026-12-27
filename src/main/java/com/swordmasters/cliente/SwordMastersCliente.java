@@ -95,12 +95,14 @@ public class SwordMastersCliente implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(Magico::desenhar);
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(OrbitaCliente::desenhar);
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(OrbeCliente::desenhar);
+		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.classe.Orbe.Asas.ID, (o, x) -> x.client().execute(() -> OrbeCliente.asas(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.classe.Orbe.Voo.ID, (o, x) -> x.client().execute(() -> OrbeCliente.novo(o)));
 		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register((mc, p, cliques) -> {
 			OrbeCliente.atacar(p);
 			return false;
 		});
 		EntityRendererRegistry.register(com.swordmasters.lendario.TridenteLancado.TIPO, TridenteRenderer::new);
+		EntityRendererRegistry.register(com.swordmasters.classe.FlechaElemental.TIPO, FlechaRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.lendario.Trindade.Orbita.ID, (o, x) -> x.client().execute(() -> OrbitaCliente.nova(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.rede.Simbolos.Selo.ID, (s, x) -> x.client().execute(() -> Magico.novo(s)));
 		com.swordmasters.SwordMasters.abrirPainel = aba -> {

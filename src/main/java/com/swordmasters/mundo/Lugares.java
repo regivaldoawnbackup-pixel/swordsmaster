@@ -67,7 +67,7 @@ public final class Lugares {
 		Registry.register(Registries.STRUCTURE_PIECE, SwordMasters.id("planta"), PECA);
 		Registry.register(Registries.STRUCTURE_TYPE, SwordMasters.id("vila"), VILA);
 		Registry.register(Registries.STRUCTURE_PIECE, SwordMasters.id("rua"), RUA);
-		for (String k : List.of("mestre", "colosso", "soberano")) {
+		for (String k : List.of("mestre", "colosso", "soberano", "hidra", "tita_areia", "senhor_brasas", "devorador")) {
 			Block b = Registry.register(Registries.BLOCK, SwordMasters.id("pedestal_" + k), new PedestalBlock(k));
 			PEDESTAIS.add(Registry.register(Registries.ITEM, SwordMasters.id("pedestal_" + k), new BlockItem(b, new Item.Settings())));
 		}
@@ -88,7 +88,14 @@ public final class Lugares {
 		for (int i = 0; i < 6 && m.getBlockState(onde.down()).isAir(); i++) onde = onde.down();
 		if (!m.getBlockState(onde).isAir()) onde = pos.up();
 		// o ritual: a luz corre do pedestal até onde ele vai nascer
-		Elemento cor = chefe.equals("mestre") ? Elemento.LUZ : chefe.equals("colosso") ? Elemento.FOGO : Elemento.VAZIO;
+		Elemento cor = switch (chefe) {
+			case "mestre" -> Elemento.LUZ;
+			case "colosso", "senhor_brasas" -> Elemento.FOGO;
+			case "hidra" -> Elemento.VENENO;
+			case "tita_areia" -> Elemento.TERRA;
+			case "devorador" -> Elemento.ASTRAL;
+			default -> Elemento.VAZIO;
+		};
 		RITUAIS.add(pos);
 		BlockPos ali = onde;
 		Vec3d topo = Vec3d.ofBottomCenter(pos).add(0, 1, 0), chao = Vec3d.ofBottomCenter(onde);

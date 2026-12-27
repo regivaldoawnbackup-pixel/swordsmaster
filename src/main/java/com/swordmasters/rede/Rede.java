@@ -182,7 +182,7 @@ public final class Rede {
 	private static void poder(PlayerEntity p, boolean forte) {
 		var s = p.getMainHandStack();
 		var i = s.getItem();
-		if (!p.isAlive() || p.isSpectator() || !(i instanceof EspadaItem || i instanceof MagicoItem || i instanceof com.swordmasters.classe.ArmaItem || i instanceof com.swordmasters.lendario.TrindadeItem)) return;
+		if (!p.isAlive() || p.isSpectator() || !(i instanceof EspadaItem || i instanceof MagicoItem || i instanceof com.swordmasters.classe.ArmaItem || i instanceof com.swordmasters.classe.ReliquiaItem || i instanceof com.swordmasters.lendario.TrindadeItem)) return;
 		if (i instanceof EspadaItem e && e.tridente()) {
 			e.poder(p.getWorld(), p, forte);
 			p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
@@ -225,6 +225,11 @@ public final class Rede {
 		if (w != null) {
 			v[0] = w.falta(p);
 			v[1] = w.espera(p);
+		}
+		var chefe = com.swordmasters.classe.ReliquiaItem.naMao(p);
+		if (chefe != null) {
+			v[0] = chefe.falta(p);
+			v[1] = (int) (com.swordmasters.classe.ReliquiaItem.ESPERA * 20 * f.fatorRecarga());
 		}
 		Classes.Ativa a = Classes.escolhida(f);
 		BarraPayload b = new BarraPayload(Mana.de(p), v[0], v[1], v[2], v[3], a == null ? 0 : Estados.falta(p, "r:" + a.chave()), a == null ? 0 : Habilidades.espera(f, a));

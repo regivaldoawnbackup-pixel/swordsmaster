@@ -57,3 +57,10 @@ art_coroa_pesadelo
 art_medalhao_laminas
 art_elo_almas
 art_lampiao_perdido
+art_runa_javali
+art_manto_yeti
+art_asa_lunar
+art_escama_hidra
+art_areia_eterna
+art_brasa_real
+art_olho_estelar

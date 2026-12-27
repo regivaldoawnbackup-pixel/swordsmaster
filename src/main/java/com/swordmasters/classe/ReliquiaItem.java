@@ -1,0 +1,208 @@
+package com.swordmasters.classe;
+
+import com.swordmasters.Agenda;
+import com.swordmasters.Combate;
+import com.swordmasters.Elemento;
+import com.swordmasters.EspadaItem;
+import com.swordmasters.Mana;
+import com.swordmasters.SwordMasters;
+import com.swordmasters.nivel.Niveis;
+import com.swordmasters.rede.Simbolos;
+import net.minecraft.component.DataComponentTypes;
+import net.minecraft.component.type.UnbreakableComponent;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.item.SwordItem;
+import net.minecraft.item.tooltip.TooltipType;
+import net.minecraft.recipe.Ingredient;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.Registry;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.Formatting;
+import net.minecraft.util.Hand;
+import net.minecraft.util.Rarity;
+import net.minecraft.util.TypedActionResult;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+
+import java.util.ArrayList;
+import java.util.List;
+
+import static com.swordmasters.Util.*;
+import static com.swordmasters.classe.Alvos.*;
+
+/** As armas dos quatro chefes da 2.1: o golpe tem efeito próprio e o botão direito solta o ataque do dono dela. */
+public class ReliquiaItem extends SwordItem {
+	public static final List<ReliquiaItem> ITENS = new ArrayList<>();
+	private static final int MANA = 40;
+	public static final double ESPERA = 12;
+	private final String nome;
+	public final Elemento tipo;
+	private final int dano;
+
+	private ReliquiaItem(String nome, Elemento tipo, int dano, float velocidade, EspadaItem.Material m) {
+		super(m, new Item.Settings().rarity(Rarity.EPIC).fireproof().component(DataComponentTypes.UNBREAKABLE, new UnbreakableComponent(false))
+				.attributeModifiers(SwordItem.createAttributeModifiers(m, 0, velocidade)));
+		this.nome = nome;
+		this.tipo = tipo;
+		this.dano = dano;
+	}
+
+	public static void registrar() {
+		por("presa_hidra", Elemento.VENENO, 70, -1.7f);
+		por("punho_tita", Elemento.TERRA, 190, -3.1f);
+		por("lamina_brasas", Elemento.FOGO, 160, -2.6f);
+		por("foice_estelar", Elemento.ASTRAL, 170, -2.7f);
+	}
+
+	private static void por(String nome, Elemento e, int dano, float v) {
+		var m = new EspadaItem.Material(1_000_000, dano, 22, () -> Ingredient.ofItems(Items.NETHERITE_INGOT), 9);
+		ITENS.add(Registry.register(Registries.ITEM, SwordMasters.id(nome), new ReliquiaItem(nome, e, dano, v, m)));
+	}
+
+	private double forca(PlayerEntity p) {
+		return dano * (1 + 0.01 * Niveis.de(p).nivel);
+	}
+
+	@Override
+	public boolean postHit(ItemStack s, LivingEntity alvo, LivingEntity quem) {
+		if (!(quem instanceof PlayerEntity p) || !(p.getWorld() instanceof ServerWorld m)) return true;
+		faisca(m, tipo, peito(alvo));
+		if (Estados.ligado(p, "reliquia")) return true;
+		Estados.ligar(p, "reliquia", 0.4);
+		double n = forca(p);
+		Vec3d o = alvo.getPos();
+		switch (nome) {
+			case "presa_hidra" -> {
+				for (int i = 1; i <= 2; i++) Agenda.depois(i * 4, () -> morder(p, m, alvo, n * 0.4));
+				Agenda.depois(1, () -> Combate.golpear(Elemento.VENENO, p, alvo));
+			}
+			case "punho_tita" -> {
+				Agenda.depois(1, () -> Combate.golpear(Elemento.TERRA, p, alvo));
+				efeito(alvo, StatusEffects.SLOWNESS, 1.5, 6);
+				som(m, "item.mace.smash_ground", o, 0.8, 1);
+				for (LivingEntity e : perto(m, o, 3.2)) if (e != alvo) {
+					ferir(p, e, n * 0.5);
+					empurrarDe(e, o, 0.6, 0.35);
+				}
+			}
+			case "lamina_brasas" -> {
+				incendiar(m, alvo, 8);
+				for (LivingEntity e : perto(m, o, 3)) if (e != alvo) {
+					ferir(p, e, n * 0.35);
+					incendiar(m, e, 5);
+				}
+			}
+			default -> {
+				Agenda.depois(1, () -> Combate.golpear(Elemento.ASTRAL, p, alvo));
+				som(m, "entity.player.attack.sweep", p.getPos(), 0.8, 1);
+				roda(m, Elemento.ASTRAL, p.getPos(), 3, 16, 0, 1);
+				for (LivingEntity e : perto(m, p.getPos(), 3.8)) if (e != alvo) ferir(p, e, n * 0.5);
+			}
+		}
+		return true;
+	}
+
+	private static void morder(PlayerEntity p, ServerWorld m, LivingEntity e, double n) {
+		if (!vale(p) || !vale(e)) return;
+		e.timeUntilRegen = 0;
+		ferir(p, e, n);
+		faisca(m, Elemento.VENENO, peito(e));
+		som(m, "entity.evoker_fangs.attack", e.getPos(), 1.5, 0.7);
+	}
+
+	public static ReliquiaItem naMao(PlayerEntity p) {
+		return p.getMainHandStack().getItem() instanceof ReliquiaItem r ? r : null;
+	}
+
+	public int falta(PlayerEntity p) {
+		return Estados.falta(p, "r:" + nome);
+	}
+
+	@Override
+	public TypedActionResult<ItemStack> use(World mundo, PlayerEntity p, Hand h) {
+		ItemStack s = p.getStackInHand(h);
+		if (h != Hand.MAIN_HAND) return TypedActionResult.pass(s);
+		if (!(mundo instanceof ServerWorld m)) return TypedActionResult.success(s, true);
+		if (falta(p) > 0) return TypedActionResult.fail(s);
+		int custo = p.isCreative() ? 0 : (int) Math.ceil(MANA * Niveis.de(p).fatorCusto());
+		if (Mana.de(p) < custo) {
+			avisar(p, "mana", custo);
+			return TypedActionResult.fail(s);
+		}
+		if (!poder(p, m)) return TypedActionResult.fail(s);
+		Mana.somar(p, -custo);
+		double seg = ESPERA * Niveis.de(p).fatorRecarga();
+		Estados.ligar(p, "r:" + nome, seg);
+		p.getItemCooldownManager().set(this, (int) (seg * 20));
+		Simbolos.lancar(p, tipo, "", 3);
+		return TypedActionResult.success(s);
+	}
+
+	private boolean poder(PlayerEntity p, ServerWorld m) {
+		double n = forca(p);
+		Vec3d o = p.getPos();
+		switch (nome) {
+			case "presa_hidra" -> {
+				List<LivingEntity> l = naFrente(p, 24, 0.4);
+				if (l.isEmpty()) return semAlvo(p);
+				som(m, "entity.ender_dragon.growl", o, 1.7, 1);
+				for (int i = 0; i < 3; i++) {
+					LivingEntity e = l.get(i % l.size());
+					int k = i;
+					Agenda.depois(1 + i * 5, () -> {
+						if (aqui(p, m)) perseguir(p, m, e, Elemento.VENENO, p.getEyePos().add((k - 1) * 1.2, 0.6, 0), (x, q) -> estouro(p, m, Elemento.VENENO, q, 3, n * 1.1, y -> efeito(y, StatusEffects.POISON, 6, 2)));
+					});
+				}
+			}
+			case "punho_tita" -> {
+				som(m, "item.mace.smash_ground_heavy", o, 0.7, 1.5);
+				Agenda.repetir(4, 7, i -> {
+					if (!aqui(p, m)) return;
+					double r = (i + 1) * 2.6;
+					onda(m, Elemento.TERRA, o, r);
+					som(m, "block.stone.break", o, 0.6, 1.5);
+					for (LivingEntity e : perto(m, o, r)) if (e.getPos().distanceTo(o) > r - 2.8) {
+						ferir(p, e, n * 0.8);
+						empurrarDe(e, o, 0.3, 0.7);
+						efeito(e, StatusEffects.SLOWNESS, 2, 4);
+					}
+				});
+			}
+			case "lamina_brasas" -> {
+				Vec3d q = ponto(p, 28);
+				som(m, "entity.blaze.shoot", o, 0.6, 1.5);
+				Agenda.repetir(8, 5, i -> {
+					double g = i * 2.4, r = i == 0 ? 0 : 1.5 + i * 0.35;
+					if (vale(p)) cair(p, m, Elemento.FOGO, q.add(Math.cos(g) * r, 0, Math.sin(g) * r), 3.5, n * 0.55, e -> incendiar(m, e, 6));
+				});
+			}
+			default -> {
+				Vec3d q = ponto(p, 24);
+				som(m, "block.respawn_anchor.deplete", q, 0.6, 1.5);
+				Agenda.repetir(10, 4, i -> {
+					roda(m, Elemento.VAZIO, q, 6 - i * 0.5, 18, i * 0.4, 1);
+					for (LivingEntity e : perto(m, q, 8)) if (!com.swordmasters.equipamento.Bonus.chefe(e)) empurrarDe(e, q, -0.75, 0.12);
+				});
+				Agenda.depois(42, () -> {
+					if (!vale(p)) return;
+					explosao(m, q);
+					estouro(p, m, Elemento.ASTRAL, q, 6, n * 1.7, e -> efeito(e, StatusEffects.GLOWING, 5, 0));
+				});
+			}
+		}
+		return true;
+	}
+
+	@Override
+	public void appendTooltip(ItemStack s, Item.TooltipContext c, List<Text> l, TooltipType t) {
+		l.add(Classes.tr("dica.reliquia").formatted(Formatting.GOLD));
+		l.add(Text.translatable("swordmasters.dica.golpe", Classes.tr("reliquia." + nome + ".golpe")).formatted(Formatting.GRAY));
+		l.add(Text.translatable("swordmasters.dica.poder", Classes.tr("reliquia." + nome + ".poder")).formatted(Formatting.LIGHT_PURPLE));
+	}
+}

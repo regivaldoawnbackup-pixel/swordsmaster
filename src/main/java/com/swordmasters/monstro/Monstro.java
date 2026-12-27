@@ -258,10 +258,15 @@ public class Monstro extends HostileEntity {
 	@Override
 	protected SoundEvent getHurtSound(DamageSource fonte) {
 		return switch (especie.id()) {
-			case "golem", "golem_cristal", "colosso", "guarda_cinzas" -> SoundEvents.ENTITY_IRON_GOLEM_HURT;
+			case "golem", "golem_cristal", "colosso", "guarda_cinzas", "sentinela", "tita_areia" -> SoundEvents.ENTITY_IRON_GOLEM_HURT;
 			case "lobo_gelo", "cao_infernal", "guarda_lua" -> SoundEvents.ENTITY_WOLF_HURT;
 			case "viuva", "escorpiao", "caranguejo" -> SoundEvents.ENTITY_SPIDER_HURT;
-			case "ent", "planta", "mimico" -> SoundEvents.BLOCK_WOOD_HIT;
+			case "javali_runico" -> SoundEvents.ENTITY_HOGLIN_HURT;
+			case "yeti" -> SoundEvents.ENTITY_POLAR_BEAR_HURT;
+			case "mariposa", "arraia" -> SoundEvents.ENTITY_PHANTOM_HURT;
+			case "hidra" -> SoundEvents.ENTITY_ENDER_DRAGON_HURT;
+			case "salamandra", "brasalume" -> SoundEvents.ENTITY_BLAZE_HURT;
+			case "ent", "planta", "mimico", "espantalho", "cogumelao" -> SoundEvents.BLOCK_WOOD_HIT;
 			default -> especie.chefe() ? SoundEvents.ENTITY_WITHER_HURT : SoundEvents.ENTITY_WITHER_SKELETON_HURT;
 		};
 	}

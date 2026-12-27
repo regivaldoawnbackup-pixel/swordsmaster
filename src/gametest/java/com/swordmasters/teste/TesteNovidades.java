@@ -133,7 +133,7 @@ public class TesteNovidades implements FabricGameTest {
 		});
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "chefes", tickLimit = 16000)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "chefes", tickLimit = 24000)
 	public void ataquesDosChefes(TestContext c) {
 		int t = 5;
 		List<String> l = Monstros.TIPOS.keySet().stream().filter(n -> Monstros.ESPECIES.get(n).chefe()).toList();
@@ -328,7 +328,7 @@ public class TesteNovidades implements FabricGameTest {
 		faltam.removeAll(com.keySet());
 		c.assertTrue(faltam.isEmpty(), "sem bioma: " + faltam);
 		// Nether e End de verdade
-		for (var par : List.of(new Object[]{net.minecraft.world.World.NETHER, List.of("cao_infernal", "fenix", "cavaleiro_fogo")}, new Object[]{net.minecraft.world.World.END, List.of("espectro", "vigia")})) {
+		for (var par : List.of(new Object[]{net.minecraft.world.World.NETHER, List.of("cao_infernal", "fenix", "cavaleiro_fogo", "salamandra", "carrasco", "brasalume")}, new Object[]{net.minecraft.world.World.END, List.of("espectro", "vigia", "sentinela", "arraia", "cavaleiro_estelar")})) {
 			@SuppressWarnings("unchecked") var w = s.getWorld((net.minecraft.registry.RegistryKey<net.minecraft.world.World>) par[0]);
 			BlockPos q = new BlockPos(3, 90, 3);
 			w.getChunk(q);
@@ -461,7 +461,7 @@ public class TesteNovidades implements FabricGameTest {
 		for (Hab h : Hab.values()) c.assertTrue(f.hab(h) <= h.limite(), "limite de " + h);
 		// vida e mana não têm limite; as outras param em 25
 		f.redistribuir();
-		c.assertTrue(f.melhorar(Hab.VIDA, 100) && f.melhorar(Hab.MANA, 60) && !f.melhorar(Hab.FORCA, 26) && f.melhorar(Hab.VELOCIDADE, 25), "pontos");
+		c.assertTrue(f.melhorar(Hab.VIDA, 100) && f.melhorar(Hab.MANA, 60) && !f.melhorar(Hab.FORCA, 51) && f.melhorar(Hab.VELOCIDADE, 25), "pontos");
 		f.frutoVida = 400;
 		f.frutoMana = 100;
 		Niveis.aplicarCorpo(p);

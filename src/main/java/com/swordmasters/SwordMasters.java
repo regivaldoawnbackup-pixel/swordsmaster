@@ -106,6 +106,8 @@ public class SwordMasters implements ModInitializer {
 		Bonus.carregar();
 		Magia.registrar();
 		Arsenal.registrar();
+		com.swordmasters.classe.FlechaElemental.registrar();
+		com.swordmasters.classe.ReliquiaItem.registrar();
 		Trindade.registrar();
 		com.swordmasters.lendario.TridenteLancado.registrar();
 		LuaDeSangue.registrar();
@@ -119,6 +121,9 @@ public class SwordMasters implements ModInitializer {
 		MATERIAIS.add(Masmorra.chave);
 		com.swordmasters.mundo.Tesouro.registrar();
 		MATERIAIS.addAll(com.swordmasters.mundo.Tesouro.ITENS);
+		com.swordmasters.mundo.ItemMundo.registrar();
+		MATERIAIS.addAll(com.swordmasters.mundo.ItemMundo.MATERIAIS);
+		MATERIAIS.addAll(com.swordmasters.mundo.ItemMundo.COMIDAS);
 		for (String nome : List.of("laco_almas", "apito_almas", "ovo_dragonita")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new com.swordmasters.classe.AliadoItem(nome)));
 		Equipamentos.registrar();
 		Monstros.registrar();
@@ -186,6 +191,7 @@ public class SwordMasters implements ModInitializer {
 	private static void abas() {
 		List<ItemConvertible> tudo = new ArrayList<>(PRINCIPAIS);
 		tudo.addAll(0, Trindade.ITENS);
+		tudo.addAll(com.swordmasters.classe.ReliquiaItem.ITENS);
 		tudo.addAll(Arsenal.ITENS);
 		tudo.addAll(Magia.ITENS);
 		tudo.addAll(Equipamentos.ARMADURAS);
@@ -206,7 +212,9 @@ public class SwordMasters implements ModInitializer {
 		List<ItemConvertible> resto = new ArrayList<>(MATERIAIS);
 		resto.addAll(Monstros.SELOS);
 		resto.addAll(Lugares.PEDESTAIS);
-		aba("arsenal", "arco_fogo", Arsenal.ITENS);
+		List<ItemConvertible> armas = new ArrayList<>(com.swordmasters.classe.ReliquiaItem.ITENS);
+		armas.addAll(Arsenal.ITENS);
+		aba("arsenal", "arco_fogo", armas);
 		aba("classes", "cajado_fogo", Magia.ITENS);
 		aba("materiais", "bancada_fusao", resto);
 		aba("monstros", "ovo_escorpiao", Monstros.OVOS);

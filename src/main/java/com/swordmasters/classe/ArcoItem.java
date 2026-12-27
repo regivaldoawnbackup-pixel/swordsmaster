@@ -31,7 +31,13 @@ public class ArcoItem extends BowItem {
 
 	@Override
 	protected ProjectileEntity createArrowEntity(World m, LivingEntity quem, ItemStack arma, ItemStack flecha, boolean critica) {
-		ProjectileEntity e = super.createArrowEntity(m, quem, arma, flecha, critica);
+		// a flecha comum vira a do elemento; as de poção e a espectral guardam o próprio efeito e levam o poder junto
+		ProjectileEntity e;
+		if (flecha.isOf(Items.ARROW)) {
+			FlechaElemental f = new FlechaElemental(m, quem, flecha.copyWithCount(1), arma, tipo);
+			f.setCritical(critica);
+			e = f;
+		} else e = super.createArrowEntity(m, quem, arma, flecha, critica);
 		Arsenal.lancar(e, this);
 		return e;
 	}

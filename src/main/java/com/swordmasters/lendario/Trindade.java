@@ -55,6 +55,8 @@ public final class Trindade {
 
 	private static final class Dono {
 		boolean tem, liberou;
+		/** Nível do orbe das lâminas que ele carrega; 0 = nenhum. */
+		int orbe;
 		long troca = -99, avisou = -9999;
 		final Map<Elemento, Long> usou = new EnumMap<>(Elemento.class);
 	}
@@ -149,8 +151,8 @@ public final class Trindade {
 	public static void cuidar(ServerPlayerEntity p, long tick) {
 		if (tick % 8 == 0) procurar(p, tick);
 		Dono d = DONOS.get(p.getUuid());
-		if (d == null || !d.tem) return;
-		if (p.isAlive() && !p.isSpectator() && tick % 20 == 0) for (LivingEntity e : primeiros(inimigos(p.getServerWorld(), p.getPos(), 3), 4)) {
+		if (d == null || !d.tem && d.orbe == 0) return;
+		if (d.tem && p.isAlive() && !p.isSpectator() && tick % 20 == 0) for (LivingEntity e : primeiros(inimigos(p.getServerWorld(), p.getPos(), 3), 4)) {
 			faisca(p.getServerWorld(), KATANAS.get(p.getRandom().nextInt(3)), e.getPos().add(0, 1, 0));
 			Combate.golpear(null, p, e, DANO_ORBITA);
 		}
@@ -160,10 +162,13 @@ public final class Trindade {
 	private static void procurar(ServerPlayerEntity p, long tick) {
 		boolean tem = false;
 		for (int i = 0; i < p.getInventory().size() && !tem; i++) tem = daAsas(p.getInventory().getStack(i));
-		Dono d = tem ? de(p) : DONOS.get(p.getUuid());
+		int orbe = com.swordmasters.classe.Orbe.guardado(p);
+		Dono d = tem || orbe > 0 ? de(p) : DONOS.get(p.getUuid());
 		if (d == null) return;
-		if (d.tem && !tem) tirarVoo(p, d);
+		if ((d.tem || d.orbe > 0) && !tem && orbe == 0) tirarVoo(p, d);
 		d.tem = tem;
+		d.orbe = orbe;
+		if (orbe > 0) com.swordmasters.classe.Orbe.mostrar(p, orbe);
 		if (!tem || tick % 24 != 0) return;
 		int modo = p.getMainHandStack().getItem() instanceof TrindadeItem x ? KATANAS.indexOf(x.tipo) + 1 : 0;
 		if (p.isSpectator() || p.isInvisible()) return;
@@ -172,14 +177,16 @@ public final class Trindade {
 			if (q.networkHandler != null && q.squaredDistanceTo(p) < 96 * 96 && ServerPlayNetworking.canSend(q, Orbita.ID)) ServerPlayNetworking.send(q, o);
 	}
 
-	/** Voa como no criativo, gastando mana. */
+	/** Voa como no criativo, gastando mana; com o orbe no último nível, de graça. */
 	private static void voar(ServerPlayerEntity p, Dono d, long tick) {
 		if (p.isCreative() || p.isSpectator()) {
 			d.liberou = false;
 			return;
 		}
 		var a = p.getAbilities();
-		boolean pode = Mana.de(p) >= (a.flying ? 1 : 10);
+		double custo = d.orbe > 0 ? com.swordmasters.classe.Orbe.CUSTO_VOO[d.orbe - 1] : CUSTO_VOO;
+		if (d.tem) custo = Math.min(custo, CUSTO_VOO);
+		boolean pode = custo == 0 || Mana.de(p) >= (a.flying ? 1 : 10);
 		if (pode != a.allowFlying) {
 			if (!pode) {
 				if (a.flying) avisar(p, "sem_voo");
@@ -191,7 +198,7 @@ public final class Trindade {
 			p.sendAbilitiesUpdate();
 		}
 		if (!a.flying) return;
-		if (tick % 10 == 0) Mana.somar(p, -(CUSTO_VOO * Niveis.de(p).fatorCusto() + Niveis.de(p).manaPorSegundo()) / 2);
+		if (custo > 0 && tick % 10 == 0) Mana.somar(p, -(custo * Niveis.de(p).fatorCusto() + Niveis.de(p).manaPorSegundo()) / 2);
 		if (tick % 5 == 0) faisca(p.getServerWorld(), Elemento.VENTO, p.getPos());
 		Combate.proteger(p, 3);
 	}

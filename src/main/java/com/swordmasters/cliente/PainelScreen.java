@@ -34,7 +34,7 @@ public class PainelScreen extends Screen {
 	static final int OURO = 0xFFFFAA00, ROXO = 0xFFD9A86C, BRANCO = 0xFFFFFFFF, CINZA = 0xFFC6B79E, APAGADO = 0xFF85785F, VERDE = 0xFF55FF55;
 
 	public enum Aba {
-		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), CLASSE("calice_graal"), COMPANHEIROS("apito_almas"), ARTEFATOS("art_pena_fenix"), MISSOES("pergaminho_xp"), MASMORRA("chave_masmorra"), CLA("moeda_alma"), OPCOES(null);
+		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), CLASSE("calice_graal"), COMPANHEIROS("apito_almas"), MISSOES("pergaminho_xp"), MASMORRA("chave_masmorra"), CLA("moeda_alma"), OPCOES(null);
 
 		final String icone;
 
@@ -66,7 +66,6 @@ public class PainelScreen extends Screen {
 	private static int quem;
 	private static String vendo = "";
 	private static KeyBinding mudando;
-	private boolean trocando;
 	private static int amigo;
 
 	private final long abriu = Estado.agora();
@@ -209,7 +208,6 @@ public class PainelScreen extends Screen {
 			case HABILIDADES -> habilidades(f);
 			case CLASSE -> classe(f);
 			case COMPANHEIROS -> companheiros(f);
-			case ARTEFATOS -> artefatos(f);
 			case MISSOES -> missoes(f);
 			case OPCOES -> opcoes(f);
 			case MASMORRA -> masmorra(f);
@@ -291,7 +289,6 @@ public class PainelScreen extends Screen {
 				clique();
 				aba = a;
 				vendo = "";
-				trocando = false;
 				rolagem = rolagemAlvo = 0;
 				trocouAba = Estado.agora();
 				suaves.keySet().removeIf(k -> k.startsWith("r:"));
@@ -345,7 +342,8 @@ public class PainelScreen extends Screen {
 		float rw = (cw - mw) * 0.5f, rx = cx + mw, linha = (ch - 4) / 6;
 		cartao(rx, cy, rw, ch, 0, OURO);
 		for (int i = 0; i < 6; i++) {
-			int soma = 0, cheio = Hab.MAX * EIXOS[i].length;
+			int soma = 0, cheio = 0;
+			for (Hab h : EIXOS[i]) cheio += h.semLimite() ? Hab.MAX : h.limite();
 			boolean infinito = false;
 			for (Hab h : EIXOS[i]) {
 				soma += f.hab(h);
@@ -500,7 +498,7 @@ public class PainelScreen extends Screen {
 		// perto da borda, o nome chega para dentro em vez de sair cortado
 		float meio = Desenho.largura(h.nome(), e) / 2, tx = Math.max(x - 26, Math.min(x + 26, Math.max(cx + 4 + meio, Math.min(cx + aw - 4 - meio, x))));
 		d.centro(h.nome(), tx, y + r + 3, e, s > 0.5f ? BRANCO : 0xFFCFCBDC);
-		d.centro(Text.literal(h.semLimite() ? "" + n : n + "/" + Hab.MAX), x, y + r + 3 + 9 * e, e, n >= h.limite() ? OURO : n > 0 ? cor : APAGADO);
+		d.centro(Text.literal(h.semLimite() ? "" + n : n + "/" + h.limite()), x, y + r + 3 + 9 * e, e, n >= h.limite() ? OURO : n > 0 ? cor : APAGADO);
 		if (dentro) zona(x - r, y - r, r * 2, r * 2, () -> {
 			if (escolhida != h) clique();
 			escolhida = h;
@@ -521,8 +519,8 @@ public class PainelScreen extends Screen {
 		c().draw();
 		d.centro(e.nome(), x + w / 2, y + 39, Math.min(1, (w - 10) / Desenho.largura(e.nome(), 1)), BRANCO);
 		d.centro(e.arvore.nome(), x + w / 2, y + 50, 0.7f, cor);
-		d.barra(x + 10, y + 59, w - 20, 5, suave("fb", Math.min(1, (float) n / Hab.MAX), 10), Desenho.mistura(cor, 0xFFFFFFFF, 0.35f), cor);
-		d.centro(Text.literal(e.semLimite() ? n + " (" + tr("sem_limite").getString() + ")" : n + "/" + Hab.MAX), x + w / 2, y + 66, 0.75f, CINZA);
+		d.barra(x + 10, y + 59, w - 20, 5, suave("fb", Math.min(1, (float) n / (e.semLimite() ? Hab.MAX : e.limite())), 10), Desenho.mistura(cor, 0xFFFFFFFF, 0.35f), cor);
+		d.centro(Text.literal(e.semLimite() ? n + " (" + tr("sem_limite").getString() + ")" : n + "/" + e.limite()), x + w / 2, y + 66, 0.75f, CINZA);
 		float ty = y + 77;
 		d.texto(tr("agora"), x + 8, ty, 0.7f, CINZA);
 		ty += 8 + d.paragrafo(n > 0 ? e.diz(n) : tr("nada"), x + 8, ty + 8, w - 16, 0.75f, n > 0 ? BRANCO : APAGADO) + 4;
@@ -578,37 +576,108 @@ public class PainelScreen extends Screen {
 
 	private void classe(Ficha f) {
 		if (!vendo.isEmpty()) detalhe(f, vendo, quem == 1);
-		else if (f.classe.isEmpty() || trocando) {
-			if (f.classe.isEmpty()) quem = 0;
-			grade(f, quem == 1);
+		else if (f.classe.isEmpty()) {
+			quem = 0;
+			grade(f, false);
 		} else if (quem == 1 && f.segunda.isEmpty() && Classes.provou(f)) grade(f, true);
 		else minha(f);
+	}
+
+	/** O bloco do fundo e o do chão de cada classe. */
+	private static final Map<String, String[]> CENARIO = Map.of("guerreiro", new String[]{"polished_blackstone_bricks", "iron_block"}, "assassino", new String[]{"deepslate_tiles", "sculk"}, "arcano", new String[]{"amethyst_block", "bookshelf"},
+			"guardiao", new String[]{"stone_bricks", "gold_block"}, "sanguinario", new String[]{"red_nether_bricks", "nether_wart_block"}, "invocador", new String[]{"dark_prismarine", "crying_obsidian"});
+	private static final Map<String, net.minecraft.client.network.OtherClientPlayerEntity> MODELOS = new HashMap<>();
+	private long sorteio;
+	private int sorteada = -1;
+
+	/** Você mesmo, vestido com o traje e a arma da classe. */
+	private net.minecraft.entity.LivingEntity modelo(String g) {
+		if (client == null || client.world == null || client.player == null) return null;
+		var m = MODELOS.get(g);
+		if (m != null && m.getWorld() == client.world) return m;
+		m = new net.minecraft.client.network.OtherClientPlayerEntity(client.world, client.player.getGameProfile());
+		m.setPosition(0, -9000, 0); // longe da câmera: o nome não aparece em cima da cabeça
+		m.equipStack(net.minecraft.entity.EquipmentSlot.HEAD, item("traje_elmo_" + g));
+		m.equipStack(net.minecraft.entity.EquipmentSlot.CHEST, item("traje_peitoral_" + g));
+		m.equipStack(net.minecraft.entity.EquipmentSlot.LEGS, item("traje_calcas_" + g));
+		m.equipStack(net.minecraft.entity.EquipmentSlot.FEET, item("traje_botas_" + g));
+		m.equipStack(net.minecraft.entity.EquipmentSlot.MAINHAND, item(com.swordmasters.classe.Magia.arma(g)));
+		MODELOS.put(g, m);
+		return m;
+	}
+
+	/** Moldura cinza do inventário do jogo, com um cenário de blocos e o personagem no meio. */
+	private void vitrine(String g, float x, float y, float w, float h, float a, boolean pode) {
+		d.caixa(x, y, w, h, 1, 0xFF000000);
+		d.caixa(x + 1, y + 1, w - 2, h - 2, 0, a > 0.5f ? 0xFFE8E0A0 : 0xFFC6C6C6);
+		d.relevo(x + 1, y + 1, w - 2, h - 2, 0xFFFFFFFF, 0xFF555555);
+		float ix = x + 4, iy = y + 4, iw = w - 8, ih = h - 8, luz = pode ? 0.42f + 0.25f * a : 0.2f;
+		String[] b = CENARIO.get(g);
+		d.blocos(b[0], ix, iy, iw, ih, luz);
+		d.blocos(b[1], ix, iy + ih - 20, iw, 8, luz + 0.3f);
+		d.relevo(ix, iy, iw, ih, 0xFF373737, 0xFFFFFFFF);
+		var m = modelo(g);
+		if (m != null) {
+			int meio = (int) (ix + iw * 0.36f), t = (int) (ih * (0.4f + 0.03f * a));
+			m.age = (int) (Estado.agora() / 50);
+			InventoryScreen.drawEntity(c(), (int) ix + 1, (int) iy + 1, (int) (ix + iw * 0.72f), (int) (iy + ih) - 11, t, 0.0625f, pode ? (float) mx : meio, pode ? (float) my : iy, m);
+		}
+		// a arma, o elmo e o símbolo em slots do inventário
+		float sx = ix + iw - 23;
+		d.slot(sx, iy + 3, 20);
+		d.item(item(com.swordmasters.classe.Magia.arma(g)), sx + 2, iy + 5, 16);
+		d.slot(sx, iy + 25, 20);
+		c().draw();
+		icone(g, sx + 2, iy + 27, 16);
+		c().getMatrices().push();
+		c().getMatrices().translate(0, 0, 160);
+		d.caixa(ix, iy + ih - 12, iw, 12, 0, 0xD0000000);
+		Text n = pode ? Classes.nome(g) : tr("cl.principal");
+		d.centro(n, x + w / 2, iy + ih - 10, Math.min(1, (iw - 6) / Desenho.largura(n, 1)), !pode ? APAGADO : a > 0.5f ? 0xFFFFFFA0 : corDe(g));
+		c().getMatrices().pop();
 	}
 
 	private void grade(Ficha f, boolean segunda) {
 		lista(() -> {
 			float y = cy - rolagem;
-			d.centro(tr(segunda ? "cl.escolher2" : "cl.escolher"), cx + cw / 2, y + 2, 1.1f, OURO);
-			if (f.monarca.isEmpty()) d.centro(tr("cl.sorte"), cx + cw / 2, y + 14, 0.7f, CINZA);
-			if (!f.classe.isEmpty()) botao("volta2", cx, y, 40, 14, tr("cl.voltar"), CINZA, true, () -> {
-				trocando = false;
-				if (f.segunda.isEmpty()) quem = 0;
-			});
-			y += 25;
-			float bw = (cw - 12) / 3, bh = Math.max(64, (ch - 33) / 2);
+			d.centro(tr(segunda ? "cl.escolher2" : "cl.escolher"), cx + cw / 2, y + 1, 1.1f, OURO);
+			Text aviso = tr("cl.unica");
+			d.centro(aviso, cx + cw / 2, y + 13, Math.min(0.75f, (cw - 100) / Desenho.largura(aviso, 1)), 0xFFFF7A6B);
+			if (!f.classe.isEmpty()) botao("volta2", cx, y, 40, 14, tr("cl.voltar"), CINZA, true, () -> quem = 0);
+			y += 23;
+			float bw = (cw - 12) / 3, bh = Math.max(66, (ch - 23 - 24) / 2);
+			boolean rola = sorteio > 0;
+			int brilha = -1;
+			if (rola) {
+				// a luz corre pelas classes, cada vez mais devagar, até o destino decidir
+				float t = (Estado.agora() - sorteio) / 2200f;
+				brilha = (int) (24 * saida(Math.min(1, t))) % 6;
+				if (brilha != sorteada) {
+					sorteada = brilha;
+					clique();
+				}
+				if (t >= 1) {
+					sorteio = 0;
+					SwordMastersCliente.pedir("classe", -1, segunda ? 1 : 0);
+				}
+			}
 			for (int i = 0; i < 6; i++) {
 				String g = Classes.LISTA.get(i);
-				float x = cx + i % 3 * (bw + 4), by = y + i / 3 * (bh + 4);
+				float x = cx + i % 3 * (bw + 4), by = y + i / 3 * (bh + 3);
 				boolean pode = !g.equals(f.classe);
-				float a = suave("cl" + g, pode && sobre(x, by, bw, bh) ? 1 : 0, 14), t = 30 * (1 + 0.1f * a);
-				cartao(x, by, bw, bh, 0.25f + 0.75f * a, corDe(g));
-				icone(g, x + bw / 2 - t / 2, by + bh / 2 - 12 - t / 2, t);
-				d.centro(Classes.nome(g), x + bw / 2, by + bh - 24, 1, pode ? BRANCO : APAGADO);
-				Text r = pode ? tr("classe." + g + ".resumo") : tr("cl.principal");
-				d.centro(r, x + bw / 2, by + bh - 12, Math.min(0.75f, (bw - 8) / Desenho.largura(r, 1)), pode ? corDe(g) : APAGADO);
-				if (pode) zona(x, by, bw, bh, () -> ver(g));
+				float a = suave("cl" + g, rola ? i == brilha ? 1 : 0 : pode && sobre(x, by, bw, bh) ? 1 : 0, rola ? 40 : 14);
+				vitrine(g, x, by, bw, bh, a, pode);
+				if (pode && !rola) {
+					zona(x, by, bw, bh, () -> ver(g));
+					if (sobre(x, by, bw, bh) && my > cy && my < cy + ch) explica = tr("classe." + g + ".resumo");
+				}
 			}
-			alturaLista = y + bh * 2 + 4 + rolagem - cy;
+			y += bh * 2 + 7;
+			botao("sorteia", cx + cw / 2 - 80, y, 160, 16, tr("cl.sortear"), OURO, !rola, () -> perguntar(tr("cl.sortear"), tr("cl.sortear.diz"), () -> {
+				sorteio = Estado.agora();
+				sorteada = -1;
+			}));
+			alturaLista = y + 17 + rolagem - cy;
 		});
 	}
 
@@ -630,7 +699,6 @@ public class PainelScreen extends Screen {
 			botao("ser", cx + cw - 94, y, 90, 16, tr("cl.usar"), OURO, pode, () -> perguntar(tr("cl.confirma", Classes.nome(g)), tr("cl.confirma.diz"), () -> {
 				SwordMastersCliente.pedir("classe", Classes.LISTA.indexOf(g), segunda ? 1 : 0);
 				vendo = "";
-				trocando = false;
 			}));
 			y = habilidadesDe(f, g, y + 26, !segunda, -1);
 			alturaLista = y + rolagem - cy;
@@ -726,11 +794,7 @@ public class PainelScreen extends Screen {
 			y += 40;
 			d.texto(tr("cl.dano", (int) Classes.dano(f)), cx + 2, y + 3, 0.8f, BRANCO);
 			Text dica = tr("cl.dica", SwordMastersCliente.HABILIDADE.getBoundKeyLocalizedText(), SwordMastersCliente.TROCAR.getBoundKeyLocalizedText());
-			if (quem < 2) {
-				d.direita(dica, cx + cw - 90, y + 3, 0.7f, OURO);
-				boolean pode = quem == 0 || Classes.provou(f);
-				if (quem == 0 || !f.segunda.isEmpty()) botao("troca", cx + cw - 84, y - 1, 80, 13, tr("cl.trocar"), ROXO, pode, () -> trocando = true);
-			} else d.direita(dica, cx + cw - 6, y + 3, 0.7f, OURO);
+			d.direita(dica, cx + cw - 6, y + 3, 0.7f, OURO);
 			y += 17;
 			int primeira = quem == 0 ? 0 : quem == 1 ? 4 : f.segunda.isEmpty() ? 4 : 7;
 			if (quem == 1 && f.segunda.isEmpty()) {
@@ -852,47 +916,6 @@ public class PainelScreen extends Screen {
 	}
 
 	// ---------- Artefatos ----------
-	private static final String[][] BONUS = {{"dano", "%"}, {"critico", "%"}, {"danoNoite", "%"}, {"danoMorto", "%"}, {"danoChefe", "%"}, {"defesa", "%"}, {"desvio", "%"}, {"projetil", "%"}, {"explosao", "%"}, {"queda", "%"},
-			{"espinhos", "%"}, {"vida", ""}, {"regen", "/s"}, {"roubo", ""}, {"mana", ""}, {"regenMana", "/s"}, {"recarga", "%"}, {"custo", "%"}, {"xp", "%"}, {"magia", "%"}, {"veloz", ""}, {"semfogo", ""}};
-
-	private void artefatos(Ficha f) {
-		lista(() -> {
-			float y = cy - rolagem;
-			List<String> l = new ArrayList<>();
-			for (String[] b : BONUS) if (f.bonus(b[0]) != 0) l.add(tr("bn." + b[0]).getString() + (b[0].equals("veloz") || b[0].equals("semfogo") ? "" : " +" + decimal(f.bonus(b[0])).replace(".0", "") + b[1]));
-			Text soma = l.isEmpty() ? tr("arte.nada") : Text.literal(String.join("   ", l));
-			float ah = 21 + Desenho.altura(soma, cw - 24, 0.8f);
-			cartao(cx, y, cw - 4, ah, l.isEmpty() ? 0 : 0.6f, OURO);
-			d.texto(tr("arte.soma"), cx + 10, y + 6, 0.65f, OURO);
-			d.direita(tr("mis.feitas", f.artefatos.size(), Bonus.ARTEFATOS.size()), cx + cw - 14, y + 6, 0.75f, CINZA);
-			d.paragrafo(soma, cx + 10, y + 15, cw - 24, 0.8f, l.isEmpty() ? CINZA : BRANCO);
-			y += ah + 6;
-			int col = cw >= 330 ? 2 : 1;
-			float bw = (cw - 4 - (col - 1) * 4) / col;
-			List<String> ordem = new ArrayList<>(Bonus.ARTEFATOS.keySet());
-			ordem.sort((a, b) -> Boolean.compare(f.artefatos.contains(b), f.artefatos.contains(a)));
-			for (int i = 0; i < ordem.size(); i++) {
-				String k = ordem.get(i);
-				boolean tem = f.artefatos.contains(k);
-				float x = cx + i % col * (bw + 4), bh = 38;
-				if (y + bh > cy && y < cy + ch) {
-					float a = suave("ar" + k, sobre(x, y, bw, bh) ? 1 : tem ? 0.5f : 0, 12);
-					cartao(x, y, bw, bh, a, tem ? VERDE : ROXO);
-					d.item(item("art_" + k), x + 5, y + 8, 22);
-					c().draw();
-					Text n = item("art_" + k).getName();
-					d.texto(n, x + 32, y + 5, Math.min(0.85f, (bw - 38) / Desenho.largura(n, 1)), tem ? VERDE : BRANCO);
-					Text z = tr("art." + k);
-					d.paragrafo(z, x + 32, y + 14, bw - 38, Desenho.altura(z, bw - 38, 0.68f) > 15 ? 0.56f : 0.68f, CINZA);
-					Text o = tr("arte.cai", tr("art." + k + ".onde"));
-					d.texto(o, x + 32, y + bh - 8, Math.min(0.6f, (bw - 38) / Desenho.largura(o, 1)), APAGADO);
-				}
-				if (i % col == col - 1 || i == ordem.size() - 1) y += bh + 4;
-			}
-			alturaLista = y + rolagem - cy;
-		});
-	}
-
 	private static final String[] OFICIO = {"bancada_fusao", "mesa_arcana", "quadro_caca", "lapidadora"};
 
 	private void missoes(Ficha f) {

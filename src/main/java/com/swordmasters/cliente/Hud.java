@@ -105,13 +105,14 @@ public final class Hud {
 		EspadaItem e = EspadaItem.naMao(p);
 		var m = com.swordmasters.classe.MagicoItem.naMao(p);
 		var w2 = com.swordmasters.classe.ArmaItem.naMao(p);
-		if (e != null || m != null || w2 != null) {
+		var r = com.swordmasters.classe.ReliquiaItem.naMao(p);
+		if (e != null || m != null || w2 != null || r != null) {
 			int x = w / 2 + 91 + (mc.options.getAttackIndicator().getValue() == net.minecraft.client.option.AttackIndicator.HOTBAR ? 30 : 8);
 			for (int i = 0; i < 2; i++) {
 				boolean forte = i == 1;
-				if (forte && w2 != null) break;
+				if (forte && (w2 != null || r != null)) break;
 				if (forte && m != null && m.tipo == com.swordmasters.classe.MagicoItem.Tipo.LIVRO) break;
-				String s = w2 != null ? "el_" + w2.tipo.id() : e != null ? "el_" + e.tipo.id() : com.swordmasters.classe.Magia.icone(f, m, forte);
+				String s = r != null ? "el_" + r.tipo.id() : w2 != null ? "el_" + w2.tipo.id() : e != null ? "el_" + e.tipo.id() : com.swordmasters.classe.Magia.icone(f, m, forte);
 				relogio(c, x + 12 + i * 27, h - 13, Estado.falta(forte), Estado.total(forte), forte ? 0xFFFF55FF : 0xFFFFAA00, SwordMastersCliente.curta(forte ? SwordMastersCliente.SUPER : SwordMastersCliente.PODER), s);
 			}
 		}

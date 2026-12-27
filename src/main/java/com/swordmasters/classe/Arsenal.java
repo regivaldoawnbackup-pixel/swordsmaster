@@ -325,6 +325,27 @@ public final class Arsenal {
 		}
 	}
 
+	/** A flecha bateu no chão: o poder sai ali, mais fraco, em quem estiver a até 3 blocos. */
+	static void impacto(Elemento e, PlayerEntity p, ServerWorld m, Vec3d o, double n) {
+		Elemento k = sorteado(e, p);
+		Dado d = DADOS.get(e);
+		double dano = Math.max(4, n) * (d == null ? 1 : d.forca()) * (1 + 0.01 * Niveis.de(p).nivel) * 0.6;
+		faisca(m, k, o);
+		roda(m, k, o, 1.6, 12, 0, 0.3);
+		som(m, "entity.arrow.hit", o, 0.8, 1);
+		List<LivingEntity> l = perto(m, o, 3);
+		if (k == RAIO && Estados.falta(p, "raio_arma") == 0) {
+			Estados.ligar(p, "raio_arma", 1);
+			relampago(p, m, o);
+		}
+		if (k == GELO) m.spawnParticles(net.minecraft.particle.ParticleTypes.SNOWFLAKE, o.x, o.y + 0.3, o.z, 30, 1.2, 0.3, 1.2, 0.05);
+		if (k == FOGO || k == DRAGAO) m.spawnParticles(net.minecraft.particle.ParticleTypes.FLAME, o.x, o.y + 0.2, o.z, 30, 1.1, 0.2, 1.1, 0.04);
+		for (LivingEntity x : primeiros(l, 5)) {
+			ferir(p, x, dano);
+			acertar(k, p, x, dano * 0.5);
+		}
+	}
+
 	// ---------- A cada tick ----------
 	public static void cuidar(PlayerEntity p) {
 		if (defendendo(p)) SUBIU.putIfAbsent(p.getUuid(), Agenda.agora());

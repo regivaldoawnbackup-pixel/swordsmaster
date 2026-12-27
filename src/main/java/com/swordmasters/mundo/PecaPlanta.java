@@ -111,6 +111,14 @@ public class PecaPlanta extends StructurePiece {
 			e.initialize(m, m.getLocalDifficulty(q), SpawnReason.STRUCTURE, null);
 			m.spawnEntityAndPassengers(e);
 		}
+		if (nome.endsWith("_vigia")) com.swordmasters.vila.Ataque.guarda(m, o.add(0, 1, -4));
+		if (nome.endsWith("_curral")) for (EntityType<?> t : new EntityType<?>[]{EntityType.COW, EntityType.COW, EntityType.SHEEP, EntityType.SHEEP, EntityType.PIG, EntityType.CHICKEN, EntityType.CHICKEN, EntityType.HORSE}) {
+			if (!(t.create(m.toServerWorld()) instanceof MobEntity e)) continue;
+			e.setPersistent();
+			e.refreshPositionAndAngles(o.getX() + 0.5 + r.nextInt(5) - 2, o.getY() + 1, o.getZ() + 0.5 - r.nextInt(4), r.nextFloat() * 360, 0);
+			e.initialize(m, m.getLocalDifficulty(o), SpawnReason.STRUCTURE, null);
+			m.spawnEntityAndPassengers(e);
+		}
 		if (praca) for (int i = -1; i <= 1; i += 2) com.swordmasters.vila.Ataque.guarda(m, o.add(i * 5, 1, 0));
 	}
 

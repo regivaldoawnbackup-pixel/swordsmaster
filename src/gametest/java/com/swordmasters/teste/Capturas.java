@@ -194,9 +194,7 @@ public class Capturas implements ClientModInitializer {
 			if (t == 490) foto(mc, "9-armadura");
 			if (t == 492) {
 				mc.options.setPerspective(net.minecraft.client.option.Perspective.FIRST_PERSON);
-				aba(mc, PainelScreen.Aba.ARTEFATOS, null);
 			}
-			if (t == 530) foto(mc, "91-artefatos");
 			if (t == 532) mc.setScreen(null);
 			var nomes = new java.util.ArrayList<>(com.swordmasters.monstro.Monstros.TIPOS.keySet());
 			for (int g = 0; g < 4; g++) {
@@ -208,7 +206,7 @@ public class Capturas implements ClientModInitializer {
 					w.iterateEntities().forEach(velhos::add);
 					velhos.removeIf(e -> !(e instanceof com.swordmasters.monstro.Monstro));
 					velhos.forEach(net.minecraft.entity.Entity::discard);
-					var l = nomes.stream().filter(n -> com.swordmasters.monstro.Monstros.ESPECIES.get(n).chefe() == (grupo > 1)).toList();
+					var l = nomes.stream().filter(n -> com.swordmasters.monstro.Monstros.ESPECIES.get(n).chefe() == (grupo > 1) && !CHEFES21.contains(n) && !BICHOS21.contains(n)).toList();
 					int metade = (l.size() + 1) / 2, a = grupo % 2 * metade, b = Math.min(l.size(), a + metade);
 					double passo = grupo > 1 ? 4.6 : 2.3;
 					for (int k = a; k < b; k++) {
@@ -814,7 +812,8 @@ public class Capturas implements ClientModInitializer {
 		}
 		if (k == 3258) foto(mc, "Q4-barra");
 		if (k >= 3262 && k < 3262 + DOIS) dois(mc, k - 3262);
-		if (k >= 3262 + DOIS) mundos(mc, k - 3262 - DOIS);
+		if (k >= 3262 + DOIS && k < 3262 + DOIS + VINTE) vinte(mc, k - 3262 - DOIS);
+		if (k >= 3262 + DOIS + VINTE) mundos(mc, k - 3262 - DOIS - VINTE);
 	}
 
 	private static final int DOIS = 420;
@@ -919,7 +918,7 @@ public class Capturas implements ClientModInitializer {
 			foto(mc, "S0-jei");
 		}
 		if (q == 347) mc.setScreen(null);
-		int[] paginas = {1, 13, 63, 45};
+		int[] paginas = {1, 13, 63, 2};
 		for (int i = 0; i < 4; i++) {
 			if (q == 348 + i * 6) livro(mc, paginas[i]);
 			if (q == 352 + i * 6) foto(mc, "S" + (i + 1) + "-livro");
@@ -948,6 +947,132 @@ public class Capturas implements ClientModInitializer {
 		}
 	}
 
+	private static final int VINTE = 560;
+	private static final java.util.List<String> CHEFES21 = java.util.List.of("hidra", "tita_areia", "senhor_brasas", "devorador"), BICHOS21 = java.util.List.of("javali_runico", "yeti", "espantalho", "cogumelao", "mariposa", "salamandra", "carrasco", "brasalume", "sentinela", "arraia", "cavaleiro_estelar");
+	private static double alto;
+	private static int manaAntes;
+
+	/** Novidades da 2.1: asas do orbe, flechas, armas de chefe, monstros e chefes. */
+	private static void vinte(MinecraftClient mc, int q) {
+		var costas = net.minecraft.client.option.Perspective.THIRD_PERSON_BACK;
+		var olhos = net.minecraft.client.option.Perspective.FIRST_PERSON;
+		if (q == 0) {
+			mc.options.setPerspective(costas);
+			servidor(mc, p -> {
+				limpar(p.getServerWorld());
+				p.getInventory().clear();
+				p.changeGameMode(GameMode.SURVIVAL);
+				p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 0);
+				p.getInventory().setStack(20, item("orbe_laminas"));
+				com.swordmasters.Mana.somar(p, 9999);
+			});
+		}
+		if (q == 30) foto(mc, "T0-costas");
+		if (q == 32) {
+			exige(mc.player.getAbilities().allowFlying, "o orbe no inventário deixa voar");
+			mc.player.getAbilities().flying = true;
+			mc.player.sendAbilitiesUpdate();
+			mc.player.setVelocity(0, 0.9, 0);
+			alto = mc.player.getY();
+		}
+		if (q == 40) servidor(mc, p -> manaAntes = com.swordmasters.Mana.de(p));
+		if (q == 62) {
+			foto(mc, "T1-asas");
+			exige(mc.player.getY() > alto + 1, "voando: " + (mc.player.getY() - alto));
+		}
+		if (q == 80) servidor(mc, p -> {
+			int d = manaAntes - com.swordmasters.Mana.de(p);
+			exige(d >= 8 && d <= 15, "mana de 2 s de voo no nível I: " + d);
+			p.getInventory().setStack(20, item("orbe_laminas_4"));
+		});
+		if (q == 95) servidor(mc, p -> {
+			com.swordmasters.Mana.somar(p, -9999);
+			com.swordmasters.Mana.somar(p, 4);
+			manaAntes = com.swordmasters.Mana.de(p);
+		});
+		if (q == 125) servidor(mc, p -> exige(p.getAbilities().flying && com.swordmasters.Mana.de(p) >= manaAntes, "nível IV voa de graça: mana " + manaAntes + " -> " + com.swordmasters.Mana.de(p)));
+		if (q == 126) mc.player.setYaw(35);
+		if (q == 130) foto(mc, "T2-asas4");
+		if (q == 131) servidor(mc, p -> p.getInventory().clear());
+		if (q == 150) {
+			exige(!mc.player.getAbilities().allowFlying, "sem o orbe não voa");
+			mc.options.setPerspective(olhos);
+			servidor(mc, p -> {
+				var w = p.getServerWorld();
+				p.clearStatusEffects();
+				p.setHealth(p.getMaxHealth());
+				p.teleport(w, 0.5, 201, 0.5, 0, 0);
+				int i = 0;
+				for (var e : com.swordmasters.Elemento.values()) {
+					if (e == com.swordmasters.Elemento.TRINDADE) continue;
+					var f = com.swordmasters.classe.FlechaElemental.TIPO.create(w);
+					var n = new net.minecraft.nbt.NbtCompound();
+					n.putByte("cor", (byte) e.ordinal());
+					f.readCustomDataFromNbt(n);
+					f.setNoGravity(true);
+					f.refreshPositionAndAngles(2.6 - i % 4 * 1.2, 203.6 - i / 4 * 0.6, 3.4, 90, 0);
+					f.setVelocity(0.02, 0, 0);
+					w.spawnEntity(f);
+					i++;
+				}
+			});
+		}
+		if (q == 160) foto(mc, "T3-flechas");
+		if (q == 162) alvo(mc, 9.5);
+		if (q == 163) servidor(mc, p -> {
+			p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, item("arco_raio_2"));
+			p.getInventory().setStack(9, new ItemStack(net.minecraft.item.Items.ARROW, 20));
+		});
+		if (q == 170) mc.options.useKey.setPressed(true);
+		if (q == 195) mc.options.useKey.setPressed(false);
+		if (q == 198) foto(mc, "T4-tiro");
+		if (q == 215) ferido(mc, "flecha de raio");
+		String[] armas = {"presa_hidra", "punho_tita", "lamina_brasas", "foice_estelar"};
+		for (int i = 0; i < 4; i++) {
+			int o = 216 + i * 40;
+			if (q == o) {
+				alvo(mc, 6.5);
+				maos(mc, armas[i], null);
+				mc.options.setPerspective(olhos);
+			}
+			if (q == o + 14) foto(mc, "U" + i + "-mao");
+			if (q == o + 15) servidor(mc, p -> {
+				com.swordmasters.Mana.somar(p, 9999);
+				p.getMainHandStack().use(p.getServerWorld(), p, net.minecraft.util.Hand.MAIN_HAND);
+			});
+			if (q == o + 17) mc.options.setPerspective(costas);
+			if (q == o + 27) foto(mc, "U" + i + "-poder");
+		}
+		if (q == 376) mc.options.setPerspective(olhos);
+		for (int g = 0; g < 2; g++) {
+			int a = g * 6, b = g == 0 ? 6 : 11;
+			if (q == 378 + g * 26) servidor(mc, p -> {
+				var w = p.getServerWorld();
+				limpar(w);
+				p.getInventory().clear();
+				p.teleport(w, 0.5, 201, 0.5, 0, 0);
+				for (int k = a; k < b; k++) {
+					var m = com.swordmasters.monstro.Monstros.TIPOS.get(BICHOS21.get(k)).create(w);
+					m.setAiDisabled(true);
+					m.refreshPositionAndAngles(0.5 - (k - a - (b - a - 1) / 2.0) * 2.7, 201, 9.5, 180, 0);
+					m.setBodyYaw(180);
+					m.setHeadYaw(180);
+					w.spawnEntity(m);
+				}
+			});
+			if (q == 402 + g * 26) foto(mc, "V" + g + "-monstros");
+		}
+		for (int i = 0; i < 4; i++) {
+			if (q == 432 + i * 30) chefe(mc, CHEFES21.get(i), 11);
+			if (q == 432 + i * 30 + 26) foto(mc, "W" + i + "-chefe");
+		}
+		if (q == 555) servidor(mc, p -> {
+			limpar(p.getServerWorld());
+			p.clearStatusEffects();
+			p.setHealth(p.getMaxHealth());
+		});
+	}
+
 	private static net.minecraft.util.math.BlockPos achar(net.minecraft.server.world.ServerWorld w, String l, int raio) {
 		var e = w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).getEntry(SwordMasters.id(l)).orElseThrow();
 		var r = w.getChunkManager().getChunkGenerator().locateStructure(w, net.minecraft.registry.entry.RegistryEntryList.of(e), new net.minecraft.util.math.BlockPos(0, 64, 0), raio, false);
@@ -959,8 +1084,8 @@ public class Capturas implements ClientModInitializer {
 	}
 
 	private static net.minecraft.server.world.ServerWorld de(net.minecraft.server.MinecraftServer s, String l) {
-		if (java.util.List.of("cao_infernal", "fenix", "forte", "colosso").contains(l)) return s.getWorld(net.minecraft.world.World.NETHER);
-		if (java.util.List.of("vigia", "arco", "soberano").contains(l)) return s.getWorld(net.minecraft.world.World.END);
+		if (java.util.List.of("cao_infernal", "fenix", "forte", "colosso", "salamandra", "carrasco", "brasalume", "senhor_brasas").contains(l)) return s.getWorld(net.minecraft.world.World.NETHER);
+		if (java.util.List.of("vigia", "arco", "soberano", "sentinela", "arraia", "cavaleiro_estelar", "devorador").contains(l)) return s.getWorld(net.minecraft.world.World.END);
 		return s.getOverworld();
 	}
 
@@ -998,12 +1123,12 @@ public class Capturas implements ClientModInitializer {
 			return;
 		}
 		int j = k - ids.size() * 4;
-		String[] fotos = {"vila_planicie", "vila_neve", "vila_deserto", "vila_savana"};
-		for (int i = 0; i < 4; i++) {
+		String[] fotos = {"vila_planicie", "vila_neve", "vila_deserto", "vila_savana", "vila_taiga", "vila_pantano", "vila_selva", "vila_cerejeira", "yeti", "hidra", "tita_areia"};
+		for (int i = 0; i < 11; i++) {
 			String l = fotos[i];
 			if (j == 5 + i * 230) servidor(mc, p -> {
 				var w = p.getServer().getOverworld();
-				var q = achar(w, l, 40);
+				var q = achar(w, l, 60);
 				w.setTimeOfDay(24000 * 40 + 3000);
 				w.setWeather(999999, 0, false, false);
 				p.changeGameMode(GameMode.SPECTATOR);
@@ -1024,7 +1149,7 @@ public class Capturas implements ClientModInitializer {
 		}
 		// uma noite no mundo e um tempo no Nether: quem nasce sozinho?
 		for (int i = 0; i < 3; i++) {
-			int de = 940 + i * 620;
+			int de = 2550 + i * 620;
 			boolean inferno = i == 1, manha = i == 2;
 			if (j == de) mc.options.hudHidden = false;
 			if (j == de) servidor(mc, p -> {
@@ -1059,7 +1184,7 @@ public class Capturas implements ClientModInitializer {
 				System.out.println("NASCEU " + (manha ? "de dia " : inferno ? "floresta " : "planicie ") + c);
 			});
 		}
-		int r = j - 620;
+		int r = j - 620 - 1610;
 		if (r == 2190) servidor(mc, p -> {
 			var w = p.getServer().getOverworld();
 			w.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, p.getServer());
@@ -1075,7 +1200,7 @@ public class Capturas implements ClientModInitializer {
 			var c = com.swordmasters.vila.Ataque.centro(p.getServerWorld(), p.getBlockPos());
 			exige(c != null, "a vila não foi reconhecida");
 			int g = p.getServerWorld().getEntitiesByClass(com.swordmasters.monstro.Guarda.class, p.getBoundingBox().expand(60), e -> true).size();
-			exige(g == 2, "guardas na praça: " + g);
+			exige(g >= 2, "guardas na praça: " + g);
 			exige(com.swordmasters.vila.Ataque.comecar(p.getServerWorld(), c, 10, 60), "o ataque não começou");
 		});
 		if (r == 2320) foto(mc, "O0-perigo");

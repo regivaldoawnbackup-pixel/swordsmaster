@@ -19,11 +19,28 @@ import java.util.List;
 import static com.swordmasters.Util.*;
 import static com.swordmasters.classe.Alvos.*;
 
-/** As lâminas do orbe: giram atrás do dono, voam até o inimigo e voltam. */
+/** As lâminas do orbe: giram atrás do dono, voam até o inimigo, voltam e servem de asas. */
 public final class Orbe {
 	/** Ticks até a lâmina chegar no alvo e para voltar ao lugar; uma sai a cada 2. */
 	public static final int IDA = 7, VOLTA = 9, PASSO = 2;
 	private static final double ALCANCE = 20, ESPERA = 1.5;
+	/** Mana por segundo de voo em cada nível; o último voa de graça. */
+	public static final double[] CUSTO_VOO = {6, 4, 2, 0};
+
+	/** Quem carrega o orbe, o nível dele e se está voando: os outros jogadores não veem o inventário. */
+	public record Asas(int quem, int nivel, boolean voando) implements CustomPayload {
+		public static final Id<Asas> ID = new Id<>(SwordMasters.id("asas"));
+		public static final PacketCodec<RegistryByteBuf, Asas> CODEC = PacketCodec.ofStatic((b, v) -> {
+			b.writeVarInt(v.quem);
+			b.writeByte(v.nivel);
+			b.writeBoolean(v.voando);
+		}, b -> new Asas(b.readVarInt(), b.readByte(), b.readBoolean()));
+
+		@Override
+		public Id<? extends CustomPayload> getId() {
+			return ID;
+		}
+	}
 
 	/** Lâminas que saíram: a partir da número "primeira", uma para cada alvo. */
 	public record Voo(int quem, int primeira, int[] alvos) implements CustomPayload {
@@ -44,6 +61,7 @@ public final class Orbe {
 
 	static void registrar() {
 		PayloadTypeRegistry.playS2C().register(Voo.ID, Voo.CODEC);
+		PayloadTypeRegistry.playS2C().register(Asas.ID, Asas.CODEC);
 	}
 
 	public static int quantas(int nivel) {
@@ -54,6 +72,21 @@ public final class Orbe {
 	public static MagicoItem naMao(PlayerEntity p) {
 		MagicoItem x = MagicoItem.naMao(p);
 		return x != null && x.nome.equals("orbe_laminas") ? x : null;
+	}
+
+	/** O nível do melhor orbe na mão ou no inventário; 0 se não tiver nenhum. */
+	public static int guardado(PlayerEntity p) {
+		MagicoItem x = naMao(p);
+		int n = x == null ? 0 : x.nivel;
+		for (int i = 0; i < p.getInventory().size(); i++) if (p.getInventory().getStack(i).getItem() instanceof MagicoItem o && o.nome.equals("orbe_laminas")) n = Math.max(n, o.nivel);
+		return n;
+	}
+
+	/** Avisa quem está perto; o próprio dono vê pelo inventário. */
+	public static void mostrar(net.minecraft.server.network.ServerPlayerEntity p, int nivel) {
+		if (p.isSpectator() || p.isInvisible()) return;
+		Asas a = new Asas(p.getId(), nivel, p.getAbilities().flying);
+		for (var q : p.getServerWorld().getPlayers()) if (q != p && q.networkHandler != null && q.squaredDistanceTo(p) < 96 * 96 && ServerPlayNetworking.canSend(q, Asas.ID)) ServerPlayNetworking.send(q, a);
 	}
 
 	/** Botão de atacar: todas as lâminas em quem está na mira. */

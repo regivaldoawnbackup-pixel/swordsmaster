@@ -113,10 +113,13 @@ def artefato(im8,n=32):
                 if d.max()>2.3:t[r&(d>1)&(p<.36)]+=.35;t[r&(d>1)&(p>.68)]-=.4
             for e in np.unique(t[r]):o[r&(t==e)]=(*_tom(base,float(e)),255)
     return contorno(Image.fromarray(o),.2)
+def desenha(T_):
+    """Todos os ícones de uma vez: {nome do item: svg}."""
+    _n=sorted(T_);_col=8;_lin=-(-len(_n)//_col)
+    r_=subprocess.run(['rsvg-convert','-w',str(_col*256),'-h',str(_lin*256)],input=(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {_col*32} {_lin*32}">'+''.join(f'<svg x="{i%_col*32}" y="{i//_col*32}" width="32" height="32" viewBox="-1 -1 34 34">{T_[k]}</svg>' for i,k in enumerate(_n))+'</svg>').encode(),capture_output=True)
+    if r_.returncode:raise SystemExit(r_.stderr.decode())
+    _f=Image.open(io.BytesIO(r_.stdout)).convert('RGBA')
+    for i,k in enumerate(_n):png(artefato(_f.crop((i%_col*256,i//_col*256,i%_col*256+256,i//_col*256+256))),f'textures/item/{k}.png')
+    print(len(_n),'ícones')
 TUDO_={**{'art_'+k:v for k,v in ART_.items()},**ITEM_}
-_n=sorted(TUDO_);_col=8;_lin=-(-len(_n)//_col)
-r_=subprocess.run(['rsvg-convert','-w',str(_col*256),'-h',str(_lin*256)],input=(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {_col*32} {_lin*32}">'+''.join(f'<svg x="{i%_col*32}" y="{i//_col*32}" width="32" height="32" viewBox="-1 -1 34 34">{TUDO_[k]}</svg>' for i,k in enumerate(_n))+'</svg>').encode(),capture_output=True)
-if r_.returncode:raise SystemExit(r_.stderr.decode())
-_f=Image.open(io.BytesIO(r_.stdout)).convert('RGBA')
-for i,k in enumerate(_n):png(artefato(_f.crop((i%_col*256,i//_col*256,i%_col*256+256,i//_col*256+256))),f'textures/item/{k}.png')
-print(len(_n),'ícones de artefato e da masmorra')
+desenha(TUDO_)

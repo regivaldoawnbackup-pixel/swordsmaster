@@ -134,6 +134,7 @@ public final class Jei implements IModPlugin {
 			String k = Registries.ITEM.getId(a).getPath().substring(4);
 			r.addIngredientInfo(new ItemStack(a), VanillaTypes.ITEM_STACK, tr("art." + k), Text.literal(" "), tr("arte.cai", tr("art." + k + ".onde")));
 		}
+		for (Item a : com.swordmasters.mundo.ItemMundo.MATERIAIS) r.addIngredientInfo(new ItemStack(a), VanillaTypes.ITEM_STACK, tr("item." + Registries.ITEM.getId(a).getPath() + ".onde"));
 		for (Item a : Tesouro.ITENS) {
 			String k = Registries.ITEM.getId(a).getPath();
 			r.addIngredientInfo(new ItemStack(a), VanillaTypes.ITEM_STACK, tr("item." + k), Text.literal(" "), tr("item." + k + ".onde"));

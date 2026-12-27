@@ -63,7 +63,9 @@ final class Ataques {
 			case "mestre" -> 70;
 			case "colosso" -> 90;
 			case "soberano", "arauto" -> 80;
-			case "soberano_2", "guarda_tempestade", "guarda_lua" -> 60;
+			case "soberano_2", "guarda_tempestade", "guarda_lua", "devorador" -> 60;
+			case "senhor_brasas", "hidra" -> 70;
+			case "tita_areia" -> 85;
 			default -> 75;
 		};
 		return Math.round(t * (furia ? 0.65f : 1)) + 30;
@@ -100,6 +102,35 @@ final class Ataques {
 				} else if (n == 0) buracoNegro(c, m, furia, 26);
 				else if (n == 1) passo(c, m, l, Elemento.ASTRAL, 22);
 				else espiral(c, m, furia);
+			}
+			case "hidra" -> {
+				// ácido do céu, jatos das três cabeças ou uma onda que joga longe
+				if (n == 0) chuva(c, m, l, furia, Elemento.VENENO, 18, poe(StatusEffects.POISON, 5, 1));
+				else if (n == 1) for (int i = 0; i < 3; i++) Agenda.depois(i * 14 + 1, () -> linha(c, m, l, furia, Elemento.VENENO, 18, poe(StatusEffects.POISON, 3, 1)));
+				else explosao(c, m, furia ? 9 : 7, Elemento.AGUA, 22, poe(StatusEffects.SLOWNESS, 3, 1));
+			}
+			case "tita_areia" -> {
+				if (n == 0) pisao(c, m, furia);
+				else if (n == 1) chuva(c, m, l, furia, Elemento.TERRA, 20, poe(StatusEffects.BLINDNESS, 3, 0));
+				else {
+					explosao(c, m, furia ? 9 : 7, Elemento.TERRA, 26, poe(StatusEffects.SLOWNESS, 3, 3));
+					if (furia) Agenda.depois(34, () -> linha(c, m, l, true, Elemento.LUZ, 20, NADA));
+				}
+			}
+			case "senhor_brasas" -> {
+				if (n == 0) meteoros(c, m, l, furia);
+				else if (n == 1) for (int i = 0; i < (furia ? 3 : 2); i++) Agenda.depois(i * 18 + 1, () -> linha(c, m, l, furia, Elemento.FOGO, 22, p -> p.setOnFireForTicks(100)));
+				else for (int i = 0; i < (furia ? 3 : 2); i++) Agenda.depois(i * 32 + 1, () -> {
+					if (Util.vale(c)) investida(c, m, l, 26);
+				});
+			}
+			case "devorador" -> {
+				if (n == 0) buracoNegro(c, m, furia, 30);
+				else if (n == 1) espiral(c, m, furia);
+				else {
+					chuva(c, m, l, furia, Elemento.ASTRAL, 22, poe(StatusEffects.LEVITATION, 1, 1));
+					if (furia) Agenda.depois(50, () -> passo(c, m, l, Elemento.VAZIO, 26));
+				}
 			}
 			case "arauto" -> {
 				if (n == 0) cruzDeLuz(c, m, l, furia);
@@ -525,6 +556,10 @@ final class Ataques {
 			case "colosso" -> "golem 2";
 			case "soberano" -> "espectro 3";
 			case "soberano_2" -> "espectro 4";
+			case "hidra" -> "basilisco 2";
+			case "tita_areia" -> "farao 3";
+			case "senhor_brasas" -> "salamandra 3";
+			case "devorador" -> "arraia 3";
 			default -> null;
 		};
 		if (quem == null) return;
@@ -595,6 +630,22 @@ final class Ataques {
 			case "vigia" -> Util.efeito(e, StatusEffects.LEVITATION, 1.5, 1);
 			case "gargula" -> Util.efeito(e, StatusEffects.SLOWNESS, 2, 1);
 			case "espectro" -> Util.efeito(e, StatusEffects.DARKNESS, 3, 0);
+			case "yeti" -> {
+				Util.efeito(e, StatusEffects.SLOWNESS, 3, 1);
+				if (e.canFreeze()) e.setFrozenTicks(e.getMinFreezeDamageTicks() + 60);
+			}
+			case "espantalho" -> Util.efeito(e, StatusEffects.WEAKNESS, 5, 0);
+			case "cogumelao" -> {
+				Util.efeito(e, StatusEffects.POISON, 4, 0);
+				Util.efeito(e, StatusEffects.NAUSEA, 5, 0);
+			}
+			case "mariposa" -> Util.efeito(e, StatusEffects.BLINDNESS, 2, 0);
+			case "salamandra", "carrasco", "brasalume", "senhor_brasas" -> Util.queimar(e, 5);
+			case "sentinela", "arraia" -> Util.efeito(e, StatusEffects.LEVITATION, 1.2, 1);
+			case "cavaleiro_estelar" -> Util.efeito(e, StatusEffects.WEAKNESS, 4, 1);
+			case "hidra" -> Util.efeito(e, StatusEffects.POISON, 6, 1);
+			case "tita_areia" -> Util.efeito(e, StatusEffects.SLOWNESS, 3, 2);
+			case "devorador" -> Util.efeito(e, StatusEffects.WITHER, 4, 1);
 			default -> { }
 		}
 	}

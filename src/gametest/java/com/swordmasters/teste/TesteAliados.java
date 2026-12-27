@@ -71,7 +71,7 @@ public class TesteAliados implements FabricGameTest {
 				p.setSneaking(rajada);
 				int mana = Mana.de(p);
 				x.onStoppedUsing(s, c.getWorld(), p, x.getMaxUseTime(s, p) - 25);
-				int n = c.getWorld().getEntitiesByType(EntityType.ARROW, p.getBoundingBox().expand(8), a -> true).size();
+				int n = c.getWorld().getEntitiesByType(com.swordmasters.classe.FlechaElemental.TIPO, p.getBoundingBox().expand(8), a -> true).size();
 				c.assertTrue(n >= (rajada ? 3 : 1), "flechas: " + n);
 				c.assertTrue(Mana.de(p) == mana - (rajada ? 15 : 0), "mana da rajada");
 			});
@@ -79,7 +79,7 @@ public class TesteAliados implements FabricGameTest {
 				float dano = 1000 - e[0].getHealth();
 				c.assertTrue(dano > 8, "arco " + x.tipo + " causou " + dano);
 				e[0].discard();
-				c.getWorld().getEntitiesByType(EntityType.ARROW, p.getBoundingBox().expand(12), a -> true).forEach(net.minecraft.entity.Entity::discard);
+				c.getWorld().getEntitiesByType(com.swordmasters.classe.FlechaElemental.TIPO, p.getBoundingBox().expand(12), a -> true).forEach(net.minecraft.entity.Entity::discard);
 				if (fim) c.complete();
 			});
 		}

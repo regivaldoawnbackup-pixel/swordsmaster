@@ -93,6 +93,7 @@ public class MagicoItem extends Item {
 				l.add(tr("dica.arma", Classes.nome(Magia.classeDaArma(nome)), ROMANO[nivel - 1]).formatted(Formatting.GOLD));
 				Magia.bonusDaArma(nome, nivel).forEach((k, v) -> l.add(tr("bn." + k).append(" +" + (v % 1 == 0 ? String.valueOf(v.intValue()) : v.toString())).formatted(Formatting.GREEN)));
 				l.add(tr("hc." + nome + ".0").append(": ").append(tr("hc." + nome + ".0.diz")).formatted(Formatting.GRAY));
+				if (nome.equals("orbe_laminas")) l.add((Orbe.CUSTO_VOO[nivel - 1] == 0 ? tr("dica.asas.livre") : tr("dica.asas", (int) Orbe.CUSTO_VOO[nivel - 1])).formatted(Formatting.AQUA));
 				l.add(tr("dica.agachado", tr("hc." + nome + ".1")).append(": ").append(tr("hc." + nome + ".1.diz")).formatted(Formatting.GRAY));
 			}
 			case CALICE -> l.add(tr("dica.calice").formatted(Formatting.GRAY));

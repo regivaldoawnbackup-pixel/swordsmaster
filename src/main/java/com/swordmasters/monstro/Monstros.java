@@ -63,6 +63,10 @@ public final class Monstros {
 		selo("selo_mestre", "mestre", World.OVERWORLD);
 		selo("selo_colosso", "colosso", World.NETHER);
 		selo("selo_soberano", "soberano", World.END);
+		selo("selo_hidra", "hidra", World.OVERWORLD);
+		selo("selo_tita_areia", "tita_areia", World.OVERWORLD);
+		selo("selo_senhor_brasas", "senhor_brasas", World.NETHER);
+		selo("selo_devorador", "devorador", World.END);
 		nascer();
 	}
 
@@ -124,7 +128,7 @@ public final class Monstros {
 	}
 
 	/** Estes também andam de dia; quem os põe no mundo com o sol alto é mundo.Dia. */
-	public static final java.util.Set<String> DIURNOS = java.util.Set.of("caranguejo", "escorpiao", "farao", "planta", "ent", "samurai", "lobo_gelo", "medusa");
+	public static final java.util.Set<String> DIURNOS = java.util.Set.of("caranguejo", "escorpiao", "farao", "planta", "ent", "samurai", "lobo_gelo", "medusa", "javali_runico", "cogumelao");
 
 	private interface Lugar {
 		boolean serve(ServerWorldAccess m, net.minecraft.util.math.BlockPos q, int ceu);
@@ -167,6 +171,17 @@ public final class Monstros {
 		nasce("cao_infernal", 8, 2, BiomeSelectors.foundInTheNether());
 		nasce("cavaleiro_fogo", 6, 2, BiomeSelectors.foundInTheNether());
 		nasce("fenix", 5, 2, BiomeSelectors.foundInTheNether());
+		nasce("salamandra", 7, 2, BiomeSelectors.foundInTheNether());
+		nasce("carrasco", 4, 1, BiomeSelectors.foundInTheNether());
+		nasce("brasalume", 6, 3, BiomeSelectors.foundInTheNether());
+		nasce("sentinela", 2, 1, BiomeSelectors.foundInTheEnd());
+		nasce("arraia", 3, 2, BiomeSelectors.foundInTheEnd());
+		nasce("cavaleiro_estelar", 2, 2, BiomeSelectors.foundInTheEnd());
+		nasce("javali_runico", 8, 3, em(ConventionalBiomeTags.IS_PLAINS, BiomeTags.IS_FOREST, BiomeTags.IS_TAIGA));
+		nasce("yeti", 7, 1, em(ConventionalBiomeTags.IS_SNOWY, ConventionalBiomeTags.IS_ICY));
+		nasce("espantalho", 7, 2, em(ConventionalBiomeTags.IS_PLAINS, BiomeTags.IS_SAVANNA));
+		nasce("cogumelao", 7, 2, em(ConventionalBiomeTags.IS_SWAMP, BiomeTags.IS_JUNGLE).or(BiomeSelectors.includeByKey(BiomeKeys.DARK_FOREST)));
+		nasce("mariposa", 7, 2, em(BiomeTags.IS_FOREST).or(BiomeSelectors.includeByKey(BiomeKeys.CHERRY_GROVE, BiomeKeys.MEADOW)));
 		nasce("espectro", 3, 2, BiomeSelectors.foundInTheEnd());
 		nasce("vigia", 3, 2, BiomeSelectors.foundInTheEnd());
 		nasce("caranguejo", 12, 2, em(BiomeTags.IS_BEACH));

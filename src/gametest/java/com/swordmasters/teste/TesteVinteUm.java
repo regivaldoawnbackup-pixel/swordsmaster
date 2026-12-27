@@ -1,0 +1,196 @@
+package com.swordmasters.teste;
+
+import com.swordmasters.Elemento;
+import com.swordmasters.Mana;
+import com.swordmasters.SwordMasters;
+import com.swordmasters.classe.ArcoItem;
+import com.swordmasters.classe.Classes;
+import com.swordmasters.classe.FlechaElemental;
+import com.swordmasters.classe.Orbe;
+import com.swordmasters.classe.ReliquiaItem;
+import com.swordmasters.mundo.ItemMundo;
+import com.swordmasters.mundo.Planta;
+import com.swordmasters.nivel.Ficha;
+import com.swordmasters.nivel.Hab;
+import com.swordmasters.nivel.Niveis;
+import com.swordmasters.rede.Rede;
+import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
+import net.minecraft.entity.EntityType;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.entity.attribute.EntityAttributes;
+import net.minecraft.entity.effect.StatusEffects;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.Items;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.tag.StructureTags;
+import net.minecraft.test.GameTest;
+import net.minecraft.test.TestContext;
+import net.minecraft.util.Hand;
+import net.minecraft.util.Identifier;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.world.GameMode;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
+
+/** 2.1: classe para sempre, flechas, força, chefes e armas novas, vilas e asas do orbe. */
+public class TesteVinteUm implements FabricGameTest {
+	private static Item item(String n) {
+		return Registries.ITEM.get(SwordMasters.id(n));
+	}
+
+	private static PlayerEntity jogador(TestContext c) {
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		p.setPosition(c.getAbsolutePos(new BlockPos(1, 1, 4)).toBottomCenterPos());
+		p.setYaw(-90);
+		p.setPitch(5);
+		p.setOnGround(true);
+		return p;
+	}
+
+	private static LivingEntity alvo(TestContext c, int x) {
+		var e = c.spawnEntity(EntityType.HUSK, new BlockPos(x, 1, 4));
+		e.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(1000);
+		e.setHealth(1000);
+		e.setAiDisabled(true);
+		return e;
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vuClasse")
+	public void classeParaSempre(TestContext c) {
+		PlayerEntity p = jogador(c);
+		Ficha f = Niveis.de(p);
+		Rede.agir(p, new Rede.AcaoPayload("classe", 1, 0));
+		Rede.agir(p, new Rede.AcaoPayload("classe", 3, 0));
+		c.assertTrue(f.classe.equals("assassino"), "trocou de classe: " + f.classe);
+		f.nivel = 25;
+		f.fez.add("arauto");
+		c.assertTrue(Classes.provou(f), "provação");
+		// a segunda sorteada nunca repete a primeira, e também não troca
+		Set<String> vistas = new HashSet<>();
+		for (int i = 0; i < 60; i++) {
+			f.segunda = "";
+			Rede.agir(p, new Rede.AcaoPayload("classe", -1, 1));
+			vistas.add(f.segunda);
+		}
+		c.assertTrue(vistas.size() == 5 && !vistas.contains("") && !vistas.contains("assassino"), "sorteio da segunda: " + vistas);
+		f.segunda = "arcano";
+		Rede.agir(p, new Rede.AcaoPayload("classe", 0, 1));
+		c.assertTrue(f.segunda.equals("arcano"), "trocou a segunda classe");
+		vistas.clear();
+		for (int i = 0; i < 90; i++) {
+			f.classe = "";
+			f.segunda = "";
+			Rede.agir(p, new Rede.AcaoPayload("classe", -1, 0));
+			vistas.add(f.classe);
+		}
+		c.assertTrue(vistas.size() == 6 && !vistas.contains(""), "sorteio: " + vistas);
+		c.complete();
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vuForca")
+	public void forca(TestContext c) {
+		PlayerEntity p = jogador(c);
+		Ficha f = Niveis.de(p);
+		f.pontos = 200;
+		c.assertTrue(Hab.FORCA.limite() == 50 && Hab.CRITICO.limite() == 25, "limites");
+		c.assertTrue(f.melhorar(Hab.FORCA, 50) && !f.melhorar(Hab.FORCA, 1) && f.hab(Hab.FORCA) == 50, "força: " + f.hab(Hab.FORCA));
+		double antes = 0;
+		for (int i = 1; i <= 5; i++) {
+			p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("espada_fogo" + (i > 1 ? "_" + i : ""))));
+			double n = p.getMainHandStack().getOrDefault(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS, net.minecraft.component.type.AttributeModifiersComponent.DEFAULT).modifiers().stream()
+					.filter(m -> m.attribute() == EntityAttributes.GENERIC_ATTACK_DAMAGE).mapToDouble(m -> m.modifier().value()).sum();
+			c.assertTrue(n > antes * 1.25, "espada nível " + i + ": " + n + " depois de " + antes);
+			antes = n;
+		}
+		c.complete();
+	}
+
+	/** Cada arco solta a flecha do seu elemento, e ela faz efeito mesmo errando o alvo. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vuFlecha", tickLimit = 200)
+	public void flechaNoChao(TestContext c) {
+		PlayerEntity p = jogador(c);
+		LivingEntity e = alvo(c, 5);
+		p.setPitch(40); // mira no chão, antes do alvo
+		ArcoItem x = (ArcoItem) item("arco_fogo");
+		ItemStack s = new ItemStack(x);
+		p.setStackInHand(Hand.MAIN_HAND, s);
+		p.getInventory().setStack(5, new ItemStack(Items.ARROW, 3));
+		c.runAtTick(3, () -> {
+			x.onStoppedUsing(s, c.getWorld(), p, x.getMaxUseTime(s, p) - 25);
+			var l = c.getWorld().getEntitiesByType(FlechaElemental.TIPO, p.getBoundingBox().expand(8), a -> true);
+			c.assertTrue(l.size() == 1 && l.get(0).elemento() == Elemento.FOGO && l.get(0).isOnFire(), "flecha: " + l);
+		});
+		c.runAtTick(25, () -> {
+			c.assertTrue(e.getHealth() < 1000 && e.isOnFire(), "o poder não saiu no chão: vida " + e.getHealth() + " fogo " + e.isOnFire());
+			c.complete();
+		});
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vuArmas", tickLimit = 700)
+	public void armasDosChefes(TestContext c) {
+		PlayerEntity p = jogador(c);
+		p.setPitch(0);
+		c.assertTrue(ReliquiaItem.ITENS.size() == 4, "armas de chefe");
+		for (int i = 0; i < 4; i++) {
+			ReliquiaItem r = ReliquiaItem.ITENS.get(i);
+			LivingEntity[] e = {null};
+			float[] v = {0};
+			c.runAtTick(2 + i * 160, () -> {
+				e[0] = alvo(c, 3);
+				p.setStackInHand(Hand.MAIN_HAND, new ItemStack(r));
+				p.attack(e[0]);
+				c.assertTrue(e[0].getHealth() < 1000, r + " não bateu");
+			});
+			c.runAtTick(30 + i * 160, () -> {
+				e[0].setHealth(1000);
+				Mana.somar(p, 999);
+				int mana = Mana.de(p);
+				p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+				c.assertTrue(Mana.de(p) == mana - 40 && r.falta(p) > 0, r + " não gastou mana: " + (mana - Mana.de(p)));
+				c.assertTrue(!p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND).getResult().isAccepted(), "sem recarga");
+			});
+			c.runAtTick(135 + i * 160, () -> {
+				c.assertTrue(e[0].getHealth() < 900, "poder de " + r + ": vida " + e[0].getHealth());
+				e[0].discard();
+			});
+		}
+		c.runAtTick(660, c::complete);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vuItens")
+	public void itensNovos(TestContext c) {
+		PlayerEntity p = jogador(c);
+		c.assertTrue(ItemMundo.MATERIAIS.size() == 15 && ItemMundo.COMIDAS.size() == 4, "materiais: " + ItemMundo.MATERIAIS.size());
+		Mana.somar(p, -Mana.de(p) + 3);
+		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("frasco_estrelas"), 2));
+		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+		c.assertTrue(Mana.de(p) == Niveis.de(p).manaMax() && p.getMainHandStack().getCount() == 1 && p.hasStatusEffect(StatusEffects.SLOW_FALLING), "frasco: " + Mana.de(p));
+		ItemStack s = item("ensopado_fungo").finishUsing(new ItemStack(item("ensopado_fungo")), c.getWorld(), p);
+		c.assertTrue(s.isOf(Items.BOWL), "tigela: " + s);
+		item("carne_javali_assada").finishUsing(new ItemStack(item("carne_javali_assada")), c.getWorld(), p);
+		c.assertTrue(p.hasStatusEffect(StatusEffects.STRENGTH), "carne sem força");
+		c.assertTrue(Orbe.guardado(p) == 0, "orbe fantasma");
+		p.getInventory().setStack(20, new ItemStack(item("orbe_laminas_2")));
+		p.getInventory().setStack(9, new ItemStack(item("orbe_laminas_4")));
+		c.assertTrue(Orbe.guardado(p) == 4 && Orbe.CUSTO_VOO[3] == 0, "orbe no inventário: " + Orbe.guardado(p));
+		c.complete();
+	}
+
+	/** Só existem as vilas do mod, e tudo que procura vila (mapas, invasões) acha as nossas. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vuVilas")
+	public void vilas(TestContext c) {
+		var r = c.getWorld().getRegistryManager();
+		var conjunto = r.get(RegistryKeys.STRUCTURE_SET).get(Identifier.ofVanilla("villages"));
+		c.assertTrue(conjunto.structures().size() == 8 && conjunto.structures().stream().allMatch(e -> e.structure().getKey().orElseThrow().getValue().getNamespace().equals(SwordMasters.MOD_ID)), "conjunto das vilas: " + conjunto.structures());
+		var marca = r.get(RegistryKeys.STRUCTURE).getEntryList(StructureTags.VILLAGE).orElseThrow();
+		c.assertTrue(marca.size() == 8 && marca.stream().allMatch(e -> e.getKey().orElseThrow().getValue().getNamespace().equals(SwordMasters.MOD_ID)), "marca de vila: " + marca.size());
+		for (String e : List.of("planicie", "neve", "deserto", "savana", "taiga", "pantano", "selva", "cerejeira"))
+			for (String o : List.of("praca", "taverna", "templo", "ferreiro", "biblioteca", "curral", "mercado", "casa3", "moinho", "vigia", "poco", "portao")) c.assertTrue(Planta.de("vila_" + e + "_" + o) != null, "falta " + o + " de " + e);
+		c.complete();
+	}
+}

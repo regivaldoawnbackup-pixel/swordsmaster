@@ -77,7 +77,7 @@ public final class Masmorra {
 	/** De quatro em diante, cada andar tem uma maldição; a dourada é uma bênção. */
 	public static final List<String> MALDICOES = List.of("veloz", "gigante", "dourada", "explosiva", "escura", "seca");
 	/** Quem manda nos andares 10, 20, 30... */
-	private static final List<String> CHEFES = List.of("arauto", "conde", "mestre", "guarda_inverno", "guarda_tempestade", "colosso", "guarda_cinzas", "guarda_lua", "soberano_2");
+	private static final List<String> CHEFES = List.of("arauto", "conde", "mestre", "guarda_inverno", "guarda_tempestade", "colosso", "guarda_cinzas", "guarda_lua", "soberano_2", "hidra", "tita_areia", "senhor_brasas", "devorador");
 
 	private static final class Sessao {
 		final int vaga;

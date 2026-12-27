@@ -51,6 +51,7 @@ public final class Arma3D {
 			}
 			if (Registries.ITEM.getId(k).getNamespace().equals(SwordMasters.MOD_ID) && n.matches("(arco|escudo|cajado|adaga|martelo)_(?!guerra)[a-z]+(_2)?"))
 				return new Modelo("arma/" + n, SwordMasters.id("textures/arma/" + n + ".png"));
+			if (k instanceof com.swordmasters.classe.ReliquiaItem) return new Modelo("arma/" + n, SwordMasters.id("textures/arma/" + n + ".png"));
 			if (n.matches("orbe_laminas(_[234])?")) {
 				n = "orbe_" + (n.length() > 12 ? n.substring(13) : "1");
 				return new Modelo("arma/" + n, SwordMasters.id("textures/arma/" + n + ".png"));

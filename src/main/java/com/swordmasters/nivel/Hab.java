@@ -5,7 +5,7 @@ import net.minecraft.text.Text;
 
 import java.util.Locale;
 
-/** As 13 habilidades, de 0 a 25 pontos cada; Vitalidade e Mana Máxima não têm limite. */
+/** As 13 habilidades, de 0 a 25 pontos cada; Força vai até 50, e Vitalidade e Mana Máxima não têm limite. */
 public enum Hab {
 	FORCA(Arvore.COMBATE, "espada_dragao"), CRITICO(Arvore.COMBATE, "laminita"), EXECUCAO(Arvore.COMBATE, "espada_sombra"), ROUBO(Arvore.COMBATE, "gema_sangue"),
 	MANA(Arvore.MAGIA, "gema_agua"), REGEN(Arvore.MAGIA, "cristal_mana"), ECONOMIA(Arvore.MAGIA, "gema_vazio"), RECARGA(Arvore.MAGIA, "gema_raio"),
@@ -22,7 +22,7 @@ public enum Hab {
 	}
 
 	public int limite() {
-		return semLimite() ? 1_000_000 : MAX;
+		return semLimite() ? 1_000_000 : this == FORCA ? 50 : MAX;
 	}
 
 	private static int porCento(int n, int cada) {
