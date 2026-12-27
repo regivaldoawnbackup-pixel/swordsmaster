@@ -136,11 +136,9 @@ public class TesteAba implements FabricGameTest {
 		w.setTimeOfDay(6000);
 		c.runAtTick(5, () -> {
 			c.assertTrue(w.isDay(), "não é dia");
-			// longe dos faróis que marcam os testes, porque a luz de tochas afasta os monstros
-			w.getChunk(c.getAbsolutePos(new BlockPos(3, 1, -57)));
-			BlockPos q = w.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, c.getAbsolutePos(new BlockPos(3, 1, -57)));
-			System.out.println("DIA pos " + q + " baixo " + w.getBlockState(q.down()) + " aqui " + w.getBlockState(q) + " ceu " + w.getLightLevel(net.minecraft.world.LightType.SKY, q) + " bloco " + w.getLightLevel(net.minecraft.world.LightType.BLOCK, q) + " dif " + w.getDifficulty()
-					+ " pode " + net.minecraft.entity.mob.HostileEntity.canMobSpawn(Monstros.TIPOS.get("samurai"), w, SpawnReason.NATURAL, q, w.random) + " perto " + w.getEntitiesByClass(com.swordmasters.monstro.Monstro.class, new net.minecraft.util.math.Box(q).expand(72, 48, 72), x -> true).size() + " mundo " + w.getRegistryKey().getValue());
+			// no alto, longe da luz dos faróis e dos monstros dos outros testes
+			BlockPos q = c.getAbsolutePos(new BlockPos(3, 71, 3));
+			for (BlockPos b : BlockPos.iterate(q.add(-3, -1, -3), q.add(3, -1, 3))) w.setBlockState(b, net.minecraft.block.Blocks.STONE.getDefaultState());
 			for (String id : new String[]{"samurai", "ent", "farao", "lobo_gelo", "corvo", "cavaleiro_veneno", "necromante"}) {
 				int n = 0;
 				for (int i = 0; i < 600; i++) if (Monstros.aceita(id, w, q)) n++;
@@ -153,13 +151,14 @@ public class TesteAba implements FabricGameTest {
 			// com cinco por perto, não vêm mais
 			var l = new java.util.ArrayList<net.minecraft.entity.Entity>();
 			for (int i = 0; i < 5; i++) {
-				var m = c.spawnEntity(Monstros.TIPOS.get("samurai"), new BlockPos(1 + i, 1, 1));
+				var m = c.spawnEntity(Monstros.TIPOS.get("samurai"), new BlockPos(1 + i, 71, 1));
 				m.setAiDisabled(true);
 				l.add(m);
 			}
 			int n = 0;
 			for (int i = 0; i < 300; i++) if (Monstros.aceita("ent", w, q)) n++;
 			l.forEach(net.minecraft.entity.Entity::discard);
+			for (BlockPos b : BlockPos.iterate(q.add(-3, -1, -3), q.add(3, -1, 3))) w.setBlockState(b, net.minecraft.block.Blocks.AIR.getDefaultState());
 			c.assertTrue(n == 0, "passou do limite: " + n);
 			c.complete();
 		});
