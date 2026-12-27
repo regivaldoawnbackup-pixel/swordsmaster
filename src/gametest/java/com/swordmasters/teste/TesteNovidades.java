@@ -409,14 +409,8 @@ public class TesteNovidades implements FabricGameTest {
 		}
 		// um aldeão desempregado ao lado do bloco aprende o ofício
 		c.getWorld().setTimeOfDay(2000);
-		c.setBlockState(new BlockPos(3, 1, 3), Registries.BLOCK.get(SwordMasters.id("lapidadora")).getDefaultState());
-		VillagerEntity a = c.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 1, 5));
-		c.runAtTick(690, () -> {
-			var m = c.getWorld();
-			var q = c.getAbsolutePos(new BlockPos(3, 1, 3));
-			System.out.println("DIAG poi " + m.getPointOfInterestStorage().getType(q) + " hora " + m.getTimeOfDay() + " atividades " + a.getBrain().getPossibleActivities() + " alvo " + a.getBrain().getOptionalMemory(net.minecraft.entity.ai.brain.MemoryModuleType.POTENTIAL_JOB_SITE) + " pos " + a.getBlockPos() + " bloco " + q + " chao " + m.getBlockState(q.down()) + " ia " + a.isAiDisabled() + " idade " + a.age + " baby " + a.isBaby());
-			m.getPointOfInterestStorage().getType(q).ifPresent(t -> System.out.println("DIAG tag " + t.isIn(net.minecraft.registry.tag.PointOfInterestTypeTags.ACQUIRABLE_JOB_SITE)));
-		});
+		c.setBlockState(new BlockPos(3, 0, 3), Registries.BLOCK.get(SwordMasters.id("lapidadora")).getDefaultState());
+		VillagerEntity a = c.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 0, 5));
 		c.addInstantFinalTask(() -> {
 			c.assertTrue(a.getVillagerData().getProfession() == com.swordmasters.vila.Oficios.TODOS.get("joalheiro"), "não virou joalheiro: " + a.getVillagerData().getProfession());
 			c.assertTrue(a.getOffers().size() == 2, "trocas: " + a.getOffers().size());
