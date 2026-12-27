@@ -71,7 +71,7 @@ public final class Magia {
 		}
 	}
 
-	static String arma(String classe) {
+	public static String arma(String classe) {
 		return switch (classe) {
 			case "guerreiro" -> "martelo_guerra";
 			case "assassino" -> "kunai_sombria";
