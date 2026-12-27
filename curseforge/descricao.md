@@ -54,6 +54,7 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional: wi
 - Chefes com armaduras em 3D, correntes, cristais e runas que brilham no escuro, e 26 partículas próprias
 - Masmorra sem fim, aberta com chave e cheia de baús, 43 estruturas e 7 arenas de chefes
 - Chefes e monstros com ataques em 3D: o chão mostra onde o golpe vai cair, e depois vêm espinhos, meteoros, feixes, relâmpagos, buraco negro e eclipse
+- Quebre a postura do chefe para deixá-lo tonto, interrompa a cura dele e levante o escudo contra os golpes que atordoam
 - Todas as vilas do jogo viram Vilas das Lâminas, maiores e em 8 estilos, com guardas, ataques e 20 pedidos com história
 - Lua de Sangue, mercador, clãs, companheiros e um dragão para montar
 - 15 espaços de artefato ao lado da armadura e teclas próprias, que você troca nos Controles

@@ -64,6 +64,7 @@ final class Ataques {
 
 	/** Avisa no chão e fere quem ainda estiver dentro. forma vazia: outro efeito já mostra o ataque. */
 	private static void zona(Monstro c, ServerWorld m, String forma, Elemento cor, Vec3d pos, double raio, float dano, int espera, Consumer<LivingEntity> extra) {
+		if (!pode(c)) return;
 		if (!forma.isEmpty()) Golpes.zona(m, forma, cor, pos, raio, espera, c.getPos().add(0, c.getHeight() * 0.7, 0));
 		Agenda.depois(espera, () -> {
 			if (!pode(c)) return;
@@ -591,6 +592,11 @@ final class Ataques {
 	}
 
 	/** Na metade da vida: fica mais rápido e chama ajuda. */
+	/** Aviso em cima da barra de itens, para não tampar a luta. */
+	private static void dizer(Monstro c, ServerWorld m, Text t) {
+		for (PlayerEntity p : m.getPlayers()) if (p.squaredDistanceTo(c) < 48 * 48) com.swordmasters.Barra.avisar(p, t);
+	}
+
 	/** A postura quebrou: os ataques em andamento se desfazem e ele fica tonto. */
 	static void quebrar(Monstro c, ServerWorld m, int dura) {
 		c.animar("tonto");
@@ -599,7 +605,7 @@ final class Ataques {
 		m.spawnParticles(com.swordmasters.Po.de("faisca", 0xFFE9A0, 1.8f), c.getX(), c.getBodyY(0.7), c.getZ(), 40, c.getWidth() * 0.4, c.getHeight() * 0.2, c.getWidth() * 0.4, 0.35);
 		Util.som(m, "item.shield.break", c.getPos(), 0.6, 3);
 		Util.som(m, "block.anvil.land", c.getPos(), 0.6, 1.4);
-		com.swordmasters.Titulo.perto(m, c.getPos(), 48, Text.literal(" "), Text.translatable("swordmasters.chefe.quebrou").formatted(net.minecraft.util.Formatting.YELLOW), 1.6);
+		dizer(c, m, Text.translatable("swordmasters.chefe.quebrou").formatted(net.minecraft.util.Formatting.YELLOW));
 	}
 
 	/** Quem sabe se curar no meio da luta, e com que elemento. */
@@ -618,7 +624,7 @@ final class Ataques {
 		c.animar("cura");
 		Golpes.preso(m, "cura", cura(c.especie.id()), c, null, Vec3d.ZERO, c.getWidth() + 1.6, 0, dura);
 		Util.som(m, "block.beacon.activate", c.getPos(), 0.8, 2.5);
-		com.swordmasters.Titulo.perto(m, c.getPos(), 48, Text.literal(" "), Text.translatable("swordmasters.chefe.curando", nome(c)).formatted(net.minecraft.util.Formatting.GREEN), 2.2);
+		dizer(c, m, Text.translatable("swordmasters.chefe.curando", nome(c)).formatted(net.minecraft.util.Formatting.GREEN));
 	}
 
 	static void interromper(Monstro c, ServerWorld m) {
@@ -626,7 +632,7 @@ final class Ataques {
 		Golpes.preso(m, "cancela", cura(c.especie.id()), c, null, Vec3d.ZERO, c.getWidth() * 1.4 + 1.5, 0, 14);
 		Util.som(m, "block.glass.break", c.getPos(), 0.6, 2.5);
 		Util.som(m, "block.beacon.deactivate", c.getPos(), 1.2, 2);
-		com.swordmasters.Titulo.perto(m, c.getPos(), 48, Text.literal(" "), Text.translatable("swordmasters.chefe.interrompeu").formatted(net.minecraft.util.Formatting.YELLOW), 1.6);
+		dizer(c, m, Text.translatable("swordmasters.chefe.interrompeu").formatted(net.minecraft.util.Formatting.YELLOW));
 	}
 
 	static void enfurecer(Monstro c, ServerWorld m) {

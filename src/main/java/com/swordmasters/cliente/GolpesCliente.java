@@ -866,11 +866,11 @@ public final class GolpesCliente {
 		chao(tex("miolo"), r * 1.5f * ((t % 20) / 20), 0.05f, cor, (int) (170 * some * (1 - (t % 20) / 20)), 0);
 		paredes(r * 1.05f, alto * 0.7f, cor, (int) (120 * some), t);
 		for (int k = 0; k < 3; k++) for (int i = 0; i < 14; i++) {
-			float q = (i / 14f + t * 0.012f) % 1, a = q * 9 + k * 2.094f + t * 0.05f, w = r * (1.05f - q * 0.35f), q2 = q + 0.06f, a2 = q2 * 9 + k * 2.094f + t * 0.05f, w2 = r * (1.05f - q2 * 0.35f);
+			float q = (i / 14f + t * 0.012f) % 1, a = q * 9 + k * 2.094f + t * 0.05f, w = r * (1.05f - q * 0.35f), q2 = q + 0.076f, a2 = q2 * 9 + k * 2.094f + t * 0.05f, w2 = r * (1.05f - q2 * 0.35f);
 			Vec3d de = new Vec3d(MathHelper.cos(a) * w, q * alto, MathHelper.sin(a) * w), ate = new Vec3d(MathHelper.cos(a2) * w2, q2 * alto, MathHelper.sin(a2) * w2);
 			p.push();
 			p.translate(de.x, de.y, de.z);
-			feixe(ate.subtract(de), 0.07f, i % 3 == 0 ? 0xFFFFFF : cor, (int) (235 * some * MathHelper.sin(q * 3.1416f)), t);
+			feixe(ate.subtract(de), 0.055f + 0.05f * MathHelper.sin(q * 3.1416f), cor, (int) (225 * some * MathHelper.sin(q * 3.1416f)), t);
 			p.pop();
 		}
 		p.pop();

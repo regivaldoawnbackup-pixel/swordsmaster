@@ -86,6 +86,7 @@ public class Monstro extends HostileEntity {
 			requestTeleport(casa.x, casa.y, casa.z);
 			return;
 		}
+		if (parado()) return;
 		if (!decidiu && getTarget() instanceof PlayerEntity p) {
 			decidiu = true;
 			if (Ataques.querPesadelo(this, m, p)) tornarPesadelo(m);
