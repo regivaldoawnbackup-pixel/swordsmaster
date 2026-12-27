@@ -205,11 +205,20 @@ final class Centelha extends SpriteBillboardParticle {
 		};
 	}
 
-	/** As deitadas no chão são desenhadas dos dois lados. */
+	/** As deitadas são desenhadas dos dois lados. */
 	@Override
 	public void buildGeometry(VertexConsumer v, Camera c, float d) {
+		if (!deitada()) {
+			// colada na câmera ela taparia a tela: some de perto e aparece aos poucos
+			double longe = c.getPos().distanceTo(new net.minecraft.util.math.Vec3d(x, y, z));
+			if (longe < 1.4) return;
+			float antes = alpha;
+			if (longe < 3.2) alpha *= (float) ((longe - 1.4) / 1.8);
+			super.buildGeometry(v, c, d);
+			alpha = antes;
+			return;
+		}
 		super.buildGeometry(v, c, d);
-		if (!deitada()) return;
 		verso = true;
 		super.buildGeometry(v, c, d);
 		verso = false;
