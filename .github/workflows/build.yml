@@ -2,6 +2,7 @@ name: build
 on: [push, workflow_dispatch]
 jobs:
   build:
+    if: ${{ !contains(github.event.head_commit.message, '[ensaio]') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -32,3 +33,26 @@ jobs:
           name: SwordMasters-mod
           path: build/libs/*.jar
           if-no-files-found: error
+  # Fotos de divulgação: só roda quando a mensagem do commit tem [ensaio]
+  ensaio:
+    if: ${{ contains(github.event.head_commit.message, '[ensaio]') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: 9.8.2
+      - run: gradle gametestClasses --stacktrace
+      - name: Ensaio
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick > /dev/null
+          mkdir -p build/ensaio && printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nrenderDistance:10\nsimulationDistance:5\nmaxFps:60\nfov:0.0\nfovEffectScale:0.0\nbobView:false\nlang:pt_br\n' > build/ensaio/options.txt
+          for i in 1 2 3 4 5 6; do gradle downloadAssets > baixa.log 2>&1 && break; sleep 20; done
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 3000 xvfb-run -a -s '-screen 0 1920x1080x24' gradle runEnsaio > cliente.log 2>&1 || true
+          grep -E 'FOTO|CENA|Exception|Caused|at com.sword' cliente.log | head -200
+          tail -5 cliente.log
+          for f in build/ensaio/screenshots/*.png; do echo "IMAGEM $(basename $f)"; convert "$f" -quality 88 jpg:- | base64 -w 2000 > /tmp/b; for v in 1 2; do awk '{print "B64 " NR " " $0}' /tmp/b; done; done

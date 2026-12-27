@@ -26,4 +26,9 @@ public final class AjudaChefe {
 	public static void enfurecer(Monstro m) {
 		Ataques.enfurecer(m, (ServerWorld) m.getWorld());
 	}
+
+	/** Pose de golpe ou de invocação, para as fotos. */
+	public static void pose(Monstro m, boolean invocar) {
+		m.animar(invocar);
+	}
 }

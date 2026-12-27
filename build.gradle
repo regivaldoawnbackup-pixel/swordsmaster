@@ -40,6 +40,14 @@ loom {
 			programArgs '--width', '1280', '--height', '720'
 			runDir 'build/capturas'
 		}
+		ensaio {
+			client()
+			name 'Ensaio'
+			source sourceSets.gametest
+			vmArg '-Dswordmasters.ensaio=true'
+			programArgs '--width', '1920', '--height', '1080'
+			runDir 'build/ensaio'
+		}
 	}
 }
 

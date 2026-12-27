@@ -1,0 +1,398 @@
+package com.swordmasters.teste;
+
+import com.swordmasters.SwordMasters;
+import com.swordmasters.monstro.AjudaChefe;
+import com.swordmasters.monstro.Monstro;
+import com.swordmasters.monstro.Monstros;
+import com.swordmasters.nivel.Niveis;
+import com.swordmasters.vila.Ataque;
+import net.fabricmc.api.ClientModInitializer;
+import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
+import net.minecraft.block.BlockState;
+import net.minecraft.block.Blocks;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.gui.screen.TitleScreen;
+import net.minecraft.client.option.Perspective;
+import net.minecraft.client.util.ScreenshotRecorder;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.registry.RegistryKeys;
+import net.minecraft.registry.entry.RegistryEntryList;
+import net.minecraft.registry.tag.BlockTags;
+import net.minecraft.resource.DataConfiguration;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.BlockBox;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.Difficulty;
+import net.minecraft.world.GameMode;
+import net.minecraft.world.GameRules;
+import net.minecraft.world.RaycastContext;
+import net.minecraft.world.World;
+import net.minecraft.world.gen.GeneratorOptions;
+import net.minecraft.world.gen.WorldPresets;
+import net.minecraft.world.level.LevelInfo;
+
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Locale;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/** Fotos de divulgação: chefes nas arenas, monstros na natureza, vilas e armas, sem a interface na frente. */
+public class Ensaio implements ClientModInitializer {
+	private static final int ESPERA = 230;
+
+	/** O que montar no servidor, a câmera do jogador e a pose dois segundos antes da foto. */
+	private record Cena(String nome, Perspective olhar, Consumer<ServerPlayerEntity> monta, boolean golpe) {}
+
+	private final List<Cena> cenas = new ArrayList<>();
+	private static final Map<String, BlockBox> CAIXAS = new HashMap<>();
+	private static final Map<String, BlockPos> LUGARES = new HashMap<>();
+	private static final List<Monstro> ATORES = new ArrayList<>();
+	private boolean criou;
+	private volatile boolean pronto = true;
+	private int i = -1, t;
+
+	// ---------- lugares ----------
+	private static ServerWorld mundo(ServerPlayerEntity p, String l) {
+		var s = p.getServer();
+		if (List.of("salamandra", "carrasco", "brasalume", "senhor_brasas", "colosso").contains(l)) return s.getWorld(World.NETHER);
+		if (List.of("sentinela", "arraia", "cavaleiro_estelar", "devorador", "soberano").contains(l)) return s.getWorld(World.END);
+		return s.getOverworld();
+	}
+
+	private static BlockPos achar(ServerWorld w, String l) {
+		return LUGARES.computeIfAbsent(l, k -> {
+			var r = w.getRegistryManager().get(RegistryKeys.STRUCTURE);
+			var e = r.getEntry(SwordMasters.id(l)).orElseThrow();
+			BlockPos q = w.getChunkManager().getChunkGenerator().locateStructure(w, RegistryEntryList.of(e), new BlockPos(0, 64, 0), 60, false).getFirst();
+			BlockBox b = w.getChunk(q.getX() >> 4, q.getZ() >> 4).getStructureStart(e.value()).getBoundingBox();
+			CAIXAS.put(l, b);
+			for (int x = (b.getMinX() >> 4) - 2; x <= (b.getMaxX() >> 4) + 2; x++) for (int z = (b.getMinZ() >> 4) - 2; z <= (b.getMaxZ() >> 4) + 2; z++) w.getChunk(x, z);
+			return q;
+		});
+	}
+
+	private static boolean mato(BlockState s) {
+		return s.isIn(BlockTags.LEAVES) || s.isIn(BlockTags.LOGS) || s.isOf(Blocks.VINE) || s.isOf(Blocks.BAMBOO);
+	}
+
+	/** Primeiro chão firme de cima para baixo com espaço em cima; -999 se não houver ou for água. */
+	private static int chao(ServerWorld w, int x, int z, int de, int ate) {
+		var q = new BlockPos.Mutable();
+		int livre = 0;
+		for (int y = de; y >= ate; y--) {
+			BlockState s = w.getBlockState(q.set(x, y, z));
+			if (!s.getFluidState().isEmpty()) return -999;
+			if (s.getCollisionShape(w, q).isEmpty() || mato(s)) livre++;
+			else if (livre >= 4) return y + 1;
+			else livre = 0;
+		}
+		return -999;
+	}
+
+	private static boolean vista(ServerWorld w, Vec3d a, Vec3d b, Entity quem) {
+		return w.raycast(new RaycastContext(a, b, RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, quem)).getType() == HitResult.Type.MISS;
+	}
+
+	/** Tira folhas e cipós que ficariam colados na lente. */
+	private static void podar(ServerWorld w, Vec3d de, Vec3d ate) {
+		Vec3d v = ate.subtract(de);
+		int n = (int) v.length();
+		for (int k = 0; k <= n; k++) {
+			BlockPos c = BlockPos.ofFloored(de.add(v.multiply((double) k / Math.max(1, n))));
+			for (BlockPos q : BlockPos.iterate(c.add(-2, -1, -2), c.add(2, 3, 2))) {
+				BlockState s = w.getBlockState(q);
+				if (mato(s) || !s.isAir() && s.getCollisionShape(w, q).isEmpty() && s.getFluidState().isEmpty() && k < 4) w.setBlockState(q, Blocks.AIR.getDefaultState(), 2 | 16);
+			}
+		}
+	}
+
+	private static void camera(ServerPlayerEntity p, ServerWorld w, Vec3d olho, Vec3d alvo) {
+		p.changeGameMode(GameMode.SPECTATOR);
+		Vec3d v = alvo.subtract(olho);
+		p.teleport(w, olho.x, olho.y - 1.62, olho.z, (float) Math.toDegrees(Math.atan2(-v.x, v.z)), (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))));
+	}
+
+	private static Monstro ator(ServerWorld w, String n, Vec3d q, float olha) {
+		Monstro m = Monstros.TIPOS.get(n).create(w);
+		m.setAiDisabled(true);
+		m.setNoGravity(true);
+		m.setSilent(true);
+		m.refreshPositionAndAngles(q.x, q.y, q.z, olha, 0);
+		m.setBodyYaw(olha);
+		m.setHeadYaw(olha);
+		m.prevBodyYaw = m.prevHeadYaw = olha;
+		w.spawnEntity(m);
+		ATORES.add(m);
+		return m;
+	}
+
+	private static void limpar(ServerPlayerEntity p) {
+		ATORES.clear();
+		for (ServerWorld w : p.getServer().getWorlds()) {
+			var l = new ArrayList<Entity>();
+			w.iterateEntities().forEach(l::add);
+			for (Entity e : l) if (e instanceof Monstro && !(e instanceof com.swordmasters.monstro.Guarda) || e instanceof net.minecraft.entity.mob.HostileEntity && !(e instanceof com.swordmasters.monstro.Guarda) || e instanceof net.minecraft.entity.decoration.DisplayEntity) e.discard();
+		}
+		p.getInventory().clear();
+		p.clearStatusEffects();
+	}
+
+	// ---------- cenas ----------
+	/** Chefe na arena: procura ângulos com a vista livre e chão plano; "qual" pula para o próximo ângulo bom. */
+	private static void chefe(ServerPlayerEntity p, String lugar, String n, int qual) {
+		ServerWorld w = mundo(p, lugar);
+		achar(w, lugar);
+		BlockBox b = CAIXAS.get(lugar);
+		BlockPos ped = null;
+		var bloco = Registries.BLOCK.get(SwordMasters.id("pedestal_" + lugar));
+		for (BlockPos q : BlockPos.iterate(b.getMinX(), b.getMinY(), b.getMinZ(), b.getMaxX(), b.getMaxY(), b.getMaxZ())) if (w.getBlockState(q).isOf(bloco)) ped = q.toImmutable();
+		Vec3d c = ped.toCenterPos();
+		var tipo = Monstros.TIPOS.get(n);
+		double alto = tipo.getHeight(), largo = tipo.getWidth(), longe = Math.max(alto * 1.35, largo * 1.5) + largo / 2 + 0.6;
+		Vec3d[] melhor = null;
+		int achou = 0;
+		for (int volta = 0; volta < 2 && achou <= qual; volta++)
+			for (int g = 0; g < 16 && achou <= qual; g++) {
+				double a = Math.toRadians(35 + g * 112.5);
+				double perto = 3.5 + largo;
+				Vec3d d = new Vec3d(Math.sin(a), 0, Math.cos(a)), m = c.add(d.multiply(perto)), o = c.add(d.multiply(perto + longe));
+				int y = chao(w, (int) Math.floor(m.x), (int) Math.floor(m.z), ped.getY() + 6, ped.getY() - 8), yo = chao(w, (int) Math.floor(o.x), (int) Math.floor(o.z), ped.getY() + 6, ped.getY() - 10);
+				if (y == -999 || volta == 0 && Math.abs(y - yo) > 1) continue;
+				Vec3d pe = new Vec3d(m.x, y, m.z), olho = new Vec3d(o.x, y + 1.3, o.z), alvo = pe.add(0, alto * 0.52, 0);
+				if (volta == 0 && (!vista(w, olho, pe.add(0, 0.6, 0), p) || !vista(w, olho, pe.add(0, alto * 0.9, 0), p))) continue;
+				melhor = new Vec3d[]{pe, olho, alvo};
+				achou++;
+			}
+		if (melhor == null) throw new IllegalStateException("sem ângulo em " + lugar);
+		podar(w, melhor[1], melhor[2]);
+		Vec3d v = melhor[1].subtract(melhor[0]);
+		ator(w, n, melhor[0], (float) Math.toDegrees(Math.atan2(-v.x, v.z)) + (qual == 0 ? 22 : -24));
+		camera(p, w, melhor[1], melhor[2]);
+	}
+
+	/** Monstro do lado de fora da casa dele, com outro logo atrás. */
+	private static void bicho(ServerPlayerEntity p, String n) {
+		ServerWorld w = mundo(p, n);
+		achar(w, n);
+		BlockBox b = CAIXAS.get(n);
+		var tipo = Monstros.TIPOS.get(n);
+		double alto = tipo.getHeight(), largo = tipo.getWidth(), longe = Math.max(alto * 1.5, largo * 1.6) + 1.2, cx = (b.getMinX() + b.getMaxX()) / 2.0, cz = (b.getMinZ() + b.getMaxZ()) / 2.0;
+		Vec3d[] melhor = null;
+		double nota = -1e9;
+		for (int r = 5; r <= b.getBlockCountX() / 2 + 6; r++) for (int g = 0; g < 24; g++) {
+			double a = Math.toRadians(g * 15 + 7);
+			Vec3d d = new Vec3d(Math.sin(a), 0, Math.cos(a)), m = new Vec3d(cx, 0, cz).add(d.multiply(r)), o = new Vec3d(cx, 0, cz).add(d.multiply(r + longe));
+			int cima = b.getMaxY() + 4, baixo = b.getMinY();
+			int y = chao(w, (int) Math.floor(m.x), (int) Math.floor(m.z), cima, baixo), yo = chao(w, (int) Math.floor(o.x), (int) Math.floor(o.z), cima, baixo);
+			if (y == -999 || yo == -999) continue;
+			Vec3d pe = new Vec3d(m.x, y, m.z), olho = new Vec3d(o.x, Math.max(y, yo) + 1.35, o.z);
+			double s = -Math.abs(y - yo) * 3 - Math.abs(r - b.getBlockCountX() / 2.0 - 2) * 0.4 - Math.abs(y - (b.getMinY() + b.getMaxY()) / 2.0) * 0.2;
+			for (double h : new double[]{0.3, 0.6, 0.95}) if (!vista(w, olho, pe.add(0, alto * h, 0), p)) s -= 12;
+			if (s > nota) {
+				nota = s;
+				melhor = new Vec3d[]{pe, olho, pe.add(0, alto * 0.62, 0)};
+			}
+		}
+		if (melhor == null) throw new IllegalStateException("sem ângulo em " + n);
+		System.out.println("CENA " + n + " nota " + nota);
+		podar(w, melhor[1], melhor[2]);
+		Vec3d v = melhor[1].subtract(melhor[0]).normalize(), lado = new Vec3d(-v.z, 0, v.x);
+		float yaw = (float) Math.toDegrees(Math.atan2(-v.x, v.z));
+		ator(w, n, melhor[0].add(lado.multiply(-0.3 * largo)), yaw + 18);
+		Vec3d s = melhor[0].add(lado.multiply(1.5 + largo * 1.1)).add(v.multiply(-2.2 - largo * 0.6));
+		int y = chao(w, (int) Math.floor(s.x), (int) Math.floor(s.z), (int) melhor[0].y + 5, (int) melhor[0].y - 3);
+		if (y != -999 && Math.abs(y - melhor[0].y) < 3) ator(w, n, new Vec3d(s.x, y, s.z), yaw - 30);
+		camera(p, w, melhor[1], melhor[2]);
+	}
+
+	private static BlockPos praca(ServerPlayerEntity p, String estilo) {
+		ServerWorld w = p.getServer().getOverworld();
+		BlockPos q = achar(w, "vila_" + estilo);
+		BlockPos c = Ataque.centro(w, q.add(8, 0, 8));
+		return c == null ? q : c;
+	}
+
+	private static void vila(ServerPlayerEntity p, String estilo, double dx, double dy, double dz) {
+		ServerWorld w = p.getServer().getOverworld();
+		BlockPos c = praca(p, estilo);
+		int x = (int) (c.getX() + dx), z = (int) (c.getZ() + dz);
+		w.getChunk(x >> 4, z >> 4);
+		double y = Math.max(c.getY() + dy, w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, x, z) + 5);
+		camera(p, w, new Vec3d(x, y, z), new Vec3d(c.getX(), c.getY() + 4, c.getZ()));
+	}
+
+	private static ItemStack item(String n) {
+		var i = Registries.ITEM.get(SwordMasters.id(n));
+		if (i == net.minecraft.item.Items.AIR) throw new IllegalStateException("item " + n);
+		return new ItemStack(i);
+	}
+
+	/** O jogador, vestido, de costas para a espada da praça. */
+	private static void heroi(ServerPlayerEntity p, String estilo, int[] onde, String traje, String mao, String outra) {
+		ServerWorld w = p.getServer().getOverworld();
+		BlockPos c = praca(p, estilo);
+		p.changeGameMode(GameMode.CREATIVE);
+		String[] peca = {"botas", "calcas", "peitoral", "elmo"};
+		EquipmentSlot[] slot = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+		for (int k = 0; k < 4; k++) p.equipStack(slot[k], item(Character.isDigit(traje.charAt(traje.length() - 1)) ? peca[k] + "_" + traje : "traje_" + peca[k] + "_" + traje));
+		p.equipStack(EquipmentSlot.MAINHAND, item(mao));
+		if (outra != null) p.equipStack(EquipmentSlot.OFFHAND, item(outra));
+		int x = c.getX() + onde[0], z = c.getZ() + onde[1], y = chao(w, x, z, c.getY() + 12, c.getY() - 12);
+		float yaw = (float) Math.toDegrees(Math.atan2(-onde[0], onde[1]));
+		p.getAbilities().flying = false;
+		p.sendAbilitiesUpdate();
+		p.teleport(w, x + 0.5, y == -999 ? c.getY() + 1 : y, z + 0.5, yaw + 12, -4);
+	}
+
+	/** Voando em cima da vila com as asas do orbe. */
+	private static void asas(ServerPlayerEntity p, String estilo, float vira) {
+		ServerWorld w = p.getServer().getOverworld();
+		BlockPos c = praca(p, estilo);
+		p.changeGameMode(GameMode.CREATIVE);
+		String[] peca = {"botas", "calcas", "peitoral", "elmo"};
+		EquipmentSlot[] slot = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+		for (int k = 0; k < 4; k++) p.equipStack(slot[k], item("traje_" + peca[k] + "_invocador"));
+		p.getInventory().setStack(20, item("orbe_laminas_4"));
+		p.getAbilities().allowFlying = p.getAbilities().flying = true;
+		p.sendAbilitiesUpdate();
+		p.teleport(w, c.getX() + 26, c.getY() + 19, c.getZ() + 26, 135 + vira, 14);
+	}
+
+	/** Armas soltas no céu, em fileiras. */
+	private static void vitrine(ServerPlayerEntity p, String[] nomes, int porLinha, double esc) {
+		ServerWorld w = p.getServer().getOverworld();
+		BlockPos c = praca(p, "cerejeira");
+		var s = p.getServer();
+		double x0 = c.getX() + 0.5, y0 = c.getY() + 34, z0 = c.getZ() - 40;
+		w.getChunk(c.getX() >> 4, (int) z0 >> 4);
+		p.changeGameMode(GameMode.SPECTATOR);
+		p.teleport(w, x0, y0 - 1.62, z0, 0, 0);
+		int linhas = (nomes.length + porLinha - 1) / porLinha;
+		for (int k = 0; k < nomes.length; k++) {
+			item(nomes[k]);
+			double x = x0 + ((porLinha - 1) / 2.0 - k % porLinha) * esc * 1.12, y = y0 + ((linhas - 1) / 2.0 - k / porLinha) * esc * 1.25;
+			s.getCommandManager().executeWithPrefix(s.getCommandSource().withSilent(), String.format(Locale.ROOT, "execute in minecraft:overworld run summon item_display %.2f %.2f %.2f {item:{id:'swordmasters:%s',count:1},item_display:'gui',brightness:{sky:15,block:15},Rotation:[0f,0f],transformation:{left_rotation:[0f,1f,0f,0f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[%.2ff,%.2ff,%.2ff]}}", x, y, z0 + 7.5, nomes[k], esc, esc, esc));
+		}
+	}
+
+	private static void hora(ServerPlayerEntity p, int h) {
+		p.getServer().getOverworld().setTimeOfDay(24000 * 40 + h);
+	}
+
+	private void cena(String n, Perspective o, boolean golpe, Consumer<ServerPlayerEntity> c) {
+		cenas.add(new Cena(n, o, c, golpe));
+	}
+
+	private void roteiro() {
+		var olho = Perspective.FIRST_PERSON;
+		String[][] chefes = {{"mestre", "mestre"}, {"hidra", "hidra"}, {"tita_areia", "tita_areia"}, {"colosso", "colosso"}, {"senhor_brasas", "senhor_brasas"}, {"soberano", "soberano_2"}, {"devorador", "devorador"}};
+		for (String[] c : chefes) for (int q = 0; q < 2; q++) {
+			int k = q;
+			cena("chefe-" + c[1] + "-" + (q + 1), olho, q == 1, p -> {
+				hora(p, 3500);
+				chefe(p, c[0], c[1], k);
+			});
+		}
+		for (String n : List.of("javali_runico", "yeti", "espantalho", "cogumelao", "mariposa", "salamandra", "carrasco", "brasalume", "sentinela", "arraia", "cavaleiro_estelar")) cena("monstro-" + n, olho, false, p -> {
+			hora(p, 4000);
+			bicho(p, n);
+		});
+		cena("vila-planicie", olho, false, p -> {
+			hora(p, 3500);
+			vila(p, "planicie", 34, 17, 34);
+		});
+		cena("vila-planicie-tarde", olho, false, p -> {
+			hora(p, 12400);
+			vila(p, "planicie", 16, 8, -13);
+		});
+		for (String e : List.of("savana", "selva", "neve", "cerejeira")) cena("vila-" + e, olho, false, p -> {
+			hora(p, 3500);
+			vila(p, e, 34, 19, 34);
+		});
+		cena("heroi-guerreiro", Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "espada_fogo_5", null));
+		cena("heroi-vazio", Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "savana", new int[]{9, 9}, "vazio_5", "foice_estelar", null));
+		cena("heroi-dragao", Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "cerejeira", new int[]{9, 9}, "dragao_5", "lamina_brasas", "escudo_dragao_2"));
+		cena("asas-cerejeira", Perspective.THIRD_PERSON_BACK, false, p -> asas(p, "cerejeira", 0));
+		cena("asas-frente", Perspective.THIRD_PERSON_FRONT, false, p -> asas(p, "cerejeira", 180));
+		cena("armas-espadas", olho, false, p -> vitrine(p, new String[]{"espada_fogo_5", "espada_gelo_5", "espada_raio_5", "espada_agua_5", "espada_vento_5", "espada_terra_5", "espada_veneno_5", "espada_luz_5", "espada_sombra_5", "espada_sangue_5", "espada_astral_5", "espada_vazio_5", "espada_wither_5", "espada_dragao_5", "espada_caos_5", "espada_supremo_5_trindade"}, 8, 2.1));
+		cena("armas-exclusivas", olho, false, p -> vitrine(p, new String[]{"trindade_fogo", "trindade_vento", "trindade_sangue", "presa_hidra", "punho_tita", "lamina_brasas", "foice_estelar", "martelo_guerra_4", "kunai_sombria_4", "maca_sagrada_4", "ceifa_rubra_4", "orbe_laminas_4"}, 6, 2.5));
+	}
+
+	@Override
+	public void onInitializeClient() {
+		if (!Boolean.getBoolean("swordmasters.ensaio")) return;
+		roteiro();
+		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (!criou && mc.currentScreen instanceof TitleScreen && mc.getOverlay() == null) {
+				criou = true;
+				mc.options.pauseOnLostFocus = false;
+				mc.getTutorialManager().setStep(net.minecraft.client.tutorial.TutorialStep.NONE);
+				mc.createIntegratedServerLoader().createAndStart("ensaio", new LevelInfo("ensaio", GameMode.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), DataConfiguration.SAFE_MODE),
+						new GeneratorOptions(7, true, false), WorldPresets::createDemoOptions, mc.currentScreen);
+			}
+			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
+			if (mc.currentScreen != null) mc.setScreen(null);
+			mc.options.hudHidden = true;
+			mc.getToastManager().clear();
+			if (!pronto) return;
+			t++;
+			if (i < 0) {
+				if (t < 60) return;
+				servidor(mc, p -> {
+					var r = p.getServer().getOverworld().getGameRules();
+					r.get(GameRules.DO_MOB_SPAWNING).set(false, p.getServer());
+					r.get(GameRules.DO_DAYLIGHT_CYCLE).set(false, p.getServer());
+					r.get(GameRules.DO_WEATHER_CYCLE).set(false, p.getServer());
+					p.getServer().getOverworld().setWeather(999999, 0, false, false);
+					Niveis.de(p).nivel = 100;
+				});
+				passa(mc);
+				return;
+			}
+			Cena c = cenas.get(i);
+			if (c.golpe && t == ESPERA - 9) servidor(mc, p -> ATORES.forEach(m -> AjudaChefe.pose(m, false)));
+			if (t == ESPERA) {
+				ScreenshotRecorder.saveScreenshot(mc.runDirectory, c.nome + ".png", mc.getFramebuffer(), x -> System.out.println("FOTO " + c.nome));
+				if (i == cenas.size() - 1) mc.scheduleStop();
+				else passa(mc);
+			}
+		});
+	}
+
+	private void passa(MinecraftClient mc) {
+		i++;
+		t = 0;
+		Cena c = cenas.get(i);
+		mc.options.setPerspective(c.olhar);
+		servidor(mc, p -> {
+			limpar(p);
+			try {
+				c.monta.accept(p);
+			} catch (RuntimeException e) {
+				System.out.println("CENA falhou " + c.nome + ": " + e);
+				e.printStackTrace();
+			}
+		});
+	}
+
+	private void servidor(MinecraftClient mc, Consumer<ServerPlayerEntity> a) {
+		var s = mc.getServer();
+		pronto = false;
+		s.execute(() -> {
+			try {
+				a.accept(s.getPlayerManager().getPlayerList().get(0));
+			} finally {
+				pronto = true;
+			}
+		});
+	}
+}
