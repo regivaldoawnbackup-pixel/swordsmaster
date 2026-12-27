@@ -36,14 +36,15 @@ public abstract class PlayerEntityMixin implements ArtefatosInventory.Dono {
 	@Inject(method = "writeCustomDataToNbt", at = @At("TAIL"))
 	private void swordmasters$gravar(NbtCompound n, CallbackInfo ci) {
 		NbtCompound b = new NbtCompound();
-		Inventories.writeNbt(b, swordmasters$artefatos().getHeldStacks(), ((PlayerEntity) (Object) this).getRegistryManager());
+		Inventories.writeNbt(b, swordmasters$artefatos().tudo(), ((PlayerEntity) (Object) this).getRegistryManager());
 		n.put(SALVO, b);
 	}
 
 	@Inject(method = "readCustomDataFromNbt", at = @At("TAIL"))
 	private void swordmasters$ler(NbtCompound n, CallbackInfo ci) {
-		swordmasters$artefatos().clear();
-		Inventories.readNbt(n.getCompound(SALVO), swordmasters$artefatos().getHeldStacks(), ((PlayerEntity) (Object) this).getRegistryManager());
+		var l = net.minecraft.util.collection.DefaultedList.ofSize(64, net.minecraft.item.ItemStack.EMPTY);
+		Inventories.readNbt(n.getCompound(SALVO), l, ((PlayerEntity) (Object) this).getRegistryManager());
+		swordmasters$artefatos().carregar(l);
 	}
 
 	/** Cai junto com o resto do inventário. */

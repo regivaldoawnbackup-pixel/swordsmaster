@@ -90,6 +90,9 @@ public class SwordMasters implements ModInitializer {
 	@Override
 	public void onInitialize() {
 		if (net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH.value() instanceof com.swordmasters.mixin.LimiteAccessor vida) vida.swordmasters$maximo(1e9);
+		// o jogo corta a armadura em 30 e a resistência em 20
+		for (var a : List.of(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR, net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR_TOUGHNESS))
+			if (a.value() instanceof com.swordmasters.mixin.LimiteAccessor x) x.swordmasters$maximo(1024);
 		Sons.registrar();
 		blocos();
 		com.swordmasters.mochila.Mochilas.registrar();
@@ -114,6 +117,8 @@ public class SwordMasters implements ModInitializer {
 		Lugares.registrar();
 		Masmorra.registrar();
 		MATERIAIS.add(Masmorra.chave);
+		com.swordmasters.mundo.Tesouro.registrar();
+		MATERIAIS.addAll(com.swordmasters.mundo.Tesouro.ITENS);
 		for (String nome : List.of("laco_almas", "apito_almas", "ovo_dragonita")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new com.swordmasters.classe.AliadoItem(nome)));
 		Equipamentos.registrar();
 		Monstros.registrar();
@@ -313,6 +318,8 @@ public class SwordMasters implements ModInitializer {
 			Rede.esquecer(rede.player.getUuid());
 			Niveis.aplicarCorpo(rede.player);
 			Masmorra.aoEntrar(rede.player);
+			if (com.swordmasters.equipamento.ArtefatosInventory.de(rede.player).devolver(rede.player) > 0) rede.player.sendMessage(Text.translatable("swordmasters.aviso.art.sobra").formatted(net.minecraft.util.Formatting.GOLD), false);
+			com.swordmasters.nivel.Livro.aoEntrar(rede.player);
 			Rede.enviarFicha(rede.player, Niveis.de(rede.player));
 		});
 		// o que não caiu na morte (keepInventory ou volta do End) segue com o jogador

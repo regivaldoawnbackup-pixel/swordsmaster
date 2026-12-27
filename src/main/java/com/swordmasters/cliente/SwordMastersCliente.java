@@ -28,6 +28,8 @@ public class SwordMastersCliente implements ClientModInitializer {
 
 	public static final KeyBinding HABILIDADE = new KeyBinding("key.swordmasters.habilidade", GLFW.GLFW_KEY_R, "key.categories.swordmasters");
 	public static final KeyBinding MOCHILA = new KeyBinding("key.swordmasters.mochila", GLFW.GLFW_KEY_B, "key.categories.swordmasters");
+	/** Missões: no JEI, se ele existir, ou na aba do painel. */
+	public static final KeyBinding MISSOES = new KeyBinding("key.swordmasters.missoes", GLFW.GLFW_KEY_J, "key.categories.swordmasters");
 	public static final KeyBinding TROCAR = new KeyBinding("key.swordmasters.trocar", GLFW.GLFW_KEY_G, "key.categories.swordmasters");
 
 	public static final KeyBinding PODER = new KeyBinding("key.swordmasters.poder", GLFW.GLFW_KEY_V, "key.categories.swordmasters");
@@ -62,6 +64,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 			net.minecraft.client.item.ModelPredicateProviderRegistry.register(a, net.minecraft.util.Identifier.ofVanilla("pulling"), (s, m, e, n) -> e != null && e.isUsingItem() && e.getActiveItem() == s ? 1 : 0);
 		}
 		HandledScreens.register(Fusao.TELA, FusaoScreen::new);
+		for (var t : com.swordmasters.mochila.Mochilas.TELAS) HandledScreens.register(t, MochilaScreen::new);
 		ArmorRenderer.register(new ArmaduraRenderer(), Equipamentos.ARMADURAS.toArray(new net.minecraft.item.Item[0]));
 		Monstros.TIPOS.forEach((id, t) -> EntityRendererRegistry.register(t, c -> new MonstroRenderer(c, Monstros.ESPECIES.get(id))));
 		for (net.minecraft.item.Item o : Monstros.OVOS) ColorProviderRegistry.ITEM.register((s, camada) -> 0xFF000000 | ((net.minecraft.item.SpawnEggItem) o).getColor(camada), o);
@@ -77,10 +80,11 @@ public class SwordMastersCliente implements ClientModInitializer {
 				Animacao.limpar();
 			}
 		});
-		for (KeyBinding k : new KeyBinding[]{PAINEL, HABILIDADE, TROCAR, PODER, SUPER, MOCHILA}) KeyBindingHelper.registerKeyBinding(k);
+		for (KeyBinding k : new KeyBinding[]{PAINEL, HABILIDADE, TROCAR, PODER, SUPER, MOCHILA, MISSOES}) KeyBindingHelper.registerKeyBinding(k);
 		for (KeyBinding k : DIRETAS) KeyBindingHelper.registerKeyBinding(k);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
-			while (PAINEL.wasPressed()) if (mc.player != null && mc.currentScreen == null) mc.setScreen(new PainelScreen());
+			while (PAINEL.wasPressed()) if (mc.player != null && mc.currentScreen == null) abrirPainel(mc);
+			while (MISSOES.wasPressed()) if (mc.player != null && mc.currentScreen == null) missoes(mc);
 			while (HABILIDADE.wasPressed()) if (mc.player != null) pedir("usar", 0, 0);
 			while (PODER.wasPressed()) if (mc.player != null) pedir("poder", 0, 0);
 			while (SUPER.wasPressed()) if (mc.player != null) pedir("poder", 1, 0);
@@ -121,6 +125,21 @@ public class SwordMastersCliente implements ClientModInitializer {
 			OrbitaCliente.limpar();
 			OrbeCliente.limpar();
 		}));
+	}
+
+	/** Sem classe ainda, o painel abre direto na escolha dela. */
+	public static void abrirPainel(net.minecraft.client.MinecraftClient mc) {
+		if (Estado.ficha.classe.isEmpty()) {
+			PainelScreen.irPara(PainelScreen.Aba.CLASSE, null);
+			PainelScreen.verClasse(0, "");
+		}
+		mc.setScreen(new PainelScreen());
+	}
+
+	public static void missoes(net.minecraft.client.MinecraftClient mc) {
+		if (net.fabricmc.loader.api.FabricLoader.getInstance().isModLoaded("jei") && com.swordmasters.cliente.jei.Jei.abrir()) return;
+		PainelScreen.irPara(PainelScreen.Aba.MISSOES, null);
+		mc.setScreen(new PainelScreen());
 	}
 
 	/** Botão ao lado do criativo que leva direto para a janela do mod. */

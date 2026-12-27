@@ -6,7 +6,6 @@ import com.swordmasters.Dados;
 import com.swordmasters.EspadaItem;
 import com.swordmasters.SwordMasters;
 import net.minecraft.component.ComponentType;
-import net.minecraft.component.DataComponentTypes;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.item.ArmorItem;
 import net.minecraft.item.ArmorMaterial;
@@ -71,7 +70,7 @@ public final class Equipamentos {
 		// id lugar grupo nivel traje proteção durabilidade raridade reparo malha textura
 		for (String l : linhas) {
 			String[] c = l.split(" ");
-			defesas.computeIfAbsent(c[4] + c[2] + c[3], k -> new EnumMap<>(ArmorItem.Type.class)).put(lugar(c[1]), Integer.parseInt(c[5]));
+			defesas.computeIfAbsent(c[4] + c[2] + c[3], k -> new EnumMap<>(ArmorItem.Type.class)).put(lugar(c[1]), Integer.parseInt(c[5]) + ARMADURA * degrau(c));
 		}
 		Map<String, RegistryEntry<ArmorMaterial>> materiais = new HashMap<>();
 		for (String l : linhas) {
@@ -79,7 +78,7 @@ public final class Equipamentos {
 			boolean traje = c[4].equals("1");
 			var material = materiais.computeIfAbsent(c[4] + c[2] + c[3], k -> Registry.registerReference(Registries.ARMOR_MATERIAL,
 					SwordMasters.id((traje ? "traje_" : "") + c[2] + "_" + c[3]), new ArmorMaterial(defesas.get(k), 20, SoundEvents.ITEM_ARMOR_EQUIP_DIAMOND,
-							reparo(c[8]), List.of(new ArmorMaterial.Layer(SwordMasters.id("vazio"))), 2, 0)));
+							reparo(c[8]), List.of(new ArmorMaterial.Layer(SwordMasters.id("vazio"))), 2 + RESISTENCIA * degrau(c), 0)));
 			ARMADURAS.add(Registry.register(Registries.ITEM, SwordMasters.id(c[0]), new ArmaduraItem(material, lugar(c[1]), c[2], Integer.parseInt(c[3]), traje,
 					Integer.parseInt(c[6]), raridade(c[7]), c[9], c[10])));
 		}
@@ -125,8 +124,7 @@ public final class Equipamentos {
 		}
 		for (String nome : Dados.linhas("artefatos.txt")) {
 			String k = nome.substring(4);
-			ARTEFATOS.add(Registry.register(Registries.ITEM, SwordMasters.id(nome), new Item(new Item.Settings().maxCount(1).rarity(Rarity.EPIC)
-					.component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true)) {
+			ARTEFATOS.add(Registry.register(Registries.ITEM, SwordMasters.id(nome), new Item(new Item.Settings().maxCount(1).rarity(Rarity.EPIC)) {
 				@Override
 				public void appendTooltip(ItemStack p, TooltipContext x, List<Text> t, TooltipType y) {
 					t.add(ArmaduraItem.tr("art." + k).formatted(Formatting.GRAY));
@@ -146,6 +144,14 @@ public final class Equipamentos {
 				}
 			}));
 		}
+	}
+
+	/** Cada degrau da escala de força soma isto em cada peça: do nível I ao V. */
+	public static final int ARMADURA = 3, RESISTENCIA = 2;
+
+	/** Linha de armaduras.txt -> degrau; o traje de classe fica no meio da escala. */
+	private static int degrau(String[] c) {
+		return c[4].equals("1") ? 3 : Integer.parseInt(c[3]);
 	}
 
 	private static ArmorItem.Type lugar(String s) {

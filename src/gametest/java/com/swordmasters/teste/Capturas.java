@@ -90,6 +90,12 @@ public class Capturas implements ClientModInitializer {
 		mc.setScreen(new PainelScreen());
 	}
 
+	private static void livro(MinecraftClient mc, int pagina) {
+		var l = new net.minecraft.client.gui.screen.ingame.BookScreen(net.minecraft.client.gui.screen.ingame.BookScreen.Contents.create(com.swordmasters.nivel.Livro.pilha()));
+		mc.setScreen(l);
+		l.setPage(pagina - 1);
+	}
+
 	private static void exige(boolean ok, String o) {
 		System.out.println((ok ? "CERTO " : "PAINEL_ERRO ") + o);
 	}
@@ -128,6 +134,16 @@ public class Capturas implements ClientModInitializer {
 			});
 			if (t == 60) mc.options.useKey.setPressed(true);
 			if (t == 62) mc.options.useKey.setPressed(false);
+			if (t == 30) servidor(mc, p -> {
+				exige(p.getInventory().count(net.minecraft.item.Items.WRITTEN_BOOK) == 1 && Niveis.de(p).livro, "ganhou um livro ao entrar");
+				com.swordmasters.nivel.Livro.aoEntrar(p);
+				exige(p.getInventory().count(net.minecraft.item.Items.WRITTEN_BOOK) == 1, "só um livro por jogador");
+			});
+			if (t == 64) com.swordmasters.cliente.SwordMastersCliente.abrirPainel(mc);
+			if (t == 80) foto(mc, "01-classe");
+			if (t == 81) mc.setScreen(null);
+			if (t == 86) foto(mc, "00-ola");
+			if (t == 88) mc.inGameHud.clearTitle();
 			if (t == 90) servidor(mc, p -> Niveis.darXp(p, 15));
 			if (t == 100) foto(mc, "1-tela");
 			if (t == 104) aba(mc, PainelScreen.Aba.STATUS, null);
@@ -142,9 +158,13 @@ public class Capturas implements ClientModInitializer {
 				});
 				foto(mc, "3-habilidades");
 			}
+			if (t == 181) {
+				exige(PainelScreen.semMissoes, "com o JEI o painel perde a aba de missões");
+				PainelScreen.semMissoes = false;
+			}
 			if (t == 182) aba(mc, PainelScreen.Aba.MISSOES, null);
 			if (t == 215) foto(mc, "4-missoes");
-			if (t == 217) aba(mc, PainelScreen.Aba.GUIA, null);
+			if (t == 217) livro(mc, 2);
 			if (t == 250) foto(mc, "5-guia");
 			if (t == 252) aba(mc, PainelScreen.Aba.OPCOES, null);
 			if (t == 285) foto(mc, "6-opcoes");
@@ -310,7 +330,7 @@ public class Capturas implements ClientModInitializer {
 			}
 			if (t == 1240) ClientPlayNetworking.send(new Rede.AcaoPayload("usar", 0, 0));
 			if (t == 1254) foto(mc, "992-circulo");
-			if (t == 1256) aba(mc, PainelScreen.Aba.MUNDO, null);
+			if (t == 1256) livro(mc, 88);
 			if (t == 1290) foto(mc, "993-mundo");
 			if (t == 1292) {
 				mc.setScreen(null);
@@ -344,8 +364,25 @@ public class Capturas implements ClientModInitializer {
 					Ficha f = Niveis.de(p);
 					exige(s != null && s[1] == com.swordmasters.mundo.Masmorra.FIM && s[2] == 3 && f.andar == 1 && f.fez.contains("andar1"), "andar 1 vencido: " + java.util.Arrays.toString(s));
 					exige(p.getInventory().count(com.swordmasters.mundo.Masmorra.chave) > 0, "a chave voltou");
+					var w = p.getServerWorld();
+					net.minecraft.util.math.BlockPos bau = null;
+					for (var q : net.minecraft.util.math.BlockPos.iterate(p.getBlockPos().add(-30, -6, -30), p.getBlockPos().add(30, 6, 30))) if (w.getBlockState(q).isOf(net.minecraft.block.Blocks.CHEST)) bau = q.toImmutable();
+					exige(bau != null && w.getBlockEntity(bau) instanceof net.minecraft.block.entity.ChestBlockEntity b && !b.isEmpty(), "baú do andar em " + bau);
+					exige(p.getInventory().containsAny(s -> com.swordmasters.mundo.Tesouro.ITENS.contains(s.getItem())), "itens da masmorra caíram");
+					if (bau != null) {
+						w.setBlockState(bau, net.minecraft.block.Blocks.CHEST.getDefaultState().with(net.minecraft.block.ChestBlock.FACING, net.minecraft.util.math.Direction.NORTH));
+						p.teleport(w, bau.getX() + 0.5, bau.getY(), bau.getZ() - 2.2, 0, 28);
+					}
+				});
+				mc.setScreen(null);
+			}
+			if (t == 1892) foto(mc, "9952-bau");
+			if (t == 1893) {
+				servidor(mc, p -> {
+					int antes = p.getInventory().count(com.swordmasters.mundo.Tesouro.ITENS.get(0));
 					com.swordmasters.mundo.Masmorra.subir(p);
 					exige(com.swordmasters.mundo.Masmorra.estado(p)[0] == 2, "subir de andar");
+					exige(p.getInventory().count(com.swordmasters.mundo.Tesouro.ITENS.get(0)) > antes, "o que ficou no baú veio junto");
 					exige(!com.swordmasters.mundo.Masmorra.podeMorrer(p), "cair na masmorra não mata");
 				});
 				mc.setScreen(null);
@@ -736,7 +773,7 @@ public class Capturas implements ClientModInitializer {
 		if (k == 3118) foto(mc, "P0-costas");
 		if (k == 3120) ClientPlayNetworking.send(new Rede.AcaoPayload("mochila", 0, 0));
 		if (k == 3140) {
-			exige(mc.currentScreen instanceof net.minecraft.client.gui.screen.ingame.GenericContainerScreen, "a mochila abriu: " + mc.currentScreen);
+			exige(mc.currentScreen instanceof com.swordmasters.cliente.MochilaScreen, "a mochila abriu: " + mc.currentScreen);
 			foto(mc, "P1-mochila");
 		}
 		if (k == 3142) mc.player.closeHandledScreen();
@@ -776,7 +813,129 @@ public class Capturas implements ClientModInitializer {
 			servidor(mc, p -> p.changeGameMode(GameMode.SURVIVAL));
 		}
 		if (k == 3258) foto(mc, "Q4-barra");
-		if (k >= 3262) mundos(mc, k - 3262);
+		if (k >= 3262 && k < 3262 + DOIS) dois(mc, k - 3262);
+		if (k >= 3262 + DOIS) mundos(mc, k - 3262 - DOIS);
+	}
+
+	private static final int DOIS = 420;
+	private static float vida;
+
+	private static void alvo(MinecraftClient mc, double z) {
+		servidor(mc, p -> {
+			var w = p.getServerWorld();
+			limpar(w);
+			p.teleport(w, 0.5, 201, 0.5, 0, 5);
+			var e = net.minecraft.entity.EntityType.HUSK.create(w);
+			e.refreshPositionAndAngles(0.5, 201, z, 180, 0);
+			e.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(1000);
+			e.setHealth(1000);
+			e.setAiDisabled(true);
+			w.spawnEntity(e);
+		});
+	}
+
+	private static void ferido(MinecraftClient mc, String o) {
+		servidor(mc, p -> {
+			float v = p.getServerWorld().getEntitiesByClass(net.minecraft.entity.mob.HuskEntity.class, p.getBoundingBox().expand(30), e -> true).get(0).getHealth();
+			exige(v < 1000, o + ": vida " + v);
+		});
+	}
+
+	/** Novidades da 2.0: orbe, tridente, mochilas, livro, JEI e ícones. */
+	private static void dois(MinecraftClient mc, int q) {
+		var costas = net.minecraft.client.option.Perspective.THIRD_PERSON_BACK;
+		var frente = net.minecraft.client.option.Perspective.THIRD_PERSON_FRONT;
+		var olhos = net.minecraft.client.option.Perspective.FIRST_PERSON;
+		if (q == 0) {
+			mc.options.setPerspective(costas);
+			alvo(mc, 9.5);
+			servidor(mc, p -> {
+				p.getInventory().clear();
+				p.clearStatusEffects();
+				p.setHealth(p.getMaxHealth());
+			});
+			maos(mc, "orbe_laminas_4", null);
+		}
+		if (q == 40) foto(mc, "R0-orbe");
+		if (q == 42) ClientPlayNetworking.send(new Rede.AcaoPayload("laminas", 0, 0));
+		if (q == 51) foto(mc, "R1-laminas");
+		if (q == 80) {
+			ferido(mc, "as lâminas do orbe");
+			mc.options.setPerspective(frente);
+		}
+		if (q == 95) foto(mc, "R2-orbe");
+		if (q == 96) mc.options.setPerspective(olhos);
+		if (q == 110) mc.options.attackKey.setPressed(true);
+		if (q == 114) mc.options.attackKey.setPressed(false);
+		if (q == 119) foto(mc, "R3-orbe");
+		if (q == 140) {
+			alvo(mc, 12.5);
+			maos(mc, "espada_wither_5", null);
+		}
+		if (q == 165) mc.options.useKey.setPressed(true);
+		if (q == 182) foto(mc, "R4-mira");
+		if (q == 184) mc.options.useKey.setPressed(false);
+		if (q == 188) foto(mc, "R5-voo");
+		if (q == 225) servidor(mc, p -> {
+			var s = p.getMainHandStack();
+			exige(com.swordmasters.EspadaItem.de(s) != null && s.hasEnchantments(), "o tridente voltou com lealdade: " + s + " " + s.getEnchantments());
+		});
+		if (q == 226) ferido(mc, "o tridente arremessado");
+		if (q == 227) {
+			mc.options.setPerspective(costas);
+			servidor(mc, p -> p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 0));
+		}
+		if (q == 230) mc.options.useKey.setPressed(true);
+		if (q == 248) foto(mc, "R6-mira");
+		if (q == 250) mc.options.useKey.setPressed(false);
+		if (q == 255) foto(mc, "R7-voo");
+		if (q == 285) {
+			mc.options.setPerspective(olhos);
+			servidor(mc, p -> {
+				p.getInventory().clear();
+				for (int n = 0; n < 4; n++) {
+					var s = new ItemStack(com.swordmasters.mochila.Mochilas.ITENS.get(n));
+					var l = new java.util.ArrayList<ItemStack>();
+					for (int i = 0; i < com.swordmasters.mundo.Tesouro.ITENS.size(); i++) l.add(new ItemStack(com.swordmasters.mundo.Tesouro.ITENS.get(i), i + 1));
+					l.add(item("orbe_laminas"));
+					l.add(item("espada_wither_3"));
+					s.set(net.minecraft.component.DataComponentTypes.CONTAINER, net.minecraft.component.type.ContainerComponent.fromStacks(l));
+					p.getInventory().setStack(n, s);
+				}
+				com.swordmasters.mochila.Mochilas.abrir(p, 3);
+			});
+		}
+		if (q == 305) foto(mc, "R8-netherite");
+		if (q == 306) mc.player.closeHandledScreen();
+		if (q == 308) servidor(mc, p -> com.swordmasters.mochila.Mochilas.abrir(p, 1));
+		if (q == 325) foto(mc, "R9-ouro");
+		if (q == 326) mc.player.closeHandledScreen();
+		if (q == 330) com.swordmasters.cliente.SwordMastersCliente.missoes(mc);
+		if (q == 345) {
+			exige(mc.currentScreen != null && mc.currentScreen.getClass().getName().contains("jei"), "missões no JEI: " + mc.currentScreen);
+			foto(mc, "S0-jei");
+		}
+		if (q == 347) mc.setScreen(null);
+		int[] paginas = {1, 13, 63, 45};
+		for (int i = 0; i < 4; i++) {
+			if (q == 348 + i * 6) livro(mc, paginas[i]);
+			if (q == 352 + i * 6) foto(mc, "S" + (i + 1) + "-livro");
+		}
+		if (q == 374) {
+			mc.setScreen(null);
+			servidor(mc, p -> p.changeGameMode(GameMode.CREATIVE));
+		}
+		if (q == 382) mc.setScreen(new net.minecraft.client.gui.screen.ingame.CreativeInventoryScreen(mc.player, mc.world.getEnabledFeatures(), false));
+		if (q == 386) ((net.fabricmc.fabric.api.client.itemgroup.v1.FabricCreativeInventoryScreen) mc.currentScreen).setSelectedItemGroup(Registries.ITEM_GROUP.get(SwordMasters.id("artefatos")));
+		if (q == 398) foto(mc, "S5-artefatos");
+		if (q == 400) {
+			mc.setScreen(null);
+			servidor(mc, p -> {
+				p.getInventory().clear();
+				p.changeGameMode(GameMode.SURVIVAL);
+				limpar(p.getServerWorld());
+			});
+		}
 	}
 
 	private static void matar(net.minecraft.server.network.ServerPlayerEntity p) {

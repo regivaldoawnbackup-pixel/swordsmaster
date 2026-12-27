@@ -66,6 +66,8 @@ public class Ficha {
 	public Set<String> artefatos = new HashSet<>();
 	/** Menor nível do conjunto elemental vestido; 0 sem conjunto. */
 	public int conjunto;
+	/** Já ganhou o livro-guia. */
+	public boolean livro;
 	public final Set<String> feitas = new LinkedHashSet<>();
 	public final Set<String> fez = new LinkedHashSet<>();
 
@@ -193,6 +195,7 @@ public class Ficha {
 		n.put("fez", lista(fez));
 		n.put("artefatos", lista(artefatos));
 		n.putInt("conjunto", conjunto);
+		n.putBoolean("livro", livro);
 		NbtCompound b = new NbtCompound();
 		bonus.forEach(b::putFloat);
 		n.put("bonus", b);
@@ -215,6 +218,7 @@ public class Ficha {
 		f.ativa = n.getInt("ativa");
 		f.magia = n.getInt("magia");
 		f.dom = n.getBoolean("dom");
+		f.livro = n.getBoolean("livro");
 		f.andar = n.getInt("andar");
 		f.volta = n.getString("volta");
 		f.dif = n.contains("dif") ? Math.max(0, Math.min(2, n.getInt("dif") - 1)) : 1;

@@ -89,6 +89,7 @@ public final class Masmorra {
 		int andar, fase, onda, nasceram;
 		long desde, prazo;
 		String tema = "";
+		BlockPos bau;
 
 		Sessao(int vaga, ServerWorld m, int andar) {
 			this.vaga = vaga;
@@ -200,13 +201,17 @@ public final class Masmorra {
 			avisar(p, "ms_sem_chave");
 			return;
 		}
-		if (!p.isCreative()) p.getInventory().remove(s -> s.isOf(chave), 1, p.playerScreenHandler.getCraftingInput());
 		Sessao s = new Sessao(vaga, m, andar);
 		SESSOES.put(vaga, s);
 		montar(s);
 		int i = 0;
-		// quem está a até 8 blocos entra junto
+		// quem está a até 8 blocos entra junto, cada um com a sua chave
 		for (ServerPlayerEntity q : p.getServerWorld().getPlayers(q -> q == p || q.squaredDistanceTo(p) <= 64 && !q.isSpectator() && de(q) == null)) {
+			if (!gastarChave(q)) {
+				avisar(q, "ms_fora");
+				continue;
+			}
+			q.sendMessage(tr("ms.chave_gasta").copy().formatted(Formatting.GRAY), false);
 			Ficha f = Niveis.de(q);
 			f.volta = q.getServerWorld().getRegistryKey().getValue() + " " + q.getX() + " " + q.getY() + " " + q.getZ() + " " + q.getYaw();
 			s.membros.add(q.getUuid());
@@ -217,6 +222,34 @@ public final class Masmorra {
 			s.barra.addPlayer(q);
 		}
 		comecar(s);
+	}
+
+	/** A chave some assim que a porta abre; no criativo não precisa. */
+	private static boolean gastarChave(ServerPlayerEntity p) {
+		return p.isCreative() || p.getInventory().remove(s -> s.isOf(chave), 1, p.playerScreenHandler.getCraftingInput()) > 0;
+	}
+
+	/** Pedra de Retorno: sai na hora, com a chave de volta. */
+	static boolean recuar(PlayerEntity p) {
+		if (de(p) == null) return false;
+		sair(p, "ms_retorno");
+		p.getInventory().offerOrDrop(new ItemStack(chave));
+		return true;
+	}
+
+	private static void porBau(Sessao s, boolean grande) {
+		guardarBau(s);
+		s.bau = Tesouro.por(s.m, s.c, s.andar, grande);
+		if (s.bau != null) for (ServerPlayerEntity p : gente(s)) p.sendMessage(tr(grande ? "ms.bau_grande" : "ms.bau").copy().formatted(Formatting.GOLD), false);
+	}
+
+	/** O que ficou no baú vai com o grupo, dividido entre todos. */
+	private static void guardarBau(Sessao s) {
+		if (s.bau == null) return;
+		List<ItemStack> l = Tesouro.tirar(s.m, s.bau);
+		s.bau = null;
+		List<ServerPlayerEntity> g = gente(s);
+		if (!g.isEmpty()) for (int i = 0; i < l.size(); i++) g.get(i % g.size()).getInventory().offerOrDrop(l.get(i));
 	}
 
 	private static void montar(Sessao s) {
@@ -349,6 +382,7 @@ public final class Masmorra {
 		s.prazo = Agenda.agora() + 900;
 		tocar(s, com.swordmasters.Sons.de("vitoria"), 1);
 		for (ServerPlayerEntity p : gente(s)) premiar(s, p);
+		porBau(s, true);
 		contar(s);
 		// o que ficou no chão vem até alguém do grupo
 		Agenda.depois(30, () -> {
@@ -403,6 +437,7 @@ public final class Masmorra {
 	public static void subir(PlayerEntity p) {
 		Sessao s = de(p);
 		if (s == null || s.fase != FIM) return;
+		guardarBau(s);
 		s.andar++;
 		for (ServerPlayerEntity q : gente(s)) {
 			Util.efeitoOculto(q, StatusEffects.RESISTANCE, 5, 4);
@@ -416,6 +451,7 @@ public final class Masmorra {
 	public static void sair(PlayerEntity p, String aviso) {
 		Sessao s = de(p);
 		if (s != null) {
+			if (s.fase == FIM && s.membros.size() == 1) guardarBau(s);
 			s.membros.remove(p.getUuid());
 			if (p instanceof ServerPlayerEntity q) s.barra.removePlayer(q);
 		}
@@ -446,6 +482,8 @@ public final class Masmorra {
 
 	private static void encerrar(Sessao s) {
 		s.fase = 0;
+		if (s.bau != null) Tesouro.tirar(s.m, s.bau);
+		s.bau = null;
 		s.barra.clearPlayers();
 		limpar(s);
 		SESSOES.remove(s.vaga);
@@ -538,6 +576,7 @@ public final class Masmorra {
 		if (mal.equals("explosiva") && s.fase != FIM) for (LivingEntity e : s.vivos) if (!Util.vale(e) && e.isDead()) estourar(s, e.getPos());
 		if (mal.equals("escura") && t % 80 < 10 && s.fase != FIM) for (ServerPlayerEntity p : gente(s)) Util.efeitoOculto(p, StatusEffects.DARKNESS, 6, 0);
 		if (mal.equals("seca") && s.fase != FIM) for (ServerPlayerEntity p : gente(s)) com.swordmasters.Mana.somar(p, -Niveis.de(p).manaPorSegundo() / 4);
+		for (LivingEntity e : s.vivos) if (e.isDead()) Tesouro.cair(s.m, e.getPos(), s.andar, e instanceof Monstro x && x.especie.chefe());
 		s.vivos.removeIf(e -> !Util.vale(e));
 		for (LivingEntity e : s.vivos) if (fora(s, e.getPos())) {
 			Vec3d q = lugar(s);
@@ -557,6 +596,7 @@ public final class Masmorra {
 					tocar(s, SoundEvents.ENTITY_PLAYER_LEVELUP, 1.3f);
 					boolean falta = s.onda < ondas(s.andar);
 					titulo(s, Text.literal(" "), tr(falta ? "ms.prepare" : "ms.vindo").copy().formatted(falta ? Formatting.GREEN : Formatting.RED), 2);
+					if (s.bau == null && s.m.random.nextFloat() < 0.4f) porBau(s, false);
 					contar(s);
 				} else if (t - s.desde > 900 && (t - s.desde) % 200 < 10) {
 					// sobrou algum escondido: vem para perto

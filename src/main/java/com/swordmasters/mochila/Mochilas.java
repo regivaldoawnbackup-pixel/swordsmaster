@@ -27,6 +27,7 @@ import java.util.UUID;
 public final class Mochilas {
 	public static final int[] TAMANHO = {18, 27, 45, 54};
 	public static final List<MochilaItem> ITENS = new ArrayList<>();
+	public static final List<net.minecraft.screen.ScreenHandlerType<MochilaScreenHandler>> TELAS = new ArrayList<>();
 	private static final Map<UUID, Integer> COSTAS = new HashMap<>();
 
 	/** Servidor -> quem está vendo: qual mochila aparece nas costas; 0 é nenhuma. */
@@ -47,6 +48,10 @@ public final class Mochilas {
 
 	public static void registrar() {
 		for (int n = 1; n <= TAMANHO.length; n++) ITENS.add(Registry.register(Registries.ITEM, SwordMasters.id("mochila_" + n), new MochilaItem(n)));
+		for (int n = 1; n <= TAMANHO.length; n++) {
+			int nivel = n;
+			TELAS.add(Registry.register(Registries.SCREEN_HANDLER, SwordMasters.id("mochila_" + n), new net.minecraft.screen.ScreenHandlerType<>((id, inv) -> new MochilaScreenHandler(id, inv, nivel), net.minecraft.resource.featuretoggle.FeatureSet.empty())));
+		}
 		Registry.register(Registries.RECIPE_SERIALIZER, SwordMasters.id("mochila"), MochilaRecipe.LEITOR);
 		PayloadTypeRegistry.playS2C().register(Costas.ID, Costas.CODEC);
 		EntityTrackingEvents.START_TRACKING.register((e, p) -> {

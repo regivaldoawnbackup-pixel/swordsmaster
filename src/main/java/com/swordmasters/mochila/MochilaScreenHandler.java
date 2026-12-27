@@ -9,20 +9,26 @@ import net.minecraft.inventory.Inventory;
 import net.minecraft.inventory.SimpleInventory;
 import net.minecraft.item.ItemStack;
 import net.minecraft.screen.ScreenHandler;
-import net.minecraft.screen.ScreenHandlerType;
 import net.minecraft.screen.slot.Slot;
 import net.minecraft.screen.slot.SlotActionType;
 import net.minecraft.server.world.ServerWorld;
 
-/** Usa a tela de baú do jogo; cada mudança é gravada na hora dentro do item. */
+/** Cada mudança é gravada na hora dentro do item. */
 public class MochilaScreenHandler extends ScreenHandler {
 	private final ItemStack mochila;
 	private final int vaga, tamanho;
 	private final SimpleInventory dentro;
+	public final int nivel;
+
+	/** No cliente: só os espaços; o conteúdo chega do servidor. */
+	MochilaScreenHandler(int id, PlayerInventory inv, int nivel) {
+		this(id, inv, new ItemStack(Mochilas.ITENS.get(nivel - 1)), -1);
+	}
 
 	MochilaScreenHandler(int id, PlayerInventory inv, ItemStack s, int vaga) {
-		super(tipo(((MochilaItem) s.getItem()).tamanho()), id);
+		super(Mochilas.TELAS.get(((MochilaItem) s.getItem()).nivel - 1), id);
 		mochila = s;
+		nivel = ((MochilaItem) s.getItem()).nivel;
 		this.vaga = vaga;
 		tamanho = ((MochilaItem) s.getItem()).tamanho();
 		dentro = new SimpleInventory(tamanho);
@@ -38,15 +44,6 @@ public class MochilaScreenHandler extends ScreenHandler {
 		int y = 103 + (linhas - 4) * 18;
 		for (int i = 9; i < 36; i++) addSlot(preso(inv, i, 8 + i % 9 * 18, y + (i / 9 - 1) * 18));
 		for (int i = 0; i < 9; i++) addSlot(preso(inv, i, 8 + i * 18, y + 58));
-	}
-
-	private static ScreenHandlerType<?> tipo(int n) {
-		return switch (n / 9) {
-			case 2 -> ScreenHandlerType.GENERIC_9X2;
-			case 3 -> ScreenHandlerType.GENERIC_9X3;
-			case 5 -> ScreenHandlerType.GENERIC_9X5;
-			default -> ScreenHandlerType.GENERIC_9X6;
-		};
 	}
 
 	/** A mochila aberta não sai do lugar. */

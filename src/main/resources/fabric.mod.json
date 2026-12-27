@@ -16,6 +16,9 @@
     ],
     "client": [
       "com.swordmasters.cliente.SwordMastersCliente"
+    ],
+    "jei_mod_plugin": [
+      "com.swordmasters.cliente.jei.Jei"
     ]
   },
   "depends": {
@@ -23,6 +26,9 @@
     "minecraft": "1.21.1",
     "java": ">=21",
     "fabric-api": "*"
+  },
+  "suggests": {
+    "jei": ">=19"
   },
   "mixins": [
     "swordmasters.mixins.json"

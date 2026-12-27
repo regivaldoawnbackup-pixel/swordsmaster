@@ -2,6 +2,14 @@ plugins {
 	id 'net.fabricmc.fabric-loom-remap' version "${loom_version}"
 }
 
+repositories {
+	maven {
+		name = 'BlameJared'
+		url = 'https://maven.blamejared.com'
+		content { includeGroupByRegex 'mezz\\.jei.*|net\\.mezz.*|mezz\\..*' }
+	}
+}
+
 base { archivesName = 'SwordMasters-fabric-mc' + project.minecraft_version }
 
 sourceSets {
@@ -40,6 +48,9 @@ dependencies {
 	mappings "net.fabricmc:yarn:${project.yarn_mappings}:v2"
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_api_version}"
+	// o JEI é opcional: serve para compilar e para ver as missões nas fotos
+	modCompileOnly("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}") { transitive = false }
+	modLocalRuntime("mezz.jei:jei-${project.minecraft_version}-fabric:${project.jei_version}") { transitive = false }
 }
 
 processResources {
