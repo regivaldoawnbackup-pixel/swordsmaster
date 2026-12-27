@@ -50,6 +50,9 @@ for y in range(32):
     for x in range(32):
         d=(y+abs(x-15.5)*.8)%16;_t[y,x]=.95 if d<3.4 else .16
 _t[:,:2]=1;_t[:,-2:]=1;png(_branco(_t),_G+'seta.png')
+png(_pix(['.......kk.......','......kyyk......','......kyyk......','.....kywyok.....','kkkkkkywyokkkkkk','kyyyyywwyyoooook','.kywwwwwyyyyook.','..kywwwyyyyook..','...kywyyyyook...','...kywyyyyook...','..kywyyyyyyook..','..kyyyyooyyyok..','.kyyyookkooyook.','.kyook....kooqk.','.kkk........kkk.','................'],k='5a3208',y='ffd23a',w='fff6c0',o='f09a1c',q='c46a10'),_G+'estrela.png')
+png(_pix(['..................','.......kk.........','......kyyk....k...','..kkkkkywykkkkyk..','..kyyywwyyyooyk...','...kywwwyyyook....','....kywyyyook.....','....kywyyyyok.....','...kyyyokoyyyk....','...kyokkkkkoyk....','...kkkkwwwwkkk....','...kwwwwwwwwwwk...','..kwwkkwwwwkkwwk..','..kwwkwkwwkwkwwk..','..kwwwwwwwwwwwwk..','...kwwwkkkkwwwk...','....kkwwwwwwkk....','......kkkkkk......'],k='3a2410',y='ffd23a',w='f4d9b0',o='f09a1c'),'textures/mob_effect/atordoado.png')
+png(_pix(['..................','..kkkkkkkkkkkkkk..','..kwwwwwwbbbbbbk..','..kwaaaaabbbbbck..','..kwaaaaabbbbbck..','..kwaawwwwwwbbck..','..kwaawyyyywbbck..','..kwaawyyyywbbck..','..kwaaawyywbbbck..','..kwaaaawwbbbbck..','..kwaaaaabbbbbck..','...kwaaaabbbbck...','...kwaaaabbbbck...','....kwaaabbbck....','.....kwaabbck.....','......kwabck......','.......kkkk.......','..................'],k='12263c',w='e8f6ff',a='8fd0ff',b='5aa6e4',c='2f6ea8',y='ffd23a'),'textures/mob_effect/firme.png')
 png(_pix(['..aabb..','.a....b.','.a....b.','.a....c.','.b....c.','..bbcc..','...ab...','...ab...','...bc...','...bc...','...bc...','...bc...'],a='f0f4ff',b='9aa4b8',c='4a5264'),_G+'corrente.png')
 png(_pix(['a......b......a','aa....abb....aa','.aaa..abb..aaa.','..aaaaabbaaaa..','...aaaabbaaa...','....aaabbaa....','......bab......','......c.c......'],a='241a2c',b='4a3454',c='ff4050'),_G+'morcego_0.png')
 png(_pix(['.......b.......','......abb......','......abb......','..aaaaabbaaaa..','.aaaaaabbaaaaa.','aaa..aabba..aaa','a.....bab.....a','......c.c......'],a='241a2c',b='4a3454',c='ff4050'),_G+'morcego_1.png')
@@ -89,6 +92,16 @@ def _rot(*l):return {'rotation':{str(float(t)):list(v) for t,*v in l}}
 def _mov(o,*l):o['position']={str(float(t)):list(v) for t,*v in l};return o
 Z=(0,0,0)
 POSE=dict(
+ # tonto: joga a cabeça para trás, desaba para a frente e balança até se levantar (4 s)
+ tonto=dict(corpo=_mov(_rot((0,*Z),(.18,-24,0,0),(.55,30,0,5),(1.1,26,0,-6),(1.7,31,0,6),(2.3,26,0,-6),(2.9,31,0,5),(3.4,28,0,0),(4.0,*Z)),(0,*Z),(.18,0,1,2),(.55,0,-3,-2),(3.4,0,-3,-2),(4.0,*Z)),
+  cabeca=_rot((0,*Z),(.18,-34,0,0),(.55,34,14,0),(1.1,30,-18,6),(1.7,36,18,-6),(2.3,30,-18,6),(2.9,36,14,-4),(3.4,20,0,0),(4.0,*Z)),
+  braco_direito=_rot((0,*Z),(.18,-70,0,60),(.55,-34,0,6),(1.7,-26,0,12),(2.9,-34,0,6),(3.4,-30,0,8),(4.0,*Z)),braco_esquerdo=_rot((0,*Z),(.18,-70,0,-60),(.55,-30,0,-6),(1.7,-38,0,-12),(2.9,-30,0,-6),(3.4,-30,0,-8),(4.0,*Z)),
+  perna_direita=_rot((0,*Z),(.55,-24,0,4),(3.4,-24,0,4),(4.0,*Z)),perna_esquerda=_rot((0,*Z),(.55,16,0,-4),(3.4,16,0,-4),(4.0,*Z)),arma=_rot((0,*Z),(.55,34,0,0),(3.4,34,0,0),(4.0,*Z)),
+  capa=_rot((0,*Z),(.18,30,0,0),(.6,-6,0,0),(3.4,-4,0,0),(4.0,*Z)),queixo=_rot((0,*Z),(.55,30,0,0),(3.2,26,0,0),(4.0,*Z)),asa_d=_rot((0,*Z),(.18,0,-40,0),(.6,0,30,24),(3.4,0,30,24),(4.0,*Z)),asa_e=_rot((0,*Z),(.18,0,40,0),(.6,0,-30,-24),(3.4,0,-30,-24),(4.0,*Z)),garra_d=_rot((0,*Z),(.6,26,0,0),(3.4,26,0,0),(4.0,*Z)),garra_e=_rot((0,*Z),(.6,26,0,0),(3.4,26,0,0),(4.0,*Z))),
+ # cura: braços abertos para o alto, corpo subindo e descendo com a respiração (5 s)
+ cura=dict(corpo=_mov(_rot((0,*Z),(.4,-10,0,0),(1.4,-14,0,0),(2.4,-10,0,0),(3.4,-14,0,0),(4.5,-10,0,0),(5.0,*Z)),(0,*Z),(.5,0,1,0),(1.4,0,3,0),(2.4,0,1.5,0),(3.4,0,3,0),(4.5,0,1,0),(5.0,*Z)),cabeca=_rot((0,*Z),(.5,-26,0,0),(4.5,-26,0,0),(5.0,*Z)),
+  braco_direito=_rot((0,*Z),(.5,-34,0,74),(1.4,-46,0,92),(2.4,-34,0,78),(3.4,-46,0,92),(4.5,-34,0,74),(5.0,*Z)),braco_esquerdo=_rot((0,*Z),(.5,-34,0,-74),(1.4,-46,0,-92),(2.4,-34,0,-78),(3.4,-46,0,-92),(4.5,-34,0,-74),(5.0,*Z)),
+  capa=_rot((0,*Z),(.6,24,0,0),(1.6,14,0,0),(2.6,26,0,0),(3.6,14,0,0),(4.5,20,0,0),(5.0,*Z)),queixo=_rot((0,*Z),(.5,24,0,0),(4.5,24,0,0),(5.0,*Z)),asa_d=_rot((0,*Z),(.5,0,34,-16),(4.5,0,34,-16),(5.0,*Z)),asa_e=_rot((0,*Z),(.5,0,-34,16),(4.5,0,-34,16),(5.0,*Z)),garra_d=_rot((0,*Z),(.5,-40,24,0),(4.5,-40,24,0),(5.0,*Z)),garra_e=_rot((0,*Z),(.5,-40,-24,0),(4.5,-40,-24,0),(5.0,*Z))),
  corte=dict(arma=_rot((0,*Z),(.6,-14,0,0),(.95,78,0,0),(1.25,74,0,0),(1.8,*Z)),braco_direito=_rot((0,*Z),(.45,-95,55,20),(.7,-100,68,25),(.95,-88,-58,0),(1.25,-70,-66,0),(1.8,*Z)),braco_esquerdo=_rot((0,*Z),(.5,20,0,-28),(.95,-30,0,-40),(1.8,*Z)),
   corpo=_mov(_rot((0,*Z),(.6,-6,34,0),(.95,14,-38,0),(1.3,10,-34,0),(1.8,*Z)),(0,*Z),(.6,0,0,1.5),(.95,0,-.8,-3),(1.8,*Z)),perna_direita=_rot((0,*Z),(.6,16,0,0),(.95,-22,0,0),(1.8,*Z)),perna_esquerda=_rot((0,*Z),(.6,-14,0,0),(.95,20,0,0),(1.8,*Z)),
   garra_d=_rot((0,*Z),(.6,-30,30,0),(.95,-60,-30,0),(1.8,*Z)),asa_d=_rot((0,*Z),(.6,0,26,0),(.95,0,-20,0),(1.8,*Z)),asa_e=_rot((0,*Z),(.6,0,-26,0),(.95,0,20,0),(1.8,*Z))),

@@ -88,6 +88,15 @@ public final class Hud {
 		PlayerEntity p = mc.player;
 		if (p == null || mc.options.hudHidden || p.isSpectator()) return;
 		int w = c.getScaledWindowWidth(), h = c.getScaledWindowHeight();
+		if (com.swordmasters.Atordoar.tonto(p)) { // estrelas girando em cima da mira
+			for (int i = 0; i < 5; i++) {
+				double a = p.age * 0.25 + i * 1.2566;
+				int z = 12 + (int) (Math.sin(a) * 4);
+				c.drawTexture(com.swordmasters.SwordMasters.id("textures/golpe/estrela.png"), (int) (w / 2 + Math.cos(a) * 46) - z / 2, (int) (h / 2 - 40 + Math.sin(a) * 9) - z / 2, z, z, 0, 0, 16, 16, 16, 16);
+			}
+			var t = net.minecraft.text.Text.translatable("effect.swordmasters.atordoado");
+			c.drawTextWithShadow(mc.textRenderer, t, (w - mc.textRenderer.getWidth(t)) / 2, h / 2 - 24, 0xFFFFE070);
+		}
 		Ficha f = Estado.ficha;
 		c.getMatrices().push();
 		c.getMatrices().translate(0, 0, 60); // na frente do chat

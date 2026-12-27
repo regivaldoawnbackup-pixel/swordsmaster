@@ -33,6 +33,12 @@ public abstract class PlayerEntityMixin implements ArtefatosInventory.Dono {
 		return Combate.ajustarDano((PlayerEntity) (Object) this, fonte, dano);
 	}
 
+	/** Atordoado não anda nem pula; vale nos dois lados, então a tela acompanha sem tranco. */
+	@Inject(method = "isImmobile", at = @At("HEAD"), cancellable = true)
+	private void swordmasters$tonto(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> r) {
+		if (com.swordmasters.Atordoar.tonto((PlayerEntity) (Object) this)) r.setReturnValue(true);
+	}
+
 	@Inject(method = "writeCustomDataToNbt", at = @At("TAIL"))
 	private void swordmasters$gravar(NbtCompound n, CallbackInfo ci) {
 		NbtCompound b = new NbtCompound();

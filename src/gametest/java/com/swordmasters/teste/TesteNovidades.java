@@ -133,6 +133,85 @@ public class TesteNovidades implements FabricGameTest {
 		});
 	}
 
+	/** Postura que quebra, ataque cancelado, cura interrompida, atordoamento com proteção e vida que volta sem ninguém por perto. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "postura", tickLimit = 2400)
+	public void posturaDosChefes(TestContext c) {
+		PlayerEntity p = jogador(c);
+		p.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(400);
+		p.setHealth(400);
+		c.getWorld().spawnEntity(p);
+		Monstro[] m = {null};
+		float[] v = {0, 0, 0};
+		java.util.function.Consumer<String> nasce = n -> {
+			if (m[0] != null) m[0].discard();
+			m[0] = c.spawnEntity(Monstros.TIPOS.get(n), new BlockPos(5, 1, 4));
+			m[0].setAiDisabled(true);
+			por(c, p);
+			p.clearStatusEffects();
+			p.setHealth(400);
+			p.timeUntilRegen = 0;
+		};
+		java.util.function.DoubleFunction<Float> bate = d -> {
+			float a = m[0].getHealth();
+			m[0].timeUntilRegen = 0;
+			m[0].damage(c.getWorld().getDamageSources().playerAttack(p), (float) d);
+			return a - m[0].getHealth();
+		};
+		c.runAtTick(5, () -> {
+			nasce.accept("mestre");
+			v[0] = bate.apply(20);
+			c.assertTrue(v[0] > 0 && !m[0].parado(), "um golpe só não quebra a postura");
+			AjudaChefe.soltar(m[0], p, false, 1); // explosão, que cairia em 28 ticks
+		});
+		c.runAtTick(15, () -> {
+			for (int i = 0; i < 60 && !m[0].parado(); i++) bate.apply(m[0].getMaxHealth() / 40 / v[0] * 20);
+			c.assertTrue(m[0].parado(), "dano seguido não quebrou a postura");
+			v[1] = bate.apply(20);
+			c.assertTrue(Math.abs(v[1] / v[0] - 1.5f) < 0.05f, "tonto deveria levar 50% a mais: " + v[1] + " / " + v[0]);
+		});
+		c.runAtTick(75, () -> {
+			c.assertTrue(p.getHealth() == 400, "o ataque cancelado feriu: " + p.getHealth());
+			c.assertTrue(m[0].parado(), "levantou cedo demais");
+		});
+		c.runAtTick(130, () -> {
+			c.assertTrue(!m[0].parado(), "não se levantou");
+			m[0].abalar(5);
+			c.assertTrue(!m[0].parado(), "quebrou de novo sem descanso");
+			nasce.accept("hidra");
+			m[0].setHealth(m[0].getMaxHealth() / 2);
+			v[2] = m[0].getHealth() / m[0].getMaxHealth();
+			m[0].comecarCura(c.getWorld());
+		});
+		c.runAtTick(235, () -> {
+			float k = m[0].getHealth() / m[0].getMaxHealth() - v[2];
+			c.assertTrue(!m[0].curando() && k > 0.13f && k < 0.17f, "cura de " + k);
+			m[0].comecarCura(c.getWorld());
+			for (int i = 0; i < 4; i++) bate.apply(m[0].getMaxHealth() / 100 / v[0] * 20);
+			c.assertTrue(!m[0].curando(), "bater não interrompeu a cura");
+		});
+		c.runAtTick(240, () -> {
+			nasce.accept("tita_areia");
+			AjudaChefe.soltar(m[0], p, false, 2);
+		});
+		boolean[] pegou = {false};
+		for (int t = 245; t < 300; t++) c.runAtTick(t, () -> pegou[0] |= com.swordmasters.Atordoar.tonto(p));
+		c.runAtTick(300, () -> {
+			c.assertTrue(pegou[0], "a explosão do Titã não atordoou");
+			c.assertTrue(p.hasStatusEffect(com.swordmasters.Atordoar.FIRME), "sem proteção depois");
+			p.removeStatusEffect(com.swordmasters.Atordoar.TONTO);
+			c.assertTrue(!com.swordmasters.Atordoar.atordoar(p), "atordoou de novo durante a proteção");
+			nasce.accept("mestre");
+			m[0].setHealth(m[0].getMaxHealth() * 0.6f);
+		});
+		c.runAtTick(560, () -> c.assertTrue(m[0].getHealth() < m[0].getMaxHealth() * 0.61f, "recuperou a vida antes de 15 segundos"));
+		c.runAtTick(860, () -> {
+			c.assertTrue(m[0].getHealth() == m[0].getMaxHealth(), "sozinho não recuperou a vida: " + m[0].getHealth());
+			m[0].discard();
+			p.discard();
+			c.complete();
+		});
+	}
+
 	/** Todo monstro com golpe especial tem de acertar quem fica parado, e nunca antes do aviso. */
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "especiais", tickLimit = 6000)
 	public void especiaisDosMonstros(TestContext c) {

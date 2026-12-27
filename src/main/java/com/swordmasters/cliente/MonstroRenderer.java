@@ -114,7 +114,7 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 			cena.olharY = cabecaY;
 			for (String n : especie.animacoes()) Animacao.aplicar(n, a, cena);
 			float t = (idade - m.especialDesde) / 20;
-			if (!m.especial.isEmpty() && t >= 0 && t < 2.1f) {
+			if (!m.especial.isEmpty() && t >= 0 && t < (m.especial.equals("tonto") ? 4.1f : m.especial.equals("cura") ? 5.1f : 2.1f)) {
 				cena.tempo = t;
 				Animacao.aplicar(m.especial, a, cena);
 			}

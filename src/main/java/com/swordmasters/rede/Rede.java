@@ -99,6 +99,7 @@ public final class Rede {
 
 	/** O servidor confere tudo de novo: o painel só pede. */
 	public static void agir(PlayerEntity p, AcaoPayload a) {
+		if (com.swordmasters.Atordoar.tonto(p) && (a.acao.startsWith("usar") || a.acao.equals("poder"))) return;
 		Ficha f = Niveis.de(p);
 		switch (a.acao) {
 			case "melhorar" -> {

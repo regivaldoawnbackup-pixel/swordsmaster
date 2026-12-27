@@ -385,6 +385,44 @@ public class Ensaio implements ClientModInitializer {
 			bicho(p, n);
 		});
 		// nome da arena, chefe, fúria, qual ataque, hora, filme, momentos das fotos
+		for (String n : List.of("quebra", "hud-quebra")) ataque(n, n.startsWith("hud") ? 0 : 96, p -> {
+			hora(p, 3500);
+			longe = 1.4;
+			chefe(p, "mestre", "mestre", 0);
+			longe = 1;
+		}, p -> {
+			PlayerEntity b = boneco(p, 0.48);
+			Monstro m = ATORES.get(0);
+			m.abalar(0.8f);
+			AjudaChefe.soltar(m, b, true, 0);
+			com.swordmasters.Agenda.depois(16, () -> m.quebrar((ServerWorld) m.getWorld()));
+		}, 12, 20, 40);
+		for (String[] n : new String[][]{{"hidra", "hidra"}, {"soberano", "carcereiro"}, {"mestre", "arauto"}, {"devorador", "devorador"}}) ataque("cura-" + n[1], n[1].equals("carcereiro") ? 0 : 84, p -> {
+			hora(p, 3500);
+			longe = 1.3;
+			chefe(p, n[0], n[1], 0);
+			longe = 1;
+		}, p -> {
+			boneco(p, 0.48);
+			Monstro m = ATORES.get(0);
+			m.setHealth(m.getMaxHealth() / 2);
+			m.comecarCura((ServerWorld) m.getWorld());
+			com.swordmasters.Agenda.depois(62, () -> {
+				for (int k = 0; k < 6; k++) {
+					m.timeUntilRegen = 0;
+					m.damage(m.getDamageSources().playerAttack(p), m.getMaxHealth());
+					if (!m.curando()) break;
+				}
+			});
+		}, 40, 66);
+		ataque("hud-tonto", 0, p -> {
+			hora(p, 3500);
+			chefe(p, "soberano", "carcereiro", 0);
+		}, p -> {
+			boneco(p, 0.5);
+			p.changeGameMode(GameMode.SURVIVAL);
+			com.swordmasters.Atordoar.atordoar(p);
+		}, 6, 12);
 		chefeAtaca("mestre", "mestre", false, 1, 3500, 0, 18, 33);
 		chefeAtaca("mestre", "mestre", false, 2, 3500, 44);
 		chefeAtaca("mestre", "mestre", true, 0, 13200, 0, 32);
@@ -457,7 +495,7 @@ public class Ensaio implements ClientModInitializer {
 			}
 			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
 			if (mc.currentScreen != null) mc.setScreen(null);
-			mc.options.hudHidden = true;
+			mc.options.hudHidden = i < 0 || !cenas.get(i).nome.startsWith("ataque-hud");
 			mc.getToastManager().clear();
 			int agora = mc.getServer().getTicks();
 			if (!pronto || agora == passo && !mc.isPaused()) return;

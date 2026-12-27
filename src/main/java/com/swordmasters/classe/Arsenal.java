@@ -134,7 +134,8 @@ public final class Arsenal {
 			Mana.somar(p, 10);
 			avisar(p, "perfeito");
 			som(m, "block.anvil.land", p.getPos(), 1.9, 0.4);
-			if (autor != null && !Bonus.chefe(autor)) efeito(autor, StatusEffects.SLOWNESS, 1.5, 5);
+			if (autor instanceof com.swordmasters.monstro.Monstro b && b.especie.chefe()) b.abalar(0.15f);
+			else if (autor != null && !Bonus.chefe(autor)) efeito(autor, StatusEffects.SLOWNESS, 1.5, 5);
 			Missoes.anotar(p, "perfeito");
 		}
 		if (autor == null || !vale(autor) || autor instanceof PlayerEntity || Agenda.agora() - REAGIU.getOrDefault(p.getUuid(), -99L) < REAGE) return;

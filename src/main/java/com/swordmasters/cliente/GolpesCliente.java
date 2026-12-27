@@ -51,7 +51,7 @@ public final class GolpesCliente {
 			lado = MathHelper.clamp(MathHelper.ceil(switch (g.tipo()) {
 				case "linha" -> d * g.quem() + r * 2;
 				case "trilha" -> d + r;
-				case "feixes", "raio", "corrente", "portal", "carga", "corte" -> 3;
+				case "feixes", "raio", "corrente", "portal", "carga", "corte", "tonto" -> 3;
 				default -> r * 1.6 + 2;
 			}) + 2, 3, 42);
 			semente = tick * 31 + (int) (g.pos().x * 7 + g.pos().z * 13);
@@ -121,6 +121,11 @@ public final class GolpesCliente {
 	}
 
 	static void novo(Golpe g) {
+		if (g.tipo().equals("cancela")) { // o chefe perdeu o ataque: some tudo dele que ainda não caiu
+			double r = 45 * 45;
+			VIVOS.removeIf(v -> !v.g.tipo().equals("tonto") && !v.g.tipo().equals("corte") && v.g.pos().squaredDistanceTo(g.pos()) < r && v.idade(0) < v.fim() - 12);
+			tremer(g.pos(), 1.4f);
+		}
 		if (VIVOS.size() > 160) VIVOS.remove(0);
 		VIVOS.add(new Vivo(g));
 	}
@@ -337,6 +342,23 @@ public final class GolpesCliente {
 				}
 			}
 			case "corte" -> corte(mc, g, cor, t, delta, cam);
+			case "cancela" -> { // casca que estilhaça
+				float k = sai(t / 9), some = 1 - f(t / 14);
+				p.translate(0, oy, 0);
+				cupula(r * (0.6f + 0.7f * k), 0xFFFFFF, (int) (200 * some), t * 3);
+				fita(tex("rasgo"), r * k, r * 1.5f * k, 0.1f, 36, cor, 0, (int) (240 * some), 1);
+				for (int i = 0; i < 14; i++) {
+					float a = i * 0.449f + v.semente, q = r * (0.4f + 1.3f * k), z = 0.14f + acaso(i + v.semente) * 0.2f;
+					p.push();
+					p.translate(MathHelper.cos(a) * q, r * (0.3f + acaso(i * 3) * 0.7f) + t * 0.12f - t * t * 0.016f, MathHelper.sin(a) * q);
+					p.multiply(RotationAxis.POSITIVE_X.rotationDegrees(t * 25 + i * 50));
+					p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(t * 18 + i * 20));
+					placa(luz(tex("cupula")), z, z * 1.6f, argb(0xFFFFFF, (int) (255 * some)));
+					p.pop();
+				}
+			}
+			case "tonto" -> tonto(mc, g, t, delta);
+			case "cura" -> cura(mc, g, cor, t);
 			default -> { }
 		}
 	}
@@ -807,6 +829,48 @@ public final class GolpesCliente {
 			colado = false;
 			fita(tex("rasgo"), (0.16f + 1.74f * q) * 0.55f, 0.2f + 1.9f * q * k, 0, 16, i % 2 == 0 ? 0xFFFFFF : cor, 0, (int) (230 * some * (1 - q * 0.7f)), 1);
 			colado = true;
+			p.pop();
+		}
+		p.pop();
+	}
+
+	/** Estrelas girando em volta da cabeça. */
+	private static void tonto(MinecraftClient mc, Golpe g, float t, float delta) {
+		Entity x = mc.world.getEntityById(g.quem());
+		if (x == null || x == mc.cameraEntity && mc.options.getPerspective().isFirstPerson()) return;
+		Vec3d o = x.getLerpedPos(delta).subtract(g.pos());
+		float r = 0.35f + g.raio() * 0.45f, z = 0.13f + g.raio() * 0.1f, some = f(t / 4) * f((g.dura() - t) / 6);
+		boolean chefe = x instanceof Monstro;
+		p.push();
+		p.translate(o.x, o.y + x.getHeight() * (chefe ? 0.98f : 1) + 0.3f, o.z);
+		for (int i = 0; i < 5; i++) {
+			float a = t * 0.24f + i * 1.2566f;
+			p.push();
+			p.translate(MathHelper.cos(a) * r, MathHelper.sin(a * 2 + t * 0.1f) * 0.08f, MathHelper.sin(a) * r);
+			p.multiply(mc.gameRenderer.getCamera().getRotation());
+			p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.sin(t * 0.3f + i) * 20));
+			placa(duro(tex("estrela")), z * some, z * some, 0xFFFFFFFF);
+			p.pop();
+		}
+		p.pop();
+	}
+
+	/** Energia subindo em espiral pelo chefe enquanto ele se cura. */
+	private static void cura(MinecraftClient mc, Golpe g, int cor, float t) {
+		Entity x = mc.world.getEntityById(g.quem());
+		if (x == null) return;
+		float alto = x.getHeight() * 1.15f, r = g.raio(), some = f(t / 8) * f((g.dura() - t) / 6);
+		p.push();
+		p.translate(0, oy, 0);
+		chao(tex("aviso"), r * 1.5f, 0.06f, cor, (int) (220 * some), t * 3);
+		chao(tex("miolo"), r * 1.5f * ((t % 20) / 20), 0.05f, cor, (int) (170 * some * (1 - (t % 20) / 20)), 0);
+		paredes(r * 1.05f, alto * 0.7f, cor, (int) (120 * some), t);
+		for (int k = 0; k < 3; k++) for (int i = 0; i < 14; i++) {
+			float q = (i / 14f + t * 0.012f) % 1, a = q * 9 + k * 2.094f + t * 0.05f, w = r * (1.05f - q * 0.35f), q2 = q + 0.06f, a2 = q2 * 9 + k * 2.094f + t * 0.05f, w2 = r * (1.05f - q2 * 0.35f);
+			Vec3d de = new Vec3d(MathHelper.cos(a) * w, q * alto, MathHelper.sin(a) * w), ate = new Vec3d(MathHelper.cos(a2) * w2, q2 * alto, MathHelper.sin(a2) * w2);
+			p.push();
+			p.translate(de.x, de.y, de.z);
+			feixe(ate.subtract(de), 0.07f, i % 3 == 0 ? 0xFFFFFF : cor, (int) (235 * some * MathHelper.sin(q * 3.1416f)), t);
 			p.pop();
 		}
 		p.pop();

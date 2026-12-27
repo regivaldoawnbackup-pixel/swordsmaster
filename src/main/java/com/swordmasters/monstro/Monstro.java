@@ -31,6 +31,8 @@ public class Monstro extends HostileEntity {
 	/** Avisos do servidor para o modelo levantar os braços. */
 	public final Especie especie;
 	private final ServerBossBar barra;
+	/** Embaixo da vida: a postura, o tempo tonto ou a cura em andamento. */
+	private final ServerBossBar segunda;
 	private int espera = 60, ultimo = -1;
 	private boolean furioso, decidiu, ultimaForca;
 	/** Chefe de quem joga no Pesadelo: ataques a mais e prêmio próprio. */
@@ -49,6 +51,8 @@ public class Monstro extends HostileEntity {
 		this.especie = especie;
 		this.experiencePoints = especie.xp();
 		this.barra = especie.chefe() ? new ServerBossBar(getType().getName(), BossBar.Color.PURPLE, BossBar.Style.NOTCHED_10) : null;
+		this.segunda = especie.chefe() ? new ServerBossBar(net.minecraft.text.Text.translatable("swordmasters.chefe.postura"), BossBar.Color.YELLOW, BossBar.Style.PROGRESS) : null;
+		if (segunda != null) segunda.setVisible(false);
 		if (especie.chefe()) setPersistent();
 	}
 
@@ -106,8 +110,132 @@ public class Monstro extends HostileEntity {
 			espera = 95;
 			return;
 		}
+		if (curas < 2 && Ataques.cura(especie.id()) != null && getHealth() < getMaxHealth() * (curas == 0 ? 0.6f : 0.3f)) {
+			comecarCura(m);
+			return;
+		}
 		ultimo = Ataques.atacar(this, m, furioso, ultimo);
 		espera = Ataques.pausa(especie.id(), furioso);
+	}
+
+	// ---------- postura, cura e descanso dos chefes ----------
+	public static final int TONTO = 80, CURA = 100, FUGA = 300;
+	private float postura, ferida;
+	private int quebras, tonto, folga, calma, cura, curas, sozinho;
+	private long visto;
+
+	/** Quanto dano enche a postura: a cada quebra ele fica mais firme. */
+	private float limite() {
+		return getMaxHealth() * 0.1f * (1 + 0.3f * quebras);
+	}
+
+	/** Tonto, ou acabando de se levantar: nenhum ataque dele vale. */
+	public boolean parado() {
+		return tonto > 0 || folga > 175;
+	}
+
+	public boolean curando() {
+		return cura > 0;
+	}
+
+	@Override
+	protected boolean isImmobile() {
+		return super.isImmobile() || tonto > 0 || cura > 0;
+	}
+
+	/** Bloqueio perfeito e golpes especiais tiram uma parte da postura de uma vez. */
+	public void abalar(float parte) {
+		if (especie.chefe() && isAlive()) sofrer(limite() * parte);
+	}
+
+	private void sofrer(float dano) {
+		if (dano <= 0 || !(getWorld() instanceof ServerWorld m)) return;
+		calma = 100;
+		if (cura > 0) {
+			ferida += dano;
+			if (ferida < getMaxHealth() * 0.02f) return;
+			cura = 0;
+			espera = 40;
+			postura = Math.min(limite() * 0.95f, postura + limite() * 0.4f);
+			Ataques.interromper(this, m);
+			return;
+		}
+		if (tonto > 0 || folga > 0) return;
+		postura += dano;
+		if (postura >= limite()) quebrar(m);
+	}
+
+	public void quebrar(ServerWorld m) {
+		postura = 0;
+		quebras++;
+		cura = 0;
+		tonto = TONTO;
+		folga = TONTO + 200;
+		espera = Math.max(espera, 45);
+		getNavigation().stop();
+		setVelocity(0, Math.min(0, getVelocity().y), 0);
+		Ataques.quebrar(this, m, TONTO);
+	}
+
+	public void comecarCura(ServerWorld m) {
+		curas++;
+		cura = CURA;
+		ferida = 0;
+		espera = 30;
+		getNavigation().stop();
+		Ataques.curar(this, m, CURA);
+	}
+
+	/** Roda também quando ele está imóvel, ao contrário do mobTick. */
+	private void ritmo(ServerWorld m) {
+		if (visto > 0) { // o lugar ficou descarregado: o tempo longe também conta
+			long longe = m.getTime() - visto;
+			visto = 0;
+			if (longe > FUGA) descansar(m, (longe - FUGA) / 20 * 0.04f);
+		}
+		barra.setPercent(getHealth() / getMaxHealth());
+		if (folga > 0) folga--;
+		if (tonto > 0) tonto--;
+		else if (calma > 0) calma--;
+		else if (postura > 0) postura = Math.max(0, postura - limite() * 0.005f);
+		if (cura > 0 && --cura % 10 == 0) {
+			heal(getMaxHealth() * (pesadelo ? 0.02f : 0.015f));
+			m.spawnParticles(net.minecraft.particle.ParticleTypes.HEART, getX(), getBodyY(1.05), getZ(), 3, getWidth() * 0.4, 0.2, getWidth() * 0.4, 0);
+		}
+		boolean gente = m.isPlayerInRange(getX(), getY(), getZ(), 50);
+		sozinho = gente || getTarget() != null && getTarget().isAlive() ? 0 : sozinho + 1;
+		if (sozinho > FUGA && sozinho % 20 == 0) descansar(m, 0.04f);
+		mostrarSegunda();
+	}
+
+	/** Todos fugiram: ele se recupera e a luta recomeça do zero. */
+	private void descansar(ServerWorld m, float parte) {
+		postura = 0;
+		if (parte <= 0 || getHealth() >= getMaxHealth()) return;
+		heal(getMaxHealth() * Math.min(1, parte));
+		if (getHealth() < getMaxHealth()) return;
+		quebras = curas = 0;
+		ultimaForca = false;
+		if (furioso) {
+			furioso = false;
+			removeStatusEffect(net.minecraft.entity.effect.StatusEffects.SPEED);
+			barra.setColor(BossBar.Color.PURPLE);
+		}
+	}
+
+	private String escrito = "";
+
+	private void mostrarSegunda() {
+		String t = tonto > 0 ? "tonto" : cura > 0 ? "cura" : "postura";
+		boolean mostra = isAlive() && (tonto > 0 || cura > 0 || postura > 0);
+		if (segunda.isVisible() != mostra) segunda.setVisible(mostra);
+		if (!mostra) return;
+		if (!t.equals(escrito)) {
+			escrito = t;
+			segunda.setName(net.minecraft.text.Text.translatable("swordmasters.chefe." + (t.equals("postura") ? "postura" : "barra." + t)));
+			segunda.setColor(t.equals("tonto") ? BossBar.Color.WHITE : t.equals("cura") ? BossBar.Color.GREEN : BossBar.Color.YELLOW);
+		}
+		segunda.setPercent(Math.max(0, Math.min(1, tonto > 0 ? (float) tonto / TONTO : cura > 0 ? 1 - ferida / (getMaxHealth() * 0.02f) : postura / limite())));
 	}
 
 	public void tornarPesadelo(ServerWorld m) {
@@ -154,6 +282,10 @@ public class Monstro extends HostileEntity {
 		if (resiste != 1) n.putFloat("resiste", resiste);
 		if (decidiu) n.putBoolean("pesadelo", pesadelo);
 		if (ultimaForca) n.putBoolean("ultimaForca", true);
+		if (!especie.chefe()) return;
+		n.putLong("visto", getWorld().getTime());
+		n.putInt("quebras", quebras);
+		n.putInt("curas", curas);
 	}
 
 	@Override
@@ -162,6 +294,9 @@ public class Monstro extends HostileEntity {
 		if (n.contains("casa")) casa = Vec3d.ofBottomCenter(net.minecraft.util.math.BlockPos.fromLong(n.getLong("casa")));
 		if (n.contains("resiste")) resiste = n.getFloat("resiste");
 		ultimaForca = n.getBoolean("ultimaForca");
+		visto = n.getLong("visto");
+		quebras = n.getInt("quebras");
+		curas = n.getInt("curas");
 		if (n.contains("pesadelo")) {
 			decidiu = true;
 			pesadelo = n.getBoolean("pesadelo");
@@ -170,7 +305,7 @@ public class Monstro extends HostileEntity {
 	}
 
 	/** Poses de ataque que o cliente conhece; vão pelo número. */
-	private static final java.util.List<String> POSES = java.util.List.of("golpe", "invocar", "corte", "giro", "pisao", "investida", "feixe", "salto", "sopro");
+	private static final java.util.List<String> POSES = java.util.List.of("golpe", "invocar", "corte", "giro", "pisao", "investida", "feixe", "salto", "sopro", "tonto", "cura", "nada");
 	private static final int POSE = 90;
 
 	void animar(String pose) {
@@ -216,7 +351,11 @@ public class Monstro extends HostileEntity {
 	}
 
 	protected final boolean aplicarDano(DamageSource fonte, float dano) {
-		return super.damage(fonte, dano * especie.fatorDano() / resiste);
+		if (!especie.chefe() || getWorld().isClient) return super.damage(fonte, dano * especie.fatorDano() / resiste);
+		float antes = getHealth();
+		boolean foi = super.damage(fonte, dano * especie.fatorDano() / resiste * (tonto > 0 ? 1.5f : 1));
+		if (foi && isAlive() && fonte.getAttacker() != null) sofrer(antes - getHealth());
+		return foi;
 	}
 
 	@Override
@@ -281,6 +420,7 @@ public class Monstro extends HostileEntity {
 	@Override
 	public void tick() {
 		super.tick();
+		if (especie.chefe() && isAlive() && getWorld() instanceof ServerWorld m) ritmo(m);
 		if (getWorld().isClient) {
 			System.arraycopy(rastro, 0, rastro, 1, rastro.length - 1);
 			rastro[0] = getPos();
@@ -306,13 +446,19 @@ public class Monstro extends HostileEntity {
 	@Override
 	public void onStartedTrackingBy(ServerPlayerEntity p) {
 		super.onStartedTrackingBy(p);
-		if (barra != null) barra.addPlayer(p);
+		if (barra != null) {
+			barra.addPlayer(p);
+			segunda.addPlayer(p);
+		}
 	}
 
 	@Override
 	public void onStoppedTrackingBy(ServerPlayerEntity p) {
 		super.onStoppedTrackingBy(p);
-		if (barra != null) barra.removePlayer(p);
+		if (barra != null) {
+			barra.removePlayer(p);
+			segunda.removePlayer(p);
+		}
 	}
 
 	@Override
