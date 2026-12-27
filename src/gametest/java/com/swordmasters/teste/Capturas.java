@@ -180,7 +180,7 @@ public class Capturas implements ClientModInitializer {
 			if (t == 532) mc.setScreen(null);
 			var nomes = new java.util.ArrayList<>(com.swordmasters.monstro.Monstros.TIPOS.keySet());
 			for (int g = 0; g < 4; g++) {
-				int de = 540 + g * 60;
+				int de = 940 + g * 60;
 				int grupo = g;
 				if (t == de) servidor(mc, p -> {
 					var w = p.getServerWorld();
@@ -610,22 +610,22 @@ public class Capturas implements ClientModInitializer {
 		String[] fotos = {"vila_planicie", "vila_neve", "vila_deserto", "vila_savana"};
 		for (int i = 0; i < 4; i++) {
 			String l = fotos[i];
-			if (j == 5 + i * 130) servidor(mc, p -> {
+			if (j == 5 + i * 230) servidor(mc, p -> {
 				var w = p.getServer().getOverworld();
 				var q = achar(w, l, 40);
 				w.setTimeOfDay(24000 * 40 + 3000);
 				w.setWeather(999999, 0, false, false);
 				p.changeGameMode(GameMode.SPECTATOR);
 				p.clearStatusEffects();
-				int y = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, q.getX() + 8, q.getZ() + 8);
-				p.teleport(w, q.getX() + 36, y + 14, q.getZ() + 36, 135, 26);
+				int y = w.getChunk((q.getX() + 8) >> 4, (q.getZ() + 8) >> 4).getStructureStart(w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).get(SwordMasters.id(l))) == null && w.getChunk(q.getX() >> 4, q.getZ() >> 4) == null ? 0 : w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, q.getX() + 14, q.getZ() + 14);
+				p.teleport(w, q.getX() + 40, y + 15, q.getZ() + 40, 135, 24);
 			});
-			if (j == 5 + i * 130 + 100) {
+			if (j == 5 + i * 230 + 60) {
 				mc.options.hudHidden = true;
 				mc.options.getViewDistance().setValue(8);
 			}
-			if (j == 5 + i * 130 + 122) foto(mc, "J" + i + "-" + l);
-			if (j == 5 + i * 130 + 124) servidor(mc, p -> {
+			if (j == 5 + i * 230 + 220) foto(mc, "J" + i + "-" + l);
+			if (j == 5 + i * 230 + 222) servidor(mc, p -> {
 				var c = new java.util.TreeMap<String, Integer>();
 				p.getServerWorld().getEntitiesByClass(net.minecraft.entity.LivingEntity.class, p.getBoundingBox().expand(90), e -> e != p).forEach(e -> c.merge(e instanceof net.minecraft.entity.passive.VillagerEntity v ? "aldeao:" + v.getVillagerData().getProfession().id() : net.minecraft.registry.Registries.ENTITY_TYPE.getId(e.getType()).getPath(), 1, Integer::sum));
 				System.out.println("LUGAR moradores de " + l + ": " + c);
@@ -633,7 +633,7 @@ public class Capturas implements ClientModInitializer {
 		}
 		// uma noite no mundo e um tempo no Nether: quem nasce sozinho?
 		for (int i = 0; i < 2; i++) {
-			int de = 540 + i * 620;
+			int de = 940 + i * 620;
 			boolean inferno = i == 1;
 			if (j == de) mc.options.hudHidden = false;
 			if (j == de) servidor(mc, p -> {
@@ -644,6 +644,7 @@ public class Capturas implements ClientModInitializer {
 				p.changeGameMode(GameMode.CREATIVE);
 				p.getAbilities().flying = true;
 				p.sendAbilitiesUpdate();
+				w.getChunk(300 >> 4, 300 >> 4);
 				p.teleport(w, 300, inferno ? 60 : w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, 300, 300) + 6, 300, 0, 40);
 			});
 			if (j > de && j < de + 600 && j % 100 == 0) servidor(mc, p -> {
@@ -654,6 +655,6 @@ public class Capturas implements ClientModInitializer {
 				System.out.println("NASCEU " + (inferno ? "nether " : "noite ") + c);
 			});
 		}
-		if (j == 1790) mc.scheduleStop();
+		if (j == 2190) mc.scheduleStop();
 	}
 }
