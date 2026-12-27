@@ -618,9 +618,9 @@ public class PainelScreen extends Screen {
 		d.relevo(ix, iy, iw, ih, 0xFF373737, 0xFFFFFFFF);
 		var m = modelo(g);
 		if (m != null) {
-			int meio = (int) (ix + iw * 0.36f), t = (int) (ih * (0.4f + 0.03f * a));
+			int meio = (int) (ix + iw * 0.36f), t = (int) (ih * (0.31f + 0.02f * a));
 			m.age = (int) (Estado.agora() / 50);
-			InventoryScreen.drawEntity(c(), (int) ix + 1, (int) iy + 1, (int) (ix + iw * 0.72f), (int) (iy + ih) - 11, t, 0.0625f, pode ? (float) mx : meio, pode ? (float) my : iy, m);
+			InventoryScreen.drawEntity(c(), (int) ix + 1, (int) iy + 1, (int) (ix + iw * 0.72f), (int) (iy + ih) - 11, t, 0.0625f, meio + (pode ? Math.max(-22, Math.min(22, ((float) mx - meio) * 0.3f)) : 0) - 8, iy + ih * 0.3f + (pode ? Math.max(-12, Math.min(12, ((float) my - iy) * 0.2f)) : 0), m);
 		}
 		// a arma, o elmo e o símbolo em slots do inventário
 		float sx = ix + iw - 23;

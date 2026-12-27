@@ -947,7 +947,7 @@ public class Capturas implements ClientModInitializer {
 		}
 	}
 
-	private static final int VINTE = 560;
+	private static final int VINTE = 590;
 	private static final java.util.List<String> CHEFES21 = java.util.List.of("hidra", "tita_areia", "senhor_brasas", "devorador"), BICHOS21 = java.util.List.of("javali_runico", "yeti", "espantalho", "cogumelao", "mariposa", "salamandra", "carrasco", "brasalume", "sentinela", "arraia", "cavaleiro_estelar");
 	private static double alto;
 	private static int manaAntes;
@@ -957,6 +957,7 @@ public class Capturas implements ClientModInitializer {
 		var costas = net.minecraft.client.option.Perspective.THIRD_PERSON_BACK;
 		var olhos = net.minecraft.client.option.Perspective.FIRST_PERSON;
 		if (q == 0) {
+			mc.player.closeHandledScreen(); // a janela do criativo da cena anterior ficou aberta por dentro
 			mc.options.setPerspective(costas);
 			servidor(mc, p -> {
 				limpar(p.getServerWorld());
@@ -1046,7 +1047,7 @@ public class Capturas implements ClientModInitializer {
 		if (q == 376) mc.options.setPerspective(olhos);
 		for (int g = 0; g < 2; g++) {
 			int a = g * 6, b = g == 0 ? 6 : 11;
-			if (q == 378 + g * 26) servidor(mc, p -> {
+			if (q == 408 + g * 26) servidor(mc, p -> {
 				var w = p.getServerWorld();
 				limpar(w);
 				p.getInventory().clear();
@@ -1060,13 +1061,13 @@ public class Capturas implements ClientModInitializer {
 					w.spawnEntity(m);
 				}
 			});
-			if (q == 402 + g * 26) foto(mc, "V" + g + "-monstros");
+			if (q == 432 + g * 26) foto(mc, "V" + g + "-monstros");
 		}
 		for (int i = 0; i < 4; i++) {
-			if (q == 432 + i * 30) chefe(mc, CHEFES21.get(i), 11);
-			if (q == 432 + i * 30 + 26) foto(mc, "W" + i + "-chefe");
+			if (q == 462 + i * 30) chefe(mc, CHEFES21.get(i), 11);
+			if (q == 462 + i * 30 + 26) foto(mc, "W" + i + "-chefe");
 		}
-		if (q == 555) servidor(mc, p -> {
+		if (q == 585) servidor(mc, p -> {
 			limpar(p.getServerWorld());
 			p.clearStatusEffects();
 			p.setHealth(p.getMaxHealth());
@@ -1134,7 +1135,10 @@ public class Capturas implements ClientModInitializer {
 				p.changeGameMode(GameMode.SPECTATOR);
 				p.clearStatusEffects();
 				int y = w.getChunk((q.getX() + 8) >> 4, (q.getZ() + 8) >> 4).getStructureStart(w.getRegistryManager().get(net.minecraft.registry.RegistryKeys.STRUCTURE).get(SwordMasters.id(l))) == null && w.getChunk(q.getX() >> 4, q.getZ() >> 4) == null ? 0 : w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, q.getX() + 14, q.getZ() + 14);
-				p.teleport(w, q.getX() + 40, y + 15, q.getZ() + 40, 135, 24);
+				int longe = l.startsWith("vila") ? 40 : 30;
+				w.getChunk((q.getX() + longe) >> 4, (q.getZ() + longe) >> 4);
+				y = Math.max(y + 15, w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, q.getX() + longe, q.getZ() + longe) + 5);
+				p.teleport(w, q.getX() + longe, y, q.getZ() + longe, 135, 28);
 			});
 			if (j == 5 + i * 230 + 60) {
 				mc.options.hudHidden = true;
