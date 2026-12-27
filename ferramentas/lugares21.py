@@ -201,6 +201,36 @@ def _(o):
         for y in range(1,19):
             d=17-(max(0,y-6)**2)*.055;x,z=round(math.cos(g)*d),round(math.sin(g)*d);b='bone_block' if y>14 else 'purpur_pillar' if y%5==0 else 'end_stone_bricks';o.B(b,x,y,z,x+(1 if y<8 else 0),y,z+(1 if y<8 else 0))
         o.B('end_rod[facing=down]',x,18,z) if 0 else None;x,z=round(math.cos(g+.314)*14),round(math.sin(g+.314)*14);o.B('crying_obsidian',x,1,z,x,2,z);o.B('soul_lantern',x,3,z)
+@lugar_('forjador','colosso','',21,0,[0,2,-2],'deepslate')
+def _(o):
+    o.limpa(21,24);o.disco('deepslate',-1,19);o.disco('deepslate_tiles',0,21);o.mancha('cracked_deepslate_tiles',0,20,70);o.anel('lava',0,16,2);o.disco('polished_deepslate',0,13);o.mancha('deepslate_bricks',0,13,60)
+    # engrenagem de cobre no chão, com os dentes virados para a lava
+    o.anel('waxed_copper_block',0,11);o.anel('waxed_cut_copper',0,10);o.anel('gold_block',0,5);o.anel('waxed_oxidized_copper',0,4)
+    for i in range(16):
+        g=i*math.pi/8
+        for d in range(6,10) if i%2 else range(12,14):o.B('waxed_cut_copper' if i%2 else 'waxed_copper_block',round(math.cos(g)*d),0,round(math.sin(g)*d))
+    for i in range(4):o.B('sea_lantern',(7,-7,0,0)[i],0,(0,0,7,-7)[i])
+    for a,b,_f in CARD:o.B('polished_deepslate',a*15-(2 if a else 2),0,b*15-(2 if b else 2),a*15+2,0,b*15+2)
+    # altar do selo
+    o.B('polished_blackstone_bricks',-2,1,-4,2,1,0);o.B('gilded_blackstone',-1,1,-3,1,1,-1)
+    for x in(-2,2):
+        for z in(-4,0):o.B('lightning_rod[facing=up]',x,2,z)
+    # bigorna gigante com a espada que nunca terminou
+    o.B('polished_deepslate',-6,1,14,6,1,20);o.B('blackstone',-5,2,15,5,3,19);o.B('polished_basalt',-3,4,16,3,6,18);o.B('black_concrete',-7,7,14,7,9,20);o.B('gray_concrete',-7,10,14,7,10,20);o.B('black_concrete',-10,8,16,-8,10,18);o.B('gray_concrete',-12,9,17,-11,10,17);o.B('magma_block',-5,10,15,5,10,19)
+    o.B('gold_block',-3,14,17,3,14,17);o.B('gold_block',-4,15,17);o.B('gold_block',4,15,17);o.B('iron_block',-1,11,17,1,13,17);o.B('shroomlight',0,11,17,0,13,17)
+    o.B('dark_oak_log',0,15,17,0,18,17);o.B('gold_block',0,19,17);o.B('sea_lantern',0,20,17)
+    for x in(-3,3):o.B('chain',x,15,17,x,24,17)
+    for x in(-6,6):o.B('soul_lantern' if 0 else 'lantern',x,11,15);o.B('lantern',x,11,19)
+    # duas fornalhas com chaminé
+    for s in(-1,1):
+        o.B('deepslate_bricks',s*16-3,1,-3,s*16+3,8,3);o.B('air',s*13,1,-1,s*15,4,1);o.B('lava',s*16,1,-1,s*17,2,1);o.B('iron_bars',s*14,1,-1,s*14,4,1);o.B('waxed_copper_block',s*13,5,-2,s*13,5,2);o.B('waxed_copper_block',s*13,1,-2,s*13,4,-2);o.B('waxed_copper_block',s*13,1,2,s*13,4,2)
+        o.B('deepslate_tiles',s*16-2,9,-2,s*16+2,10,2);o.B('bricks',s*16-1,11,-1,s*16+1,20,1);o.B('polished_blackstone_bricks',s*16-1,21,-1,s*16+1,21,1);o.B('campfire[lit=true]',s*16,22,0);o.B('waxed_copper_block',s*16-1,15,-1,s*16+1,15,1)
+    # pilares com espadas de luz e correntes
+    for i in range(8):
+        g=i*math.pi/4+.393;x,z=round(math.cos(g)*18),round(math.sin(g)*18)
+        o.B('polished_deepslate',x-1,1,z-1,x+1,1,z+1);o.B('deepslate_bricks',x,2,z,x,10,z);o.B('chiseled_deepslate',x,6,z);o.B('waxed_copper_block',x-1,11,z-1,x+1,11,z+1);o.B('lodestone' if i%2 else 'netherite_block' if 0 else 'chiseled_deepslate',x,12,z);o.B('end_rod[facing=up]',x,13,z);a,c=round(math.cos(g)*17),round(math.sin(g)*17);o.B('chain',a,8,c,a,10,c);o.B('lantern[hanging=true]',a,7,c)
+    for x,z in((-8,6),(8,6),(-9,-7),(9,-7)):o.B('anvil[facing=north]',x,1,z);o.B('smithing_table',x+(1 if x<0 else -1),1,z)
+    o.B('water_cauldron[level=3]',-6,1,9);o.B('lava_cauldron',6,1,9);o.B('blast_furnace[facing=north,lit=true]',-4,1,11);o.B('blast_furnace[facing=north,lit=true]',4,1,11)
 # ---------- vilas: construções novas ----------
 def _cama2(o,x,z):o.cama(x,z)
 def taverna(k):

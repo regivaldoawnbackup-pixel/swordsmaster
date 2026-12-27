@@ -43,7 +43,8 @@ for n,num,c1,c2,an,sq,a,b in(
  ('hidra','4200 22 0.25 3.4 4.6 1.5 0 0 1 1.0 1800 1700','#2f6b46','#c0392b','humano_andar,hidra_mexe,hidra_morder,cauda_mexe','coracao_hidra*1*1,presa_hidra*-2*1,gema_veneno*12*26,gema_agua*8*18,essencia*1*3','Hidra do Pântano','Swamp Hydra'),
  ('tita_areia','4800 24 0.23 3.2 5.2 1.8 0 0 1 1.0 1800 1700','#d9c07a','#1fb8c8',GO+',halo_so','nucleo_areia*1*1,punho_tita*-2*1,gema_terra*12*26,gema_luz*8*18,essencia*1*3','Titã de Areia','Sand Titan'),
  ('senhor_brasas','6200 28 0.31 1.8 4.4 1.7 1 0 1 1.0 2400 2300','#201820','#ff6a14',H4+',brasas_mexe','coroa_quebrada*1*1,lamina_brasas*-2*1,gema_fogo*16*30,gema_dragao*0*0,essencia*2*4','Senhor das Brasas','Lord of Embers'),
- ('devorador','7500 32 0.3 3.4 4.6 1.6 1 0 1 1.0 3000 3000','#140c34','#ffe27a','olhar,flutuar,halo_so,devora,devora_morder,atacar','olho_devorador*1*1,foice_estelar*-2*1,gema_astral*16*30,gema_vazio*12*24,essencia*2*5','Devorador Estelar','Star Devourer')):
+ ('devorador','7500 32 0.3 3.4 4.6 1.6 1 0 1 1.0 3000 3000','#140c34','#ffe27a','olhar,flutuar,halo_so,devora,devora_morder,atacar','olho_devorador*1*1,foice_estelar*-2*1,gema_astral*16*30,gema_vazio*12*24,essencia*2*5','Devorador Estelar','Star Devourer'),
+ ('forjador','10500 40 0.3 3 5.6 1.75 1 0 1 1.0 6000 6000','#2a2f3c','#ffb428',H4+',halo_so','coracao_forja*1*1,lamina_primordial*-2*1,gema_dragao*14*28,gema_caos*14*28,essencia*4*8','Forjador Primordial','Primordial Smith')):
     g,im=FERAS[n];im.save(f'/tmp/f_{n}.png');monstro3d(n,f'/tmp/f_{n}.png',g);sq=sq.replace(',gema_dragao*0*0','')
     acresc('monstros.txt',f'{n} {num} {c1} {c2} {an} {sq}')
     pt[f'entity.{M}.{n}'],en[f'entity.{M}.{n}']=a,b;o=f'ovo_{n}';pt[f'item.{M}.{o}'],en[f'item.{M}.{o}']='Ovo de '+a,b+' Spawn Egg';w(f'assets/{M}/models/item/{o}.json',{'parent':'minecraft:item/template_spawn_egg'})
@@ -73,7 +74,7 @@ for n,t,p in(('superficie','sol',2),('nether','nether',1),('fim','fim',1)):
     f=R+f'data/{M}/worldgen/structure_set/{n}.json';d=json.load(open(f));d['structures']+=[{'structure':f'{M}:{k}','weight':p} for k,v in LG.items() if v['tipo']==t]
     if n!='superficie':d['placement']['spacing']-=1
     json.dump(d,open(f,'w'),separators=(',',':'))
-for i,(n,a,b) in enumerate((('hidra',30,12),('tita_areia',28,12),('senhor_brasas',22,9),('devorador',26,11))):
+for i,(n,a,b) in enumerate((('hidra',30,12),('tita_areia',28,12),('senhor_brasas',22,9),('devorador',26,11),('forjador',30,12))):
     q={'type':'minecraft:random_spread','spacing':a,'separation':b,'salt':90417733+i*1311}
     if i<2:q['exclusion_zone']={'other_set':f'{M}:superficie','chunk_count':2}
     w(f'data/{M}/worldgen/structure_set/{n}.json',{'structures':[{'structure':f'{M}:{n}','weight':1}],'placement':q})
@@ -109,18 +110,19 @@ MAT21=(('presa_runica','Presa Rúnica','Runic Tusk','Cai do Javali Rúnico','Dro
  ('esporo_luz','Esporo de Luz','Light Spore','Cai do Fungo Andante','Drops from the Walking Fungus'),('po_lunar','Pó Lunar','Lunar Dust','Cai da Mariposa Lunar','Drops from the Lunar Moth'),('escama_magma','Escama de Magma','Magma Scale','Cai da Salamandra de Magma','Drops from the Magma Salamander'),
  ('ferro_carrasco','Ferro do Carrasco','Executioner\'s Iron','Cai do Carrasco das Brasas','Drops from the Ember Executioner'),('gel_brasa','Gel de Brasa','Ember Gel','Cai do Brasalume','Drops from the Emberglow'),('lasca_purpur','Lasca de Purpur','Purpur Shard','Cai da Sentinela de Purpur','Drops from the Purpur Sentinel'),
  ('membrana_estelar','Membrana Estelar','Star Membrane','Cai da Arraia do Vazio','Drops from the Void Ray'),('poeira_estelar','Poeira Estelar','Stardust','Cai do Cavaleiro Estelar','Drops from the Star Knight'),
- ('coracao_hidra','Coração da Hidra','Hydra Heart','Cai da Hidra do Pântano','Drops from the Swamp Hydra'),('nucleo_areia','Núcleo de Areia','Sand Core','Cai do Titã de Areia','Drops from the Sand Titan'),('coroa_quebrada','Coroa Quebrada','Broken Crown','Cai do Senhor das Brasas','Drops from the Lord of Embers'),('olho_devorador','Olho do Devorador','Devourer\'s Eye','Cai do Devorador Estelar','Drops from the Star Devourer'))
+ ('coracao_hidra','Coração da Hidra','Hydra Heart','Cai da Hidra do Pântano','Drops from the Swamp Hydra'),('nucleo_areia','Núcleo de Areia','Sand Core','Cai do Titã de Areia','Drops from the Sand Titan'),('coroa_quebrada','Coroa Quebrada','Broken Crown','Cai do Senhor das Brasas','Drops from the Lord of Embers'),('olho_devorador','Olho do Devorador','Devourer\'s Eye','Cai do Devorador Estelar','Drops from the Star Devourer'),('coracao_forja','Coração da Forja','Heart of the Forge','Cai do Forjador Primordial','Drops from the Primordial Smith'))
 for i,a,b,c,d in MAT21:item_novo(i,a,b);nv(f'item.{i}.onde',c,d)
 open(R+'materiais21.txt','w').write('\n'.join(x[0] for x in MAT21)+'\n')
 for i,a,b,c,d in(('carne_javali','Carne de Javali','Boar Meat','Asse na fornalha para render mais','Cook it for more'),('carne_javali_assada','Carne de Javali Assada','Roasted Boar','Enche muito e dá Força por 20 s','Very filling and gives Strength for 20 s'),
  ('ensopado_fungo','Ensopado de Fungo','Fungus Stew','Enche bem e cura aos poucos','Filling and heals over time'),('frasco_estrelas','Frasco de Estrelas','Bottle of Stars','Enche a mana e deixa cair devagar por 1 minuto','Fills your mana and gives Slow Falling for 1 minute')):item_novo(i,a,b);nv('item.'+i,c,d)
 CH21=dict(hidra=('Selo da Hidra','Hydra Seal','Santuário da Hidra','Hydra Shrine','Pântanos e selvas','Swamps and jungles'),tita_areia=('Selo do Titã','Titan Seal','Templo do Titã','Titan Temple','Desertos e terras áridas','Deserts and badlands'),
- senhor_brasas=('Selo das Brasas','Ember Seal','Trono das Brasas','Ember Throne','Nether','Nether'),devorador=('Selo do Devorador','Devourer Seal','Boca das Estrelas','Mouth of Stars','The End','The End'))
+ senhor_brasas=('Selo das Brasas','Ember Seal','Trono das Brasas','Ember Throne','Nether','Nether'),devorador=('Selo do Devorador','Devourer Seal','Boca das Estrelas','Mouth of Stars','The End','The End'),
+ forjador=('Selo do Forjador','Smith Seal','Forja Eterna','Eternal Forge','Nether','Nether'))
 _pd=lambda im,a,b:Image.merge('RGBA',[Image.eval(c,lambda v:v) for c in im.split()])
 def tinge(im,c):
     a=np.asarray(im.convert('RGBA')).astype(float);l=a[...,:3].mean(-1,keepdims=True)/255;c=np.array([int(c[i:i+2],16) for i in(0,2,4)],float);x=np.where(l<.5,c*l*2,c+(255-c)*(l*2-1));a[...,:3]=a[...,:3]*.25+x*.75;return Image.fromarray(a.clip(0,255).astype(np.uint8))
 _pa=Image.open(RP+'textures/blocks/pedestal_mestre.png')
-for (k,(a,b,c,d,e,f)),cor in zip(CH21.items(),('4f9a5a','e0b040','e0601c','7a4ae0')):
+for (k,(a,b,c,d,e,f)),cor in zip(CH21.items(),('4f9a5a','e0b040','e0601c','7a4ae0','c8883c')):
     item_novo('selo_'+k,a,b);nv('lugar.'+k,c,d);nv('lu.'+k,f'{e}. Use o {a} no pedestal',f'{f}. Use the {b} on the pedestal');nv('aviso.selo.'+k,f'O {a} só funciona em: {e}',f'The {b} only works in: {f}')
     png(tinge(_pa,cor),f'textures/block/pedestal_{k}.png');m=json.load(open(AS+'models/block/pedestal_mestre.json'));m['textures']={'0':f'{M}:block/pedestal_{k}','particle':f'{M}:block/pedestal_{k}'};w(f'assets/{M}/models/block/pedestal_{k}.json',m)
     w(f'assets/{M}/blockstates/pedestal_{k}.json',{'variants':{'':{'model':f'{M}:block/pedestal_{k}'}}});w(f'assets/{M}/models/item/pedestal_{k}.json',{'parent':f'{M}:block/pedestal_{k}'});pt[f'block.{M}.pedestal_{k}'],en[f'block.{M}.pedestal_{k}']='Pedestal: '+pt[f'entity.{M}.{k}'],'Pedestal: '+en[f'entity.{M}.{k}']
@@ -134,12 +136,14 @@ for k,a,b,bo,mb,ch,c,d,e,f in(('runa_javali','Runa do Javali','Boar Rune',{'dano
  ('escama_hidra','Escama da Hidra','Hydra Scale',{'regen':1,'vida':6,'semveneno':1},['hidra'],25,'Cura meio coração por segundo; +3 corações; imune a veneno','Heals half a heart per second; +3 hearts; immune to poison','Hidra do Pântano','Swamp Hydra'),
  ('areia_eterna','Areia Eterna','Eternal Sand',{'recarga':12,'defesa':10},['tita_areia'],25,'Recarga 12%% menor; 10%% menos dano recebido','12%% shorter cooldowns; 10%% less damage taken','Titã de Areia','Sand Titan'),
  ('brasa_real','Brasa Real','Royal Ember',{'dano':14,'semfogo':1,'critico':5},['senhor_brasas'],25,'+14%% de dano; +5%% de crítico; imune a fogo e lava','+14%% damage; +5%% critical; immune to fire and lava','Senhor das Brasas','Lord of Embers'),
- ('olho_estelar','Olho Estelar','Star Eye',{'magia':18,'mana':60,'danoChefe':12},['devorador'],25,'+18%% de dano mágico; +60 de mana; +12%% de dano em chefes','+18%% magic damage; +60 mana; +12%% damage to bosses','Devorador Estelar','Star Devourer')):
+ ('olho_estelar','Olho Estelar','Star Eye',{'magia':18,'mana':60,'danoChefe':12},['devorador'],25,'+18%% de dano mágico; +60 de mana; +12%% de dano em chefes','+18%% magic damage; +60 mana; +12%% damage to bosses','Devorador Estelar','Star Devourer'),
+ ('bigorna_eterna','Bigorna Eterna','Eternal Anvil',{'dano':18,'defesa':10,'vida':8,'critico':6},['forjador'],30,'+18%% de dano; +6%% de crítico; 10%% menos dano recebido; +4 corações','+18%% damage; +6%% critical; 10%% less damage taken; +4 hearts','Forjador Primordial','Primordial Smith')):
     item_novo('art_'+k,a,b);acresc('artefatos.txt','art_'+k);_b['artefatos'][k]={'chance':ch,'mobs':[f'{M}:{x}' for x in mb],'b':bo,'classe':''};nv('art.'+k,c,d);nv(f'art.{k}.onde',e,f)
 json.dump(_b,open(R+'bonus.json','w'),separators=(',',':'))
 # ---------- armas dos chefes ----------
 AR21=dict(presa_hidra=(.3,8,'Presa da Hidra','Hydra Fang','Cada golpe morde três vezes e envenena','Each hit bites three times and poisons','Três cabeças de ácido avançam nos inimigos','Three acid heads lunge at the enemies'),punho_tita=(.36,14,'Punho do Titã','Titan Fist','Esmaga em volta e atordoa','Crushes around and stuns','Terremoto: quatro ondas saem do chão','Earthquake: four waves burst from the ground'),
- lamina_brasas=(.37,11,'Lâmina das Brasas','Ember Blade','Incendeia o alvo e quem estiver perto','Sets the target and nearby enemies on fire','Chuva de meteoros onde você mira','Meteor rain where you aim'),foice_estelar=(.37,16,'Foice Estelar','Star Scythe','Corta em volta e derruba uma estrela','Slashes around and drops a star','Buraco negro que puxa os inimigos e explode','Black hole that pulls enemies and explodes'))
+ lamina_brasas=(.37,11,'Lâmina das Brasas','Ember Blade','Incendeia o alvo e quem estiver perto','Sets the target and nearby enemies on fire','Chuva de meteoros onde você mira','Meteor rain where you aim'),foice_estelar=(.37,16,'Foice Estelar','Star Scythe','Corta em volta e derruba uma estrela','Slashes around and drops a star','Buraco negro que puxa os inimigos e explode','Black hole that pulls enemies and explodes'),
+ lamina_primordial=(.4,14,'Lâmina Primordial','Primordial Blade','Cada golpe queima, joga longe ou rouba vida, como a Trindade','Each hit burns, throws back or steals life, like the Trinity','Sete lâminas gigantes caem onde você mira','Seven giant blades fall where you aim'))
 for n,(es,cabo,a,b,c,d,e,f) in AR21.items():
     r_=subprocess.run(['rsvg-convert','-w','576','-h','576'],input=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">{ARMA21[n]}</svg>'.encode(),capture_output=True);im=ARTE['artefato'](Image.open(io.BytesIO(r_.stdout)).convert('RGBA'),72)
     a_=np.asarray(im);ys,xs=np.nonzero(a_[...,3]);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1;a_=a_[y0:y1,x0:x1];on=a_[...,3]>0;dt=ARTE['_nd'].distance_transform_edt(np.pad(on,1))[1:-1,1:-1]
@@ -151,6 +155,7 @@ for n,(es,cabo,a,b,c,d,e,f) in AR21.items():
 rf=lambda i,pad,**k:receita(i,pad,{a:(IM(v[1:]) if v[0]=='*' else IV(v)) for a,v in k.items()})
 rf('selo_hidra',['PEP','GNG','PEP'],P='*presa_runica',E='*esporo_luz',G='*gema_veneno',N='emerald_block');rf('selo_tita_areia',['PLP','GNG','PLP'],P='*palha_maldita',L='*po_lunar',G='*gema_terra',N='gold_block')
 rf('selo_senhor_brasas',['EFE','BNB','EFE'],E='*escama_magma',F='*ferro_carrasco',B='*gel_brasa',N='netherite_ingot');rf('selo_devorador',['LML','PNP','LML'],L='*lasca_purpur',M='*membrana_estelar',P='*poeira_estelar',N='*essencia')
+rf('selo_forjador',['HNT','NEN','CND'],H='*coracao_hidra',T='*nucleo_areia',C='*coroa_quebrada',D='*olho_devorador',N='netherite_ingot',E='*essencia');rf('lamina_primordial',['EBE','ECE','NGN'],E='*essencia',B='netherite_block',C='*coracao_forja',N='netherite_ingot',G='*graveto_divino')
 rf('presa_hidra',[' G ','GCG',' N '],G='*presa_runica',C='*coracao_hidra',N='netherite_ingot');rf('punho_tita',['GCG','GNG',' S '],G='*pelo_yeti',C='*nucleo_areia',N='netherite_ingot',S='blaze_rod');rf('lamina_brasas',[' E ','ECE','FNF'],E='*escama_magma',C='*coroa_quebrada',F='*ferro_carrasco',N='netherite_ingot');rf('foice_estelar',['PPC','ML ','N  '],P='*poeira_estelar',C='*olho_devorador',M='*membrana_estelar',L='*lasca_purpur',N='netherite_ingot')
 rf('art_runa_javali',['SPS','PGP','SPS'],S='string',P='*presa_runica',G='*gema_terra');rf('art_manto_yeti',['PPP','PGP','P P'],P='*pelo_yeti',G='*gema_gelo');rf('art_asa_lunar',['P P','PGP','P P'],P='*po_lunar',G='*gema_sombra')
 rf('ensopado_fungo',['E','M','B'],E='*esporo_luz',M='brown_mushroom',B='bowl');rf('frasco_estrelas',['P','V'],P='*poeira_estelar',V='glass_bottle')
@@ -170,7 +175,7 @@ for e,c in dict(terra='8c6b47',agua='38b4f5',vento='cdf2ea',veneno='74cf2c',gelo
     im.putpixel((2,7),mad[0]);png(im,f'textures/entity/flecha/{e}.png')
 pt[f'entity.{M}.flecha_elemental'],en[f'entity.{M}.flecha_elemental']='Flecha Elemental','Elemental Arrow'
 # ---------- missões ----------
-acresc('missoes.txt','5 hidra 1 essencia*2 coracao_vida*1','5 tita_areia 1 essencia*2 cristal_mana*1','5 senhor_brasas 1 essencia*3 coracao_vida*2','5 devorador 1 essencia*4 cristal_mana*2')
+acresc('missoes.txt','5 hidra 1 essencia*2 coracao_vida*1','5 tita_areia 1 essencia*2 cristal_mana*1','5 senhor_brasas 1 essencia*3 coracao_vida*2','5 devorador 1 essencia*4 cristal_mana*2','5 forjador 1 essencia*8 coracao_vida*4')
 for k in CH21:
     a,b,c,d,e,f=CH21[k];n=(pt[f'entity.{M}.{k}'],en[f'entity.{M}.{k}']);nv('missao.'+k,n[0],n[1]);nv(f'missao.{k}.como',f'Faça o {a}, ache o {c} ({e.lower() if e[0]!="N" and e[0]!="T" else e}) e vença.',f'Craft the {b}, find the {d} ({f.lower() if f[0]!="N" and f[0]!="T" else f}) and win.')
 # ---------- textos ----------

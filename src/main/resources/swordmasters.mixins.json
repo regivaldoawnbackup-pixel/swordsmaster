@@ -3,6 +3,6 @@
   "package": "com.swordmasters.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": ["AutorMixin", "FecharMundoMixin", "LimiteAccessor", "LivingEntityMixin", "PuloAccessor", "PlayerEntityMixin", "PlayerScreenHandlerMixin"],
-  "client": ["cliente.CameraMixin", "cliente.TremorMixin", "cliente.CeuMixin", "cliente.NevoaMixin", "cliente.InGameHudMixin", "cliente.InventoryScreenMixin", "cliente.CreativeInventoryScreenMixin", "cliente.ItemRendererMixin"],
+  "client": ["cliente.CameraMixin", "cliente.TremorMixin", "cliente.CeuMixin", "cliente.NevoaMixin", "cliente.InGameHudMixin", "cliente.InventoryScreenMixin", "cliente.CreativeInventoryScreenMixin", "cliente.ItemRendererMixin", "cliente.MusicTrackerMixin"],
   "injectors": { "defaultRequire": 1 }
 }

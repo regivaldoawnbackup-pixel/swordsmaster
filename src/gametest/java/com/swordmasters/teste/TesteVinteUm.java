@@ -131,12 +131,12 @@ public class TesteVinteUm implements FabricGameTest {
 		});
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vuArmas", tickLimit = 700)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vuArmas", tickLimit = 860)
 	public void armasDosChefes(TestContext c) {
 		PlayerEntity p = jogador(c);
 		p.setPitch(0);
-		c.assertTrue(ReliquiaItem.ITENS.size() == 4, "armas de chefe");
-		for (int i = 0; i < 4; i++) {
+		c.assertTrue(ReliquiaItem.ITENS.size() == 5, "armas de chefe");
+		for (int i = 0; i < 5; i++) {
 			ReliquiaItem r = ReliquiaItem.ITENS.get(i);
 			LivingEntity[] e = {null};
 			float[] v = {0};
@@ -159,13 +159,13 @@ public class TesteVinteUm implements FabricGameTest {
 				e[0].discard();
 			});
 		}
-		c.runAtTick(660, c::complete);
+		c.runAtTick(820, c::complete);
 	}
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vuItens")
 	public void itensNovos(TestContext c) {
 		PlayerEntity p = jogador(c);
-		c.assertTrue(ItemMundo.MATERIAIS.size() == 15 && ItemMundo.COMIDAS.size() == 4, "materiais: " + ItemMundo.MATERIAIS.size());
+		c.assertTrue(ItemMundo.MATERIAIS.size() == 16 && ItemMundo.COMIDAS.size() == 4, "materiais: " + ItemMundo.MATERIAIS.size());
 		Mana.somar(p, -Mana.de(p) + 3);
 		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("frasco_estrelas"), 2));
 		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);

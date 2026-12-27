@@ -36,7 +36,7 @@ import java.util.List;
 import static com.swordmasters.Util.*;
 import static com.swordmasters.classe.Alvos.*;
 
-/** As armas dos quatro chefes da 2.1: o golpe tem efeito próprio e o botão direito solta o ataque do dono dela. */
+/** As armas dos chefes da 2.1 e do Forjador: o golpe tem efeito próprio e o botão direito solta o ataque do dono dela. */
 public class ReliquiaItem extends SwordItem {
 	public static final List<ReliquiaItem> ITENS = new ArrayList<>();
 	private static final int MANA = 40;
@@ -58,6 +58,7 @@ public class ReliquiaItem extends SwordItem {
 		por("punho_tita", Elemento.TERRA, 190, -3.1f);
 		por("lamina_brasas", Elemento.FOGO, 160, -2.6f);
 		por("foice_estelar", Elemento.ASTRAL, 170, -2.7f);
+		por("lamina_primordial", Elemento.SUPREMO, 250, -2.5f);
 	}
 
 	private static void por(String nome, Elemento e, int dano, float v) {
@@ -97,6 +98,13 @@ public class ReliquiaItem extends SwordItem {
 					ferir(p, e, n * 0.35);
 					incendiar(m, e, 5);
 				}
+			}
+			case "lamina_primordial" -> { // um dos três elementos da Trindade por golpe
+				Elemento e = new Elemento[]{Elemento.FOGO, Elemento.VENTO, Elemento.SANGUE}[p.getRandom().nextInt(3)];
+				Agenda.depois(1, () -> Combate.golpear(e, p, alvo));
+				roda(m, e, p.getPos(), 3, 14, 0, 1);
+				som(m, "block.anvil.land", o, 1.6, 0.4);
+				for (LivingEntity x : perto(m, o, 3.4)) if (x != alvo) ferir(p, x, n * 0.45);
 			}
 			default -> {
 				Agenda.depois(1, () -> Combate.golpear(Elemento.ASTRAL, p, alvo));
@@ -181,6 +189,21 @@ public class ReliquiaItem extends SwordItem {
 					double g = i * 2.4, r = i == 0 ? 0 : 1.5 + i * 0.35;
 					if (vale(p)) cair(p, m, Elemento.FOGO, q.add(Math.cos(g) * r, 0, Math.sin(g) * r), 3.5, n * 0.55, e -> incendiar(m, e, 6));
 				});
+			}
+			case "lamina_primordial" -> {
+				Vec3d q = ponto(p, 28);
+				som(m, "block.smithing_table.use", o, 0.5, 1.5);
+				for (int i = 0; i < 7; i++) {
+					boolean ultima = i == 6;
+					double g = i * 1.047;
+					Vec3d x = ultima ? q : q.add(Math.cos(g) * 4, 0, Math.sin(g) * 4);
+					Elemento e = ultima ? Elemento.SUPREMO : new Elemento[]{Elemento.FOGO, Elemento.VENTO, Elemento.SANGUE}[i % 3];
+					double r = ultima ? 5 : 3;
+					Agenda.depois(1 + i * 4, () -> com.swordmasters.rede.Golpes.zona(m, "espada", e, x, r, 14, x));
+					Agenda.depois(15 + i * 4, () -> {
+						if (aqui(p, m)) estouro(p, m, e, x, r, n * (ultima ? 1.4 : 0.55), y -> efeito(y, StatusEffects.SLOWNESS, 2, 2));
+					});
+				}
 			}
 			default -> {
 				Vec3d q = ponto(p, 24);

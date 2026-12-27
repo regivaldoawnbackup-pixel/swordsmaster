@@ -353,3 +353,46 @@ def devorador(b):
         b.osso(n,'corpo',(s*14,27,0));x=lambda a,w:a if s>0 else -a-w
         b.c(n,(x(13,5),17,-3),(5,11,6),V);b.c(n,(x(12.500,6),12,-4),(6,6,8),V2)
         for i in range(3):b.c(n,(x(12.800+i*2,1.500),7.500,-4.500),(1.500,5,1.800),OS)
+@fera
+def forjador(b):
+    AC=('veias','2a2f3c','ffb428');A2=('metal','3c4354');BZ=('metal','c8883c');BR=('brilho','fff8d8','ff9a1c');CO=('madeira','4a2e20');RU=('runa','2c3444','48f0d8');FO=('metal','1c2028');BA=('brilho','ffe68a','ff6a10')
+    O={'x':'0c0e14','o':'48f0d8','w':'ffffff','b':'c8883c','f':'ffb428','F':'fff3c0'}
+    b.osso('corpo','raiz',(0,20,0))
+    b.c('corpo',(-10,26,-5.500),(20,13,12),AC);b.c('corpo',(-7.500,18,-4.500),(15,9,9.500),A2);b.c('corpo',(-11.500,37,-6.500),(23,4,14),RU)
+    b.c('corpo',(-4.500,27.500,-6.800),(9,8.500,2),FO);b.c('corpo',(-3.300,28.700,-7.300),(6.600,6,1.500),BR)
+    b.c('corpo',(-8.400,16.500,-5.600),(16.800,3.200,11.600),CO);b.c('corpo',(-2.800,15.700,-6.900),(5.600,4.800,2),BZ)
+    b.c('corpo',(-6.500,3,-6),(13,14.500,1.400),CO,dec={'north':(['.b.........b.','..b.......b..','...b.....b...','....bbbbb....','......o......','.....ooo.....','....oo.oo....','.....ooo.....','......o......','.............','bbbbbbbbbbbbb'],O,0,2)})
+    b.osso('cabeca','corpo',(0,40,-2))
+    b.c('cabeca',(-5,39,-8),(10,10,10),A2,dec={'north':(['..........','xxxxxxxxxx','xoowxxwoox','xxxxxxxxxx','....bb....','...bxxb...'],O,0,2)})
+    b.c('cabeca',(-5.700,47.500,-8.700),(11.400,2.600,11.400),BZ);b.c('cabeca',(-1.200,43,-9.200),(2.400,7,2),BZ)
+    for x,l,y in((-4.500,2,8),(-2.300,2.200,11),(.1,2.200,11),(2.500,2,8)):b.c('cabeca',(x,41-y,-8.700),(l,y,2.200),BR if y>9 else BA)
+    b.dos2('cabeca',(4.800,44,-5),(5.500,3,3.600),('chifre','d8c8a0','8a6a40'));b.dos2('cabeca',(8.800,45.500,-4.700),(3,9,3),('chifre','d8c8a0','8a6a40'),rot=(0,0,-8))
+    for i,(x,h) in enumerate(((-3.300,5),(-.900,8),(1.600,5.500))):b.c('cabeca',(x,50,-4+i%2*2),(1.900,h,1.900),BR if i%2 else BA)
+    # a roda das oito lâminas gira nas costas
+    b.osso('halo','corpo',(0,34,9))
+    for i,(c1,c2) in enumerate((('fff0a0','ff7a10'),('ffffff','bfeee6'),('ffc0c0','e0303c'),('ffffff','ffd040'))*2):
+        g=i*math.pi/4;s_,c_=math.sin(g),math.cos(g);gr=-math.degrees(g);pv=(0,34,9)
+        b.c('halo',(-1.500,49,8.500),(3,14 if i%2==0 else 10,1),('cristal',c1,c2),rot=(0,0,gr),pv=pv);b.c('halo',(-.6,49,8.200),(1.200,12 if i%2==0 else 8,1.600),('brilho',c1,c2),rot=(0,0,gr),pv=pv)
+        b.c('halo',(-3,47.500,8),(6,1.700,2),BZ,rot=(0,0,gr),pv=pv);b.c('halo',(-.8,44,8.200),(1.600,3.800,1.600),CO,rot=(0,0,gr),pv=pv)
+    for i in range(16):
+        g=i*math.pi/8;b.c('halo',(math.cos(g)*10.500-2.200,34+math.sin(g)*10.500-1,8),(4.400,2,2),BZ if i%2 else FO,rot=(0,0,math.degrees(g)+90))
+    for n,s in(('braco_direito',-1),('braco_esquerdo',1)):
+        b.osso(n,'corpo',(s*13,37,0));x=lambda a,w:a if s>0 else -a-w
+        b.c(n,(x(10.500,7.500),27,-4),(7.500,12,8),AC);b.c(n,(x(11,6.500),19,-3.600),(6.500,9,7.200),A2);b.c(n,(x(10,8.500),14,-4.600),(8.500,8,9.200),RU);b.c(n,(x(9.600,9.300),20.500,-5),(9.300,2,10),BZ)
+    # ombro direito: uma bigorna; esquerdo: as chaminés
+    b.c('braco_direito',(-19.500,38,-5),(10,2.400,10),FO);b.c('braco_direito',(-17.500,40.200,-3),(6,3,6),FO);b.c('braco_direito',(-21,43,-4),(13,4,8),A2);b.c('braco_direito',(-26,43.800,-2.500),(5.500,2.700,5),A2);b.c('braco_direito',(-20,46.900,-3),(10,.8,6),BA)
+    b.c('braco_esquerdo',(9.500,38,-5.500),(10.500,3.600,11),FO);b.c('braco_esquerdo',(9.200,41,-5.800),(11,1.300,11.600),BZ)
+    for x,z,h in((11,-3.500,9),(15.500,-1,12),(11.500,1.800,7)):b.c('braco_esquerdo',(x,42,z),(3.200,h,3.200),FO);b.c('braco_esquerdo',(x-.4,41.500+h,z-.4),(4,1.400,4),BZ);b.c('braco_esquerdo',(x+.6,42.800+h,z+.6),(2,.8,2),BA)
+    # o malho
+    b.osso('arma','braco_direito',(-14.500,16,0),(104,0,0))
+    b.c('arma',(-15.500,2,-1),(2,40,2),CO)
+    for y in(6,11,16,21):b.c('arma',(-15.900,y,-1.400),(2.800,1.300,2.800),BZ)
+    b.c('arma',(-19.500,36,-9),(10,10,18),A2);b.c('arma',(-20.300,35.200,-10.500),(11.600,11.600,3),BZ);b.c('arma',(-20.300,35.200,7.500),(11.600,11.600,3),BZ);b.c('arma',(-19,36.500,-12),(9,9,2),BR);b.c('arma',(-19,36.500,10),(9,9,2),BR)
+    b.c('arma',(-20,38.500,-5),(11,5,10),RU);b.c('arma',(-16.200,46,-1.700),(3.400,4,3.400),BZ);b.c('arma',(-15.500,.2,-1),(2,2,2),BA)
+    # a tenaz com a lâmina em brasa
+    b.osso('tenaz','braco_esquerdo',(14,16,-2),(-58,0,0))
+    for s in(-1,1):b.c('tenaz',(14+s*1.100-.6,4,-3),(1.200,13,1.200),FO)
+    b.c('tenaz',(12.500,3,-3.400),(3,2.500,2),FO);b.c('tenaz',(12.400,-14,-3),(3.200,17,1.200),BR);b.c('tenaz',(13.100,-17,-3),(1.800,3,1.200),BA)
+    for n,s in(('perna_direita',-1),('perna_esquerda',1)):
+        b.osso(n,'raiz',(s*6.300,18,0));x=lambda a,w:a+1.300 if s>0 else -a-w-1.300
+        b.c(n,(x(1.300,7.500),9,-3.800),(7.500,10,7.600),AC);b.c(n,(x(.6,9),0,-5.500),(9,9,10.500),A2);b.c(n,(x(.3,9.600),7.500,-6),(9.600,2.200,11.500),BZ);b.c(n,(x(1.200,7.800),0,-8),(7.800,4,3),FO)

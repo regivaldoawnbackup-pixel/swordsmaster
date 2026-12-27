@@ -8,3 +8,5 @@ nvs(('aba.chefes','Chefes','Bosses'),('rv.diz','Depois de vencer um chefe, cliqu
  ('revanche.normal','Luta normal','Normal fight'),('revanche.escolheu','Revanche %s: +%s%% de vida e +%s%% de dano. Use o selo para começar.','Rematch %s: +%s%% health and +%s%% damage. Use the seal to start.'),
  ('revanche.tempo','%s caiu em %s','%s fell in %s'),('revanche.recorde','%s caiu em %s. Novo recorde! O anterior era %s','%s fell in %s. New record! The previous one was %s'),
  ('revanche.abriu','Revanche liberada: clique no pedestal com a mão vazia para escolher a dificuldade.','Rematch unlocked: click the pedestal with an empty hand to choose the difficulty.'),('revanche.topo','%s venceu a Revanche X contra %s!','%s beat Rematch X against %s!'))
+# ---------- Forjador ----------
+nvs(('aviso.abrigo','Fique junto de uma das espadas!','Stay next to one of the blades!'),('chefe.forjador.fala','Suas espadas saíram da minha bigorna.','Your swords came from my anvil.'))

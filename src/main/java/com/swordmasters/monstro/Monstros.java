@@ -67,6 +67,7 @@ public final class Monstros {
 		selo("selo_tita_areia", "tita_areia", World.OVERWORLD);
 		selo("selo_senhor_brasas", "senhor_brasas", World.NETHER);
 		selo("selo_devorador", "devorador", World.END);
+		selo("selo_forjador", "forjador", World.NETHER);
 		nascer();
 	}
 

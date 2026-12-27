@@ -151,6 +151,8 @@ os.makedirs(R+f'assets/{M}/sounds',exist_ok=True)
 for n in _nomes:
     shutil.copy(f'{SOM}/{n}.ogg',R+f'assets/{M}/sounds/{n}.ogg')
     a,b=_leg.get(n) or ('Poder elemental','Elemental power');nv('legenda.'+n,a,b);_sj[n]={'subtitle':f'{M}.legenda.{n}','sounds':[f'{M}:{n}']}
+for f in sorted(os.listdir(os.path.join(LOC,'..','arte','musica'))): # trilhas das lutas: tocam em fluxo, sem legenda
+    n=f[:-4];shutil.copy(os.path.join(LOC,'..','arte','musica',f),R+f'assets/{M}/sounds/{f}');_sj[n]={'sounds':[{'name':f'{M}:{n}','stream':True}]};_nomes.append(n)
 w(f'assets/{M}/sounds.json',_sj);open(R+'sons.txt','w').write('\n'.join(_nomes)+'\n')
 # ---------- 1.8: mochilas ----------
 for i,(a,b) in enumerate((('Mochila de Ferro','Iron Backpack'),('Mochila de Ouro','Golden Backpack'),('Mochila de Diamante','Diamond Backpack'),('Mochila de Netherite','Netherite Backpack')),1):

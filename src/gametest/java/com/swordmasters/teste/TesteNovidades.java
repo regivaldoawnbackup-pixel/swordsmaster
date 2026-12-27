@@ -275,7 +275,7 @@ public class TesteNovidades implements FabricGameTest {
 				if (f) AjudaChefe.enfurecer(m[0]);
 			});
 			t += f ? 60 : 5;
-			int total = n.equals("soberano_2") ? 6 : n.startsWith("guarda_") ? 4 : 3;
+			int total = n.equals("soberano_2") ? 6 : n.equals("forjador") ? 5 : n.startsWith("guarda_") ? 4 : 3;
 			for (int k = 0; k < total; k++) {
 				int q = k;
 				c.runAtTick(t, () -> {

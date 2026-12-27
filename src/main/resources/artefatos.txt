@@ -64,3 +64,4 @@ art_escama_hidra
 art_areia_eterna
 art_brasa_real
 art_olho_estelar
+art_bigorna_eterna

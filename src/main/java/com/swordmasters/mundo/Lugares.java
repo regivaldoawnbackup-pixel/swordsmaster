@@ -67,7 +67,7 @@ public final class Lugares {
 		Registry.register(Registries.STRUCTURE_PIECE, SwordMasters.id("planta"), PECA);
 		Registry.register(Registries.STRUCTURE_TYPE, SwordMasters.id("vila"), VILA);
 		Registry.register(Registries.STRUCTURE_PIECE, SwordMasters.id("rua"), RUA);
-		for (String k : List.of("mestre", "colosso", "soberano", "hidra", "tita_areia", "senhor_brasas", "devorador")) {
+		for (String k : List.of("mestre", "colosso", "soberano", "hidra", "tita_areia", "senhor_brasas", "devorador", "forjador")) {
 			Block b = Registry.register(Registries.BLOCK, SwordMasters.id("pedestal_" + k), new PedestalBlock(k));
 			PEDESTAIS.add(Registry.register(Registries.ITEM, SwordMasters.id("pedestal_" + k), new BlockItem(b, new Item.Settings())));
 		}
@@ -94,6 +94,7 @@ public final class Lugares {
 			case "hidra" -> Elemento.VENENO;
 			case "tita_areia" -> Elemento.TERRA;
 			case "devorador" -> Elemento.ASTRAL;
+			case "forjador" -> Elemento.SUPREMO;
 			default -> Elemento.VAZIO;
 		};
 		RITUAIS.add(pos);
@@ -115,7 +116,7 @@ public final class Lugares {
 			if (c == null) return;
 			c.tornarRevanche(Revanche.escolhida(p, chefe));
 			Util.explosao(m, chao.add(0, 1, 0));
-			com.swordmasters.Titulo.perto(m, chao, 64, c.getName().copy().formatted(Formatting.DARK_RED), Text.translatable("swordmasters.chefe.acordou").formatted(Formatting.GRAY), 2.5);
+			com.swordmasters.Titulo.perto(m, chao, 64, c.getName().copy().formatted(Formatting.DARK_RED), Text.translatable(chefe.equals("forjador") ? "swordmasters.chefe.forjador.fala" : "swordmasters.chefe.acordou").formatted(Formatting.GRAY), chefe.equals("forjador") ? 4 : 2.5);
 		});
 		return true;
 	}

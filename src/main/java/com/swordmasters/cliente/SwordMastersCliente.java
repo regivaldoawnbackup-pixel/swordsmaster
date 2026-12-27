@@ -95,6 +95,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(Magico::desenhar);
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(GolpesCliente::desenhar);
 		ClientTickEvents.END_CLIENT_TICK.register(GolpesCliente::passo);
+		ClientTickEvents.END_CLIENT_TICK.register(Trilha::passo);
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((s, x, tipo, l) -> {
 			if (!com.swordmasters.classe.Maestria.serve(s)) return;
 			int n = com.swordmasters.classe.Maestria.nivel(s), cheio = Math.round(10 * com.swordmasters.classe.Maestria.andou(s));

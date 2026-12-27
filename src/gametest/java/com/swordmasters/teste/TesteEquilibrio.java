@@ -75,7 +75,7 @@ public class TesteEquilibrio implements FabricGameTest {
 		c.getWorld().spawnEntity(p);
 		List<String> erros = new ArrayList<>();
 		int t = 5;
-		for (Perfil q : PERFIS) for (String n : List.of("arauto", "mestre", "soberano_2")) {
+		for (Perfil q : PERFIS) for (String n : List.of("arauto", "mestre", "soberano_2", "forjador")) {
 			Monstro[] m = {null};
 			double[] tirou = {0, 0};
 			int[] golpes = {0};
@@ -122,7 +122,7 @@ public class TesteEquilibrio implements FabricGameTest {
 						p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE), p.getMaxHealth(), levou[0] / 200, levou[0] / 2 / p.getMaxHealth());
 				// a medida que o mod promete: de 2 a 4 minutos nos principais, sem ninguém cair em segundos
 				double tira = levou[0] / 2 / p.getMaxHealth();
-				double de = n.equals("arauto") ? 25 : n.equals("mestre") ? 45 : 110, ate = n.equals("arauto") ? 150 : n.equals("mestre") ? 300 : 720;
+				double de = n.equals("arauto") ? 25 : n.equals("mestre") ? 45 : n.equals("forjador") ? 130 : 110, ate = n.equals("arauto") ? 150 : n.equals("mestre") ? 300 : n.equals("forjador") ? 1000 : 720;
 				if (dura < de || dura > ate) erros.add(n + " " + q.nome + " dura " + Math.round(dura));
 				if (tira < (q.nome.startsWith("tranquila") ? 2 : 4) || tira > 16) erros.add(n + " " + q.nome + " tira " + Math.round(tira) + "%");
 				m[0].discard();
@@ -161,6 +161,57 @@ public class TesteEquilibrio implements FabricGameTest {
 		var n = velho.gravar();
 		n.remove("passo");
 		c.assertTrue(Ficha.ler(n).passo == faz.size(), "jogador antigo voltou ao começo");
+		Niveis.esquecer(p.getUuid());
+		p.discard();
+		c.complete();
+	}
+
+	/** A arma aprende até o nível 10, guarda o progresso ao evoluir e dá o que promete. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+	public void maestriaDasArmas(TestContext c) {
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		p.setPosition(c.getAbsolutePos(new BlockPos(2, 1, 4)).toBottomCenterPos());
+		p.setStackInHand(Hand.MAIN_HAND, item("espada_fogo"));
+		ItemStack s = p.getMainHandStack();
+		c.assertTrue(com.swordmasters.classe.Maestria.nivel(s) == 0 && com.swordmasters.classe.Maestria.dano(p) == 1, "começa do zero");
+		for (int i = 0; i < 15; i++) com.swordmasters.classe.Maestria.aprender(p, 1);
+		c.assertTrue(com.swordmasters.classe.Maestria.nivel(s) == 1 && com.swordmasters.classe.Maestria.falta(s) == 25, "nível 1 com 15");
+		for (int i = 0; i < 30; i++) com.swordmasters.classe.Maestria.aprender(p, 60);
+		c.assertTrue(com.swordmasters.classe.Maestria.nivel(s) == 10 && Math.abs(com.swordmasters.classe.Maestria.dano(p) - 1.3f) < 0.001f && com.swordmasters.classe.Maestria.custo(p) == 0.7f, "nível 10");
+		var nova = s.copyComponentsToNewStack(item("espada_fogo_2").getItem(), 1);
+		c.assertTrue(com.swordmasters.classe.Maestria.nivel(nova) == 10, "perdeu ao evoluir");
+		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(net.minecraft.item.Items.DIAMOND_SWORD));
+		com.swordmasters.classe.Maestria.aprender(p, 60);
+		c.assertTrue(com.swordmasters.classe.Maestria.pontos(p.getMainHandStack()) == 0, "só armas do mod aprendem");
+		Niveis.esquecer(p.getUuid());
+		p.discard();
+		c.complete();
+	}
+
+	/** Só abre a próxima revanche depois de vencer a anterior; o tempo menor fica. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "revanche")
+	public void revancheERecorde(TestContext c) {
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		p.setPosition(c.getAbsolutePos(new BlockPos(2, 1, 4)).toBottomCenterPos());
+		Ficha f = Niveis.de(p);
+		com.swordmasters.mundo.Revanche.escolher(p, "mestre");
+		c.assertTrue(com.swordmasters.mundo.Revanche.escolhida(p, "mestre") == 0, "não dá para escolher antes de vencer");
+		Monstro m = c.spawnEntity(Monstros.TIPOS.get("mestre"), new BlockPos(5, 1, 4));
+		m.setAiDisabled(true);
+		com.swordmasters.mundo.Revanche.venceu(m, c.getWorld(), List.of(p), 2400);
+		com.swordmasters.mundo.Revanche.escolher(p, "mestre");
+		c.assertTrue(com.swordmasters.mundo.Revanche.escolhida(p, "mestre") == 1, "a Revanche I devia abrir");
+		com.swordmasters.mundo.Revanche.escolher(p, "mestre");
+		c.assertTrue(com.swordmasters.mundo.Revanche.escolhida(p, "mestre") == 0, "a II ainda está fechada");
+		float antes = m.resiste;
+		m.tornarRevanche(1);
+		c.assertTrue(Math.abs(m.resiste / antes - 1.15f) < 0.001f, "vida da revanche");
+		com.swordmasters.mundo.Revanche.venceu(m, c.getWorld(), List.of(p), 3000);
+		c.assertTrue(f.revanche("mestre") == 1 && f.recorde("mestre") == 2400, "recorde: " + f.recorde("mestre"));
+		c.assertTrue(p.getInventory().count(item("moeda_alma").getItem()) == 9, "prêmio da revanche");
+		var g = Ficha.ler(f.gravar());
+		c.assertTrue(g.revanche("mestre") == 1 && g.recorde("mestre") == 2400 && g.revanche("colosso") == -1, "não salvou");
+		m.discard();
 		Niveis.esquecer(p.getUuid());
 		p.discard();
 		c.complete();

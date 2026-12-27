@@ -84,7 +84,7 @@ final class Ataques {
 			case "colosso" -> 90;
 			case "soberano", "arauto" -> 80;
 			case "soberano_2", "guarda_tempestade", "guarda_lua", "devorador" -> 60;
-			case "senhor_brasas", "hidra" -> 70;
+			case "senhor_brasas", "hidra", "forjador" -> 70;
 			case "tita_areia" -> 85;
 			default -> 75;
 		};
@@ -157,6 +157,15 @@ final class Ataques {
 					if (furia) Agenda.depois(50, () -> passo(c, m, l, Elemento.VAZIO, 26));
 				}
 			}
+			case "forjador" -> {
+				switch (qual) {
+					case 0 -> malhadas(c, m, l, furia);
+					case 1 -> laminas(c, m, l, furia);
+					case 2 -> saltos(c, m, l, furia);
+					case 3 -> metades(c, m, l, furia, Elemento.FOGO);
+					default -> abrigos(c, m, furia);
+				}
+			}
 			case "arauto" -> {
 				if (n == 0) cruzDeLuz(c, m, l, furia);
 				else if (n == 1) explosao(c, m, furia ? 7 : 5, Elemento.LUZ, 14, NADA);
@@ -206,6 +215,104 @@ final class Ataques {
 				else linha(c, m, l, furia, cor, 15, e);
 			}
 		}
+	}
+
+	// ---------- Forjador Primordial ----------
+	/** Bate o malho e o chão racha em raios; cada batida gira os raios: ande para o vão e volte. */
+	private static void malhadas(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		Vec3d o = c.getPos();
+		double a0 = Math.atan2(l.get(0).getZ() - o.z, l.get(0).getX() - o.x);
+		int raios = furia ? 8 : 6;
+		for (int i = 0; i < (furia ? 4 : 3); i++) {
+			double giro = a0 + i * Math.PI / raios;
+			Agenda.depois(1 + i * 30, () -> {
+				if (!pode(c)) return;
+				c.animar("pisao");
+				zona(c, m, "rachadura", Elemento.FOGO, o, 3.2, 26, 24, ATORDOA);
+				Agenda.depois(24, () -> {
+					Util.som(m, "block.anvil.land", o, 0.5, 2.5);
+					Util.som(m, "entity.generic.explode", o, 0.8, 1.5);
+				});
+				for (int b = 0; b < raios; b++) {
+					double a = giro + b * Math.PI * 2 / raios;
+					Vec3d v = new Vec3d(Math.cos(a) * 2.5, 0, Math.sin(a) * 2.5);
+					Golpes.linha(m, "pilar", Elemento.FOGO, o.add(v.multiply(0.6)), v, 1.35, 25, 1, 6);
+					for (int k = 1; k <= 6; k++) zona(c, m, "", Elemento.FOGO, o.add(v.multiply(k + 0.6)), 1.35, 24, 24 + k, p -> p.setOnFireForTicks(60));
+				}
+			});
+		}
+	}
+
+	/** Lâminas gigantes caem em fila, de um lado ao outro da arena: ache a faixa livre. */
+	private static void laminas(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		c.animar("invocar");
+		Golpes.preso(m, "carga", Elemento.SUPREMO, c, null, Vec3d.ZERO, c.getWidth() * 0.7, 26, 0);
+		Util.som(m, "block.smithing_table.use", c.getPos(), 0.5, 3);
+		Vec3d o = new Vec3d(c.casa().x, l.get(0).getY(), c.casa().z);
+		if (plano(o, c.getPos()) > 12) o = c.getPos();
+		Vec3d meio = o;
+		for (int volta = 0; volta < (furia ? 3 : 2); volta++) {
+			boolean deitado = volta % 2 == 1;
+			for (int fila = 0; fila < 5; fila++) {
+				double x = (fila - 2) * 5 + (volta == 2 ? 2.5 : 0);
+				int quando = 1 + volta * 40 + fila * 5;
+				for (int k = -2; k <= 2; k++) {
+					Vec3d q = meio.add(deitado ? k * 5 + (fila % 2) * 2.5 : x, 0, deitado ? x : k * 5 + (fila % 2) * 2.5);
+					if (plano(q, meio) < 14) Agenda.depois(quando, () -> zona(c, m, "espada", Elemento.SUPREMO, q, 2, 24, 24, NADA));
+				}
+				Agenda.depois(quando + 24, () -> Util.som(m, "item.trident.hit_ground", meio, 0.6, 2));
+			}
+		}
+		for (PlayerEntity p : l) for (int i = 0; i < (furia ? 3 : 2); i++) Agenda.depois(14 + i * 34, () -> {
+			if (Util.vale(p)) zona(c, m, "espada", Elemento.FOGO, p.getPos(), 2.4, 24, 22, NADA);
+		});
+	}
+
+	/** Pula em cima de você com o malho; a última queda solta a onda. */
+	private static void saltos(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		int n = furia ? 3 : 2;
+		for (int i = 0; i < n; i++) Agenda.depois(1 + i * 38, () -> {
+			PlayerEntity p = l.get(c.getRandom().nextInt(l.size()));
+			if (!pode(c) || !Util.vale(p)) return;
+			Golpes.zona(m, "rachadura", Elemento.FOGO, p.getPos(), 4, 26, p.getPos());
+			salto(c, m, p, Elemento.TERRA, 28, ATORDOA);
+		});
+		Agenda.depois(1 + n * 38, () -> {
+			if (pode(c)) pisao(c, m, furia);
+		});
+	}
+
+	/** Três espadas caem e o resto da arena vira brasa: só ao lado delas é seguro. */
+	private static void abrigos(Monstro c, ServerWorld m, boolean furia) {
+		c.animar("invocar");
+		Vec3d o = c.getPos();
+		double a0 = c.getRandom().nextDouble() * 6.283;
+		int quantas = furia ? 2 : 3;
+		List<Vec3d> l = new java.util.ArrayList<>();
+		Elemento[] cores = {Elemento.FOGO, Elemento.VENTO, Elemento.SANGUE};
+		Util.som(m, "block.bell.resonate", o, 0.6, 3);
+		for (int i = 0; i < quantas; i++) {
+			double a = a0 + i * Math.PI * 2 / quantas;
+			Vec3d q = o.add(Math.cos(a) * 8, 0, Math.sin(a) * 8);
+			l.add(q);
+			Golpes.livre(m, "abrigo", cores[i], q, Vec3d.ZERO, 3, 18, 74);
+		}
+		Agenda.depois(18, () -> Util.som(m, "block.anvil.land", o, 0.7, 2.5));
+		for (PlayerEntity p : alvos(c, m, 24)) Barra.avisar(p, Text.translatable("swordmasters.aviso.abrigo"));
+		Golpes.livre(m, "forno", Elemento.FOGO, o, Vec3d.ZERO, 23, 80, 16);
+		Agenda.depois(56, () -> {
+			if (pode(c)) c.animar("pisao");
+		});
+		Agenda.depois(80, () -> {
+			if (!pode(c)) return;
+			Util.onda(m, Elemento.FOGO, o, 22);
+			Util.som(m, "entity.warden.sonic_boom", o, 0.5, 3);
+			Util.som(m, "entity.generic.explode", o, 0.5, 3);
+			for (LivingEntity p : vitimas(c, m, 40)) if (plano(p.getPos(), o) < 23 && l.stream().noneMatch(q -> plano(p.getPos(), q) < 3.3)) {
+				bater(c, p, 34);
+				p.setOnFireForTicks(80);
+			}
+		});
 	}
 
 	// ---------- o ataque próprio de cada Guardião ----------
@@ -862,6 +969,7 @@ final class Ataques {
 			case "tita_areia" -> "farao 3";
 			case "senhor_brasas" -> "salamandra 3";
 			case "devorador" -> "arraia 3";
+			case "forjador" -> "carrasco 2";
 			default -> null;
 		};
 		if (quem == null) return;
@@ -1073,7 +1181,7 @@ final class Ataques {
 				Util.efeito(e, StatusEffects.NAUSEA, 5, 0);
 			}
 			case "mariposa" -> Util.efeito(e, StatusEffects.BLINDNESS, 2, 0);
-			case "salamandra", "carrasco", "brasalume", "senhor_brasas" -> Util.queimar(e, 5);
+			case "salamandra", "carrasco", "brasalume", "senhor_brasas", "forjador" -> Util.queimar(e, 5);
 			case "sentinela", "arraia" -> Util.efeito(e, StatusEffects.LEVITATION, 1.2, 1);
 			case "cavaleiro_estelar" -> Util.efeito(e, StatusEffects.WEAKNESS, 4, 1);
 			case "hidra" -> Util.efeito(e, StatusEffects.POISON, 6, 1);

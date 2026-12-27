@@ -458,3 +458,50 @@ def _(b):
     b.c('queixo',(-11.6,16.4,-18),(23.2,2,2),A)
     for i in range(6):o=f'tira{i}';x,z=((7,7.4),(.2,11),(-6.8,7.6),(-7,.6),(-.2,-3),(6.8,.4))[i];b.c(o,(x-2.1,12,z-2.1),(4.2,1.2,4.2),A);b.c(o,(x-1.9,6,z-1.9),(3.8,1,3.8),A);b.ponta(o,(x,(1,-3,-7,1,-3,-7)[i]+.6,z),2.4,5,G,(180,0,0),4)
     for i in range(12):a=i*math.pi/6;b.c('halo',(math.sin(a)*20-1.2,27+math.cos(a)*20-1.2,8),(2.4,2.4,2.4),(G,A,T)[i%3],rot=(0,0,45-math.degrees(a)))
+
+@peca('forjador')
+def _(b):
+    M,A,G,F,T=AZ('4a5266','1c202c'),AZ('e0a050','7a4a18'),('brilho','fff8d8','ff9a1c'),AZ('20242e','0c0e14'),('brilho','e0fffa','48f0d8')
+    # fornalha do peito: portas abertas, dentes da grade e rebites
+    for x in range(4):b.c('corpo',(-2.9+x*1.65,28,-7.9),(.75,7.2,.8),F)
+    b.c('corpo',(-5.2,35.6,-8),(10.4,1.5,2.4),A);b.c('corpo',(-5.2,26.6,-8),(10.4,1.5,2.4),A)
+    for s in(-1,1):b.c('corpo',(s*7-2.1,27.6,-7.4),(4.2,7.8,.8),M,rot=(0,s*24,0));b.rebites('corpo',[(s*(6+k*1.6),28.6+j*2.9,-7.9) for k in range(2) for j in range(3)],A,.7)
+    b.rebites('corpo',[(x*2.1-9.45,39.2,-6.9) for x in range(10)],A,.9);b.rebites('corpo',[(s*(4.4+i*1.7),18,-6) for i in range(3) for s in(-1,1)],A,.9)
+    b.losango('corpo',(0,18.1,-7.2),3.2,1.3,A,T)
+    for i in range(4):b.dos2('corpo',(.4,24.6-i*1.7,-5.6+i*.15),(6.4-i*.3,1.4,1.4),M,rot=(-10,5,0));b.dos2('corpo',(.4,24.4-i*1.7,-5.8+i*.15),(6.6-i*.3,.4,1.4),A,rot=(-10,5,0))
+    # ferramentas no cinto
+    b.c('corpo',(-9.6,8.5,-5.2),(1.2,8.5,1.2),('madeira','6a4a30'));b.c('corpo',(-11,7,-6),(4,2.6,2.8),M);b.c('corpo',(8.4,7.5,-5),(.8,9.5,1),M,rot=(0,0,6));b.c('corpo',(9.8,7.5,-5),(.8,9.5,1),M,rot=(0,0,-6))
+    for s in(-1,1):b.corrente('corpo',(s*8,37.5,-7.2),(s*3.4,19.6,-7.6),F,1.9,1.6)
+    # máscara de solda e coroa de forja
+    b.c('cabeca',(-4.7,44.6,-9.2),(9.4,1,1.4),A);b.c('cabeca',(-4.7,40.9,-9.2),(9.4,.9,1.4),A)
+    for i in range(5):b.c('cabeca',(-3.4+i*1.5,39.3,-8.9),(.7,1.7,.8),F)
+    for s in(-1,1):
+        b.ponta('cabeca',(s*11.4,53,-3.2),2.8,8,('chifre','e8dab8','8a6a40'),(-12,0,s*14),6,G);b.c('cabeca',(s*5.6-.8,43,-6),(1.6,4.6,4.6),A);b.losango('cabeca',(s*3.6,49,-9),1.9,1,A,T)
+        for i in range(3):b.c('cabeca',(s*(8.5+i*.1)-1.9,45.2+i*2.6+(i>0)*1.6,-5.4),(3.8,.8,5),A,rot=(0,0,s*-8))
+    for i in range(5):b.ponta('cabeca',(-4.6+i*2.3,49.8,-8),1.5,3.4+(i==2)*2.6+(i%2)*1,A,(8,0,(2-i)*5),4,T if i==2 else None)
+    # barba derretida pingando
+    for x,y,l in((-3.4,32.6,1.2),(-1.2,29.4,1.3),(1.3,29.2,1.3),(3.4,32.4,1.2)):b.ponta('cabeca',(x,y+.6,-7.8),l,3.2,G,(180,0,0),4)
+    b.c('cabeca',(-2.7,36.6,-9.3),(5.4,1.1,3),A);b.c('cabeca',(-2.5,32.8,-9.2),(5,.9,2.8),A)
+    # bigorna do ombro e chaminés
+    b.c('braco_direito',(-20.8,42.6,-4.4),(12.6,.8,8.8),A);b.ponta('braco_direito',(-26,45.2,0),3.6,5.4,M,(0,0,90),5)
+    for i in range(4):b.rebites('braco_direito',[(-18.6+i*2.7,39.2,-5.2)],A,.9)
+    for x,z,h in((12.6,-1.9,9),(17.1,.6,12),(13.1,3.4,7)):
+        for k in range(2):b.c('braco_esquerdo',(x-1.9,44+k*h*.38,z-1.9),(3.8,.8,3.8),A)
+        for i in range(3):b.ponta('braco_esquerdo',(x+(i-1)*.6,42.8+h,z+(i%2)*.6),1.1,2.6+i%2*1.6,G,((i-1)*8,0,(1-i)*14),4)
+    for s in(-1,1):
+        o='braco_direito' if s<0 else 'braco_esquerdo';q='perna_direita' if s<0 else 'perna_esquerda'
+        b.m(o,s,(9.8,14.2,-5.2),(8.9,1,10.4),A);b.m(o,s,(17.9,24,-3),(1.4,8.6,6),M)
+        for i in range(3):b.mp(o,s,(18.6,15.4+i*2.2,0),2,4.2-i*.6,A,(0,0,-72),4)
+        for i in range(4):b.m(o,s,(10.4+i*1.95,12.6,-4.4),(1.6,2.4,2.4),M);b.c(o,(s*(11.2+i*1.95)-.4,13.4,-4.9),(.8,.8,.8),T)
+        b.c(q,(s*6.5-2,11,-5.4),(4,4,1.8),A,rot=(0,0,45));b.c(q,(s*6.5-1.1,11.9,-6),(2.2,2.2,1.4),T,rot=(0,0,45));b.mp(q,s,(6.5,13,-5.8),1.8,4,A,(-58,0,0),4)
+        b.m(q,s,(2.3,3.8,-7.4),(8.2,4,1.6),M);b.m(q,s,(5.9,.4,-8.8),(1.2,7.6,1.4),A);b.m(q,s,(10.7,1.6,-3.6),(1.2,6.6,7),A)
+    # malho: dentes, correntes e runas nas faces
+    for z in(-1,1):
+        for x,y in((-20.2,35.4),(-9.4,35.4),(-20.2,46.4),(-9.4,46.4)):b.ponta('arma',(x+.4,y,z*10.5),1.8,3,A,(z*90,0,0),4)
+        b.losango('arma',(-14.5,41,z*12.1),4.4,.8,A,T)
+    b.ponta('arma',(-14.5,49.8,0),2.4,5,A,(0,0,0),5,T);b.corrente('arma',(-14.5,35.4,0),(-14.5,24,3.6),F,1.7,-1)
+    for i in range(5):b.c('arma',(-15.7,24+i*2.1,-1.2),(2.4,1,2.4),AZ('6a2418','3a1410'))
+    b.corrente('arma',(-14.5,.6,0),(-14.5,-4.6,0),A,1.5);b.c('arma',(-15.5,-6.6,-1),(2,2,2),T,rot=(0,45,0))
+    # as costas: cubo da roda
+    b.c('halo',(-3.4,30.6,7.4),(6.8,6.8,2.6),M);b.c('halo',(-2.4,31.6,6.8),(4.8,4.8,4),A,rot=(0,0,45));b.c('halo',(-1.5,32.5,9.6),(3,3,2),T,rot=(0,0,45))
+    for i in range(8):b.c('halo',(-.7,37,8.3),(1.4,7.4,1.4),F,rot=(0,0,-22.5-i*45),pv=(0,34,9))

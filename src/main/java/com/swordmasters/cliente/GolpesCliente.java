@@ -52,6 +52,7 @@ public final class GolpesCliente {
 				case "linha" -> d * g.quem() + r * 2;
 				case "trilha" -> d + r;
 				case "feixes", "raio", "corrente", "portal", "carga", "corte", "tonto", "vulto", "marcado" -> 6;
+				case "abrigo" -> r + 2;
 				default -> r * 1.6 + 2;
 			}) + 2, 3, 42);
 			semente = tick * 31 + (int) (g.pos().x * 7 + g.pos().z * 13);
@@ -189,7 +190,10 @@ public final class GolpesCliente {
 					if (t == g.espera()) tremer(g.pos(), 1.8f);
 					else if (t > g.espera() && t % 3 == 0) tremer(g.pos(), 0.6f);
 				}
-				case "eclipse", "refugio" -> {
+				case "abrigo" -> {
+					if (t == g.espera()) impacto(mc.world, "espada", g.elemento(), v.cor, g.pos(), 2, vezes);
+				}
+				case "eclipse", "refugio", "forno" -> {
 					if (t == g.espera()) {
 						tremer(g.pos(), 2.2f);
 						for (int i = 0; i < 60 * vezes; i++) po(mc.world, Po.de(g.elemento(), 2), g.pos().add(new Vec3d(5 + i % 6 * 3, 0.5, 0).rotateY(i * 0.7f)), 0.6, 0.25);
@@ -244,7 +248,7 @@ public final class GolpesCliente {
 			w.addParticle(Po.de(e, 1.3f + raio * 0.06f), p.x + Math.cos(a) * r, p.y + 0.3, p.z + Math.sin(a) * r, Math.cos(a) * v, 0.08 + w.random.nextDouble() * 0.16, Math.sin(a) * v);
 		}
 		for (int i = 0; i < (3 + raio * 2) * vezes; i++) po(w, Po.de(i % 3 == 0 ? "runa" : "faisca", cor, 1.3f), p.add(0, 0.8, 0), raio * 0.5, 0.12);
-		if (forma.equals("espinhos") || forma.equals("rachadura") || forma.equals("meteoro") || forma.equals("cela")) {
+		if (forma.equals("espinhos") || forma.equals("rachadura") || forma.equals("meteoro") || forma.equals("cela") || forma.equals("espada")) {
 			BlockState s = w.getBlockState(BlockPos.ofFloored(p.x, p.y - 0.3, p.z));
 			if (!s.isAir()) for (int i = 0; i < (8 + raio * 6) * vezes; i++)
 				w.addParticle(new net.minecraft.particle.BlockStateParticleEffect(net.minecraft.particle.ParticleTypes.BLOCK, s), p.x + (w.random.nextDouble() - 0.5) * raio * 1.6, p.y + 0.2, p.z + (w.random.nextDouble() - 0.5) * raio * 1.6, (w.random.nextDouble() - 0.5) * 0.4, 0.3, (w.random.nextDouble() - 0.5) * 0.4);
@@ -330,6 +334,31 @@ public final class GolpesCliente {
 				eclipse(g, cor, t, e, d);
 			}
 			case "refugio" -> refugio(g, cor, t, e, d);
+			case "forno" -> {
+				p.translate(0, oy, 0);
+				float some = 1 - f(d / 14);
+				if (d < 0) { // o calor sobe do meio para fora
+					float a = f(t / 10) * (0.65f + 0.35f * MathHelper.sin(t * (0.25f + t * 0.01f)));
+					fita(tex("cupula"), 0.01f, r * f(t / e), 0.04f, 56, cor, (int) (130 * a), (int) (170 * a), 20);
+					fita(tex("feixe"), r - 0.3f, r, 0.05f, 56, cor, 220, 220, 1);
+					chao(tex("rachadura"), 9 * f(t / e), 0.05f, 0xFFB040, (int) (230 * f(t / e)), 0);
+				} else {
+					cupula(r * sai(d / 9), cor, (int) (200 * some), t);
+					fita(tex("feixe"), 0.01f, r, 0.08f, 56, 0xFFF0C0, (int) (210 * some), 0, 14);
+				}
+			}
+			case "abrigo" -> {
+				p.translate(0, oy, 0);
+				float some = f((e + g.dura() - t) / 8), chega = entra(t / e);
+				chao(tex("aviso"), r + 0.6f, 0.08f, 0xFFE9A0, (int) (240 * some * sai(t / 8)), t * 1.5f);
+				if (d >= 0) {
+					chao(tex("miolo"), r + 0.6f, 0.075f, 0xFFF6D0, (int) (130 * some), 0);
+					cupula((r + 0.5f) * sai(d / 8), 0xFFE9A0, (int) (80 * some), t);
+					coluna(0.4f, 13, cor, (int) (150 * some), t);
+				}
+				p.translate(0, (1 - chega) * 22 - (1 - some) * 5, 0);
+				espada(g.elemento(), cor, 1.5f, d < 0 ? t * 20 : e * 20);
+			}
 			case "feixes" -> feixes(g, cor, t, e);
 			case "corrente" -> corrente(mc, g, t, delta);
 			case "portal" -> portal(cor, r, t, g.dura());
@@ -460,6 +489,18 @@ public final class GolpesCliente {
 					p.pop();
 					cauda(q, queda(Vec3d.ZERO, s, Math.max(0, k - 0.3f), 13), 0.3f + r * 0.1f, cor, 170, olho);
 				} else zona(mc, el == Elemento.AGUA ? "pilar" : "espinhos", el, cor, r * 0.8f, t, e, d + (el == Elemento.VENENO || el == Elemento.SANGUE ? 2 : 0), s, de, olho);
+			}
+			case "espada" -> {
+				if (d > 14 || t < e * 0.45f) return;
+				float cai = entra((t - e * 0.45f) / (e * 0.55f)), some = d > 8 ? 1 - (d - 8) / 6 : 1;
+				if (d >= 0) {
+					marca(r * 1.2f, cor, d);
+					fita(tex("rasgo"), r * 0.7f * sai(d / 6), r * 1.2f * sai(d / 6), 0.1f, 28, 0xFFFFFF, 0, (int) (220 * (1 - f(d / 7))), 1);
+				} else paredes(0.16f, 14, cor, 130, t);
+				p.push();
+				p.translate(0, (1 - cai) * 15 - (1 - some) * 4, 0);
+				espada(el, cor, 0.62f + r * 0.22f, s * 40);
+				p.pop();
 			}
 			case "meteoro" -> {
 				if (d < 0) {
@@ -1301,6 +1342,28 @@ public final class GolpesCliente {
 			float l = largo * 0.5f * (1 - i * 0.24f);
 			caixa(b, 0, h * (i + 0.5f) - 0.1f, 0, l, h * 0.52f, l, 0xFFFFFFFF);
 		}
+		p.pop();
+	}
+
+	/** Espada enorme cravada no chão, de ponta para baixo. */
+	private static void espada(Elemento e, int cor, float z, float giro) {
+		p.push();
+		p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(giro % 360));
+		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(giro % 11 - 5));
+		p.scale(z, z, z);
+		VertexConsumer b = duro(tex("m_" + e.id()));
+		caixa(b, 0, 0.15f, 0, 0.16f, 0.25f, 0.07f, 0xFFFFFFFF);
+		caixa(b, 0, 0.6f, 0, 0.27f, 0.25f, 0.09f, 0xFFFFFFFF);
+		caixa(b, 0, 2.05f, 0, 0.36f, 1.25f, 0.1f, 0xFFFFFFFF);
+		VertexConsumer g = duro(tex("m_supremo"));
+		caixa(g, 0, 3.4f, 0, 1.0f, 0.16f, 0.2f, 0xFFFFFFFF);
+		caixa(g, -1.02f, 3.52f, 0, 0.16f, 0.26f, 0.22f, 0xFFFFFFFF);
+		caixa(g, 1.02f, 3.52f, 0, 0.16f, 0.26f, 0.22f, 0xFFFFFFFF);
+		caixa(duro(tex("m_terra")), 0, 4.05f, 0, 0.12f, 0.52f, 0.12f, 0xFFFFFFFF);
+		caixa(g, 0, 4.7f, 0, 0.22f, 0.2f, 0.22f, 0xFFFFFFFF);
+		VertexConsumer x = luz(tex("cupula"));
+		caixa(x, 0, 1.9f, 0, 0.13f, 1.35f, 0.13f, argb(0xFFFFFF, 210));
+		caixa(luz(tex("cupula")), 0, 1.9f, 0, 0.44f, 1.5f, 0.17f, argb(cor, 110));
 		p.pop();
 	}
 

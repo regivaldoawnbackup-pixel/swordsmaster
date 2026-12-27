@@ -47,3 +47,4 @@
 5 tita_areia 1 essencia*2 cristal_mana*1
 5 senhor_brasas 1 essencia*3 coracao_vida*2
 5 devorador 1 essencia*4 cristal_mana*2
+5 forjador 1 essencia*8 coracao_vida*4

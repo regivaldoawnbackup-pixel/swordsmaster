@@ -13,3 +13,4 @@ coracao_hidra
 nucleo_areia
 coroa_quebrada
 olho_devorador
+coracao_forja
