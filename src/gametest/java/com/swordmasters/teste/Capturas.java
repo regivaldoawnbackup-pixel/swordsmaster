@@ -368,7 +368,7 @@ public class Capturas implements ClientModInitializer {
 					net.minecraft.util.math.BlockPos bau = null;
 					for (var q : net.minecraft.util.math.BlockPos.iterate(p.getBlockPos().add(-30, -6, -30), p.getBlockPos().add(30, 6, 30))) if (w.getBlockState(q).isOf(net.minecraft.block.Blocks.CHEST)) bau = q.toImmutable();
 					exige(bau != null && w.getBlockEntity(bau) instanceof net.minecraft.block.entity.ChestBlockEntity b && !b.isEmpty(), "baú do andar em " + bau);
-					exige(p.getInventory().containsAny(s -> com.swordmasters.mundo.Tesouro.ITENS.contains(s.getItem())), "itens da masmorra caíram");
+					exige(p.getInventory().containsAny(z -> com.swordmasters.mundo.Tesouro.ITENS.contains(z.getItem())), "itens da masmorra caíram");
 					if (bau != null) {
 						w.setBlockState(bau, net.minecraft.block.Blocks.CHEST.getDefaultState().with(net.minecraft.block.ChestBlock.FACING, net.minecraft.util.math.Direction.NORTH));
 						p.teleport(w, bau.getX() + 0.5, bau.getY(), bau.getZ() - 2.2, 0, 28);
