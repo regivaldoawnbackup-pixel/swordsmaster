@@ -336,7 +336,7 @@ public class Ensaio implements ClientModInitializer {
 				criou = true;
 				mc.options.pauseOnLostFocus = false;
 				mc.getTutorialManager().setStep(net.minecraft.client.tutorial.TutorialStep.NONE);
-				mc.createIntegratedServerLoader().createAndStart("ensaio", new LevelInfo("ensaio", GameMode.CREATIVE, false, Difficulty.PEACEFUL, true, new GameRules(), DataConfiguration.SAFE_MODE),
+				mc.createIntegratedServerLoader().createAndStart("ensaio", new LevelInfo("ensaio", GameMode.CREATIVE, false, Difficulty.EASY, true, new GameRules(), DataConfiguration.SAFE_MODE),
 						new GeneratorOptions(7, true, false), WorldPresets::createDemoOptions, mc.currentScreen);
 			}
 			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
