@@ -869,7 +869,8 @@ public class Capturas implements ClientModInitializer {
 		if (q == 114) mc.options.attackKey.setPressed(false);
 		if (q == 119) foto(mc, "R3-orbe");
 		if (q == 140) {
-			alvo(mc, 20.5);
+			alvo(mc, 15.5);
+			servidor(mc, p -> p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 0));
 			maos(mc, "espada_wither_5", null);
 		}
 		if (q == 165) mc.options.useKey.setPressed(true);

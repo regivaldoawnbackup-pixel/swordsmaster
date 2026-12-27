@@ -20,9 +20,9 @@ final class TridenteRenderer extends EntityRenderer<TridenteLancado> {
 	public void render(TridenteLancado t, float yaw, float delta, MatrixStack p, VertexConsumerProvider v, int luz) {
 		p.push();
 		p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(MathHelper.lerp(delta, t.prevYaw, t.getYaw()) - 90));
-		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.lerp(delta, t.prevPitch, t.getPitch()) - 90));
+		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(MathHelper.lerp(delta, t.prevPitch, t.getPitch()) - 45));
 		p.scale(1.2f, 1.2f, 1.2f);
-		p.translate(-0.5, -1, -0.5);
+		p.translate(-0.5, -0.5, -0.5);
 		Arma3D.solta(t.item(), p, v, luz, OverlayTexture.DEFAULT_UV);
 		p.pop();
 		super.render(t, yaw, delta, p, v, luz);
