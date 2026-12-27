@@ -654,7 +654,8 @@ public final class GolpesCliente {
 		}
 		if (d < 0) { // só o miolo dourado é seguro
 			float a = f(t / 10) * (0.7f + 0.3f * MathHelper.sin(t * (0.3f + t * 0.012f)));
-			fita(tex("cupula"), seguro, seguro + (g.raio() - seguro) * f(t / e), 0.05f, 56, cor, (int) (130 * a), (int) (60 * a), 20);
+			fita(tex("cupula"), seguro, seguro + (g.raio() - seguro) * f(t / e), 0.05f, 56, cor, (int) (210 * a), (int) (150 * a), 20);
+			fita(tex("feixe"), g.raio() - 0.3f, g.raio(), 0.05f, 56, cor, 220, 220, 1);
 			chao(tex("aviso"), seguro, 0.07f, 0xFFE9A0, 240, t);
 			paredes(seguro, 1.6f, 0xFFE9A0, 90, t);
 			return;
@@ -756,7 +757,8 @@ public final class GolpesCliente {
 		float k = f(t / e), some = t > e ? 1 - (t - e) / 2 : 1, a0 = (float) Math.atan2(g.d().z, g.d().x) - 0.64f;
 		int c = e - t < 5 && ((int) t & 1) == 0 ? 0xFFFFFF : cor;
 		setor(tex("cupula"), 0.6f, g.raio() * sai(t / 7), 0.05f, a0, 1.28f, 14, c, (int) (110 * some), (int) (110 * some));
-		setor(tex("miolo"), 0.6f, 0.6f + (g.raio() - 0.6f) * k, 0.055f, a0, 1.28f, 14, c, (int) (150 * some), (int) (150 * some));
+		setor(tex("feixe"), 0.6f, 0.6f + (g.raio() - 0.6f) * k, 0.055f, a0, 1.28f, 14, c, (int) (70 * some), (int) (170 * some));
+		setor(tex("feixe"), g.raio() - 0.2f, g.raio(), 0.06f, a0, 1.28f, 14, c, (int) (230 * some), (int) (230 * some));
 	}
 
 	private static void bafo(MinecraftClient mc, Golpe g, int cor, float d, float dura) {
@@ -768,7 +770,7 @@ public final class GolpesCliente {
 		VertexConsumer b = luz(tex("feixe"));
 		for (int c = 0; c < 2; c++) { // cone de fora e o miolo claro
 			float l = g.raio() * k * (c == 0 ? 1 : 0.7f), r1 = 0.16f, r2 = (c == 0 ? 1.9f : 0.9f) * k;
-			int q = argb(c == 0 ? cor : 0xFFFFFF, (int) ((c == 0 ? 215 : 235) * some)), q2 = argb(c == 0 ? cor : 0xFFFFFF, (int) ((c == 0 ? 70 : 0) * some));
+			int q = argb(c == 0 ? cor : 0xFFFFFF, (int) ((c == 0 ? 170 : 200) * some)), q2 = argb(c == 0 ? cor : 0xFFFFFF, (int) ((c == 0 ? 50 : 0) * some));
 			for (int i = 0; i < 10; i++) {
 				float a = i * 0.6283f + d * 0.2f, a2 = a + 0.6283f, u = i / 5f, vv = -d * 0.16f;
 				MatrixStack.Entry m = p.peek();
@@ -841,18 +843,25 @@ public final class GolpesCliente {
 		return MathHelper.clamp(a, 0, 255) << 24 | cor & 0xFFFFFF;
 	}
 
+	/** O que é de luz não escurece conforme o lado: a normal dele aponta sempre para cima. */
+	private static boolean aceso;
+
 	/** Transparente e aceso. */
 	private static VertexConsumer luz(Identifier t) {
+		aceso = true;
 		return tintas.getBuffer(RenderLayer.getEntityTranslucentEmissive(t));
 	}
 
 	/** Sólido, com as faces sombreadas. */
 	private static VertexConsumer duro(Identifier t) {
+		aceso = false;
 		return tintas.getBuffer(RenderLayer.getEntityCutoutNoCull(t));
 	}
 
 	private static void ponto(VertexConsumer b, MatrixStack.Entry m, float x, float y, float z, float u, float v, int cor, float nx, float ny, float nz) {
-		b.vertex(m, x, y, z).color(cor).texture(u, v).overlay(OverlayTexture.DEFAULT_UV).light(CLARO).normal(m, nx, ny, nz);
+		b.vertex(m, x, y, z).color(cor).texture(u, v).overlay(OverlayTexture.DEFAULT_UV).light(CLARO);
+		if (aceso) b.normal(0, 1, 0);
+		else b.normal(m, nx, ny, nz);
 	}
 
 	// ---------- o relevo do chão embaixo do golpe ----------

@@ -318,7 +318,10 @@ public class Ensaio implements ClientModInitializer {
 			longe = 1.4;
 			chefe(p, lugar, n, 0);
 			longe = 1;
-		}, p -> AjudaChefe.soltar(ATORES.get(0), boneco(p, 0.48), furia, qual), fotos);
+		}, p -> {
+			PlayerEntity b = boneco(p, 0.48);
+			AjudaChefe.soltar(ATORES.get(0), b, furia, qual);
+		}, fotos);
 	}
 
 	private void bichoAtaca(String n, int filme, int... fotos) {
@@ -328,11 +331,19 @@ public class Ensaio implements ClientModInitializer {
 			if (List.of("yeti", "salamandra", "cogumelao", "sentinela", "carrasco", "espantalho").contains(n)) bicho(p, n);
 			else chefe(p, List.of("cavaleiro_gelo", "golem", "farao", "samurai").contains(n) ? "tita_areia" : "mestre", n, 0);
 			longe = 1;
-		}, p -> AjudaChefe.especial(ATORES.get(0), boneco(p, 0.5)), fotos);
+		}, p -> {
+			PlayerEntity b = boneco(p, 0.5);
+			AjudaChefe.especial(ATORES.get(0), b);
+		}, fotos);
 	}
 
 	/** Alvo invisível entre o monstro e a câmera. */
 	private static PlayerEntity boneco(ServerPlayerEntity p, double k) {
+		if (ATORES.get(0).isRemoved()) { // o pedaço do mundo recarregou e trouxe outra cópia dele
+			Monstro x = ATORES.get(0);
+			var l = x.getWorld().getEntitiesByClass(Monstro.class, x.getBoundingBox().expand(3), e -> e.getType() == x.getType());
+			if (!l.isEmpty()) ATORES.set(0, l.get(0));
+		}
 		Monstro m = ATORES.get(0);
 		var f = net.fabricmc.fabric.api.entity.FakePlayer.get((ServerWorld) m.getWorld());
 		// de lado para a câmera, para o ataque aparecer inteiro
@@ -380,7 +391,7 @@ public class Ensaio implements ClientModInitializer {
 		chefeAtaca("colosso", "colosso", true, 0, 0, 60);
 		chefeAtaca("colosso", "colosso", true, 1, 0, 0, 22, 32);
 		chefeAtaca("soberano", "soberano_2", false, 0, 0, 78);
-		chefeAtaca("soberano", "soberano_2", false, 3, 0, 0, 20, 60);
+		chefeAtaca("soberano", "soberano_2", false, 3, 0, 0, 24, 34);
 		chefeAtaca("soberano", "soberano_2", false, 4, 0, 0, 45, 70);
 		chefeAtaca("devorador", "devorador", false, 1, 0, 0, 34);
 		chefeAtaca("hidra", "hidra", true, 0, 3500, 0, 26);
