@@ -226,6 +226,46 @@ public class Monstro extends HostileEntity {
 		else dropStack(s);
 	}
 
+	/** Chefes caem devagar; o primeiro Soberano não, porque a forma verdadeira já está vindo. */
+	public boolean lenta() {
+		return especie.chefe() && !especie.id().equals("soberano");
+	}
+
+	@Override
+	protected void updatePostDeath() {
+		if (!lenta()) {
+			super.updatePostDeath();
+			return;
+		}
+		deathTime++;
+		if (!(getWorld() instanceof ServerWorld m)) return;
+		if (deathTime == 1 || deathTime == 20 || deathTime == 40) {
+			com.swordmasters.Util.anel(m, 0xFFFFFF, getPos(), 3 + deathTime / 12.0);
+			com.swordmasters.Util.som(m, "block.amethyst_block.break", getPos(), 0.5 + deathTime / 60.0, 2);
+		}
+		if (deathTime < 60 || isRemoved()) return;
+		com.swordmasters.Util.anel(m, 0xFFE9A0, getPos(), 9);
+		m.spawnParticles(com.swordmasters.Po.de("runa", 0xFFE9A0, 1.6f), getX(), getBodyY(0.5), getZ(), 40, getWidth() * 0.6, getHeight() * 0.35, getWidth() * 0.6, 0.12);
+		m.spawnParticles(com.swordmasters.Po.de("faisca", 0xFFFFFF, 1.6f), getX(), getBodyY(0.5), getZ(), 60, getWidth() * 0.3, getHeight() * 0.25, getWidth() * 0.3, 0.35);
+		com.swordmasters.Util.som(m, "entity.generic.explode", getPos(), 0.6, 2);
+		remove(RemovalReason.KILLED);
+	}
+
+	/** Passo de gigante: levanta o chão e abre uma onda de poeira. */
+	@Override
+	public void tick() {
+		super.tick();
+		if (!getWorld().isClient || !especie.chefe() || !isAlive() || !isOnGround() || age % 9 != 0) return;
+		double dx = getX() - prevX, dz = getZ() - prevZ;
+		if (dx * dx + dz * dz < 0.0009) return;
+		var chao = getWorld().getBlockState(net.minecraft.util.math.BlockPos.ofFloored(getX(), getY() - 0.2, getZ()));
+		if (chao.isAir()) return;
+		var po = new net.minecraft.particle.BlockStateParticleEffect(net.minecraft.particle.ParticleTypes.BLOCK, chao);
+		double lado = age % 18 == 0 ? 0.3 : -0.3, a = Math.toRadians(bodyYaw), x = getX() + Math.cos(a) * lado * getWidth(), z = getZ() + Math.sin(a) * lado * getWidth();
+		for (int i = 0; i < 6 + getWidth() * 4; i++) getWorld().addParticle(po, x + (random.nextDouble() - 0.5) * getWidth() * 0.7, getY() + 0.1, z + (random.nextDouble() - 0.5) * getWidth() * 0.7, (random.nextDouble() - 0.5) * 0.3, 0.12, (random.nextDouble() - 0.5) * 0.3);
+		getWorld().addParticle(com.swordmasters.Po.de("onda", 0xB8AFA0, 0.5f + getWidth() * 0.45f), x, getY() + 0.06, z, 0, 0, 0);
+	}
+
 	/** O Soberano volta na forma verdadeira. */
 	@Override
 	public void onDeath(DamageSource fonte) {

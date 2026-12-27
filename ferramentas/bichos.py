@@ -50,6 +50,10 @@ def pele(mat,face,w,h,r):
     elif tipo=='pano':
         k=.92+.1*ru;k[::2,::2]*=.95
         if face not in('up','down') and h>5:m2[-1]=1;m2[-3]=1
+    elif tipo=='cristal': # facetas claras e escuras, sem o miolo redondo da gema
+        x=np.arange(w)/max(1,w);k=np.where(x<.34,1.0,np.where(x<.7,.55,.2))[None,:].repeat(h,0)+(ru-.5)*.22
+        if w>2 and h>1:k[r.randrange(h),r.randrange(w)]=1.25
+        k=np.clip(k,0,1)[...,None];g=a*k+b*(1-k);o=np.zeros((h,w,4),np.uint8);o[...,:3]=np.clip(g*(f*.2+.84),0,255);o[...,3]=255;return o
     elif tipo in('brilho','gema'):
         yy,xx=np.mgrid[0:h,0:w];d=np.hypot((xx-w/2+.5)/max(1,w/2),(yy-h/2+.5)/max(1,h/2));g[:]=a*(1-np.clip(d,0,1)[...,None])+b*np.clip(d,0,1)[...,None]
         if tipo=='gema' and w>2 and h>2:g[0]=np.minimum(255,g[0]*1.3);g[h//3,w//3]=255
@@ -76,7 +80,7 @@ class Bicho:
         s.ossos.append(b);s.ix[n]=b;return n
     def c(s,osso,o,t,mat,dec=None,rot=None,pv=None,infl=0):
         """Um cubo; dec: {lado: (linhas, cores[, dx, dy])} pinta por cima."""
-        q={'origin':[float(v) for v in o],'size':[float(v) for v in t],'uv':{}}
+        q={'origin':[float(v) for v in o],'size':[float(v) for v in t],'uv':{},'mat':mat}
         if infl:q['inflate']=infl
         if rot:q['rotation']=list(rot);q['pivot']=list(pv or [o[i]+t[i]/2 for i in range(3)])
         x,y,z=t

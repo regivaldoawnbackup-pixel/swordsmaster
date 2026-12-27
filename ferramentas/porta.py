@@ -151,6 +151,8 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/painel.py',encoding='utf-
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/novidades.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/dois.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/mundo21.py',encoding='utf-8').read())
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/chefes3d.py',encoding='utf-8').read())
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/particulas.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/livro.py',encoding='utf-8').read())
 for l,o in (('pt_br',pt),('pt_pt',pt),('en_us',en)):w(f'assets/{M}/lang/{l}.json',o)
 shutil.copy(RP+'pack_icon.png',R+f'assets/{M}/icon.png')

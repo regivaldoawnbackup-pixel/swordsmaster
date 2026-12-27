@@ -26,6 +26,7 @@ public final class Malha {
 		private final float[] dados;
 		/** Movimento deste quadro: rotação em graus e posição em pixels. */
 		public float ax, ay, az, mx, my, mz;
+		private org.joml.Vector3f meio, ponta;
 
 		private Osso(float[] dados) {
 			nome = "t";
@@ -115,6 +116,48 @@ public final class Malha {
 		desenhar(o, p.peek(), v, luz, sobre, cor);
 		for (int i = 0; i < ossos.length; i++) if (ossos[i].pai == n) ramo(i, p, v, luz, sobre, cor);
 		p.pop();
+	}
+
+	int indice(String nome) {
+		for (int i = 0; i < ossos.length; i++) if (ossos[i].nome.equals(nome)) return i;
+		return -1;
+	}
+
+	/** Um osso qualquer que tenha desenho; -1 se nenhum. */
+	int sorteado(net.minecraft.util.math.random.Random r) {
+		for (int k = 0; k < 12 && ossos.length > 0; k++) {
+			int i = r.nextInt(ossos.length);
+			if (ossos[i].dados.length > 0) return i;
+		}
+		return -1;
+	}
+
+	/** Um ponto da superfície do osso, em blocos. */
+	org.joml.Vector3f ponto(int n, net.minecraft.util.math.random.Random r) {
+		float[] q = ossos[n].dados;
+		if (q.length == 0) return null;
+		int i = r.nextInt(q.length / TAM) * TAM;
+		return new org.joml.Vector3f((q[i] + q[i + 10]) / 32, (q[i + 1] + q[i + 11]) / 32, (q[i + 2] + q[i + 12]) / 32);
+	}
+
+	/** Meio e ponta da arma presa neste osso: a ponta é o vértice mais longe do eixo. */
+	org.joml.Vector3f[] lamina(int n) {
+		Osso o = ossos[n];
+		if (o.ponta == null) {
+			o.ponta = new org.joml.Vector3f(o.px / 16, o.py / 16, o.pz / 16);
+			org.joml.Vector3f eixo = new org.joml.Vector3f(o.ponta), v = new org.joml.Vector3f();
+			for (int i = 0; i < o.dados.length; i += TAM) if (v.set(o.dados[i] / 16, o.dados[i + 1] / 16, o.dados[i + 2] / 16).distanceSquared(eixo) > o.ponta.distanceSquared(eixo)) o.ponta.set(v);
+			o.meio = new org.joml.Vector3f(eixo).lerp(o.ponta, 0.4f);
+		}
+		return new org.joml.Vector3f[]{o.meio, o.ponta};
+	}
+
+	/** Matriz do osso com o movimento deste quadro. */
+	org.joml.Matrix4f matriz(int n, org.joml.Matrix4f base) {
+		Osso o = ossos[n];
+		org.joml.Matrix4f m = o.pai < 0 ? new org.joml.Matrix4f(base) : matriz(o.pai, base);
+		return m.translate((o.px + o.mx) / 16, (o.py + o.my) / 16, (o.pz + o.mz) / 16)
+				.rotate(new Quaternionf().rotationZYX((float) Math.toRadians(o.rz + o.az), (float) Math.toRadians(o.ry + o.ay), (float) Math.toRadians(o.rx + o.ax))).translate(-o.px / 16, -o.py / 16, -o.pz / 16);
 	}
 
 	void parar() {

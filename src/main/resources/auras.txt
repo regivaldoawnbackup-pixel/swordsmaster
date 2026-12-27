@@ -1,0 +1,59 @@
+mestre arma:caos:.35:.9 lamina0:fogo:.35 lamina1:vento:.25 lamina2:sangue:.25 cabeca:faisca#ffe9a0:.12 capa:brasa#ffd257:.15 ~arma:caos:1.2 ~lamina0:fogo:.5 ~lamina1:vento:.5 ~lamina2:sangue:.5
+colosso corpo:brasa#ff8f1f:.6:1.4 corpo:fogo:.2:1.2 cabeca:fumaca#3a3030:.18:1.5 braco_direito:faisca#c04dff:.12:1.3 braco_esquerdo:faisca#ffb300:.12:1.3 corpo:terra:.12:1.3 ~braco_direito:terra:1:1.4 ~braco_esquerdo:terra:1:1.4
+soberano manto:sombra:.35 halo:astral:.3:1.1 cabeca:faisca#48f0d8:.1 garra_d:vazio:.12 garra_e:vazio:.12 arma:vazio:.25 corpo:runa#48f0d8:.1 ~arma:vazio:1.4
+soberano_2 cauda3:sombra:.4:1.2 cauda4:vazio:.3 asa_d:supremo:.2 asa_e:supremo:.2 halo:astral:.3:1.2 arma:supremo:.25 arma_e:vazio:.25 corpo:runa#d48aff:.15:1.3 ~arma:supremo:1.3 ~arma_e:vazio:1.3 ~garra_d:sombra:.4 ~garra_e:sombra:.4
+conde arma:sangue:.2 halo:petala#d22a48:.2:1.2 asa_d:petala#8a1030:.12 asa_e:petala#8a1030:.12 cabeca:faisca#ff3048:.08 capa:sombra:.12 ~arma:sangue:1.4
+arauto asa_d:pena#ffffff:.1:1.1 asa_e:pena#ffffff:.1:1.1 halo:luz:.25 graal:brasa#ffe9a0:.4 arma:luz:.2 corpo:runa#ffd860:.08 ~arma:luz:1.3
+carcereiro lanterna:brasa#48f0d8:.5:1.2 lanterna:faisca#c8fff4:.15 correntes:wither:.08 capuz:sombra:.12 arma:faisca#48f0d8:.12 corpo:runa#48f0d8:.06 ~arma:wither:.9
+guarda_cinzas braco_direito:fumaca#4a4440:.25:1.7 braco_esquerdo:fumaca#4a4440:.25:1.7 corpo:brasa#ff8f1f:.7:1.4 corpo:fogo:.2:1.2 ~braco_direito:fogo:1:1.3 ~braco_esquerdo:fogo:1:1.3
+guarda_crepusculo manto:sombra:.35 halo:faisca#d9a8ff:.2 coroa:runa#b070ff:.08 arma:vazio:.2 ~arma:sombra:1.4
+guarda_inverno halo:gelo:.3 asa_d:gelo:.2 asa_e:gelo:.2 corpo:fumaca#e8f6ff:.12 coroa:faisca#ffffff:.1 arma:gelo:.2 ~arma:gelo:1.4
+guarda_lua corpo:faisca#b8ccff:.25 cauda:astral:.3 cabeca:brasa#6c8cf0:.2 perna_direita:brasa#b8ccff:.15 braco_direito:brasa#b8ccff:.15 ~braco_direito:astral:.7 ~braco_esquerdo:astral:.7
+guarda_podridao cogumelos:esporo#b8f048:.8:1.2 manto:veneno:.2 corpo:esporo#74cf2c:.3 arma:veneno:.12 ~arma:veneno:1.3
+guarda_tempestade halo:raio:.3 chifres:raio:.25 braco_direito:raio:.12 braco_esquerdo:raio:.12 arma:raio:.2 corpo:faisca#ffe135:.1 ~arma:raio:1.5
+hidra cabeca:veneno:.12 cabeca1:veneno:.12 cabeca2:veneno:.12 queixo0:agua:.08 queixo1:agua:.08 queixo2:agua:.08 corpo:esporo#7ad83c:.2 corpo:fumaca#5a8a3a:.06:1.3 ~cabeca:veneno:.8:1.2 ~cabeca1:veneno:.8:1.2 ~cabeca2:veneno:.8:1.2
+tita_areia corpo:terra:.18 braco_direito:esporo#e8c878:.35:1.2 braco_esquerdo:esporo#e8c878:.35:1.2 halo:runa#40d8e0:.14:1.2 corpo:faisca#40d8e0:.12 cabeca:faisca#ffd860:.06 ~braco_direito:terra:1.1:1.3 ~braco_esquerdo:terra:1.1:1.3
+senhor_brasas corpo:brasa#ff8a30:.6:1.3 cabeca:fogo:.2 capa:fogo:.2 capa:fumaca#2a2026:.12:1.3 braco2_d:fogo:.2 braco2_e:fogo:.2 arma:brasa#ffc040:.35 ~arma:fogo:1.5:1.1
+devorador halo:astral:.4:1.2 tampa:faisca#ff70d0:.15 tira0:vazio:.08 tira2:vazio:.08 tira4:vazio:.08 corpo:runa#b192ff:.1:1.2 lingua:sombra:.2 corpo:brasa#c0a8ff:.4 ~braco_direito:astral:.9 ~braco_esquerdo:astral:.9 ~tampa:sombra:.5
+basilisco *:veneno:.08 *:esporo#7ac040:.1
+cao_infernal corpo:brasa#ff8a30:.3 cabeca:fogo:.1 cauda:fogo:.08
+caranguejo *:agua:.08 *:faisca#58e8d0:.05
+cavaleiro_fogo arma:fogo:.18 corpo:brasa#ff8a30:.15 ~arma:fogo:1
+cavaleiro_gelo arma:gelo:.14 corpo:gelo:.07 ~arma:gelo:1
+cavaleiro_veneno arma:veneno:.12 corpo:esporo#8ae040:.12 ~arma:veneno:1
+cavaleiro_estelar *:astral:.12 arma:faisca#d8c8ff:.1 ~arma:astral:1
+corvo *:pena#4a3a78:.05 *:sombra:.05
+ent *:petala#6ab840:.08 *:esporo#ffa0b0:.08
+escorpiao *:brasa#ff9a30:.18
+espectro *:sombra:.18 arma:vazio:.08 ~arma:vazio:.9
+farao *:esporo#e8c878:.16 arma:luz:.05 ~arma:luz:.8
+fenix *:fogo:.3 *:brasa#ffb040:.3 *:pena#ff9a30:.03
+gargula *:brasa#ff8a40:.08 *:terra:.04
+golem *:terra:.06 *:faisca#40a8f0:.06
+golem_cristal *:faisca#58c8ff:.16 *:runa#58c8ff:.03
+lobo_gelo *:gelo:.12
+medusa *:astral:.08 *:faisca#c070ff:.12
+mercador *:faisca#48f0d8:.05 *:sombra:.03
+mimico *:veneno:.04
+necromante *:wither:.05 *:brasa#60f0c0:.14 ~arma:wither:.5
+planta *:petala#e04090:.05 *:esporo#a8f048:.12
+samurai *:petala#ffa8b8:.1 arma:sangue:.05 ~arma:sangue:.9
+soldado *:sombra:.08 ~arma:sombra:.7
+vigia *:vazio:.08 *:faisca#c060ff:.08
+viuva *:sombra:.05 *:faisca#e040ff:.05
+javali_runico *:runa#4fe8d8:.05 *:faisca#4fe8d8:.05
+yeti *:gelo:.16 cabeca:fumaca#ffffff:.05
+espantalho *:petala#d8b048:.07
+cogumelao *:esporo#d070ff:.35 *:esporo#60e8e0:.1
+mariposa *:faisca#c8d0ff:.2 *:esporo#ffffff:.15
+salamandra *:brasa#ff8a20:.35 *:fogo:.06
+carrasco arma:brasa#ff6a20:.3 *:brasa#ff8a30:.1 *:fumaca#2a2020:.04 ~arma:fogo:1
+brasalume *:brasa#ffc040:.5 *:fogo:.08
+sentinela *:faisca#d080ff:.1 *:runa#d080ff:.04
+arraia *:astral:.1 *:brasa#b090ff:.2
+guarda_vila arma:luz:.03 ~arma:luz:.5
+pet_dragao *:dragao:.08
+pet_dragao_alado *:dragao:.12 *:faisca#ff70e0:.06
+pet_fenix *:fogo:.15 *:brasa#ffb040:.2
+pet_golem *:faisca#58c8ff:.08
+pet_lobo *:gelo:.08

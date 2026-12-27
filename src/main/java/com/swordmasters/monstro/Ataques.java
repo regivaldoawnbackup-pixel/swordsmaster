@@ -545,6 +545,8 @@ final class Ataques {
 	static void enfurecer(Monstro c, ServerWorld m) {
 		c.animar(true);
 		Util.onda(m, Elemento.SANGUE, c.getPos(), 12);
+		m.spawnParticles(com.swordmasters.Po.de("runa", 0xFF4040, 1.5f), c.getX(), c.getBodyY(0.5), c.getZ(), 30, c.getWidth(), c.getHeight() * 0.4, c.getWidth(), 0.08);
+		m.spawnParticles(com.swordmasters.Po.de("brasa", 0xFF5030, 1.6f), c.getX(), c.getBodyY(0.4), c.getZ(), 50, c.getWidth() * 0.7, c.getHeight() * 0.4, c.getWidth() * 0.7, 0.2);
 		com.swordmasters.rede.Simbolos.mostrar(m, c.getPos(), Elemento.SANGUE, "", 7);
 		Util.som(m, "+chefe_furia", c.getPos(), 1, 3);
 		c.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 20 * 600, 0, false, false));

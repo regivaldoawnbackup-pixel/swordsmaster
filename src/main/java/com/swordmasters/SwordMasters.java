@@ -89,6 +89,7 @@ public class SwordMasters implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		Po.registrar();
 		if (net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH.value() instanceof com.swordmasters.mixin.LimiteAccessor vida) vida.swordmasters$maximo(1e9);
 		// o jogo corta a armadura em 30 e a resistência em 20
 		for (var a : List.of(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR, net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR_TOUGHNESS))

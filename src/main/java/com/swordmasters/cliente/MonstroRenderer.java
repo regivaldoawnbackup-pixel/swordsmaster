@@ -20,6 +20,32 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 		super(c, new Modelo(e), Math.min(1.6f, e.largura() * 0.55f));
 		especie = e;
 		textura = SwordMasters.id("textures/entity/" + e.id() + ".png");
+		Identifier luz = SwordMasters.id("textures/entity/brilho/" + e.id() + ".png");
+		addFeature(new Brilho(this, c.getResourceManager().getResource(luz).isPresent() ? luz : null));
+	}
+
+	/** Os olhos, gemas e runas acesos no escuro; aproveita a pose pronta para soltar as partículas. */
+	private static class Brilho extends net.minecraft.client.render.entity.feature.FeatureRenderer<Monstro, Modelo> {
+		private final Identifier luz;
+
+		Brilho(MonstroRenderer r, Identifier luz) {
+			super(r);
+			this.luz = luz;
+		}
+
+		@Override
+		public void render(MatrixStack p, net.minecraft.client.render.VertexConsumerProvider v, int claridade, Monstro m, float andou, float passo, float delta, float idade, float y, float x) {
+			if (m.isInvisible()) return;
+			if (luz != null && m.squaredDistanceTo(net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 64 * 64)
+				getContextModel().render(p, v.getBuffer(RenderLayer.getEntityCutoutNoCull(luz)), 15728880, getOverlay(m, 0), -1);
+			Auras.monstro(m, getContextModel().malha(), p);
+		}
+	}
+
+	/** O chefe derrotado fica de pé e se desfaz, em vez de tombar. */
+	@Override
+	protected float getLyingAngle(Monstro m) {
+		return m.lenta() ? 0 : super.getLyingAngle(m);
 	}
 
 	@Override
@@ -29,7 +55,13 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 
 	@Override
 	protected void scale(Monstro m, MatrixStack p, float delta) {
-		p.scale(especie.escala(), especie.escala(), especie.escala());
+		float t = especie.escala();
+		if (m.lenta() && m.deathTime > 0) {
+			float f = Math.max(0, (m.deathTime + delta - 40) / 20);
+			p.translate(Math.sin(m.deathTime * 2.1) * 0.03, 0, Math.cos(m.deathTime * 2.7) * 0.03);
+			t *= Math.max(0.02f, 1 - f * f);
+		}
+		p.scale(t, t, t);
 	}
 
 	static class Modelo extends EntityModel<Monstro> {

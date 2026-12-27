@@ -11,7 +11,6 @@ import net.minecraft.entity.passive.AbstractHorseEntity;
 import net.minecraft.entity.passive.MerchantEntity;
 import net.minecraft.entity.passive.TameableEntity;
 import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.particle.DustParticleEffect;
 import net.minecraft.particle.ParticleTypes;
 import net.minecraft.registry.Registries;
 import net.minecraft.registry.entry.RegistryEntry;
@@ -26,7 +25,6 @@ import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.RaycastContext;
-import org.joml.Vector3f;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -104,12 +102,18 @@ public final class Util {
 		empurrar(e, dx / d * forca, dz / d * forca, cima);
 	}
 
-	public static DustParticleEffect po(Elemento e, float tamanho) {
-		return new DustParticleEffect(new Vector3f((e.cor >> 16 & 255) / 255f, (e.cor >> 8 & 255) / 255f, (e.cor & 255) / 255f), tamanho);
+	/** A partícula do elemento, com o desenho e o movimento dele. */
+	public static Po po(Elemento e, float tamanho) {
+		return Po.de(e, tamanho);
+	}
+
+	/** Onda de choque deitada no chão, que abre até o raio. */
+	public static void anel(ServerWorld m, int cor, Vec3d p, double raio) {
+		m.spawnParticles(Po.de("onda", cor, (float) raio), p.x, p.y + 0.08, p.z, 1, 0, 0, 0, 0);
 	}
 
 	public static void faisca(ServerWorld m, Elemento tipo, Vec3d p) {
-		if (Efeitos.passa()) m.spawnParticles(po(tipo, 1.2f), p.x, p.y, p.z, 5, 0.25, 0.25, 0.25, 0);
+		if (Efeitos.passa()) m.spawnParticles(po(tipo, 1.2f), p.x, p.y, p.z, 3, 0.22, 0.22, 0.22, 0);
 	}
 
 	public static void circulo(ServerWorld m, Elemento tipo, Vec3d p, double raio, int pontos, double giro) {
@@ -124,7 +128,8 @@ public final class Util {
 		Agenda.repetir(4, 2, i -> {
 			double r = raio * (i + 1) / 4;
 			int pontos = Math.min(64, (int) (r * 7) + 6);
-			DustParticleEffect po = po(tipo, 1.5f);
+			Po po = po(tipo, 1.1f);
+			if (i == 0) anel(m, tipo.cor, p, raio);
 			for (int n = 0; n < pontos; n++) {
 				if (!Efeitos.passa()) continue;
 				double a = (double) n / pontos * Math.PI * 2;
@@ -140,6 +145,8 @@ public final class Util {
 		m.spawnParticles(ParticleTypes.FLAME, p.x, p.y + 0.5, p.z, 36 / n, 0.4, 0.4, 0.4, 0.16);
 		m.spawnParticles(ParticleTypes.LAVA, p.x, p.y + 0.4, p.z, 10 / n, 0.8, 0.2, 0.8, 0);
 		m.spawnParticles(ParticleTypes.CRIT, p.x, p.y + 0.8, p.z, 14 / n, 0.6, 0.5, 0.6, 0.5);
+		m.spawnParticles(Po.de("brasa", 0xFFB040, 1.4f), p.x, p.y + 0.6, p.z, 24 / n, 0.7, 0.4, 0.7, 0.14);
+		anel(m, 0xFFC070, p, 3.5);
 	}
 
 	public static void som(ServerWorld m, String id, Vec3d p, double tom, double volume) {
