@@ -411,7 +411,6 @@ public class TesteNovidades implements FabricGameTest {
 		c.getWorld().setTimeOfDay(2000);
 		c.setBlockState(new BlockPos(3, 1, 3), Registries.BLOCK.get(SwordMasters.id("lapidadora")).getDefaultState());
 		VillagerEntity a = c.spawnEntity(EntityType.VILLAGER, new BlockPos(3, 1, 5));
-		c.addFinalTaskWithDuration(1, () -> {});
 		c.addInstantFinalTask(() -> {
 			c.assertTrue(a.getVillagerData().getProfession() == com.swordmasters.vila.Oficios.TODOS.get("joalheiro"), "não virou joalheiro: " + a.getVillagerData().getProfession());
 			c.assertTrue(a.getOffers().size() == 2, "trocas: " + a.getOffers().size());
