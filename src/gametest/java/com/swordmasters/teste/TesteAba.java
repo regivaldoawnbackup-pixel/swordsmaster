@@ -133,33 +133,35 @@ public class TesteAba implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "dia", tickLimit = 40)
 	public void monstrosDeDia(TestContext c) {
 		var w = c.getWorld();
+		// um platô no alto, longe da luz dos faróis e dos monstros dos outros testes
+		BlockPos o = c.getAbsolutePos(new BlockPos(3, 80, 3));
+		for (int x = -4; x <= 4; x++) for (int z = -4; z <= 4; z++) w.getChunk((o.getX() >> 4) + x, (o.getZ() >> 4) + z);
+		var chao = java.util.List.of(net.minecraft.block.Blocks.STONE.getDefaultState(), net.minecraft.block.Blocks.AIR.getDefaultState());
+		Runnable[] por = new Runnable[2];
+		for (int k = 0; k < 2; k++) {
+			var s = chao.get(k);
+			por[k] = () -> {
+				for (int x = -50; x <= 50; x++) for (int z = -50; z <= 50; z++) w.setBlockState(o.add(x, -1, z), s, 2);
+			};
+		}
+		por[0].run();
 		w.setTimeOfDay(6000);
-		c.runAtTick(5, () -> {
-			c.assertTrue(w.isDay(), "não é dia");
-			// no alto, longe da luz dos faróis e dos monstros dos outros testes
-			BlockPos q = c.getAbsolutePos(new BlockPos(3, 71, 3));
-			for (BlockPos b : BlockPos.iterate(q.add(-3, -1, -3), q.add(3, -1, 3))) w.setBlockState(b, net.minecraft.block.Blocks.STONE.getDefaultState());
-			for (String id : new String[]{"samurai", "ent", "farao", "lobo_gelo", "corvo", "cavaleiro_veneno", "necromante"}) {
-				int n = 0;
-				for (int i = 0; i < 600; i++) if (Monstros.aceita(id, w, q)) n++;
-				boolean dia = Monstros.DIURNOS.contains(id);
-				c.assertTrue(dia ? n > 40 && n < 180 : n == 0, id + " de dia: " + n + " de 600");
-				var m = Monstros.TIPOS.get(id).create(w);
-				m.refreshPositionAndAngles(q, 0, 0);
-				if (dia) c.assertTrue(m.canSpawn(w, SpawnReason.NATURAL), id + " é recusado pela luz");
-			}
-			// com cinco por perto, não vêm mais
-			var l = new java.util.ArrayList<net.minecraft.entity.Entity>();
-			for (int i = 0; i < 5; i++) {
-				var m = c.spawnEntity(Monstros.TIPOS.get("samurai"), new BlockPos(1 + i, 71, 1));
-				m.setAiDisabled(true);
-				l.add(m);
-			}
+		c.runAtTick(10, () -> {
+			PlayerEntity p = jogador(c);
+			p.setPosition(o.toBottomCenterPos());
 			int n = 0;
-			for (int i = 0; i < 300; i++) if (Monstros.aceita("ent", w, q)) n++;
-			l.forEach(net.minecraft.entity.Entity::discard);
-			for (BlockPos b : BlockPos.iterate(q.add(-3, -1, -3), q.add(3, -1, 3))) w.setBlockState(b, net.minecraft.block.Blocks.AIR.getDefaultState());
-			c.assertTrue(n == 0, "passou do limite: " + n);
+			for (int i = 0; i < 60; i++) {
+				var e = com.swordmasters.mundo.Dia.tentar(w, p);
+				if (e == null) continue;
+				n++;
+				c.assertTrue(Monstros.DIURNOS.contains(e.especie.id()), "não é diurno: " + e.especie.id());
+				double d = Math.sqrt(e.squaredDistanceTo(p));
+				c.assertTrue(d > 24 && d < 50 && e.canSpawn(w, SpawnReason.NATURAL), e.especie.id() + " a " + d);
+				e.setAiDisabled(true);
+			}
+			c.assertTrue(n == com.swordmasters.mundo.Dia.LIMITE, "nasceram " + n);
+			w.getEntitiesByClass(com.swordmasters.monstro.Monstro.class, p.getBoundingBox().expand(80, 48, 80), x -> true).forEach(net.minecraft.entity.Entity::discard);
+			por[1].run();
 			c.complete();
 		});
 	}

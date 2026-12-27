@@ -18,6 +18,7 @@ import net.fabricmc.fabric.api.resource.ResourceManagerHelper;
 import net.fabricmc.fabric.api.resource.SimpleSynchronousResourceReloadListener;
 import net.minecraft.client.gui.screen.ingame.HandledScreens;
 import net.minecraft.client.option.KeyBinding;
+import net.minecraft.text.Text;
 import net.minecraft.resource.ResourceType;
 import org.lwjgl.glfw.GLFW;
 
@@ -36,6 +37,12 @@ public class SwordMastersCliente implements ClientModInitializer {
 
 	static {
 		for (int i = 0; i < DIRETAS.length; i++) DIRETAS[i] = new KeyBinding("key.swordmasters.hab" + (i + 1), GLFW.GLFW_KEY_KP_1 + i, "key.categories.swordmasters");
+	}
+
+	/** O jogo mostra o 1 do teclado numérico como "1", igual ao de cima; aqui ele diz qual é. */
+	static Text nome(KeyBinding k) {
+		String id = k.getBoundKeyTranslationKey(), n = "key.keyboard.keypad.";
+		return id.startsWith(n) && id.length() == n.length() + 1 ? Text.translatable("swordmasters.numerico", id.substring(n.length())) : k.getBoundKeyLocalizedText();
 	}
 
 	/** O nome da tecla em até 3 letras, para caber no canto de um slot; vazio se não houver tecla. */

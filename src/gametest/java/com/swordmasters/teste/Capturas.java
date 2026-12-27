@@ -871,19 +871,20 @@ public class Capturas implements ClientModInitializer {
 				limpar(w);
 				s.getOverworld().setTimeOfDay(24000 * 30 + (manha ? 1000 : 15000));
 				w.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(true, s);
-				p.changeGameMode(GameMode.CREATIVE);
-				p.getAbilities().flying = true;
+				p.changeGameMode(manha ? GameMode.SURVIVAL : GameMode.CREATIVE);
+				p.getAbilities().flying = !manha;
 				p.sendAbilitiesUpdate();
 				// terra firme: planície, depois floresta
 				var q = w.locateBiome(b -> b.matchesKey(inferno ? net.minecraft.world.biome.BiomeKeys.FOREST : net.minecraft.world.biome.BiomeKeys.PLAINS), new net.minecraft.util.math.BlockPos(1500, 64, 1500), 6400, 32, 64).getFirst();
 				w.getChunk(q.getX() >> 4, q.getZ() >> 4);
-				p.teleport(w, q.getX(), w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, q.getX(), q.getZ()) + 6, q.getZ(), 0, 40);
+				p.teleport(w, q.getX(), w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, q.getX(), q.getZ()) + (manha ? 0 : 6), q.getZ(), 0, manha ? 5 : 40);
 			});
 			if (j > de && j < de + 600 && j % 100 == 0) servidor(mc, p -> {
 				var c = new java.util.TreeMap<String, Integer>();
 				p.getServerWorld().iterateEntities().forEach(e -> {
 					if (e instanceof net.minecraft.entity.mob.HostileEntity) c.merge((e.getY() > 60 ? "" : "caverna ") + net.minecraft.registry.Registries.ENTITY_TYPE.getId(e.getType()).toShortTranslationKey(), 1, Integer::sum);
 				});
+				if (manha) System.out.println("DIURNOS " + com.swordmasters.mundo.Dia.perto(p.getServerWorld(), p));
 				System.out.println("NASCEU " + (manha ? "de dia " : inferno ? "floresta " : "planicie ") + c);
 			});
 		}

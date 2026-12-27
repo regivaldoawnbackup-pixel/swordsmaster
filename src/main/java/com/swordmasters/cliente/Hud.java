@@ -145,7 +145,12 @@ public final class Hud {
 			int h = Math.max(1, (int) Math.ceil(16 * Math.min(1, falta / total)));
 			c.fill(x0 + 3, y0 + 19 - h, x0 + 19, y0 + 19, 0x7FFFFFFF);
 			d.centro(Text.literal(falta >= 10 ? String.valueOf((int) Math.ceil(falta)) : String.format(java.util.Locale.ROOT, "%.1f", falta)), x0 + 11.5f, y0 + 7, 1, 0xFFFFFFFF);
-		} else if (!letra.isEmpty()) d.direita(Text.literal(letra), x0 + 20, y0 + (letra.length() > 1 ? 14 : 12), letra.length() > 1 ? 0.75f : 1, cor);
+		} else if (!letra.isEmpty()) {
+			// etiqueta com a tecla, legível em cima de qualquer ícone
+			float t = letra.length() > 1 ? 0.75f : 1, lw = Desenho.largura(Text.literal(letra), t) + 3;
+			d.caixa(x0 + 22 - lw, y0 + 12, lw, 10, 0, 0xE0101010);
+			d.direita(Text.literal(letra), x0 + 21, y0 + (letra.length() > 1 ? 14 : 13), t, 0xFFFFFFFF);
+		}
 		c.getMatrices().pop();
 	}
 }

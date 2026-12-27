@@ -669,7 +669,7 @@ public class PainelScreen extends Screen {
 			d.texto(n, rx + 34, dy + 5, Math.min(0.9f, (rw - 76) / Desenho.largura(n, 1)), base >= 0 && !abre ? APAGADO : i == 3 ? OURO : BRANCO);
 			d.direita(usa ? tr("cl.escolhida") : tr("cl.nivel", a.nivel()), rx + rw - 7, dy + 5, 0.65f, usa ? OURO : abre ? VERDE : CINZA);
 			if (base >= 0 && k >= 0 && k < SwordMastersCliente.DIRETAS.length && !SwordMastersCliente.DIRETAS[k].isUnbound())
-				d.direita(tr("cl.tecla", SwordMastersCliente.DIRETAS[k].getBoundKeyLocalizedText()), rx + rw - 7, dy + bh - 9, 0.65f, OURO);
+				d.direita(tr("cl.tecla", SwordMastersCliente.nome(SwordMastersCliente.DIRETAS[k])), rx + rw - 7, dy + bh - 9, 0.65f, OURO);
 			d.paragrafo(z, rx + 34, dy + 14, rw - 42, 0.7f, CINZA);
 			float seg = base >= 0 ? com.swordmasters.classe.Habilidades.espera(f, a) / 20f : a.gasto().seg();
 			d.texto(tr("cl.custo", base >= 0 ? (int) Math.ceil(a.gasto().mana() * f.fatorCusto()) : a.gasto().mana(), decimal(seg).replace(".0", "")), rx + 34, dy + bh - 9, 0.65f, 0xFF8CC2FF);
@@ -1162,7 +1162,7 @@ public class PainelScreen extends Screen {
 
 	private float tecla(float y, String k, KeyBinding t) {
 		boolean e = esperaTecla && mudando == t;
-		return opcao(y, k, e ? tr("op.aperte") : t.getBoundKeyLocalizedText(), e ? OURO : ROXO, () -> {
+		return opcao(y, k, e ? tr("op.aperte") : SwordMastersCliente.nome(t), e ? OURO : ROXO, () -> {
 			esperaTecla = true;
 			mudando = t;
 		});
