@@ -136,7 +136,9 @@ public class TesteAba implements FabricGameTest {
 		w.setTimeOfDay(6000);
 		c.runAtTick(5, () -> {
 			c.assertTrue(w.isDay(), "não é dia");
-			BlockPos q = w.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, c.getAbsolutePos(new BlockPos(3, 1, 3)));
+			// longe dos faróis que marcam os testes, porque a luz de tochas afasta os monstros
+			w.getChunk(c.getAbsolutePos(new BlockPos(3, 1, -57)));
+			BlockPos q = w.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, c.getAbsolutePos(new BlockPos(3, 1, -57)));
 			for (String id : new String[]{"samurai", "ent", "farao", "lobo_gelo", "corvo", "cavaleiro_veneno", "necromante"}) {
 				int n = 0;
 				for (int i = 0; i < 600; i++) if (Monstros.aceita(id, w, q)) n++;
