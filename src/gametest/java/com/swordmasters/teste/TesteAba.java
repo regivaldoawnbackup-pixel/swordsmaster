@@ -139,6 +139,8 @@ public class TesteAba implements FabricGameTest {
 			// longe dos faróis que marcam os testes, porque a luz de tochas afasta os monstros
 			w.getChunk(c.getAbsolutePos(new BlockPos(3, 1, -57)));
 			BlockPos q = w.getTopPosition(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, c.getAbsolutePos(new BlockPos(3, 1, -57)));
+			System.out.println("DIA pos " + q + " baixo " + w.getBlockState(q.down()) + " aqui " + w.getBlockState(q) + " ceu " + w.getLightLevel(net.minecraft.world.LightType.SKY, q) + " bloco " + w.getLightLevel(net.minecraft.world.LightType.BLOCK, q) + " dif " + w.getDifficulty()
+					+ " pode " + net.minecraft.entity.mob.HostileEntity.canMobSpawn(Monstros.TIPOS.get("samurai"), w, SpawnReason.NATURAL, q, w.random) + " perto " + w.getEntitiesByClass(com.swordmasters.monstro.Monstro.class, new net.minecraft.util.math.Box(q).expand(72, 48, 72), x -> true).size() + " mundo " + w.getRegistryKey().getValue());
 			for (String id : new String[]{"samurai", "ent", "farao", "lobo_gelo", "corvo", "cavaleiro_veneno", "necromante"}) {
 				int n = 0;
 				for (int i = 0; i < 600; i++) if (Monstros.aceita(id, w, q)) n++;
