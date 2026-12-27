@@ -885,9 +885,14 @@ public class Capturas implements ClientModInitializer {
 					if (e instanceof net.minecraft.entity.mob.HostileEntity) c.merge((e.getY() > 60 ? "" : "caverna ") + net.minecraft.registry.Registries.ENTITY_TYPE.getId(e.getType()).toShortTranslationKey(), 1, Integer::sum);
 				});
 				if (manha) {
-					int ja = com.swordmasters.mundo.Dia.perto(p.getServerWorld(), p);
-					var e = com.swordmasters.mundo.Dia.tentar(p.getServerWorld(), p);
-					System.out.println("DIURNOS " + ja + " novo " + (e == null ? "nenhum" : e.especie.id() + " a " + (int) Math.sqrt(e.squaredDistanceTo(p))) + " bioma " + p.getServerWorld().getBiome(p.getBlockPos()).getIdAsString() + " modo " + p.interactionManager.getGameMode() + " nivel " + Niveis.de(p).nivel + " y " + (int) p.getY() + " tick " + com.swordmasters.Agenda.agora());
+					var w = p.getServerWorld();
+					System.out.println("DIURNOS sozinhos " + com.swordmasters.mundo.Dia.perto(w, p));
+					if (j == de + 500) {
+						// doze sorteios seguidos, como dois minutos de jogo
+						for (int v = 0; v < 12; v++) com.swordmasters.mundo.Dia.passar(w, 0);
+						int n = com.swordmasters.mundo.Dia.perto(w, p);
+						exige(n > 0 && n <= com.swordmasters.mundo.Dia.LIMITE, "monstros de dia: " + n);
+					}
 				}
 				System.out.println("NASCEU " + (manha ? "de dia " : inferno ? "floresta " : "planicie ") + c);
 			});

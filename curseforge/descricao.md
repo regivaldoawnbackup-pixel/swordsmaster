@@ -12,10 +12,11 @@
 - 6 classes and 6 monarchs, with abilities, passives and 12 combos
 - Warrior and Assassin fight with a blade in each hand
 - Level 200, 13 skills, 57 artifacts and 324 armor pieces
-- Press **K** for the panel: status, skills, class, quests, guide and options
+- 32 artifact slots beside the armor in the inventory
+- Press **K** for the panel. Every key, including one for each ability, can be changed in Controls
 
 ## World
-- Over 20 new monsters and 13 bosses, most with their own attack patterns
+- Over 20 new monsters, some of them out by day, and 13 bosses, most with their own attack patterns
 - Bosses scale with your level, your health and the size of your group. Nightmare mode adds new attacks and exclusive loot
 - An endless dungeon in its own dimension, with cursed floors and a special boss every 10 floors
 - 32 structures, 3 boss arenas and the Village of Blades in 4 styles, with guards, raids and 20 story quests
@@ -42,6 +43,7 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. In multiplayer, both th
 - Mais de 20 monstros e 13 bosses, com modo Pesadelo
 - Masmorra sem fim, 32 estruturas e a Vila das Lâminas, com guardas, ataques e 20 pedidos com história
 - Lua de Sangue, mercador, clãs, companheiros e um dragão para montar
+- 32 espaços de artefato ao lado da armadura e teclas próprias, que você troca nos Controles
 - 4 mochilas e 30 sons próprios
 
 **Como começar:** minere uma pedra elemental, faça a primeira espada e aperte **K** para abrir o painel.
