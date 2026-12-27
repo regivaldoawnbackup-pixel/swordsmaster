@@ -1,6 +1,6 @@
 # SwordMasters
 
-Versão Fabric (Minecraft Java 1.21.1) do addon SwordMasters. Requer Fabric API.
+Versão Fabric (Minecraft Java 1.21.1) do addon SwordMasters. Requer Fabric API. O JEI é opcional: com ele, missões e fusões aparecem na lista de receitas.
 
 - 15 armas elementais em 5 níveis, 572 espadas de fusão, 160 armas elementais e a Espada do Vazio
 - 13 minérios, 80 fusões, 80 núcleos e a Bancada de Fusão
@@ -9,6 +9,7 @@ Versão Fabric (Minecraft Java 1.21.1) do addon SwordMasters. Requer Fabric API.
 `ferramentas/porta.py` converte os dados do addon (itens, receitas, textos e texturas) para o formato do Java.
 
 ## Versões
+- **2.0.0**: orbe em 3D com lâminas que giram nas costas e voam no inimigo, tridente que se arremessa e volta com Lealdade, golpes que fazem o que o nome diz, telas próprias nas mochilas, armaduras mais fortes por nível, 59 artefatos redesenhados com 15 espaços, guia em livro, missões no JEI, masmorra com chave gasta na entrada, baús e 9 itens novos.
 - **1.9.0**: aba com 32 espaços de artefato ao lado da armadura, artefatos mais raros, 8 monstros que andam de dia, Lua de Sangue a cada 1 a 10 dias e teclas próprias para poder, superpoder e cada habilidade.
 - **1.8.0**: 30 sons próprios (poderes, chefes, Lua de Sangue, combos), 4 mochilas que aparecem nas costas, tecla B e textos para o CurseForge.
 - **1.7.0**: 20 pedidos com história nos quatro ofícios, ataques à vila com ondas e Capitão, Berrante de Guerra, guardas na praça e Medalhão das Lâminas.

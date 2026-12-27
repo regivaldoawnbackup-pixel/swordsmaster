@@ -43,7 +43,7 @@ public class TridenteLancado extends PersistentProjectileEntity {
 	private UUID quem;
 	private int vaga = -1;
 	private float dano;
-	private boolean volta, copia;
+	private boolean volta, copia, virou;
 	private int voltando;
 
 	public TridenteLancado(EntityType<? extends TridenteLancado> t, World m) {
@@ -143,6 +143,24 @@ public class TridenteLancado extends PersistentProjectileEntity {
 			} else if (abismo) setVelocity(Vec3d.ZERO);
 		}
 		super.tick();
+		if (isNoClip()) { // volta de costas, com a ponta para onde estava indo
+			Vec3d v = getVelocity();
+			if (v.lengthSquared() > 1e-4) {
+				boolean ja = virou;
+				setYaw((float) Math.toDegrees(Math.atan2(-v.x, -v.z)));
+				setPitch((float) Math.toDegrees(Math.atan2(-v.y, v.horizontalLength())));
+				if (!ja) {
+					prevYaw = getYaw();
+					prevPitch = getPitch();
+				}
+				virou = true;
+			}
+		}
+	}
+
+	@Override
+	protected double getGravity() {
+		return volta || isNoClip() ? 0 : super.getGravity();
 	}
 
 	@Override
@@ -159,7 +177,7 @@ public class TridenteLancado extends PersistentProjectileEntity {
 			knockback(a, getDamageSources().trident(this, d));
 			Combate.aoAcertar(p, a, x);
 		}
-		setVelocity(getVelocity().multiply(-0.01, -0.1, -0.01));
+		setVelocity(getVelocity().multiply(-0.1));
 		playSound(SoundEvents.ITEM_TRIDENT_HIT, 1, 1);
 	}
 

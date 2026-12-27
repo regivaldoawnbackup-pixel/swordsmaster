@@ -199,7 +199,7 @@ public final class Arma3D {
 		boolean mira = quem != null && s.getItem() instanceof EspadaItem e && e.tridente() && quem.isUsingItem() && quem.getActiveItem() == s;
 		if (mira) switch (modo) {
 			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> {
-				p.translate(l * -3f / 16, 9f / 16, 1f / 16);
+				p.translate(l * -3f / 16, -4f / 16, 1f / 16);
 				Malha.girar(p, 0, -90 * l, 25 * l);
 				p.scale(0.85f, 0.85f, 0.85f);
 			}

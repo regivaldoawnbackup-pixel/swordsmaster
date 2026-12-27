@@ -869,13 +869,13 @@ public class Capturas implements ClientModInitializer {
 		if (q == 114) mc.options.attackKey.setPressed(false);
 		if (q == 119) foto(mc, "R3-orbe");
 		if (q == 140) {
-			alvo(mc, 12.5);
+			alvo(mc, 20.5);
 			maos(mc, "espada_wither_5", null);
 		}
 		if (q == 165) mc.options.useKey.setPressed(true);
 		if (q == 182) foto(mc, "R4-mira");
 		if (q == 184) mc.options.useKey.setPressed(false);
-		if (q == 188) foto(mc, "R5-voo");
+		if (q == 187) foto(mc, "R5-voo");
 		if (q == 225) servidor(mc, p -> {
 			var s = p.getMainHandStack();
 			exige(com.swordmasters.EspadaItem.de(s) != null && s.hasEnchantments(), "o tridente voltou com lealdade: " + s + " " + s.getEnchantments());
@@ -886,9 +886,11 @@ public class Capturas implements ClientModInitializer {
 			servidor(mc, p -> p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 0));
 		}
 		if (q == 230) mc.options.useKey.setPressed(true);
+		if (q == 236) mc.options.setPerspective(frente);
 		if (q == 248) foto(mc, "R6-mira");
+		if (q == 249) mc.options.setPerspective(costas);
 		if (q == 250) mc.options.useKey.setPressed(false);
-		if (q == 255) foto(mc, "R7-voo");
+		if (q == 253) foto(mc, "R7-voo");
 		if (q == 285) {
 			mc.options.setPerspective(olhos);
 			servidor(mc, p -> {
