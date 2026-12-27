@@ -14,7 +14,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class LivingEntityMixin {
 	@ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
 	private float swordmasters$danoCausado(float dano, DamageSource fonte) {
-		return Niveis.danoCausado((LivingEntity) (Object) this, fonte, dano);
+		dano = Niveis.danoCausado((LivingEntity) (Object) this, fonte, dano);
+		return (Object) this instanceof com.swordmasters.monstro.Monstro c && c.especie.chefe() && !c.getWorld().isClient ? c.amaciar(dano) : dano;
+	}
+
+	/** Última conta do dano, depois da armadura. */
+	@Inject(method = "modifyAppliedDamage", at = @At("RETURN"), cancellable = true)
+	private void swordmasters$pisoDoChefe(DamageSource fonte, float dano, CallbackInfoReturnable<Float> r) {
+		if ((Object) this instanceof net.minecraft.entity.player.PlayerEntity p && !p.getWorld().isClient && r.getReturnValueF() > 0 && fonte.getAttacker() instanceof com.swordmasters.monstro.Monstro c && c.especie.chefe())
+			r.setReturnValue(com.swordmasters.nivel.Dificuldade.piso(p, c, r.getReturnValueF()));
 	}
 
 	/** Os golens de ferro não estranham guardas, soldados nem companheiros. */

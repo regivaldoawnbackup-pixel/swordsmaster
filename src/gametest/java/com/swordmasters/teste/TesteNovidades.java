@@ -166,6 +166,7 @@ public class TesteNovidades implements FabricGameTest {
 		c.runAtTick(15, () -> {
 			for (int i = 0; i < 60 && !m[0].parado(); i++) bate.apply(m[0].getMaxHealth() / 40 / v[0] * 20);
 			c.assertTrue(m[0].parado(), "dano seguido não quebrou a postura");
+			m[0].zerarRitmo();
 			v[1] = bate.apply(20);
 			c.assertTrue(Math.abs(v[1] / v[0] - 1.5f) < 0.05f, "tonto deveria levar 50% a mais: " + v[1] + " / " + v[0]);
 		});

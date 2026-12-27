@@ -409,10 +409,13 @@ public final class Combate {
 	/** Resistência, Agilidade e as passivas Muralha e Escamas. */
 	public static float ajustarDano(PlayerEntity p, DamageSource fonte, float dano) {
 		if (p.getWorld().isClient() || fonte.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return dano;
+		float golpe = dano;
 		if (fonte.isIn(DamageTypeTags.IS_FALL)) dano *= Math.max(0, 1 - 0.2f * Niveis.hab(p, Hab.AGIL));
 		dano *= com.swordmasters.nivel.Dificuldade.dano(p, fonte.getAttacker()) * (1 - Hab.defesa(Niveis.hab(p, Hab.DEFESA)) / 100f);
-		dano = Arsenal.danoRecebido(p, fonte, dano);
-		dano = Passivas.danoRecebido(p, fonte, com.swordmasters.equipamento.Bonus.danoRecebido(p, fonte, dano));
+		float a = Arsenal.danoRecebido(p, fonte, dano), b = com.swordmasters.equipamento.Bonus.danoRecebido(p, fonte, a);
+		float segurou = dano <= 0 ? 1 : a / dano;
+		dano = Passivas.danoRecebido(p, fonte, b);
+		com.swordmasters.nivel.Dificuldade.anotarGolpe(golpe, b <= 0 ? 0 : segurou * dano / b);
 		EspadaItem e = EspadaItem.naMao(p);
 		if (e == null) return dano;
 		Set<Elemento> tem = e.passivas();

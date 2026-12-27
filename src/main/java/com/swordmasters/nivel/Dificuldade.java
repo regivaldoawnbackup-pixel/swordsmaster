@@ -2,6 +2,7 @@ package com.swordmasters.nivel;
 
 import com.swordmasters.equipamento.Bonus;
 import com.swordmasters.mundo.LuaDeSangue;
+import com.swordmasters.monstro.Monstro;
 import com.swordmasters.monstro.Soldado;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.LivingEntity;
@@ -35,10 +36,63 @@ public final class Dificuldade {
 		return Math.max(0, e.getWorld().getEntitiesByClass(PlayerEntity.class, e.getBoundingBox().expand(48), q -> q.isAlive() && !q.isCreative() && !q.isSpectator()).size() - 1);
 	}
 
+	// ---------- os chefes do mod ----------
+	/** Nível em que cada chefe costuma ser enfrentado; acima dele, a luta vai ficando mais fácil. */
+	private static final java.util.Map<String, Integer> FEITO_PARA = java.util.Map.ofEntries(java.util.Map.entry("arauto", 20), java.util.Map.entry("carcereiro", 30), java.util.Map.entry("conde", 30), java.util.Map.entry("hidra", 40),
+			java.util.Map.entry("mestre", 50), java.util.Map.entry("tita_areia", 55), java.util.Map.entry("colosso", 70), java.util.Map.entry("senhor_brasas", 80), java.util.Map.entry("soberano", 100), java.util.Map.entry("devorador", 110), java.util.Map.entry("soberano_2", 120));
+	/** Quanto cresce o dano de quem joga: medido no TesteEquilibrio com o equipamento de cada nível. */
+	private static final double[][] FORCA = {{1, 1}, {10, 1.35}, {30, 3.9}, {50, 8}, {100, 26}, {200, 56}};
+
+	/** Até o nível do chefe ele acompanha você por inteiro; daí em diante, só 40%. */
+	private static double nivelDaLuta(Ficha f, Monstro c) {
+		int feito = FEITO_PARA.getOrDefault(c.especie.id(), 45);
+		return f.nivel <= feito ? f.nivel : feito + (f.nivel - feito) * 0.4;
+	}
+
+	private static double forca(double nivel) {
+		for (int i = 1; i < FORCA.length; i++) {
+			if (nivel > FORCA[i][0] && i < FORCA.length - 1) continue;
+			double k = (nivel - FORCA[i - 1][0]) / (FORCA[i][0] - FORCA[i - 1][0]);
+			return FORCA[i - 1][1] * Math.pow(FORCA[i][1] / FORCA[i - 1][1], k);
+		}
+		return 1;
+	}
+
+	/** Quanto o chefe aguenta a mais por causa da força que se espera deste nível. */
+	public static double couraca(PlayerEntity p, Monstro c) {
+		Ficha f = Niveis.de(p);
+		double n = forca(nivelDaLuta(f, c));
+		if (f.dif == 0) n = Math.pow(n, 0.7);
+		return c.getWorld().getRegistryKey() == com.swordmasters.mundo.Masmorra.MUNDO ? Math.sqrt(n) : n; // lá quem cresce é o andar
+	}
+
+	/** O golpe do chefe antes das defesas, e a parte que escudo e habilidades seguraram. */
+	private static float bruto, fora = 1;
+
+	public static void anotarGolpe(float dano, float segurou) {
+		bruto = dano;
+		fora = segurou;
+	}
+
+	/** Por melhor que seja a armadura, golpe de chefe sempre tira uma parte da vida. Escudo e habilidades de defesa continuam valendo por inteiro. */
+	public static float piso(PlayerEntity p, Monstro c, float passou) {
+		Ficha f = Niveis.de(p);
+		if (bruto <= 0 || fora <= 0) return passou;
+		double resta = Math.max(0.0005, Math.min(1, passou / (bruto * fora)));
+		double parte = bruto * 0.008 * Math.pow(resta, 0.2) * fora * new double[]{0.5, 1, 1.3}[f.dif] * Math.sqrt(nivelDaLuta(f, c) / f.nivel);
+		parte *= switch (p.getWorld().getDifficulty()) {
+			case EASY -> 0.7;
+			case HARD -> 1.2;
+			default -> 1;
+		};
+		return Math.max(passou, p.getMaxHealth() * (float) Math.min(0.45, parte));
+	}
+
 	/** Quanto o monstro aguenta a mais contra este jogador. */
 	public static float vida(PlayerEntity p, LivingEntity e) {
 		if (!monstro(e)) return 1;
 		Ficha f = Niveis.de(p);
+		if (e instanceof Monstro c && c.especie.chefe()) return (float) ((1 + quanto(f) * ESCALA[f.dif] * 1.5f) * VIDA[f.dif] * VIDA[f.dif] * LuaDeSangue.vida(e) * (1 + 0.7f * grupo(e)) * couraca(p, c));
 		return (1 + quanto(f) * ESCALA[f.dif] * (Bonus.chefe(e) ? 1.5f : 1)) * VIDA[f.dif] * LuaDeSangue.vida(e) * (Bonus.chefe(e) ? 1 + 0.7f * grupo(e) : 1);
 	}
 

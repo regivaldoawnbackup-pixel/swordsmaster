@@ -130,6 +130,28 @@ public class Monstro extends HostileEntity {
 		return getMaxHealth() * 0.1f * (1 + 0.3f * quebras);
 	}
 
+	/** Dano por segundo que ele vem levando, e quanto o último golpe foi segurado. */
+	private float pressao = -1, freio = 1;
+
+	/** O ritmo de dano que dá a duração certa à luta: 1,6% da vida por segundo num chefe de 3000, menos nos maiores. */
+	private float ritmoCerto() {
+		return getMaxHealth() * 0.016f * (float) Math.pow(especie.vida() / 3000, -0.6);
+	}
+
+	/** Quem bate muito acima do esperado ainda vence mais rápido, mas não em dez segundos; quem bate pouco ganha uma ajuda. */
+	public float amaciar(float dano) {
+		if (dano <= 0) return dano;
+		if (pressao < 0) zerarRitmo();
+		float cheio = tonto > 0 ? 1.5f : 1, d = dano * (float) Math.pow(especie.vida() / 3000, 0.4);
+		double x = (pressao + d * resiste / cheio / 3) / ritmoCerto();
+		freio = (float) Math.max(0.12, Math.min(1.35, 1 / Math.sqrt(x)));
+		return d * freio;
+	}
+
+	public void zerarRitmo() {
+		pressao = ritmoCerto();
+	}
+
 	/** Tonto, ou acabando de se levantar: nenhum ataque dele vale. */
 	public boolean parado() {
 		return tonto > 0 || folga > 175;
@@ -195,6 +217,7 @@ public class Monstro extends HostileEntity {
 			if (longe > FUGA) descansar(m, (longe - FUGA) / 20 * 0.04f);
 		}
 		barra.setPercent(getHealth() / getMaxHealth());
+		if (pressao > 0) pressao *= 59 / 60f;
 		if (folga > 0) folga--;
 		if (tonto > 0) tonto--;
 		else if (calma > 0) calma--;
@@ -216,6 +239,7 @@ public class Monstro extends HostileEntity {
 		heal(getMaxHealth() * Math.min(1, parte));
 		if (getHealth() < getMaxHealth()) return;
 		quebras = curas = 0;
+		zerarRitmo();
 		ultimaForca = false;
 		if (furioso) {
 			furioso = false;
@@ -354,7 +378,9 @@ public class Monstro extends HostileEntity {
 	protected final boolean aplicarDano(DamageSource fonte, float dano) {
 		if (!especie.chefe() || getWorld().isClient) return super.damage(fonte, dano * especie.fatorDano() / resiste);
 		float antes = getHealth();
+		freio = 1;
 		boolean foi = super.damage(fonte, dano * especie.fatorDano() / resiste * (tonto > 0 ? 1.5f : 1));
+		pressao += (antes - getHealth()) * resiste / (tonto > 0 ? 1.5f : 1) / freio / 3;
 		if (foi && isAlive() && fonte.getAttacker() != null) sofrer(antes - getHealth());
 		return foi;
 	}

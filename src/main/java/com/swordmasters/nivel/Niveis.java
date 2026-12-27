@@ -191,7 +191,7 @@ public final class Niveis {
 	// ---------- Efeitos em combate ----------
 	/** Força, Execução e Golpe Crítico. */
 	public static float danoCausado(LivingEntity alvo, DamageSource fonte, float dano) {
-		if (fonte.getAttacker() instanceof Soldado s) return Monarcas.danoDoSoldado(s);
+		if (fonte.getAttacker() instanceof Soldado s) return Monarcas.danoDoSoldado(s) / (s.dono != null && alvo instanceof Monstro c && c.especie.chefe() ? (float) Dificuldade.couraca(s.dono, c) : 1);
 		if (!(fonte.getAttacker() instanceof PlayerEntity p) || p == alvo || !(alvo.getWorld() instanceof ServerWorld m)) return dano;
 		Ficha f = de(p);
 		dano = Arsenal.flecha(p, fonte.getSource(), alvo, dano);

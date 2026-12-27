@@ -63,7 +63,7 @@ public class TesteEquilibrio implements FabricGameTest {
 		p.setHealth(p.getMaxHealth());
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "equilibrio", tickLimit = 6000)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "equilibrio", tickLimit = 14000)
 	public void duracaoDasLutas(TestContext c) {
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
 		p.setPosition(c.getAbsolutePos(new BlockPos(2, 1, 4)).toBottomCenterPos());
@@ -71,13 +71,13 @@ public class TesteEquilibrio implements FabricGameTest {
 		c.getWorld().spawnEntity(p);
 		List<String> erros = new ArrayList<>();
 		int t = 5;
-		for (Perfil q : PERFIS) {
+		for (Perfil q : PERFIS) for (String n : List.of("arauto", "mestre", "soberano_2")) {
 			Monstro[] m = {null};
 			double[] tirou = {0, 0};
 			int[] golpes = {0};
 			c.runAtTick(t, () -> {
 				vestir(p, q);
-				m[0] = c.spawnEntity(Monstros.TIPOS.get("mestre"), new BlockPos(5, 1, 4));
+				m[0] = c.spawnEntity(Monstros.TIPOS.get(n), new BlockPos(5, 1, 4));
 				m[0].setAiDisabled(true);
 			});
 			for (int k = 10; k < 610; k++) {
@@ -112,10 +112,9 @@ public class TesteEquilibrio implements FabricGameTest {
 					p.damage(m[0].getDamageSources().mobAttack(m[0]), 20);
 					levou[0] += p.getMaxHealth() - p.getHealth();
 				}
-				StringBuilder s = new StringBuilder();
-				for (var e : Monstros.ESPECIES.values()) if (e.chefe()) s.append(String.format(Locale.ROOT, " %s=%.0f", e.id(), e.vida() * (0.7 / dps + 0.3 / fim) / 0.6));
-				System.out.printf(Locale.ROOT, "LUTA nivel %d: dano/s %.0f, no fim %.0f, golpes/s %.2f, ataque %.0f, vida %.0f, golpe de 20 tira %.1f (%.0f%%), segundos:%s%n", q.nivel, dps, fim, golpes[0] / 30.0,
-						p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE), p.getMaxHealth(), levou[0] / 200, levou[0] / 2 / p.getMaxHealth(), s);
+				double dura = m[0].especie.vida() * (0.7 / dps + 0.3 / fim) / 0.6;
+				System.out.printf(Locale.ROOT, "LUTA %s nivel %d dura %.0f s: dano/s %.0f, no fim %.0f, golpes/s %.2f, ataque %.0f, vida %.0f, golpe de 20 tira %.1f (%.1f%%)%n", n, q.nivel, dura, dps, fim, golpes[0] / 30.0,
+						p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE), p.getMaxHealth(), levou[0] / 200, levou[0] / 2 / p.getMaxHealth());
 				m[0].discard();
 			});
 			t += 620;
