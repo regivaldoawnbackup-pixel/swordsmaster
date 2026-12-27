@@ -118,6 +118,7 @@ public class Ensaio implements ClientModInitializer {
 	private static void camera(ServerPlayerEntity p, ServerWorld w, Vec3d olho, Vec3d alvo) {
 		p.changeGameMode(GameMode.SPECTATOR);
 		Vec3d v = alvo.subtract(olho);
+		if (w.getRegistryKey() != World.OVERWORLD) p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 99999, 0, false, false));
 		p.teleport(w, olho.x, olho.y - 1.62, olho.z, (float) Math.toDegrees(Math.atan2(-v.x, v.z)), (float) -Math.toDegrees(Math.atan2(v.y, Math.hypot(v.x, v.z))));
 	}
 
@@ -158,20 +159,32 @@ public class Ensaio implements ClientModInitializer {
 		Vec3d c = ped.toCenterPos();
 		var tipo = Monstros.TIPOS.get(n);
 		double alto = tipo.getHeight(), largo = tipo.getWidth(), longe = Math.max(alto * 1.35, largo * 1.5) + largo / 2 + 0.6;
-		Vec3d[] melhor = null;
-		int achou = 0;
-		for (int volta = 0; volta < 2 && achou <= qual; volta++)
-			for (int g = 0; g < 16 && achou <= qual; g++) {
-				double a = Math.toRadians(35 + g * 112.5);
-				double perto = 3.5 + largo;
-				Vec3d d = new Vec3d(Math.sin(a), 0, Math.cos(a)), m = c.add(d.multiply(perto)), o = c.add(d.multiply(perto + longe));
-				int y = chao(w, (int) Math.floor(m.x), (int) Math.floor(m.z), ped.getY() + 6, ped.getY() - 8), yo = chao(w, (int) Math.floor(o.x), (int) Math.floor(o.z), ped.getY() + 6, ped.getY() - 10);
-				if (y == -999 || volta == 0 && Math.abs(y - yo) > 1) continue;
-				Vec3d pe = new Vec3d(m.x, y, m.z), olho = new Vec3d(o.x, y + 1.3, o.z), alvo = pe.add(0, alto * 0.52, 0);
-				if (volta == 0 && (!vista(w, olho, pe.add(0, 0.6, 0), p) || !vista(w, olho, pe.add(0, alto * 0.9, 0), p))) continue;
-				melhor = new Vec3d[]{pe, olho, alvo};
-				achou++;
+		// nota de cada ângulo: chão plano, chefe à vista e nada na frente da lente, nem dos lados
+		record Vista(double nota, double g, Vec3d[] v) {}
+		var todas = new ArrayList<Vista>();
+		for (int g = 0; g < 360; g += 12) for (double perto : new double[]{3.5 + largo, 6 + largo}) {
+			double a = Math.toRadians(g + 5);
+			Vec3d d = new Vec3d(Math.sin(a), 0, Math.cos(a)), m = c.add(d.multiply(perto)), o = c.add(d.multiply(perto + longe));
+			int y = chao(w, (int) Math.floor(m.x), (int) Math.floor(m.z), ped.getY() + 6, ped.getY() - 8), yo = chao(w, (int) Math.floor(o.x), (int) Math.floor(o.z), ped.getY() + 6, ped.getY() - 10);
+			if (y == -999) continue;
+			Vec3d pe = new Vec3d(m.x, y, m.z), olho = new Vec3d(o.x, y + 1.3, o.z);
+			double nota = yo == -999 ? -4 : -3 * Math.abs(y - yo);
+			for (double h : new double[]{0.15, 0.5, 0.9}) if (!vista(w, olho, pe.add(0, alto * h, 0), p)) nota -= 12;
+			for (int lado = -42; lado <= 42; lado += 12) for (double h : new double[]{0.2, 1.6, 3.5}) {
+				Vec3d r = d.multiply(-longe).rotateY((float) Math.toRadians(lado));
+				if (!vista(w, olho, olho.add(r).add(0, h - 1, 0), p)) nota -= 2;
 			}
+			todas.add(new Vista(nota, g, new Vec3d[]{pe, olho, pe.add(0, alto * 0.52, 0)}));
+		}
+		todas.sort(java.util.Comparator.comparingDouble(Vista::nota).reversed());
+		Vec3d[] melhor = todas.isEmpty() ? null : todas.get(0).v;
+		if (qual > 0) for (Vista x : todas) {
+			double q = Math.abs(x.g - todas.get(0).g) % 360;
+			if (Math.min(q, 360 - q) >= 50) {
+				melhor = x.v;
+				break;
+			}
+		}
 		if (melhor == null) throw new IllegalStateException("sem ângulo em " + lugar);
 		podar(w, melhor[1], melhor[2]);
 		Vec3d v = melhor[1].subtract(melhor[0]);
@@ -218,7 +231,9 @@ public class Ensaio implements ClientModInitializer {
 		ServerWorld w = p.getServer().getOverworld();
 		BlockPos q = achar(w, "vila_" + estilo);
 		BlockPos c = Ataque.centro(w, q.add(8, 0, 8));
-		return c == null ? q : c;
+		if (c == null) c = q;
+		w.getChunk((c.getX() + 5) >> 4, c.getZ() >> 4); // sem o pedaço carregado a altura vem errada
+		return new BlockPos(c.getX(), w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, c.getX() + 5, c.getZ()), c.getZ());
 	}
 
 	private static void vila(ServerPlayerEntity p, String estilo, double dx, double dy, double dz) {
@@ -294,6 +309,7 @@ public class Ensaio implements ClientModInitializer {
 
 	private void roteiro() {
 		var olho = Perspective.FIRST_PERSON;
+		cena("zz-aquece", olho, false, p -> chefe(p, "mestre", "mestre", 0));
 		String[][] chefes = {{"mestre", "mestre"}, {"hidra", "hidra"}, {"tita_areia", "tita_areia"}, {"colosso", "colosso"}, {"senhor_brasas", "senhor_brasas"}, {"soberano", "soberano_2"}, {"devorador", "devorador"}};
 		for (String[] c : chefes) for (int q = 0; q < 2; q++) {
 			int k = q;
