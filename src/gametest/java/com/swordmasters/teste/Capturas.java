@@ -642,7 +642,52 @@ public class Capturas implements ClientModInitializer {
 				com.swordmasters.mundo.Masmorra.sair(p, null);
 			});
 		}
-		if (k >= 2500) mundos(mc, k - 2500);
+		if (k == 2500) servidor(mc, p -> {
+			var w = p.getServer().getOverworld();
+			p.teleport(w, 0.5, 201, 0.5, 0, 0);
+			limpar(w);
+			p.getInventory().clear();
+			w.setTimeOfDay(24000 * 30 + 6000);
+			Ficha f = Niveis.de(p);
+			f.classe = "arcano";
+			f.segunda = "guardiao";
+			f.monarca = "";
+			f.ativa = 4;
+			Niveis.salvar(p);
+			for (int i = -2; i < 3; i++) {
+				var z = net.minecraft.entity.EntityType.HUSK.create(w);
+				z.refreshPositionAndAngles(i * 1.8 + 0.5, 201, 8, 180, 0);
+				z.setAiDisabled(true);
+				z.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(1024);
+				z.setHealth(1024);
+				w.spawnEntity(z);
+			}
+		});
+		if (k == 2502) aba(mc, PainelScreen.Aba.CLASSE, null);
+		if (k == 2525) foto(mc, "M0-classe");
+		if (k == 2527) {
+			mc.setScreen(null);
+			mc.options.setPerspective(costas);
+			mc.player.setYaw(0);
+			mc.player.setPitch(4);
+		}
+		String[] hs = {"arcano4", "arcano5", "guardiao4", "guardiao5", "sanguinario4", "invocador4"};
+		int[] espera = {14, 24, 20, 40, 14, 16};
+		for (int q = 0; q < 6; q++) {
+			int i = q;
+			if (k == 2540 + q * 60) servidor(mc, p -> {
+				com.swordmasters.Mana.somar(p, 999);
+				Ficha f = Niveis.de(p);
+				f.segunda = "";
+				f.classe = hs[i].substring(0, hs[i].length() - 1);
+				f.ativa = com.swordmasters.classe.Classes.ativas(f).stream().map(com.swordmasters.classe.Classes.Ativa::chave).toList().indexOf(hs[i]);
+				com.swordmasters.classe.Habilidades.usar(p);
+			});
+			if (k == 2540 + q * 60 + espera[q]) foto(mc, "M" + (q + 1) + "-" + hs[q]);
+		}
+		if (k == 2905) servidor(mc, p -> com.swordmasters.classe.AjudaCombo.fazer(p, p.getServerWorld(), "invocador1", "invocador4"));
+		if (k == 2934) foto(mc, "M7-combo");
+		if (k >= 2960) mundos(mc, k - 2960);
 	}
 
 	private static void matar(net.minecraft.server.network.ServerPlayerEntity p) {

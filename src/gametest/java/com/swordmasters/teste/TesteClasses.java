@@ -87,7 +87,9 @@ public class TesteClasses implements FabricGameTest {
 			f.monarca = g;
 			f.fez.add("guarda_" + g);
 		}
-		for (int k = 0; k < 4; k++) {
+		// as duas lâminas têm teste próprio
+		int n = m || Classes.duplo(g) ? 4 : 6;
+		for (int k = 0; k < n; k++) {
 			int i = k;
 			LivingEntity[] e = {null};
 			c.runAtTick(2 + i * 160, () -> {
@@ -106,7 +108,42 @@ public class TesteClasses implements FabricGameTest {
 				poupou(c, a, g + i);
 				e[0].discard();
 				Monarcas.esquecer(p.getUuid());
-				if (i == 3) c.complete();
+				if (i == n - 1) c.complete();
+			});
+		}
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "combos", tickLimit = 2000)
+	public void combos(TestContext c) {
+		PlayerEntity p = jogador(c);
+		VillagerEntity a = aldeao(c);
+		Ficha f = Niveis.de(p);
+		f.nivel = 100;
+		var l = new java.util.ArrayList<>(com.swordmasters.classe.Combos.LISTA);
+		l.add(null);
+		for (int k = 0; k < l.size(); k++) {
+			var x = l.get(k);
+			boolean fim = k == l.size() - 1;
+			LivingEntity[] e = {null};
+			c.runAtTick(2 + k * 120, () -> {
+				arrumar(c, p);
+				Estados.esquecer(p.getUuid());
+				e[0] = alvo(c);
+				f.classe = x == null ? "guerreiro" : x.grupo();
+				f.segunda = x == null ? "arcano" : "";
+				String id = com.swordmasters.classe.AjudaCombo.fazer(p, c.getWorld(), x == null ? "guerreiro0" : x.grupo() + x.de(), x == null ? "arcano1" : x.grupo() + x.para());
+				c.assertTrue(id != null && id.equals(x == null ? "uniao" : x.id()), "combo não saiu: " + (x == null ? "uniao" : x.id()) + " veio " + id);
+			});
+			c.runAtTick(2 + k * 120 + 60, () -> {
+				c.assertTrue(e[0].getHealth() < 1000, "combo não feriu: " + (x == null ? "uniao" : x.id()));
+				poupou(c, a, "combo");
+				e[0].discard();
+				if (!fim) return;
+				f.segunda = "";
+				f.classe = "guerreiro";
+				String id = com.swordmasters.classe.AjudaCombo.fazer(p, c.getWorld(), "guerreiro0", "guerreiro1");
+				c.assertTrue(id == null, "ordem trocada não é combo: " + id);
+				c.complete();
 			});
 		}
 	}
@@ -222,7 +259,7 @@ public class TesteClasses implements FabricGameTest {
 		Rede.agir(p, new Rede.AcaoPayload("classe", 2, 1));
 		c.assertTrue(f.segunda.isEmpty(), "repetiu a mesma classe");
 		Rede.agir(p, new Rede.AcaoPayload("classe", 0, 1));
-		c.assertTrue(f.segunda.equals("guerreiro") && Classes.ativas(f).size() == 9, "segunda classe");
+		c.assertTrue(f.segunda.equals("guerreiro") && Classes.ativas(f).size() == 11, "segunda classe");
 		// monarca
 		f.monarca = "inverno";
 		f.nivel = 50;
@@ -233,7 +270,7 @@ public class TesteClasses implements FabricGameTest {
 		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
 		c.assertTrue(!Classes.venceu(f), "monarca cedo demais");
 		derrotar(c, p, "guarda_inverno");
-		c.assertTrue(Classes.venceu(f) && Classes.ativas(f).size() == 13 && Classes.passiva(f, "inverno", 0), "monarca");
+		c.assertTrue(Classes.venceu(f) && Classes.ativas(f).size() == 15 && Classes.passiva(f, "inverno", 0), "monarca");
 		Ficha copia = Ficha.ler(f.gravar());
 		c.assertTrue(copia.classe.equals("arcano") && copia.segunda.equals("guerreiro") && copia.monarca.equals("inverno") && Classes.venceu(copia), "não salvou");
 		Monarcas.esquecer(p.getUuid());
@@ -284,22 +321,22 @@ public class TesteClasses implements FabricGameTest {
 		habilidades(c, "assassino");
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "harcano", tickLimit = 700)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "harcano", tickLimit = 1100)
 	public void habilidadesArcano(TestContext c) {
 		habilidades(c, "arcano");
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hguardiao", tickLimit = 700)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hguardiao", tickLimit = 1100)
 	public void habilidadesGuardiao(TestContext c) {
 		habilidades(c, "guardiao");
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hsanguinario", tickLimit = 700)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hsanguinario", tickLimit = 1100)
 	public void habilidadesSanguinario(TestContext c) {
 		habilidades(c, "sanguinario");
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hinvocador", tickLimit = 700)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hinvocador", tickLimit = 1100)
 	public void habilidadesInvocador(TestContext c) {
 		habilidades(c, "invocador");
 	}

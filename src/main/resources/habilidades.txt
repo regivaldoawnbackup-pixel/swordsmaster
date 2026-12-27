@@ -50,6 +50,14 @@ guerreiro 4 30 14
 guerreiro 5 45 22
 assassino 4 30 14
 assassino 5 45 22
+arcano 4 22 10
+arcano 5 45 20
+guardiao 4 25 12
+guardiao 5 50 28
+sanguinario 4 25 11
+sanguinario 5 45 22
+invocador 4 25 11
+invocador 5 50 28
 martelo_guerra 0 10 3
 martelo_guerra 1 30 14
 kunai_sombria 0 4 0.6

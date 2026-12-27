@@ -271,6 +271,7 @@ public class SwordMasters implements ModInitializer {
 			Niveis.esquecer(quem);
 			Bonus.esquecer(quem);
 			Estados.esquecer(quem);
+			com.swordmasters.classe.Combos.esquecer(quem);
 			Passivas.esquecer(quem);
 			com.swordmasters.classe.Duplo.esquecer(quem);
 			Magia.esquecer(quem);

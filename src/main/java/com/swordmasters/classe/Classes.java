@@ -128,7 +128,7 @@ public final class Classes {
 		return graal(f) && f.classe.equals(c) ? AUGE : 1;
 	}
 
-	/** Guerreiro e Assassino têm uma passiva e duas habilidades a mais, para as duas lâminas. */
+	/** Guerreiro e Assassino têm uma passiva a mais, para as duas lâminas. */
 	public static boolean duplo(String g) {
 		return g.equals("guerreiro") || g.equals("assassino");
 	}
@@ -142,7 +142,7 @@ public final class Classes {
 		List<Ativa> l = new ArrayList<>();
 		boolean m = ehMonarca(g);
 		for (int i = 0; i < 3; i++) l.add(new Ativa(g, i, m ? ATIVA_M[i] : ATIVA[i]));
-		if (duplo(g)) for (int i = 4; i < 6; i++) l.add(new Ativa(g, i, ATIVA[i]));
+		if (!m) for (int i = 4; i < 6; i++) l.add(new Ativa(g, i, ATIVA[i]));
 		if (suprema) l.add(new Ativa(g, 3, m ? ATIVA_M[3] : GRAAL));
 		return l;
 	}

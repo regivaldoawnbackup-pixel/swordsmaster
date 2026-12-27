@@ -677,6 +677,23 @@ public class PainelScreen extends Screen {
 			});
 			dy += bh + 4;
 		}
+		if (m) return Math.max(ey, dy);
+		// combos: ficam embaixo das passivas, onde sobra espaço
+		ey += 4;
+		d.texto(tr("cl.combos"), cx + 2, ey, 0.85f, OURO);
+		ey += 12;
+		for (com.swordmasters.classe.Combos.Combo k : com.swordmasters.classe.Combos.de(g)) {
+			Text z = tr("combo." + k.id() + ".diz");
+			MutableText q = tr("hc." + g + "." + k.de()).copy().append("  >  ").append(tr("hc." + g + "." + k.para()));
+			float bh = 29 + Desenho.altura(z, lw - 14, 0.65f);
+			cartao(cx, ey, lw, bh, 0.15f, OURO);
+			d.simbolo("hc_" + g + "_" + k.de(), cx + 5, ey + 4, 14, 1);
+			d.simbolo("hc_" + g + "_" + k.para(), cx + 21, ey + 4, 14, 1);
+			d.texto(tr("combo." + k.id()), cx + 39, ey + 5, Math.min(0.85f, (lw - 46) / Desenho.largura(tr("combo." + k.id()), 1)), OURO);
+			d.texto(q, cx + 7, ey + 20, Math.min(0.65f, (lw - 14) / Desenho.largura(q, 1)), BRANCO);
+			d.paragrafo(z, cx + 7, ey + 28, lw - 14, 0.65f, CINZA);
+			ey += bh + 4;
+		}
 		return Math.max(ey, dy);
 	}
 

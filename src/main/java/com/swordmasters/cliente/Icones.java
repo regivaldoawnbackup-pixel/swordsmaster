@@ -23,10 +23,10 @@ final class Icones {
 		// ":" na frente = item do Minecraft
 		lista("hc_guerreiro_", ":iron_sword :mace :goat_horn espada_luz_5 espada_fogo_3 espada_vento_5");
 		lista("hc_assassino_", ":ender_pearl :black_dye adaga_sombra adaga_sombra_2 adaga_sangue_2 kunai_sombria_3");
-		lista("hc_arcano_", ":amethyst_shard :snowball gema_astral :nether_star");
-		lista("hc_guardiao_", ":shield escudo_luz :bricks escudo_luz_2");
-		lista("hc_sanguinario_", ":redstone gema_sangue :clock calice_graal");
-		lista("hc_invocador_", "lamina_vazio orbe_laminas espada_vazio_3 orbe_laminas_4");
+		lista("hc_arcano_", ":amethyst_shard :snowball gema_astral :nether_star gema_raio :spyglass");
+		lista("hc_guardiao_", ":shield escudo_luz :bricks escudo_luz_2 martelo_luz_2 :beacon");
+		lista("hc_sanguinario_", ":redstone gema_sangue :clock calice_graal adaga_sangue :red_dye");
+		lista("hc_invocador_", "lamina_vazio orbe_laminas espada_vazio_3 orbe_laminas_4 adaga_vazio :wither_skeleton_skull");
 		lista("hc_crepusculo_", ":skeleton_skull martelo_sombra :ink_sac :wither_skeleton_skull");
 		lista("hc_inverno_", ":pointed_dripstone :ice :powder_snow_bucket :blue_ice");
 		lista("hc_cinzas_", ":blaze_powder :fire_charge :magma_block :lava_bucket");

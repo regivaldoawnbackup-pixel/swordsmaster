@@ -25,6 +25,20 @@ public abstract class InGameHudMixin {
 		return Hud.trocaCoracoes() ? 1 : fileiras;
 	}
 
+	@org.spongepowered.asm.mixin.Shadow
+	private net.minecraft.text.Text title;
+	@org.spongepowered.asm.mixin.Shadow
+	private net.minecraft.text.Text subtitle;
+
+	/** Títulos e legendas compridos encolhem até caber na tela. */
+	@org.spongepowered.asm.mixin.injection.Redirect(method = "renderTitleAndSubtitle", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/util/math/MatrixStack;scale(FFF)V"))
+	private void swordmasters$cabeNaTela(net.minecraft.client.util.math.MatrixStack p, float x, float y, float z) {
+		var mc = net.minecraft.client.MinecraftClient.getInstance();
+		net.minecraft.text.Text t = x > 3 ? title : subtitle;
+		float n = t == null ? x : Math.min(x, (mc.getWindow().getScaledWidth() - 24f) / Math.max(1, mc.textRenderer.getWidth(t)));
+		p.scale(n, n, n);
+	}
+
 	/** O dragão não se machuca: sem corações de montaria. */
 	@Inject(method = "getRiddenEntity", at = @At("RETURN"), cancellable = true)
 	private void swordmasters$semCoracoes(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<net.minecraft.entity.LivingEntity> r) {

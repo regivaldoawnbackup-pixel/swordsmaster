@@ -58,6 +58,7 @@ public final class Habilidades {
 		ligar(p, "r:" + a.chave(), espera(f, a) / 20.0);
 		com.swordmasters.rede.Simbolos.lancar(p, Classes.cor(a.grupo()), "hc_" + a.grupo() + "_" + a.i(), a.i() == 3 ? 4 : 2.2);
 		avisar(p, "usou", a.nome());
+		Combos.depois(p, m, a, d);
 	}
 
 	/** Recarga da habilidade, em ticks. */
@@ -155,6 +156,9 @@ public final class Habilidades {
 			}
 			case "guerreiro4", "guerreiro5", "assassino4", "assassino5" -> {
 				return Duplo.usar(qual, p, m, d);
+			}
+			case "arcano4", "arcano5", "guardiao4", "guardiao5", "sanguinario4", "sanguinario5", "invocador4", "invocador5" -> {
+				return Extras.usar(qual, p, m, d);
 			}
 			// Arcano
 			case "arcano0" -> {
