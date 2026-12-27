@@ -97,7 +97,7 @@ public class TesteDesafio implements FabricGameTest {
 		});
 		c.runAtTick(400, () -> {
 			var fr = Registries.ITEM.get(SwordMasters.id("fragmento_pesadelo"));
-			int n = c.getWorld().getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(20), e -> e.getStack().isOf(fr)).stream().mapToInt(e -> e.getStack().getCount()).sum();
+			int n = c.getWorld().getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(20), e -> e.getStack().isOf(fr)).stream().mapToInt(e -> e.getStack().getCount()).sum() + p.getInventory().count(fr);
 			c.assertTrue(n == 2, "fragmentos do Colosso: " + n);
 			c.getWorld().getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(20), e -> true).forEach(net.minecraft.entity.Entity::discard);
 			p.discard();
