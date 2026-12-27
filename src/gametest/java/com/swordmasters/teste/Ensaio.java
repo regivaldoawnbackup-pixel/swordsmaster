@@ -158,7 +158,7 @@ public class Ensaio implements ClientModInitializer {
 		for (BlockPos q : BlockPos.iterate(b.getMinX(), b.getMinY(), b.getMinZ(), b.getMaxX(), b.getMaxY(), b.getMaxZ())) if (w.getBlockState(q).isOf(bloco)) ped = q.toImmutable();
 		Vec3d c = ped.toCenterPos();
 		var tipo = Monstros.TIPOS.get(n);
-		double alto = tipo.getHeight(), largo = tipo.getWidth(), longe = (Math.max(alto * 1.35, largo * 1.5) + largo / 2 + 0.6) * Ensaio.longe, cima = (Ensaio.longe - 1) * alto * 0.75;
+		double alto = tipo.getHeight(), largo = tipo.getWidth(), longe = (Math.max(alto * 1.35, largo * 1.5) + largo / 2 + 0.6) * Ensaio.longe, cima = (Ensaio.longe - 1) * alto * 1.5;
 		// nota de cada ângulo: chão plano, chefe à vista e nada na frente da lente, nem dos lados
 		record Vista(double nota, double g, Vec3d[] v) {}
 		var todas = new ArrayList<Vista>();
@@ -315,7 +315,7 @@ public class Ensaio implements ClientModInitializer {
 	private void chefeAtaca(String lugar, String n, boolean furia, int qual, int h, int filme, int... fotos) {
 		ataque(n + "-" + qual, filme, p -> {
 			hora(p, h);
-			longe = 1.75;
+			longe = 1.4;
 			chefe(p, lugar, n, 0);
 			longe = 1;
 		}, p -> AjudaChefe.soltar(ATORES.get(0), boneco(p, 0.48), furia, qual), fotos);
@@ -324,8 +324,9 @@ public class Ensaio implements ClientModInitializer {
 	private void bichoAtaca(String n, int filme, int... fotos) {
 		ataque(n, filme, p -> {
 			hora(p, 4000);
-			longe = 1.9;
-			bicho(p, n);
+			longe = 1.6;
+			if (List.of("yeti", "salamandra", "cogumelao", "sentinela", "carrasco", "espantalho").contains(n)) bicho(p, n);
+			else chefe(p, List.of("cavaleiro_gelo", "golem", "farao", "samurai").contains(n) ? "tita_areia" : "mestre", n, 0);
 			longe = 1;
 		}, p -> AjudaChefe.especial(ATORES.get(0), boneco(p, 0.5)), fotos);
 	}
@@ -334,7 +335,14 @@ public class Ensaio implements ClientModInitializer {
 	private static PlayerEntity boneco(ServerPlayerEntity p, double k) {
 		Monstro m = ATORES.get(0);
 		var f = net.fabricmc.fabric.api.entity.FakePlayer.get((ServerWorld) m.getWorld());
-		Vec3d q = m.getPos().lerp(p.getPos(), k);
+		// de lado para a câmera, para o ataque aparecer inteiro
+		Vec3d q = m.getPos().add(p.getPos().subtract(m.getPos()).multiply(k).rotateY(0.75f));
+		float olha = (float) Math.toDegrees(Math.atan2(m.getX() - q.x, q.z - m.getZ()));
+		m.setYaw(olha);
+		m.setBodyYaw(olha);
+		m.setHeadYaw(olha);
+		m.setAiDisabled(false);
+		m.setNoGravity(false);
 		f.refreshPositionAndAngles(q.x, m.getY(), q.z, 0, 0);
 		f.setHealth(20);
 		return f;
@@ -468,7 +476,8 @@ public class Ensaio implements ClientModInitializer {
 				int k = t - ESPERA, fim = c.filme;
 				for (int f : c.fotos) fim = Math.max(fim, f);
 				for (int f : c.fotos) if (f == k) foto(mc, c.nome + "-" + f);
-				if (k >= -2 && k < c.filme) foto(mc, String.format(Locale.ROOT, "f_%s_%03d", c.nome, k + 2));
+				if (k == 12) for (Entity e : mc.world.getEntities()) if (e instanceof Monstro m && !m.especial.isEmpty()) System.out.println("CENA " + c.nome + " pose " + m.especial + " ha " + (m.age - m.especialDesde));
+				if (c.filme > 0 && k >= -2 && k < c.filme) foto(mc, String.format(Locale.ROOT, "f_%s_%03d", c.nome, k + 2));
 				if (k > fim) {
 					servidor(mc, p -> ritmo(p, 20));
 					if (i == cenas.size() - 1) mc.scheduleStop();
