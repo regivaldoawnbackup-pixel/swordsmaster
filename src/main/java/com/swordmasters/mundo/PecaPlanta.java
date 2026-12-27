@@ -111,6 +111,7 @@ public class PecaPlanta extends StructurePiece {
 			e.initialize(m, m.getLocalDifficulty(q), SpawnReason.STRUCTURE, null);
 			m.spawnEntityAndPassengers(e);
 		}
+		if (praca) for (int i = -1; i <= 1; i += 2) com.swordmasters.vila.Ataque.guarda(m, o.add(i * 5, 1, 0));
 	}
 
 	/** Só o que cabe na caixa dada; serve também para a masmorra. */

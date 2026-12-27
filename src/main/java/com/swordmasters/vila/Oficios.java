@@ -102,6 +102,8 @@ public final class Oficios {
 				3 | :ender_pearl 3 > :emerald 2 | 12 12
 				3 | :emerald 12 > laco_almas 1 | 3 15
 				3 | :emerald 18 + gema_vento 3 > arco_vento 1 | 2 15
+				3 | :emerald 10 + moeda_alma 2 > berrante_guerra 1 | 3 15
+				4 | :emerald 24 + moeda_alma 6 > ovo_guarda_vila 1 | 2 20
 				4 | :blaze_rod 4 > :emerald 3 | 12 18
 				4 | moeda_alma 6 > :emerald 5 | 6 18
 				4 | :emerald 18 > chave_masmorra 1 | 2 20

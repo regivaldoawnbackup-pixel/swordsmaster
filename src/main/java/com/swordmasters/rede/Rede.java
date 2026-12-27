@@ -133,6 +133,10 @@ public final class Rede {
 				com.swordmasters.vila.Loja.comprar(p, a.alvo);
 				return;
 			}
+			case "pedido" -> {
+				com.swordmasters.vila.Pedidos.agir(p, a.alvo, a.n);
+				return;
+			}
 			case "dif" -> f.dif = (f.dif + 1) % com.swordmasters.nivel.Dificuldade.MODOS;
 			case "lua" -> {
 				if (p.getServer() == null || !p.getServer().isSingleplayer() && !p.hasPermissionLevel(2)) return;

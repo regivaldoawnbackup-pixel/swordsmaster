@@ -54,3 +54,4 @@ art_sino_laminas
 art_sopro_preso
 art_teia_umbral
 art_coroa_pesadelo
+art_medalhao_laminas

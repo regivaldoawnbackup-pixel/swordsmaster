@@ -888,6 +888,8 @@ public class PainelScreen extends Screen {
 		});
 	}
 
+	private static final String[] OFICIO = {"bancada_fusao", "mesa_arcana", "quadro_caca", "lapidadora"};
+
 	private void missoes(Ficha f) {
 		lista(() -> {
 			float y = cy - rolagem;
@@ -903,6 +905,27 @@ public class PainelScreen extends Screen {
 				premios(prox, cx + cw - 14, y + 8, 14);
 			}
 			y += ah + 8;
+			// os pedidos da vila, um cartão por ofício
+			int etapas = com.swordmasters.vila.Pedidos.total(f), todas = com.swordmasters.vila.Pedidos.TODOS.values().stream().mapToInt(List::size).sum();
+			d.texto(tr("ped.titulo"), cx + 2, y, 1, OURO);
+			d.direita(tr("mis.feitas", etapas, todas), cx + cw - 6, y + 1, 0.8f, CINZA);
+			d.barra(cx + 2, y + 11, cw - 8, 4, cresce("r:ped", (float) etapas / todas), 0xFFFFE08A, 0xFFD98E1B);
+			y += 20;
+			float pw = (cw - 8) / 2;
+			for (int k = 0; k < 4; k++) {
+				String q = com.swordmasters.vila.Pedidos.QUEM.get(k);
+				var p = com.swordmasters.vila.Pedidos.atual(f, q);
+				boolean on = com.swordmasters.vila.Pedidos.aceito(f, q);
+				float x = cx + k % 2 * (pw + 4), by = y + k / 2 * 38;
+				cartao(x, by, pw, 34, on ? 0.7f : p == null ? 0.35f : 0, p == null ? VERDE : OURO);
+				d.item(item(OFICIO[k]), x + 6, by + 8, 18);
+				d.texto(Text.translatable("entity.minecraft.villager." + q), x + 30, by + 5, 0.85f, p == null ? VERDE : BRANCO);
+				Text n = p == null ? tr("ped.acabou") : tr("ped." + q + "." + com.swordmasters.vila.Pedidos.etapa(f, q));
+				d.texto(n, x + 30, by + 15, Math.min(0.7f, (pw - 36) / Desenho.largura(n, 1)), OURO);
+				Text z = p == null ? Text.empty() : !on ? tr("ped.va") : p.como().copy().append(p.tipo().equals("mata") ? " (" + com.swordmasters.vila.Pedidos.feito(f, q, t -> 0) + ")" : "");
+				d.texto(z, x + 30, by + 24, Math.min(0.65f, (pw - 36) / Math.max(1, Desenho.largura(z, 1))), CINZA);
+			}
+			y += 82;
 			for (int k = 0; k < Missoes.CAPITULOS; k++) {
 				int cap = k;
 				List<Missoes.Missao> l = Missoes.TODAS.stream().filter(m -> m.capitulo() == cap).toList();

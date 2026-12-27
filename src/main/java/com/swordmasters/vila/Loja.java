@@ -183,6 +183,7 @@ public final class Loja {
 			l.remove("molho_chaves");
 			l.remove("grilhao_partido");
 			l.remove("coroa_pesadelo"); // só do Pesadelo
+			l.remove("medalhao_laminas"); // só da história da vila
 			ItemStack s = new ItemStack(item("art_" + l.get(p.getRandom().nextInt(l.size()))));
 			Barra.avisar(p, Text.translatable("swordmasters.loja.ganhou", s.getName()));
 			p.getInventory().offerOrDrop(s);

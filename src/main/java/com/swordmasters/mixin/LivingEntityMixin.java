@@ -17,6 +17,12 @@ public abstract class LivingEntityMixin {
 		return Niveis.danoCausado((LivingEntity) (Object) this, fonte, dano);
 	}
 
+	/** Os golens de ferro não estranham guardas, soldados nem companheiros. */
+	@Inject(method = "canTarget(Lnet/minecraft/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true)
+	private void swordmasters$golem(LivingEntity alvo, CallbackInfoReturnable<Boolean> r) {
+		if (alvo instanceof com.swordmasters.monstro.Soldado && (Object) this instanceof net.minecraft.entity.passive.GolemEntity) r.setReturnValue(false);
+	}
+
 	/** O escudo elemental tem a própria conta, no Arsenal. */
 	@Inject(method = "blockedByShield", at = @At("HEAD"), cancellable = true)
 	private void swordmasters$escudo(DamageSource fonte, CallbackInfoReturnable<Boolean> r) {

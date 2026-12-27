@@ -105,6 +105,8 @@ public class SwordMasters implements ModInitializer {
 		Loja.registrar();
 		MATERIAIS.add(LuaDeSangue.orbe);
 		MATERIAIS.add(Loja.sino);
+		com.swordmasters.vila.Ataque.registrar();
+		MATERIAIS.add(com.swordmasters.vila.Ataque.berrante);
 		Lugares.registrar();
 		Masmorra.registrar();
 		MATERIAIS.add(Masmorra.chave);
@@ -116,6 +118,7 @@ public class SwordMasters implements ModInitializer {
 		Niveis.registrar();
 		Efeitos.nivel();
 		Rede.registrar();
+		com.swordmasters.vila.Pedidos.registrar();
 		abas();
 		geracao();
 		eventos();
@@ -243,6 +246,8 @@ public class SwordMasters implements ModInitializer {
 			if (Agenda.agora() % 40 == 0) LuaDeSangue.passar(servidor, Agenda.agora());
 			if (Agenda.agora() % 100 == 0) Loja.passar(servidor);
 			if (Agenda.agora() % 10 == 0) Masmorra.passar();
+			if (Agenda.agora() % 10 == 0) com.swordmasters.vila.Ataque.passar(servidor);
+			if (Agenda.agora() % 40 == 0) servidor.getPlayerManager().getPlayerList().forEach(com.swordmasters.vila.Pedidos::cuidar);
 			Niveis.passar(servidor, Agenda.agora());
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(Combate::podeFerir);
@@ -292,6 +297,7 @@ public class SwordMasters implements ModInitializer {
 			Loja.limpar();
 			Clas.limpar();
 			Masmorra.limpar();
+			com.swordmasters.vila.Ataque.limpar();
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(Efeitos::ler);
 		ServerPlayConnectionEvents.JOIN.register((rede, envio, servidor) -> {

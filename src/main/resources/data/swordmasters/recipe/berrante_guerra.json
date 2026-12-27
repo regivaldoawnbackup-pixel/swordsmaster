@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["  O","GSO","OG "],"key":{"O":{"item":"minecraft:bone"},"G":{"item":"minecraft:gold_ingot"},"S":{"item":"swordmasters:gema_sangue"}},"result":{"id":"swordmasters:berrante_guerra","count":1}}

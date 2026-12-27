@@ -58,7 +58,7 @@ public final class Monstros {
 			ESPECIES.put(e.id(), e);
 			TIPOS.put(e.id(), t);
 			FabricDefaultAttributeRegistry.register(t, Monstro.atributos(e));
-			if (!aliado(e.id()) || e.id().equals("mercador")) OVOS.add(Registry.register(Registries.ITEM, SwordMasters.id("ovo_" + e.id()), new SpawnEggItem(t, e.cor1(), e.cor2(), new Item.Settings())));
+			if (!aliado(e.id()) || e.id().equals("mercador") || e.id().equals("guarda_vila")) OVOS.add(Registry.register(Registries.ITEM, SwordMasters.id("ovo_" + e.id()), new SpawnEggItem(t, e.cor1(), e.cor2(), new Item.Settings())));
 		}
 		selo("selo_mestre", "mestre", World.OVERWORLD);
 		selo("selo_colosso", "colosso", World.NETHER);
@@ -68,13 +68,14 @@ public final class Monstros {
 
 	/** Soldado e companheiros: lutam pelo jogador. */
 	private static boolean aliado(String id) {
-		return id.equals("soldado") || id.equals("mercador") || id.startsWith("pet_");
+		return id.equals("soldado") || id.equals("mercador") || id.equals("guarda_vila") || id.startsWith("pet_");
 	}
 
 	private static Monstro criar(EntityType<Monstro> t, World m, Especie e) {
 		if (e.id().equals("pet_dragao_alado")) return new DragaoAlado(t, m, e);
 		if (e.id().startsWith("pet_")) return new Companheiro(t, m, e);
 		if (e.id().equals("mercador")) return new com.swordmasters.vila.Mercador(t, m, e);
+		if (e.id().equals("guarda_vila")) return new Guarda(t, m, e);
 		return e.id().equals("soldado") ? new Soldado(t, m, e) : new Monstro(t, m, e);
 	}
 

@@ -122,6 +122,13 @@ public class Monstro extends HostileEntity {
 		barra.setThickenFog(true);
 	}
 
+	/** No ataque à vila, os moradores e os guardas também são alvos. */
+	public void atacarVila() {
+		targetSelector.add(3, new ActiveTargetGoal<>(this, net.minecraft.entity.passive.VillagerEntity.class, false));
+		targetSelector.add(3, new ActiveTargetGoal<>(this, net.minecraft.entity.passive.IronGolemEntity.class, true));
+		targetSelector.add(3, new ActiveTargetGoal<>(this, Guarda.class, true));
+	}
+
 	Vec3d casa() {
 		return casa == null ? getPos() : casa;
 	}

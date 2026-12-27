@@ -36,9 +36,15 @@ public class Soldado extends Monstro {
 		targetSelector.add(2, new ActiveTargetGoal<>(this, MobEntity.class, 5, false, false, e -> e instanceof Monster && !(e instanceof Soldado) && !(e instanceof CreeperEntity)));
 	}
 
+	/** Quem não tem dono nem prazo para sumir. */
+	protected boolean livre() {
+		return false;
+	}
+
 	@Override
 	protected void mobTick() {
 		super.mobTick();
+		if (livre()) return;
 		if (dono == null || dono.isRemoved() || !dono.isAlive() || Agenda.agora() > ate) {
 			Monarcas.sumir(this);
 			return;
