@@ -9,6 +9,7 @@ Versão Fabric (Minecraft Java 1.21.1) do addon SwordMasters. Requer Fabric API.
 `ferramentas/porta.py` converte os dados do addon (itens, receitas, textos e texturas) para o formato do Java.
 
 ## Versões
+- **1.5.0**: chefes que crescem com o nível, a vida e o grupo; chefes do Pesadelo com 3 ataques e a Coroa do Pesadelo; masmorra sem fim com maldições, chefe especial a cada 10 andares e recordes.
 - **1.4.1**: habilidade Velocidade de Ataque; vida e mana sem limite.
 - **1.4.0**: Vila das Lâminas em 4 estilos, 4 ofícios de aldeão com blocos de trabalho, Quadro de Caça, luta com duas lâminas para Guerreiro e Assassino, armas 3D nos monstros e chefes, nível 200 e habilidades até 25.
 - **1.2.0**: clãs com guerra entre rivais, Runas de Saque, Barril de XP, nascimentos de monstros iguais aos da addon e guia completo.

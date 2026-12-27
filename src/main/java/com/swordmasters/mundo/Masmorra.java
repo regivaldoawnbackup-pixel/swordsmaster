@@ -74,6 +74,11 @@ public final class Masmorra {
 	private static final Map<String, List<String>> GEMAS = Map.of("calabouco", List.of("terra", "vento", "agua", "veneno"), "fornalha", List.of("fogo", "sangue", "raio"),
 			"gelida", List.of("gelo", "raio", "luz", "sombra"), "vazia", List.of("astral", "vazio", "caos"));
 
+	/** De quatro em diante, cada andar tem uma maldição; a dourada é uma bênção. */
+	public static final List<String> MALDICOES = List.of("veloz", "gigante", "dourada", "explosiva", "escura", "seca");
+	/** Quem manda nos andares 10, 20, 30... */
+	private static final List<String> CHEFES = List.of("arauto", "conde", "mestre", "guarda_inverno", "guarda_tempestade", "colosso", "guarda_cinzas", "guarda_lua", "soberano_2");
+
 	private static final class Sessao {
 		final int vaga;
 		final ServerWorld m;
@@ -137,6 +142,19 @@ public final class Masmorra {
 
 	public static int ondas(int andar) {
 		return andar >= 7 ? 5 : andar >= 4 ? 4 : 3;
+	}
+
+	public static boolean especial(int andar) {
+		return andar % 10 == 0;
+	}
+
+	public static String chefe(int andar) {
+		return especial(andar) ? CHEFES.get((andar / 10 - 1) % CHEFES.size()) : "carcereiro";
+	}
+
+	/** Vazio nos primeiros andares e nos de chefe especial. */
+	public static String maldicao(int andar) {
+		return andar < 4 || especial(andar) ? "" : MALDICOES.get((andar - 4) % MALDICOES.size());
 	}
 
 	private static Sessao de(PlayerEntity p) {
@@ -251,7 +269,10 @@ public final class Masmorra {
 		s.desde = Agenda.agora();
 		s.fase = PAUSA;
 		s.prazo = Agenda.agora() + 100;
-		titulo(s, tr("ms.andar", s.andar).copy().formatted(Formatting.AQUA), tr("ms.sub", tr("masmorra." + s.tema), ondas(s.andar)).copy().formatted(Formatting.GRAY), 3);
+		String mal = maldicao(s.andar);
+		titulo(s, tr("ms.andar", s.andar).copy().formatted(Formatting.AQUA), especial(s.andar) ? tr("ms.especial", Text.translatable("entity.swordmasters." + chefe(s.andar))).copy().formatted(Formatting.LIGHT_PURPLE)
+				: mal.isEmpty() ? tr("ms.sub", tr("masmorra." + s.tema), ondas(s.andar)).copy().formatted(Formatting.GRAY) : tr("mal." + mal).copy().formatted(mal.equals("dourada") ? Formatting.GOLD : Formatting.RED), 3);
+		if (!mal.isEmpty()) for (ServerPlayerEntity p : gente(s)) p.sendMessage(tr("mal." + mal).copy().formatted(Formatting.GOLD).append(Text.literal(": ").append(tr("mal." + mal + ".diz")).formatted(Formatting.GRAY)), false);
 		contar(s);
 	}
 
@@ -273,6 +294,15 @@ public final class Masmorra {
 		e.initialize(s.m, s.m.getLocalDifficulty(BlockPos.ofFloored(pos)), SpawnReason.EVENT, null);
 		// cada andar: aguentam 15% a mais e batem 6% a mais
 		double vida = 1 + 0.15 * (s.andar - 1);
+		String mal = maldicao(s.andar);
+		boolean dono = e instanceof Monstro x && x.especie.chefe();
+		if (dono) vida *= Math.min(1, 1400 / ((Monstro) e).especie.vida()); // os chefes grandes descem à medida do andar
+		if (mal.equals("veloz")) multiplicar(e, EntityAttributes.GENERIC_MOVEMENT_SPEED, 1.3);
+		if (mal.equals("gigante") && !dono) {
+			vida *= 2;
+			multiplicar(e, EntityAttributes.GENERIC_SCALE, 1.35);
+			multiplicar(e, EntityAttributes.GENERIC_ATTACK_DAMAGE, 1.3);
+		}
 		if (e instanceof Monstro x) x.resiste = (float) vida;
 		else multiplicar(e, EntityAttributes.GENERIC_MAX_HEALTH, vida);
 		multiplicar(e, EntityAttributes.GENERIC_ATTACK_DAMAGE, 1 + 0.06 * (s.andar - 1));
@@ -293,6 +323,7 @@ public final class Masmorra {
 		List<String> l = MONSTROS.get(s.tema);
 		int alcance = Math.min(l.size(), 2 + s.onda + s.andar / 3); // quanto mais fundo, mais tipos
 		s.nasceram = Math.min(MAX_VIVOS, 3 + s.onda + s.andar / 2 + 2 * (gente(s).size() - 1));
+		if (maldicao(s.andar).equals("gigante")) s.nasceram = (s.nasceram + 1) / 2;
 		for (int i = 0; i < s.nasceram; i++) nascer(s, l.get((int) (Math.pow(s.m.random.nextDouble(), 1.3) * alcance)), lugar(s));
 		titulo(s, tr("ms.onda", s.onda, ondas(s.andar)).copy().formatted(Formatting.YELLOW), tr("ms.monstros", s.vivos.size()).copy().formatted(Formatting.GRAY), 2);
 		tocar(s, SoundEvents.EVENT_RAID_HORN.value(), 1.1f);
@@ -302,8 +333,8 @@ public final class Masmorra {
 	private static void soltarChefe(Sessao s) {
 		s.desde = Agenda.agora();
 		s.fase = CHEFE;
-		nascer(s, "+carcereiro", new Vec3d(s.c.getX() + 0.5, CHAO + 1, s.c.getZ() + 10.5));
-		titulo(s, Text.translatable("entity.swordmasters.carcereiro").formatted(Formatting.AQUA, Formatting.BOLD), tr("ms.chefe").copy().formatted(Formatting.GRAY), 3);
+		nascer(s, "+" + chefe(s.andar), new Vec3d(s.c.getX() + 0.5, CHAO + 1, s.c.getZ() + 10.5));
+		titulo(s, Text.translatable("entity.swordmasters." + chefe(s.andar)).formatted(Formatting.AQUA, Formatting.BOLD), tr("ms.chefe").copy().formatted(Formatting.GRAY), 3);
 		tocar(s, SoundEvents.ENTITY_WITHER_SPAWN, 0.8f);
 		contar(s);
 	}
@@ -311,6 +342,8 @@ public final class Masmorra {
 	private static void vencer(Sessao s) {
 		s.vivos.forEach(Entity::discard);
 		s.vivos.clear();
+		// a ajuda que o chefe chamou vai embora com ele
+		s.m.getEntitiesByClass(Monstro.class, new Box(s.c).expand(30), e -> e.isAlive() && !(e instanceof com.swordmasters.monstro.Soldado) && !(e instanceof com.swordmasters.monstro.Companheiro)).forEach(Entity::discard);
 		s.fase = FIM;
 		s.prazo = Agenda.agora() + 900;
 		tocar(s, SoundEvents.UI_TOAST_CHALLENGE_COMPLETE, 1);
@@ -336,7 +369,19 @@ public final class Masmorra {
 		o.merge(item("essencia"), (n >= 10 ? 2 : n >= 5 ? 1 : 0) + (novo && n % 5 == 0 ? 2 : 0), Integer::sum);
 		o.merge(item(r.nextBoolean() ? "elixir_vida" : "elixir_mana"), 2, Integer::sum);
 		o.merge(item("moeda_alma"), 2 + Math.min(20, n), Integer::sum);
+		if (maldicao(n).equals("dourada")) o.replaceAll((i, q) -> q * 2);
+		if (especial(n)) {
+			// a cada 10 andares, o grande prêmio; na primeira vez ele é bem maior
+			o.merge(item("coracao_vida"), novo ? 2 : 1, Integer::sum);
+			o.merge(item("cristal_mana"), novo ? 2 : 1, Integer::sum);
+			o.merge(item("essencia"), 2, Integer::sum);
+			if (novo) {
+				o.merge(item("fragmento_pesadelo"), Math.min(5, 1 + n / 10), Integer::sum);
+				o.merge(item("soberanita"), 1, Integer::sum);
+			}
+		}
 		if (novo) {
+			Recordes.anotar(p, n);
 			o.merge(chave, 1, Integer::sum); // primeira vez no andar: a chave volta
 			if (n % 5 == 0) o.merge(item("pergaminho_xp"), 3, Integer::sum);
 			f.andar = n;
@@ -442,7 +487,7 @@ public final class Masmorra {
 	private static void contar(Sessao s) {
 		Text t = switch (s.fase) {
 			case ONDA -> tr("ms.barra", s.andar, tr("ms.onda", s.onda, ondas(s.andar)));
-			case CHEFE -> tr("ms.barra", s.andar, Text.translatable("entity.swordmasters.carcereiro"));
+			case CHEFE -> tr("ms.barra", s.andar, Text.translatable("entity.swordmasters." + chefe(s.andar)));
 			case FIM -> tr("ms.vencido", s.andar);
 			default -> tr("ms.barra", s.andar, tr("masmorra." + s.tema));
 		};
@@ -461,6 +506,17 @@ public final class Masmorra {
 		return Math.abs(l.x - s.c.getX() - 0.5) > LADO + 1.6 || Math.abs(l.z - s.c.getZ() - 0.5) > LADO + 1.6 || l.y < CHAO + 0.5 || l.y > CHAO + ALTO + 2;
 	}
 
+	/** Maldição explosiva: quem cai deixa um aviso no chão e explode. */
+	private static void estourar(Sessao s, Vec3d o) {
+		Simbolos.mostrar(s.m, o, Elemento.FOGO, "", 3);
+		Agenda.repetir(3, 7, i -> Util.circulo(s.m, Elemento.FOGO, o, 3, 14, 0));
+		Agenda.depois(22, () -> {
+			Util.explosao(s.m, o);
+			Util.som(s.m, "entity.generic.explode", o, 1.2, 1);
+			for (ServerPlayerEntity p : gente(s)) if (p.getPos().distanceTo(o) < 3.2) p.damage(s.m.getDamageSources().explosion(null, null), 6 + s.andar);
+		});
+	}
+
 	private static void cuidar(Sessao s) {
 		long t = Agenda.agora();
 		for (ServerPlayerEntity p : gente(s)) {
@@ -477,6 +533,10 @@ public final class Masmorra {
 			return;
 		}
 		int antes = s.vivos.size();
+		String mal = maldicao(s.andar);
+		if (mal.equals("explosiva") && s.fase != FIM) for (LivingEntity e : s.vivos) if (!Util.vale(e) && e.isDead()) estourar(s, e.getPos());
+		if (mal.equals("escura") && t % 80 < 10 && s.fase != FIM) for (ServerPlayerEntity p : gente(s)) Util.efeitoOculto(p, StatusEffects.DARKNESS, 6, 0);
+		if (mal.equals("seca") && s.fase != FIM) for (ServerPlayerEntity p : gente(s)) com.swordmasters.Mana.somar(p, -Niveis.de(p).manaPorSegundo() / 4);
 		s.vivos.removeIf(e -> !Util.vale(e));
 		for (LivingEntity e : s.vivos) if (fora(s, e.getPos())) {
 			Vec3d q = lugar(s);
@@ -504,7 +564,7 @@ public final class Masmorra {
 				}
 			}
 			case CHEFE -> {
-				if (s.vivos.stream().noneMatch(e -> e instanceof Monstro x && x.especie.id().equals("carcereiro"))) vencer(s);
+				if (s.vivos.stream().noneMatch(e -> e instanceof Monstro x && x.especie.chefe())) vencer(s);
 			}
 			case FIM -> {
 				if (t > s.prazo) for (ServerPlayerEntity p : gente(s)) sair(p, "ms_voltou");

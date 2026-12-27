@@ -579,7 +579,77 @@ public class Capturas implements ClientModInitializer {
 		if (k == 1262) chefe(mc, "conde", 9);
 		if (k == 1330) foto(mc, "H2-conde");
 		if (k == 1340) servidor(mc, p -> limpar(p.getServerWorld()));
-		if (k >= 1350) mundos(mc, k - 1350);
+		if (k == 1342) servidor(mc, p -> {
+			Niveis.de(p).dif = 2;
+			p.getServerWorld().setTimeOfDay(24000 * 30 + 3000);
+		});
+		if (k == 1344) chefe(mc, "arauto", 9);
+		if (k > 1344 && k < 1620 && k % 5 == 0) servidor(mc, p -> {
+			p.setHealth(p.getMaxHealth());
+			if (Math.hypot(p.getX(), p.getZ()) > 5 || p.getY() < 200) p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 0);
+		});
+		if (k == 1380) foto(mc, "L0-pesadelo");
+		if (k == 1381) servidor(mc, p -> p.getServerWorld().getEntitiesByClass(com.swordmasters.monstro.Monstro.class, p.getBoundingBox().expand(40), e -> e.especie.chefe()).forEach(e -> {
+			exige(e.pesadelo, "o chefe não entrou no Pesadelo");
+			e.setAiDisabled(true);
+			e.refreshPositionAndAngles(0.5, 201, 9.5, 180, 0);
+		}));
+		for (int q = 0; q < 3; q++) {
+			int qual = q;
+			if (k == 1382 + q * 78) servidor(mc, p -> p.getServerWorld().getEntitiesByClass(com.swordmasters.monstro.Monstro.class, p.getBoundingBox().expand(40), e -> e.especie.chefe()).forEach(e -> com.swordmasters.monstro.AjudaChefe.pesadelo(e, qual)));
+			if (k == 1382 + q * 78 + (q == 1 ? 24 : 50)) foto(mc, "L" + (q + 1) + "-pesadelo");
+		}
+		if (k == 1620) servidor(mc, p -> {
+			limpar(p.getServerWorld());
+			Ficha f = Niveis.de(p);
+			f.andar = 9;
+			f.dif = 1;
+			com.swordmasters.mundo.Recordes.anotar(p, 9);
+			p.changeGameMode(GameMode.SURVIVAL);
+			p.giveItemStack(item("chave_masmorra"));
+			Niveis.salvar(p);
+		});
+		if (k == 1622) aba(mc, PainelScreen.Aba.MASMORRA, null);
+		if (k == 1645) foto(mc, "L4-andares");
+		if (k == 1647) {
+			mc.setScreen(null);
+			mc.options.setPerspective(olhos);
+			servidor(mc, p -> com.swordmasters.mundo.Masmorra.entrar(p, 10));
+		}
+		if (k > 1700 && k < 2400 && k % 10 == 0) servidor(mc, p -> {
+			p.setHealth(p.getMaxHealth());
+			int[] s = com.swordmasters.mundo.Masmorra.estado(p);
+			if (s == null || s[1] != com.swordmasters.mundo.Masmorra.ONDA) return;
+			matar(p);
+		});
+		if (k == 2400) servidor(mc, p -> {
+			int[] s = com.swordmasters.mundo.Masmorra.estado(p);
+			exige(s != null && s[1] == com.swordmasters.mundo.Masmorra.CHEFE, "andar 10 no chefe: " + java.util.Arrays.toString(s));
+			p.getServerWorld().getEntitiesByClass(com.swordmasters.monstro.Monstro.class, p.getBoundingBox().expand(40), e -> e.especie.chefe()).forEach(e -> {
+				exige(e.especie.id().equals("arauto"), "chefe do andar 10: " + e.especie.id());
+				p.teleport(p.getServerWorld(), e.getX(), e.getY(), e.getZ() - 6, 0, 0);
+			});
+		});
+		if (k == 2406) foto(mc, "L5-andar10");
+		if (k == 2408) servidor(mc, Capturas::matar);
+		if (k == 2450) {
+			foto(mc, "L6-premio");
+			servidor(mc, p -> {
+				int[] s = com.swordmasters.mundo.Masmorra.estado(p);
+				exige(s != null && s[1] == com.swordmasters.mundo.Masmorra.FIM && Niveis.de(p).andar == 10, "andar 10 vencido: " + java.util.Arrays.toString(s));
+				exige(p.getInventory().count(item("fragmento_pesadelo").getItem()) >= 2, "sem o grande prêmio");
+				exige(com.swordmasters.mundo.Recordes.resumo(p.getServer()).getInt("n0") == 10, "recorde não anotado");
+				com.swordmasters.mundo.Masmorra.sair(p, null);
+			});
+		}
+		if (k >= 2500) mundos(mc, k - 2500);
+	}
+
+	private static void matar(net.minecraft.server.network.ServerPlayerEntity p) {
+		for (var e : p.getServerWorld().getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, p.getBoundingBox().expand(40), x -> x.isAlive())) {
+			e.timeUntilRegen = 0;
+			e.damage(p.getDamageSources().playerAttack(p), 9_000_000);
+		}
 	}
 
 	private static net.minecraft.util.math.BlockPos achar(net.minecraft.server.world.ServerWorld w, String l, int raio) {

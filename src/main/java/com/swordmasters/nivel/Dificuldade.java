@@ -25,18 +25,29 @@ public final class Dificuldade {
 		return e instanceof Monster && !(e instanceof Soldado);
 	}
 
+	/** Os chefes acompanham quem tem muito mais vida do que o esperado para o nível. */
+	private static float corpo(PlayerEntity p, Ficha f) {
+		return f.dif == 0 ? 1 : 1 + 0.6f * Math.max(0, p.getMaxHealth() / (40 + 2f * f.nivel) - 1);
+	}
+
+	/** Quantos jogadores estão na luta, além do primeiro. */
+	private static int grupo(Entity e) {
+		return Math.max(0, e.getWorld().getEntitiesByClass(PlayerEntity.class, e.getBoundingBox().expand(48), q -> q.isAlive() && !q.isCreative() && !q.isSpectator()).size() - 1);
+	}
+
 	/** Quanto o monstro aguenta a mais contra este jogador. */
 	public static float vida(PlayerEntity p, LivingEntity e) {
 		if (!monstro(e)) return 1;
 		Ficha f = Niveis.de(p);
-		return (1 + quanto(f) * ESCALA[f.dif] * (Bonus.chefe(e) ? 1.5f : 1)) * VIDA[f.dif] * LuaDeSangue.vida(e);
+		return (1 + quanto(f) * ESCALA[f.dif] * (Bonus.chefe(e) ? 1.5f : 1)) * VIDA[f.dif] * LuaDeSangue.vida(e) * (Bonus.chefe(e) ? 1 + 0.7f * grupo(e) : 1);
 	}
 
 	/** Quanto ele bate a mais. */
 	public static float dano(PlayerEntity p, Entity e) {
 		if (!monstro(e)) return 1;
 		Ficha f = Niveis.de(p);
-		return (1 + quanto(f) * ESCALA[f.dif] * 0.6f) * DANO[f.dif] * LuaDeSangue.dano(e);
+		float n = (1 + quanto(f) * ESCALA[f.dif] * 0.6f) * DANO[f.dif] * LuaDeSangue.dano(e);
+		return e instanceof LivingEntity v && Bonus.chefe(v) ? n * corpo(p, f) * Math.min(1.5f, 1 + 0.1f * grupo(e)) : n;
 	}
 
 	public static float xp(PlayerEntity p) {

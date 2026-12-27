@@ -183,3 +183,4 @@ cabo_mestre
 moeda_alma
 orbe_xp
 aro_encantado
+fragmento_pesadelo

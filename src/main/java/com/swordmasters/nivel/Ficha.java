@@ -50,6 +50,8 @@ public class Ficha {
 	/** Só no painel: o clã e a Lua de Sangue. */
 	public NbtCompound cla = new NbtCompound();
 	public boolean semLua;
+	/** Só no painel: os recordes da masmorra. */
+	public NbtCompound recordes = new NbtCompound();
 	/** Só no painel: andar, fase, onda, vivos e segundos que faltam; null fora da masmorra. */
 	public int[] masmorra;
 	public String petAtivo = "", petUltimo = "";
@@ -167,6 +169,7 @@ public class Ficha {
 		n.putInt("cacaFalta", cacaFalta);
 		n.putLong("cacaDia", cacaDia);
 		n.put("cla", cla);
+		n.put("recordes", recordes);
 		n.putBoolean("semLua", semLua);
 		if (masmorra != null) n.putIntArray("masmorra", masmorra);
 		n.putString("petAtivo", petAtivo);
@@ -216,6 +219,7 @@ public class Ficha {
 		f.cacaFalta = n.getInt("cacaFalta");
 		f.cacaDia = n.contains("cacaDia") ? n.getLong("cacaDia") : -1;
 		f.cla = n.getCompound("cla");
+		f.recordes = n.getCompound("recordes");
 		f.semLua = n.getBoolean("semLua");
 		if (n.getIntArray("masmorra").length == 5) f.masmorra = n.getIntArray("masmorra");
 		f.petAtivo = n.getString("petAtivo");

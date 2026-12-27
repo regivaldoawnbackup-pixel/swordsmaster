@@ -1143,7 +1143,7 @@ public class PainelScreen extends Screen {
 				boolean fim = s[1] == Masmorra.FIM;
 				cartao(cx, y, cw - 4, 58, 0.7f, OURO);
 				d.centro(tr(fim ? "ms.vencido" : "ms.andar", s[0]), cx + cw / 2, y + 9, 1.4f, fim ? VERDE : BRANCO);
-				Text t = fim ? tr("ms.volta", s[4]) : s[1] == Masmorra.CHEFE ? Text.translatable("entity.swordmasters.carcereiro") : tr("ms.onda", Math.max(1, s[2]), Masmorra.ondas(s[0]));
+				Text t = fim ? tr("ms.volta", s[4]) : s[1] == Masmorra.CHEFE ? Text.translatable("entity.swordmasters." + Masmorra.chefe(s[0])) : tr("ms.onda", Math.max(1, s[2]), Masmorra.ondas(s[0]));
 				d.centro(t, cx + cw / 2, y + 27, 0.9f, OURO);
 				d.centro(tr("masmorra." + Masmorra.tema(s[0])), cx + cw / 2, y + 41, 0.75f, CINZA);
 				y += 64;
@@ -1181,16 +1181,30 @@ public class PainelScreen extends Screen {
 				cartao(x, by, bw, 36, suave("ms" + n, sobre(x, by, bw, 36) ? 1 : n == max ? 0.5f : 0.1f, 12), cor);
 				d.jogo("advancements/" + (n % 5 == 0 ? "challenge" : "task") + (n <= f.andar ? "_frame_obtained" : "_frame_unobtained"), x + 5, by + 5, 26, 26);
 				d.centro(Text.literal(String.valueOf(n)), x + 18.5f, by + 13.5f, n > 99 ? 0.9f : 1.2f, BRANCO);
-				d.texto(tr("masmorra." + tema), x + 36, by + 7, 0.9f, BRANCO);
+				d.texto(tr("masmorra." + tema), x + 36, by + 4, 0.85f, BRANCO);
 				MutableText t = tr("ms.ondas", Masmorra.ondas(n));
 				if (n == max) t.append(", ").append(tr("ms.novo"));
-				d.texto(t, x + 36, by + 19, 0.7f, n == max ? VERDE : CINZA);
+				d.texto(t, x + 36, by + 15, 0.65f, n == max ? VERDE : CINZA);
+				String mal = Masmorra.maldicao(n);
+				Text extra = Masmorra.especial(n) ? Text.translatable("entity.swordmasters." + Masmorra.chefe(n)) : mal.isEmpty() ? Text.empty() : tr("mal." + mal);
+				d.texto(extra, x + 36, by + 25, Math.min(0.65f, (bw - 92) / Math.max(1, Desenho.largura(extra, 1))), Masmorra.especial(n) ? 0xFFFF55FF : mal.equals("dourada") ? OURO : 0xFFFF7A6B);
 				botao("en" + n, x + bw - 50, by + 10, 44, 16, tr("ms.entrar"), cor, pode, () -> {
 					SwordMastersCliente.pedir("masmorra", andar, 0);
 					close();
 				});
 			}
-			alturaLista = y + (i + col - 1) / col * 40 + rolagem - cy;
+			y += (i + col - 1) / col * 40 + 4;
+			if (!f.recordes.isEmpty()) {
+				d.texto(tr("ms.recordes"), cx + 2, y, 0.95f, OURO);
+				y += 12;
+				for (int k = 0; f.recordes.contains("n" + k); k++) {
+					cartao(cx, y, cw - 4, 15, k == 0 ? 0.6f : 0, OURO);
+					d.texto(Text.literal((k + 1) + ".  " + f.recordes.getString(String.valueOf(k))), cx + 8, y + 4, 0.8f, k == 0 ? OURO : BRANCO);
+					d.direita(tr("ms.andar", f.recordes.getInt("n" + k)), cx + cw - 12, y + 4, 0.8f, CINZA);
+					y += 17;
+				}
+			}
+			alturaLista = y + rolagem - cy;
 		});
 	}
 

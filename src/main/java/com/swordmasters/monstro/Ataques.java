@@ -405,6 +405,106 @@ final class Ataques {
 		});
 	}
 
+	// ---------- Pesadelo ----------
+	/** Basta um jogador do Pesadelo na luta. */
+	static boolean querPesadelo(Monstro c, ServerWorld m, PlayerEntity alvo) {
+		if (com.swordmasters.nivel.Niveis.de(alvo).dif == 2) return true;
+		for (PlayerEntity p : alvos(c, m, 40)) if (com.swordmasters.nivel.Niveis.de(p).dif == 2) return true;
+		return false;
+	}
+
+	static void anunciarPesadelo(Monstro c, ServerWorld m) {
+		Vec3d o = c.getPos();
+		Util.onda(m, Elemento.CAOS, o, 10);
+		Util.som(m, "entity.warden.emerge", o, 1.2, 2);
+		com.swordmasters.rede.Simbolos.mostrar(m, o, Elemento.CAOS, "", 6);
+		com.swordmasters.Titulo.perto(m, o, 64, Text.translatable("swordmasters.chefe.pesadelo", nome(c)).formatted(net.minecraft.util.Formatting.LIGHT_PURPLE), Text.translatable("swordmasters.chefe.pesadelo.sub").formatted(net.minecraft.util.Formatting.GRAY), 2.5);
+	}
+
+	static void ultimaForca(Monstro c, ServerWorld m) {
+		c.animar(true);
+		Util.som(m, "entity.wither.spawn", c.getPos(), 1.3, 2);
+		com.swordmasters.Titulo.perto(m, c.getPos(), 64, Text.literal(" "), Text.translatable("swordmasters.chefe.ultima", nome(c)).formatted(net.minecraft.util.Formatting.LIGHT_PURPLE), 2);
+		pesadelo(c, m, 1);
+		Agenda.depois(70, () -> {
+			if (Util.vale(c)) pesadelo(c, m, 0);
+		});
+	}
+
+	static void pesadelo(Monstro c, ServerWorld m, int qual) {
+		switch (qual) {
+			case 0 -> feixes(c, m);
+			case 1 -> xadrez(c, m);
+			default -> refugio(c, m);
+		}
+	}
+
+	/** Quatro feixes giram em volta dele: corra junto ou pule por cima. */
+	private static void feixes(Monstro c, ServerWorld m) {
+		c.animar(true);
+		Vec3d o = c.getPos();
+		double comeca = c.getRandom().nextDouble() * Math.PI, lado = c.getRandom().nextBoolean() ? 1 : -1;
+		Util.som(m, "block.beacon.activate", o, 0.5, 3);
+		java.util.Map<PlayerEntity, Integer> feridos = new java.util.HashMap<>();
+		Agenda.repetir(36, 3, i -> {
+			if (!Util.vale(c)) return;
+			boolean aviso = i < 8;
+			double g = comeca + lado * Math.max(0, i - 8) * 0.075;
+			for (int b = 0; b < 4; b++) {
+				double a = g + b * Math.PI / 2;
+				for (double r = 2; r < 15; r += aviso ? 2.6 : 1.5) Util.faisca(m, aviso ? Elemento.LUZ : Elemento.CAOS, o.add(Math.cos(a) * r, 0.5, Math.sin(a) * r));
+			}
+			if (aviso) return;
+			if (i % 4 == 0) Util.som(m, "entity.guardian.attack", o, 1.4, 1.2);
+			for (PlayerEntity p : alvos(c, m, 18)) {
+				double x = p.getX() - o.x, z = p.getZ() - o.z, d = Math.hypot(x, z);
+				if (d < 1.5 || d > 15 || p.getY() - o.y > 1 || p.getY() - o.y < -3 || i - feridos.getOrDefault(p, -99) < 7) continue;
+				for (int b = 0; b < 4; b++) {
+					double a = g + b * Math.PI / 2;
+					if (x * Math.cos(a) + z * Math.sin(a) < 0 || Math.abs(x * Math.sin(a) - z * Math.cos(a)) > 1) continue;
+					feridos.put(p, i);
+					bater(c, p, 18);
+					break;
+				}
+			}
+		});
+	}
+
+	/** O chão explode em xadrez, primeiro umas casas e depois as outras: troque de casa. */
+	private static void xadrez(Monstro c, ServerWorld m) {
+		c.animar(false);
+		Vec3d o = c.getPos();
+		Util.som(m, "entity.warden.roar", o, 1.2, 2);
+		for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+			Vec3d q = o.add(x * 5, 0, z * 5);
+			boolean par = (x + z) % 2 == 0;
+			Agenda.depois(par ? 1 : 34, () -> zona(c, m, par ? Elemento.CAOS : Elemento.SOMBRA, q, 2.7, 20, 32, NADA));
+		}
+		for (int t : new int[]{33, 66}) Agenda.depois(t, () -> Util.som(m, "entity.generic.explode", o, 1.1, 2));
+	}
+
+	/** Só um círculo de luz é seguro: chegue lá antes da explosão. */
+	private static void refugio(Monstro c, ServerWorld m) {
+		c.animar(true);
+		Vec3d o = c.getPos();
+		double a = c.getRandom().nextDouble() * Math.PI * 2;
+		Vec3d q = o.add(Math.cos(a) * 7, 0, Math.sin(a) * 7);
+		Util.som(m, "block.bell.resonate", o, 0.6, 3);
+		for (PlayerEntity p : alvos(c, m, 24)) Barra.avisar(p, Text.translatable("swordmasters.aviso.refugio"));
+		com.swordmasters.rede.Simbolos.mostrar(m, q, Elemento.LUZ, "", 3.6f);
+		Agenda.repetir(9, 8, i -> {
+			Util.circulo(m, Elemento.LUZ, q, 3.6, 16, i * 0.2);
+			for (double y = 0; y < 6; y += 1.5) Util.faisca(m, Elemento.LUZ, q.add(0, y, 0));
+			Util.circulo(m, Elemento.CAOS, o, 22 - i * 1.8, 26, 0);
+		});
+		Agenda.depois(74, () -> {
+			if (!Util.vale(c)) return;
+			Util.onda(m, Elemento.CAOS, o, 22);
+			Util.som(m, "entity.warden.sonic_boom", o, 0.5, 3);
+			for (PlayerEntity p : alvos(c, m, 40)) if (plano(p.getPos(), o) < 24 && plano(p.getPos(), q) > 3.9) bater(c, p, 34);
+		});
+	}
+
 	// ---------- Fúria e fim ----------
 	private static Text nome(Monstro c) {
 		return c.getType().getName();

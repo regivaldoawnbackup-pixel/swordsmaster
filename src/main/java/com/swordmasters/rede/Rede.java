@@ -163,6 +163,7 @@ public final class Rede {
 		f.efeitos = Efeitos.nivel();
 		f.masmorra = Masmorra.estado(p);
 		f.cla = com.swordmasters.vila.Clas.resumo(p);
+		f.recordes = com.swordmasters.mundo.Recordes.resumo(p.getServer());
 		f.semLua = p.getServer() != null && com.swordmasters.mundo.LuaDeSangue.desligada(p.getServer());
 		ServerPlayNetworking.send(s, new FichaPayload(f.gravar()));
 	}

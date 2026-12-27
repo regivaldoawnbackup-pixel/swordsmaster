@@ -15,6 +15,14 @@ public final class AjudaChefe {
 		Ataques.soltar(m, (ServerWorld) m.getWorld(), List.of(p), furia, qual);
 	}
 
+	public static void pesadelo(Monstro m, int qual) {
+		Ataques.pesadelo(m, (ServerWorld) m.getWorld(), qual);
+	}
+
+	public static boolean querPesadelo(Monstro m, PlayerEntity p) {
+		return Ataques.querPesadelo(m, (ServerWorld) m.getWorld(), p);
+	}
+
 	public static void enfurecer(Monstro m) {
 		Ataques.enfurecer(m, (ServerWorld) m.getWorld());
 	}

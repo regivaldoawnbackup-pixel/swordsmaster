@@ -33,7 +33,10 @@ public class Monstro extends HostileEntity {
 	public final Especie especie;
 	private final ServerBossBar barra;
 	private int espera = 60, ultimo = -1;
-	private boolean furioso;
+	private boolean furioso, decidiu, ultimaForca;
+	/** Chefe de quem joga no Pesadelo: ataques a mais e prêmio próprio. */
+	public boolean pesadelo;
+	private int golpes;
 	private Vec3d casa;
 	/** Quantas vezes mais aguenta; cresce com o andar da masmorra. */
 	public float resiste = 1;
@@ -79,6 +82,17 @@ public class Monstro extends HostileEntity {
 			requestTeleport(casa.x, casa.y, casa.z);
 			return;
 		}
+		if (!decidiu && getTarget() instanceof PlayerEntity p) {
+			decidiu = true;
+			if (Ataques.querPesadelo(this, m, p)) tornarPesadelo(m);
+		}
+		if (pesadelo && !ultimaForca && getHealth() < getMaxHealth() * 0.2f) {
+			ultimaForca = true;
+			heal(getMaxHealth() * 0.1f);
+			espera = 70;
+			Ataques.ultimaForca(this, m);
+			return;
+		}
 		if (!furioso && getHealth() < getMaxHealth() / 2) {
 			furioso = true;
 			espera = 50;
@@ -87,8 +101,25 @@ public class Monstro extends HostileEntity {
 			return;
 		}
 		if (getTarget() == null || --espera > 0) return;
+		if (pesadelo && ++golpes % 3 == 0) {
+			Ataques.pesadelo(this, m, golpes / 3 % 3);
+			espera = 95;
+			return;
+		}
 		ultimo = Ataques.atacar(this, m, furioso, ultimo);
 		espera = Ataques.pausa(especie.id(), furioso);
+	}
+
+	public void tornarPesadelo(ServerWorld m) {
+		decidiu = pesadelo = true;
+		vestirPesadelo();
+		Ataques.anunciarPesadelo(this, m);
+	}
+
+	private void vestirPesadelo() {
+		barra.setName(net.minecraft.text.Text.translatable("swordmasters.chefe.pesadelo", getType().getName()).formatted(net.minecraft.util.Formatting.LIGHT_PURPLE));
+		barra.setDarkenSky(true);
+		barra.setThickenFog(true);
 	}
 
 	Vec3d casa() {
@@ -108,6 +139,8 @@ public class Monstro extends HostileEntity {
 		super.writeCustomDataToNbt(n);
 		if (casa != null) n.putLong("casa", net.minecraft.util.math.BlockPos.ofFloored(casa).asLong());
 		if (resiste != 1) n.putFloat("resiste", resiste);
+		if (decidiu) n.putBoolean("pesadelo", pesadelo);
+		if (ultimaForca) n.putBoolean("ultimaForca", true);
 	}
 
 	@Override
@@ -115,6 +148,12 @@ public class Monstro extends HostileEntity {
 		super.readCustomDataFromNbt(n);
 		if (n.contains("casa")) casa = Vec3d.ofBottomCenter(net.minecraft.util.math.BlockPos.fromLong(n.getLong("casa")));
 		if (n.contains("resiste")) resiste = n.getFloat("resiste");
+		ultimaForca = n.getBoolean("ultimaForca");
+		if (n.contains("pesadelo")) {
+			decidiu = true;
+			pesadelo = n.getBoolean("pesadelo");
+			if (pesadelo && barra != null) vestirPesadelo();
+		}
 	}
 
 	void animar(boolean invocar) {
@@ -152,12 +191,19 @@ public class Monstro extends HostileEntity {
 		PlayerEntity p = fonte.getAttacker() instanceof PlayerEntity a ? a : null;
 		// cada nível de Pilhagem rende 25% a mais; o saque dos chefes cai perto de quem venceu
 		float vezes = p == null ? 1 : 1 + 0.25f * com.swordmasters.equipamento.Bonus.pilhagem(p);
+		if (pesadelo) vezes *= 2;
 		premiado = especie.chefe() && p != null && p.squaredDistanceTo(this) < 6400 ? p : null;
 		for (Especie.Saque s : especie.saque()) {
 			int n = Math.round((s.min() + random.nextInt(s.max() - s.min() + 1)) * vezes);
 			if (s.itens().size() == 1) soltar(s.itens().get(0), n);
 			else for (int i = 0; i < n; i++) soltar(s.itens().get(random.nextInt(s.itens().size())), 1);
 		}
+		if (pesadelo && !especie.id().equals("soberano")) soltar("fragmento_pesadelo", fragmentos());
+	}
+
+	/** Quantos Fragmentos de Pesadelo o chefe vale. */
+	private int fragmentos() {
+		return especie.vida() >= 5000 ? 4 : especie.vida() >= 2000 ? 2 : 1;
 	}
 
 	private void soltar(String item, int n) {
