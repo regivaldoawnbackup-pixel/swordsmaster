@@ -114,7 +114,7 @@ public class Capturas implements ClientModInitializer {
 			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
 			// o roteiro anda no passo do servidor: a máquina dos testes desenha devagar
 			int agora = mc.getServer().getTicks();
-			if (t > 60 && (pendentes.get() > 0 || agora == passo)) return;
+			if (t > 60 && (pendentes.get() > 0 || agora == passo && !mc.isPaused())) return;
 			passo = agora;
 			t++;
 			mc.getToastManager().clear();

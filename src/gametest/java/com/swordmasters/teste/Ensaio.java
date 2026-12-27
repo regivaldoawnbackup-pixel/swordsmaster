@@ -352,7 +352,7 @@ public class Ensaio implements ClientModInitializer {
 			mc.options.hudHidden = true;
 			mc.getToastManager().clear();
 			int agora = mc.getServer().getTicks();
-			if (!pronto || agora == passo) return;
+			if (!pronto || agora == passo && !mc.isPaused()) return;
 			passo = agora;
 			t++;
 			if (i < 0) {

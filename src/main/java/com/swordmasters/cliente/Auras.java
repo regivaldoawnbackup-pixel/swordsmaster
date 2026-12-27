@@ -83,8 +83,9 @@ final class Auras {
 		Random r = m.getRandom();
 		float vezes = nivel() * (longe > 24 * 24 ? 0.5f : 1), t = m.especie.escala();
 		boolean furia = m.especie.chefe() && m.getHealth() < m.getMaxHealth() / 2, golpe = m.handSwingProgress > 0 || !m.especial.isEmpty() && m.age - m.especialDesde < 26;
-		if (furia) vezes *= 2;
-		if (m.deathTime > 0) vezes *= 5;
+		vezes *= m.especie.chefe() ? 2 : 3;
+		if (furia) vezes *= 1.7f;
+		if (m.deathTime > 0) vezes *= 3;
 		Matrix4f base = p.peek().getPositionMatrix();
 		Vec3d v = m.getVelocity();
 		for (Fonte f : l) {
@@ -124,7 +125,7 @@ final class Auras {
 		Vector3f meio = x.transformPosition(new Vector3f(lamina[0])).add((float) cam.x, (float) cam.y, (float) cam.z), ponta = x.transformPosition(new Vector3f(lamina[1])).add((float) cam.x, (float) cam.y, (float) cam.z);
 		Vector3f[] antes = PONTAS.computeIfAbsent(m, k -> new HashMap<>()).put(f.osso, new Vector3f[]{meio, ponta});
 		if (antes == null || !golpe || antes[1].distanceSquared(ponta) > 64) return;
-		int n = sorte(f.quantas * vezes * MathHelper.clamp(antes[1].distance(ponta) * 5, 1, 12), m.getRandom());
+		int n = sorte(f.quantas * vezes * 0.6f * MathHelper.clamp(antes[1].distance(ponta) * 5, 1, 12), m.getRandom());
 		for (int i = 0; i < n; i++) {
 			float k = m.getRandom().nextFloat(), s = 0.25f + 0.75f * m.getRandom().nextFloat();
 			Vector3f q = new Vector3f(antes[0]).lerp(antes[1], s).lerp(new Vector3f(meio).lerp(ponta, s), k);
@@ -189,7 +190,7 @@ final class Auras {
 			double sx = -Math.cos(corpo), sz = -Math.sin(corpo), fx = -Math.sin(corpo), fz = Math.cos(corpo);
 			for (Hand h : Hand.values()) {
 				Elemento e = elemento(p.getStackInHand(h).getItem());
-				if (e == null || eu || r.nextFloat() > 0.22f * vezes) continue;
+				if (e == null || eu || r.nextFloat() > 0.32f * vezes) continue;
 				double lado = h == Hand.MAIN_HAND ? 0.42 : -0.42, k = 0.3 + r.nextDouble() * 0.9;
 				mc.world.addParticle(Po.de(e, 0.75f), p.getX() + sx * lado + fx * k, p.getY() + 0.75 + (k - 0.3) * 0.7, p.getZ() + sz * lado + fz * k, 0, 0, 0);
 			}
@@ -200,7 +201,7 @@ final class Auras {
 				if (e != null && !(i instanceof ArcoItem) && !(i instanceof EscudoItem) && !(i instanceof MagicoItem g && g.tipo == MagicoItem.Tipo.CAJADO)) {
 					Vec3d d = p.getRotationVec(1), q = p.getEyePos().add(d.multiply(0.55)).add(0, -0.38, 0);
 					float a = arco(i);
-					mc.world.addParticle(Po.de("corte", claro(e), a), q.x, q.y, q.z, p.getYaw(), p.getPitch(), (r.nextBoolean() ? 1 : -1) * (14 + r.nextInt(22)));
+					mc.world.addParticle(Po.de("corte", claro(e), a), q.x, q.y, q.z, p.getYaw(), p.getPitch(), (r.nextBoolean() ? 1 : -1) * (22 + r.nextInt(34)));
 					for (int n = sorte(5 * vezes, r); n > 0; n--) {
 						Vec3d g = d.rotateY((r.nextFloat() - 0.5f) * 2.2f).multiply(a * (0.75 + r.nextDouble() * 0.2));
 						mc.world.addParticle(Po.de(e, 0.8f), q.x + g.x, q.y + g.y, q.z + g.z, g.x * 0.02, 0, g.z * 0.02);
@@ -208,7 +209,7 @@ final class Auras {
 				}
 			} else if (!bate) BATENDO.put(p, false);
 			Elemento c = conjunto(p);
-			if (c == null || r.nextFloat() > 0.3f * vezes) continue;
+			if (c == null || r.nextFloat() > 0.45f * vezes) continue;
 			double a = r.nextDouble() * 6.283, raio = 0.45 + r.nextDouble() * 0.25;
 			mc.world.addParticle(r.nextInt(7) == 0 ? Po.de("runa", claro(c), 0.8f) : Po.de(c, 0.7f), p.getX() + Math.cos(a) * raio, p.getY() + r.nextDouble() * (eu ? 0.5 : 1.7), p.getZ() + Math.sin(a) * raio, 0, 0.02, 0);
 		}

@@ -22,6 +22,8 @@
 
 ## World
 - Over 30 new monsters in the Overworld, Nether and End, some of them out by day, and 17 bosses, most with their own attack patterns
+- Bosses built in full 3D: layered armor, spikes, chains, crystals and glowing runes, with weapons that leave trails
+- 26 original particles, one for each element, coming from monsters, weapons, armor and every hit
 - Bosses scale with your level, your health and the size of your group. Nightmare mode adds new attacks and exclusive loot
 - An endless dungeon in its own dimension, opened with a key, with treasure chests, cursed floors and a special boss every 10 floors
 - 43 structures and 7 boss arenas
@@ -49,6 +51,7 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional: wi
 - Golpes que fazem o que o nome diz, flechas com o poder do arco, tridente que volta para a mão e orbe com lâminas que viram asas
 - Nível 200, 13 habilidades, 66 artefatos e 324 peças de armadura
 - Mais de 30 monstros e 17 bosses no mundo normal, Nether e End, com modo Pesadelo e 4 armas de chefe
+- Chefes com armaduras em 3D, correntes, cristais e runas que brilham no escuro, e 26 partículas próprias
 - Masmorra sem fim, aberta com chave e cheia de baús, 43 estruturas e 7 arenas de chefes
 - Todas as vilas do jogo viram Vilas das Lâminas, maiores e em 8 estilos, com guardas, ataques e 20 pedidos com história
 - Lua de Sangue, mercador, clãs, companheiros e um dragão para montar
