@@ -50,7 +50,7 @@ public class Ensaio implements ClientModInitializer {
 	private static final int ESPERA = 200;
 
 	/** O que montar no servidor, a câmera do jogador e a pose dois segundos antes da foto. */
-	private record Cena(String nome, Perspective olhar, Consumer<ServerPlayerEntity> monta, boolean golpe) {}
+	private record Cena(String nome, Perspective olhar, Consumer<ServerPlayerEntity> monta, boolean golpe, Consumer<ServerPlayerEntity> solta, int[] fotos, int filme) {}
 
 	private final List<Cena> cenas = new ArrayList<>();
 	private static final Map<String, BlockBox> CAIXAS = new HashMap<>();
@@ -158,7 +158,7 @@ public class Ensaio implements ClientModInitializer {
 		for (BlockPos q : BlockPos.iterate(b.getMinX(), b.getMinY(), b.getMinZ(), b.getMaxX(), b.getMaxY(), b.getMaxZ())) if (w.getBlockState(q).isOf(bloco)) ped = q.toImmutable();
 		Vec3d c = ped.toCenterPos();
 		var tipo = Monstros.TIPOS.get(n);
-		double alto = tipo.getHeight(), largo = tipo.getWidth(), longe = Math.max(alto * 1.35, largo * 1.5) + largo / 2 + 0.6;
+		double alto = tipo.getHeight(), largo = tipo.getWidth(), longe = (Math.max(alto * 1.35, largo * 1.5) + largo / 2 + 0.6) * Ensaio.longe, cima = (Ensaio.longe - 1) * alto * 0.75;
 		// nota de cada ângulo: chão plano, chefe à vista e nada na frente da lente, nem dos lados
 		record Vista(double nota, double g, Vec3d[] v) {}
 		var todas = new ArrayList<Vista>();
@@ -167,7 +167,7 @@ public class Ensaio implements ClientModInitializer {
 			Vec3d d = new Vec3d(Math.sin(a), 0, Math.cos(a)), m = c.add(d.multiply(perto)), o = c.add(d.multiply(perto + longe));
 			int y = chao(w, (int) Math.floor(m.x), (int) Math.floor(m.z), ped.getY() + 6, ped.getY() - 8), yo = chao(w, (int) Math.floor(o.x), (int) Math.floor(o.z), ped.getY() + 6, ped.getY() - 10);
 			if (y == -999) continue;
-			Vec3d pe = new Vec3d(m.x, y, m.z), olho = new Vec3d(o.x, y + 1.3, o.z);
+			Vec3d pe = new Vec3d(m.x, y, m.z), olho = new Vec3d(o.x, y + 1.3 + cima, o.z);
 			double nota = yo == -999 ? -4 : -3 * Math.abs(y - yo);
 			for (double h : new double[]{0.15, 0.5, 0.9}) if (!vista(w, olho, pe.add(0, alto * h, 0), p)) nota -= 12;
 			for (int lado = -42; lado <= 42; lado += 12) for (double h : new double[]{0.2, 1.6, 3.5}) {
@@ -198,16 +198,16 @@ public class Ensaio implements ClientModInitializer {
 		achar(w, n);
 		BlockBox b = CAIXAS.get(n);
 		var tipo = Monstros.TIPOS.get(n);
-		double alto = tipo.getHeight(), largo = tipo.getWidth(), longe = Math.max(alto * 1.5, largo * 1.6) + 1.2, cx = (b.getMinX() + b.getMaxX()) / 2.0, cz = (b.getMinZ() + b.getMaxZ()) / 2.0;
+		double alto = tipo.getHeight(), largo = tipo.getWidth(), longe = (Math.max(alto * 1.5, largo * 1.6) + 1.2) * Ensaio.longe, cx = (b.getMinX() + b.getMaxX()) / 2.0, cz = (b.getMinZ() + b.getMaxZ()) / 2.0;
 		Vec3d[] melhor = null;
 		double nota = -1e9;
 		for (int r = 5; r <= b.getBlockCountX() / 2 + 6; r++) for (int g = 0; g < 24; g++) {
 			double a = Math.toRadians(g * 15 + 7);
 			Vec3d d = new Vec3d(Math.sin(a), 0, Math.cos(a)), m = new Vec3d(cx, 0, cz).add(d.multiply(r)), o = new Vec3d(cx, 0, cz).add(d.multiply(r + longe));
-			int cima = b.getMaxY() + 4, baixo = b.getMinY();
-			int y = chao(w, (int) Math.floor(m.x), (int) Math.floor(m.z), cima, baixo), yo = chao(w, (int) Math.floor(o.x), (int) Math.floor(o.z), cima, baixo);
+			int topo = b.getMaxY() + 4, baixo = b.getMinY();
+			int y = chao(w, (int) Math.floor(m.x), (int) Math.floor(m.z), topo, baixo), yo = chao(w, (int) Math.floor(o.x), (int) Math.floor(o.z), topo, baixo);
 			if (y == -999 || yo == -999) continue;
-			Vec3d pe = new Vec3d(m.x, y, m.z), olho = new Vec3d(o.x, Math.max(y, yo) + 1.35, o.z);
+			Vec3d pe = new Vec3d(m.x, y, m.z), olho = new Vec3d(o.x, Math.max(y, yo) + 1.35 + (Ensaio.longe - 1) * alto * 0.9, o.z);
 			double s = -Math.abs(y - yo) * 3 - Math.abs(r - b.getBlockCountX() / 2.0 - 2) * 0.4 - Math.abs(y - (b.getMinY() + b.getMaxY()) / 2.0) * 0.2;
 			for (double h : new double[]{0.3, 0.6, 0.95}) if (!vista(w, olho, pe.add(0, alto * h, 0), p)) s -= 12;
 			if (s > nota) {
@@ -223,7 +223,7 @@ public class Ensaio implements ClientModInitializer {
 		ator(w, n, melhor[0].add(lado.multiply(-0.3 * largo)), yaw + 18);
 		Vec3d s = melhor[0].add(lado.multiply(1.5 + largo * 1.1)).add(v.multiply(-2.2 - largo * 0.6));
 		int y = chao(w, (int) Math.floor(s.x), (int) Math.floor(s.z), (int) melhor[0].y + 5, (int) melhor[0].y - 3);
-		if (y != -999 && Math.abs(y - melhor[0].y) < 3) ator(w, n, new Vec3d(s.x, y, s.z), yaw - 30);
+		if (Ensaio.longe == 1 && y != -999 && Math.abs(y - melhor[0].y) < 3) ator(w, n, new Vec3d(s.x, y, s.z), yaw - 30);
 		camera(p, w, melhor[1], melhor[2]);
 	}
 
@@ -304,10 +304,50 @@ public class Ensaio implements ClientModInitializer {
 	}
 
 	private void cena(String n, Perspective o, boolean golpe, Consumer<ServerPlayerEntity> c) {
-		cenas.add(new Cena(n, o, c, golpe));
+		cenas.add(new Cena(n, o, c, golpe, null, null, 0));
+	}
+
+	/** Um ataque de verdade contra um alvo de mentira, com fotos em vários momentos ou um filme de tantos ticks. */
+	private void ataque(String n, int filme, Consumer<ServerPlayerEntity> monta, Consumer<ServerPlayerEntity> solta, int... fotos) {
+		cenas.add(new Cena("ataque-" + n, Perspective.FIRST_PERSON, monta, false, solta, fotos, filme));
+	}
+
+	private void chefeAtaca(String lugar, String n, boolean furia, int qual, int h, int filme, int... fotos) {
+		ataque(n + "-" + qual, filme, p -> {
+			hora(p, h);
+			longe = 1.75;
+			chefe(p, lugar, n, 0);
+			longe = 1;
+		}, p -> AjudaChefe.soltar(ATORES.get(0), boneco(p, 0.48), furia, qual), fotos);
+	}
+
+	private void bichoAtaca(String n, int filme, int... fotos) {
+		ataque(n, filme, p -> {
+			hora(p, 4000);
+			longe = 1.9;
+			bicho(p, n);
+			longe = 1;
+		}, p -> AjudaChefe.especial(ATORES.get(0), boneco(p, 0.5)), fotos);
+	}
+
+	/** Alvo invisível entre o monstro e a câmera. */
+	private static PlayerEntity boneco(ServerPlayerEntity p, double k) {
+		Monstro m = ATORES.get(0);
+		var f = net.fabricmc.fabric.api.entity.FakePlayer.get((ServerWorld) m.getWorld());
+		Vec3d q = m.getPos().lerp(p.getPos(), k);
+		f.refreshPositionAndAngles(q.x, m.getY(), q.z, 0, 0);
+		f.setHealth(20);
+		return f;
+	}
+
+	private static double longe = 1;
+
+	private static void ritmo(ServerPlayerEntity p, float r) {
+		p.getServer().getTickManager().setTickRate(r);
 	}
 
 	private void roteiro() {
+		roteiroAntigo();
 		var olho = Perspective.FIRST_PERSON;
 		cena("zz-aquece", olho, false, p -> chefe(p, "mestre", "mestre", 0));
 		// arena, chefe, elemento do golpe, hora
@@ -326,6 +366,44 @@ public class Ensaio implements ClientModInitializer {
 			hora(p, 4000);
 			bicho(p, n);
 		});
+		// nome da arena, chefe, fúria, qual ataque, hora, filme, momentos das fotos
+		chefeAtaca("mestre", "mestre", false, 1, 3500, 0, 18, 33);
+		chefeAtaca("mestre", "mestre", false, 2, 3500, 44);
+		chefeAtaca("mestre", "mestre", true, 0, 13200, 0, 30);
+		chefeAtaca("colosso", "colosso", true, 0, 0, 60);
+		chefeAtaca("colosso", "colosso", true, 1, 0, 0, 22, 32);
+		chefeAtaca("soberano", "soberano_2", false, 0, 0, 78);
+		chefeAtaca("soberano", "soberano_2", false, 3, 0, 0, 20, 60);
+		chefeAtaca("soberano", "soberano_2", false, 4, 0, 0, 45, 70);
+		chefeAtaca("devorador", "devorador", false, 1, 0, 0, 34);
+		chefeAtaca("hidra", "hidra", true, 0, 3500, 0, 26);
+		chefeAtaca("hidra", "hidra", false, 1, 3500, 0, 38);
+		chefeAtaca("tita_areia", "tita_areia", false, 2, 3500, 0, 34);
+		chefeAtaca("senhor_brasas", "senhor_brasas", false, 0, 0, 62);
+		chefeAtaca("senhor_brasas", "senhor_brasas", true, 1, 0, 0, 36);
+		chefeAtaca("mestre", "conde", false, 0, 13200, 0, 24);
+		chefeAtaca("mestre", "arauto", true, 0, 3500, 0, 34);
+		chefeAtaca("mestre", "arauto", true, 1, 3500, 0, 32);
+		chefeAtaca("soberano", "carcereiro", false, 0, 0, 0, 34);
+		chefeAtaca("soberano", "carcereiro", false, 1, 0, 0, 28);
+		chefeAtaca("soberano", "carcereiro", false, 2, 0, 0, 36);
+		chefeAtaca("mestre", "guarda_inverno", true, 1, 3500, 0, 33);
+		chefeAtaca("tita_areia", "guarda_tempestade", true, 0, 13400, 0, 28);
+		chefeAtaca("soberano", "guarda_crepusculo", false, 2, 0, 0, 34);
+		bichoAtaca("cao_infernal", 40);
+		bichoAtaca("yeti", 44);
+		for (String n : List.of("basilisco", "salamandra", "cogumelao", "golem", "sentinela", "cavaleiro_gelo")) bichoAtaca(n, 0, 27);
+		for (String n : List.of("vigia", "medusa")) bichoAtaca(n, 0, 12);
+		for (String n : List.of("farao", "necromante", "fenix", "espantalho", "ent", "carrasco", "samurai")) bichoAtaca(n, 0, 23);
+		String so = System.getenv("ENSAIO_SO");
+		if (so != null && so.contains("[so:")) {
+			String x = so.substring(so.indexOf("[so:") + 4, so.indexOf(']', so.indexOf("[so:")));
+			cenas.removeIf(c -> !c.nome.matches("zz-aquece|" + x));
+			System.out.println("CENAS " + cenas.size());
+		}
+	}
+
+	private void roteiroAntigo() {
 		cena("heroi-guerreiro", Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "espada_fogo_5", null));
 		cena("heroi-vazio", Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "savana", new int[]{9, 9}, "vazio_5", "foice_estelar", null));
 		cena("heroi-dragao", Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "cerejeira", new int[]{9, 9}, "dragao_5", "lamina_brasas", "escudo_dragao_2"));
@@ -376,11 +454,38 @@ public class Ensaio implements ClientModInitializer {
 			if (c.golpe && t == ESPERA - 4) servidor(mc, p -> ATORES.forEach(m -> com.swordmasters.Util.circulo((ServerWorld) m.getWorld(), golpe, m.getPos(), 2 + m.getWidth(), 14, 0)));
 			if (c.nome.startsWith("heroi") && t == ESPERA - 3) mc.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
 			mc.options.getGamma().setValue(0.75);
+			if (c.solta != null) {
+				if (t == ESPERA - 6) servidor(mc, p -> ritmo(p, 4));
+				if (t == ESPERA) servidor(mc, p -> {
+					try {
+						c.solta.accept(p);
+					} catch (RuntimeException e) {
+						System.out.println("CENA falhou " + c.nome + ": " + e);
+						e.printStackTrace();
+					}
+				});
+				int k = t - ESPERA, fim = c.filme;
+				for (int f : c.fotos) fim = Math.max(fim, f);
+				for (int f : c.fotos) if (f == k) foto(mc, c.nome + "-" + f);
+				if (k >= -2 && k < c.filme) foto(mc, String.format(Locale.ROOT, "f_%s_%03d", c.nome, k + 2));
+				if (k > fim) {
+					servidor(mc, p -> ritmo(p, 20));
+					if (i == cenas.size() - 1) mc.scheduleStop();
+					else passa(mc);
+				}
+				return;
+			}
 			if (t == ESPERA) {
 				ScreenshotRecorder.saveScreenshot(mc.runDirectory, c.nome + ".png", mc.getFramebuffer(), x -> System.out.println("FOTO " + c.nome));
 				if (i == cenas.size() - 1) mc.scheduleStop();
 				else passa(mc);
 			}
+		});
+	}
+
+	private static void foto(MinecraftClient mc, String n) {
+		ScreenshotRecorder.saveScreenshot(mc.runDirectory, n + ".png", mc.getFramebuffer(), x -> {
+			if (!n.startsWith("f_")) System.out.println("FOTO " + n);
 		});
 	}
 

@@ -327,7 +327,7 @@ final class Ataques {
 		Agenda.depois(58, () -> Util.som(m, "entity.warden.sonic_boom", pos, 0.8, 2));
 	}
 
-	private static void passo(Monstro c, ServerWorld m, List<PlayerEntity> l, Elemento cor, float dano) {
+	private static void passo(Monstro c, ServerWorld m, List<? extends LivingEntity> l, Elemento cor, float dano) {
 		passo(c, m, l, cor, dano, NADA);
 	}
 

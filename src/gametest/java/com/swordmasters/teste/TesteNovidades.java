@@ -133,6 +133,49 @@ public class TesteNovidades implements FabricGameTest {
 		});
 	}
 
+	/** Todo monstro com golpe especial tem de acertar quem fica parado, e nunca antes do aviso. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "especiais", tickLimit = 6000)
+	public void especiaisDosMonstros(TestContext c) {
+		List<String> l = Monstros.TIPOS.keySet().stream().filter(n -> AjudaChefe.alcance(n) > 0).sorted().toList();
+		c.assertTrue(l.size() >= 30, "monstros com especial: " + l.size());
+		PlayerEntity p = jogador(c);
+		p.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(400);
+		c.getWorld().spawnEntity(p);
+		List<String> erros = new java.util.ArrayList<>();
+		int t = 5;
+		for (String n : l) {
+			Monstro[] m = {null};
+			int[] quando = {0};
+			c.runAtTick(t, () -> {
+				por(c, p);
+				p.clearStatusEffects();
+				p.extinguish();
+				p.setHealth(p.getMaxHealth());
+				p.timeUntilRegen = 0;
+				m[0] = c.spawnEntity(Monstros.TIPOS.get(n), new BlockPos(5, 1, 4));
+				m[0].setAiDisabled(true);
+				AjudaChefe.especial(m[0], p);
+			});
+			for (int d = 2; d < 80; d++) {
+				int k = d;
+				c.runAtTick(t + d, () -> {
+					if (quando[0] == 0 && p.getHealth() < p.getMaxHealth()) quando[0] = k;
+				});
+			}
+			c.runAtTick(t + 80, () -> {
+				System.out.println("ESPECIAL " + n + " acertou no tick " + quando[0]);
+				if (quando[0] < 8) erros.add(n + "=" + quando[0]);
+				c.getWorld().getEntitiesByClass(MobEntity.class, p.getBoundingBox().expand(60), x -> true).forEach(net.minecraft.entity.Entity::discard);
+			});
+			t += 84;
+		}
+		c.runAtTick(t, () -> {
+			p.discard();
+			c.assertTrue(erros.isEmpty(), "especiais errados: " + erros);
+			c.complete();
+		});
+	}
+
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "chefes", tickLimit = 24000)
 	public void ataquesDosChefes(TestContext c) {
 		int t = 5;
