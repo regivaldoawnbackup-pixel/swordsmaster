@@ -23,12 +23,24 @@ public class EstruturaVila extends Structure {
 			Codec.STRING.fieldOf("estilo").forGetter(e -> e.estilo)).apply(i, EstruturaVila::new));
 	/** Distância das casas à praça, ao longo da rua. */
 	private static final int[] LONGE = {20, 34};
-	private static final int RUA = 39, MINIMO = 7;
+	private static final int MINIMO = 7;
 	public final String estilo;
 
 	public EstruturaVila(Config c, String estilo) {
 		super(c);
 		this.estilo = estilo;
+	}
+
+	/** Os mesmos números do conjunto "vila": diz se uma vila pode começar a menos de 7 chunks dali. */
+	private static final net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement LUGAR =
+			new net.minecraft.world.gen.chunk.placement.RandomSpreadStructurePlacement(30, 12, net.minecraft.world.gen.chunk.placement.SpreadType.LINEAR, 93482017);
+
+	static boolean perto(Context c, int cx, int cz) {
+		for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) {
+			var k = LUGAR.getStartChunk(c.seed(), cx + i * 30, cz + j * 30);
+			if (Math.abs(k.x - cx) < 7 && Math.abs(k.z - cz) < 7) return true;
+		}
+		return false;
 	}
 
 	private String nome(String q) {
@@ -65,6 +77,7 @@ public class EstruturaVila extends Structure {
 		perto.addAll(longe);
 		List<String> obras = new ArrayList<>(List.of("forja", "torre", "caca", "joia", "casa1", "horta", "casa2", "casa1", "casa2", "casa1", "horta", "casa2", "poste", "poste"));
 		List<PecaPlanta> casas = new ArrayList<>();
+		int[] rua = {11, 11, 11, 11}; // cada braço vai só até a última casa
 		for (int[] l : perto) {
 			if (obras.isEmpty()) break;
 			Planta p = Planta.de(nome(obras.get(0)));
@@ -82,22 +95,23 @@ public class EstruturaVila extends Structure {
 			}
 			Integer h = lote(c, cx, cz, p.raio, 5);
 			if (h == null || Math.abs(h - y) > 14) continue;
+			rua[l[0]] = Math.max(rua[l[0]], l[1] + 5);
 			casas.add(new PecaPlanta(obras.remove(0), "vila_" + estilo + "_", new BlockPos(cx, h, cz), g));
 		}
 		if (casas.size() < MINIMO) return Optional.empty();
 		BlockPos o = new BlockPos(x, y, z);
-		return Optional.of(new StructurePosition(o, l -> montar(l, o, casas)));
+		return Optional.of(new StructurePosition(o, l -> montar(l, o, casas, rua)));
 	}
 
 	private static void embaralhar(List<int[]> l, Random r) {
 		for (int i = l.size() - 1; i > 0; i--) Collections.swap(l, i, r.nextInt(i + 1));
 	}
 
-	private void montar(StructurePiecesCollector l, BlockPos o, List<PecaPlanta> casas) {
+	private void montar(StructurePiecesCollector l, BlockPos o, List<PecaPlanta> casas, int[] rua) {
 		// primeiro as ruas, para as casas ficarem por cima delas
 		int a = o.getY() - 24, b = o.getY() + 40, x = o.getX(), z = o.getZ();
-		l.addPiece(new PecaRua(new BlockBox(x - 1, a, z - RUA, x + 1, b, z + RUA), estilo));
-		l.addPiece(new PecaRua(new BlockBox(x - RUA, a, z - 1, x + RUA, b, z + 1), estilo));
+		l.addPiece(new PecaRua(new BlockBox(x - 1, a, z - rua[0], x + 1, b, z + rua[1]), estilo));
+		l.addPiece(new PecaRua(new BlockBox(x - rua[2], a, z - 1, x + rua[3], b, z + 1), estilo));
 		casas.forEach(l::addPiece);
 		l.addPiece(new PecaPlanta("praca", "vila_" + estilo + "_", o, BlockRotation.NONE));
 	}

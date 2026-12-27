@@ -549,6 +549,9 @@ public class Capturas implements ClientModInitializer {
 		}
 		if (k == 1185) foto(mc, "H0-lua");
 		if (k == 1187) mc.player.setPitch(-80);
+		if (k == 1190) aba(mc, PainelScreen.Aba.CLASSE, null);
+		if (k == 1220) foto(mc, "H3-classe");
+		if (k == 1222) mc.setScreen(null);
 		if (k == 1260) foto(mc, "H1-lua");
 		if (k == 1261) mc.options.setPerspective(costas);
 		if (k == 1262) chefe(mc, "conde", 9);

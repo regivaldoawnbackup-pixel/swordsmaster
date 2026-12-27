@@ -59,7 +59,7 @@ def forja(k):
     o=Obra(k,4);o.casa(4,4,parede='{p}',base='polished_blackstone')
     o.B('swordmasters:bancada_fusao',3,1,2);o.B('anvil[facing=north]',1,1,0);o.B('lava_cauldron',-3,1,0);o.B('polished_blackstone_wall',-3,3,0,-3,7,0) if 0 else None
     o.B('bricks',-3,1,1,-3,3,2);o.B('campfire[lit=true]',-3,1,-1) if 0 else None
-    o.B('stone_brick_wall',3,1,-2);o.cama(-1,3);o.baus=[[2,1,3]];o.B('barrel[facing=up]',3,1,-1)
+    o.B('stone_brick_wall',3,1,-2);o.cama(-1,3);o.baus=[[2,1,3]];o.B('crafting_table',3,1,-1)
     return o,1
 def torre(k):
     o=Obra(k,3);H=9
@@ -80,17 +80,17 @@ def torre(k):
     return o,1
 def caca(k):
     o=Obra(k,4);o.casa(4,3,parede='{l}',canto='{l}')
-    o.B('swordmasters:quadro_caca',-3,1,1);o.cama(2,2);o.B('hay_block',-3,1,-1);o.B('skeleton_skull[rotation=0]',-3,2,-1);o.B('barrel[facing=up]',3,1,-1);o.baus=[[0,1,2]]
+    o.B('swordmasters:quadro_caca',-3,1,1);o.cama(2,2);o.B('hay_block',-3,1,-1);o.B('skeleton_skull[rotation=0]',-3,2,-1);o.B('crafting_table',3,1,-1);o.baus=[[0,1,2]]
     return o,1
 def joia(k):
     o=Obra(k,3);o.casa(3,3,parede='{t}',janela='yellow_stained_glass_pane')
     o.B('swordmasters:lapidadora',-2,1,1);o.cama(1,2);o.B('amethyst_block',-2,1,-1);o.B('amethyst_cluster[facing=up]',-2,2,-1);o.B('gold_block',2,1,-1);o.B('flower_pot',2,2,-1);o.baus=[[-1,1,2]]
     return o,1
 def casa1(k):
-    o=Obra(k,4);o.casa(4,3);o.cama(-3,2);o.cama(3,2);o.B('{c}',-2,1,-1);o.B('oak_pressure_plate',-2,2,-1);o.B('bookshelf',0,1,2);o.B('potted_fern',0,2,2);o.B('barrel[facing=up]',3,1,-1)
+    o=Obra(k,4);o.casa(4,3);o.cama(-3,2);o.cama(3,2);o.B('{c}',-2,1,-1);o.B('oak_pressure_plate',-2,2,-1);o.B('bookshelf',0,1,2);o.B('potted_fern',0,2,2);o.B('crafting_table',3,1,-1)
     return o,2
 def casa2(k):
-    o=Obra(k,3);o.casa(3,3);o.cama(-2,2);o.B('barrel[facing=up]',2,1,2);o.B('potted_red_tulip',2,2,2);o.B('{c}',2,1,-1);o.B('oak_pressure_plate',2,2,-1)
+    o=Obra(k,3);o.casa(3,3);o.cama(-2,2);o.B('crafting_table',2,1,2);o.B('potted_red_tulip',2,2,2);o.B('{c}',2,1,-1);o.B('oak_pressure_plate',2,2,-1)
     return o,1
 def horta(k):
     o=Obra(k,4);o.B('air',-4,1,-4,4,6,4);o.B('{l}',-4,0,-4,4,0,4);o.B('farmland[moisture=7]',-3,0,-3,3,0,3);o.B('water',0,0,-3,0,0,3)

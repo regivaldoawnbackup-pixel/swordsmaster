@@ -65,6 +65,7 @@ public class EstruturaPlanta extends Structure {
 				return p.tipo.equals("soberano") ? 62 : nao;
 			}
 			default -> {
+				if (EstruturaVila.perto(c, x >> 4, z >> 4)) return nao;
 				int mar = c.chunkGenerator().getSeaLevel(), agua = 0;
 				int[] ys = new int[9];
 				for (int i = 0; i < 9; i++) {
