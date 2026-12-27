@@ -386,9 +386,15 @@ public final class GolpesCliente {
 					p.multiply(RotationAxis.POSITIVE_X.rotationDegrees(t * 13));
 					p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(t * 9));
 					VertexConsumer b = duro(tex("m_meteoro"));
-					caixa(b, 0, 0, 0, z, z * 0.72f, z * 0.72f, 0xFFFFFFFF);
-					caixa(b, 0, 0, 0, z * 0.72f, z, z * 0.72f, 0xFFFFFFFF);
-					caixa(b, 0, 0, 0, z * 0.72f, z * 0.72f, z, 0xFFFFFFFF);
+					for (int i = 0; i < 4; i++) { // pedra irregular: caixas tortas umas dentro das outras
+						p.push();
+						p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(i * 47));
+						p.multiply(RotationAxis.POSITIVE_X.rotationDegrees(i * 31));
+						p.translate((acaso(s + i) - 0.5f) * z * 0.5f, (acaso(s + i * 3) - 0.5f) * z * 0.5f, 0);
+						float g = z * (0.82f - i * 0.07f);
+						caixa(b, 0, 0, 0, g, g * (0.7f + acaso(s + i * 7) * 0.3f), g * 0.85f, 0xFFFFFFFF);
+						p.pop();
+					}
 					p.pop();
 				} else {
 					marca(r * 1.25f, 0xFF7A20, d);
@@ -613,6 +619,11 @@ public final class GolpesCliente {
 		float k = sai(t / 22), z = d < 0 ? 1.35f * k * (1 + 0.05f * MathHelper.sin(t)) * (d > -8 ? 1 + (d + 8) / 9 : 1) : 2.4f * (1 - f(d / 5));
 		if (z <= 0.02f) return;
 		esfera(tex("m_nada"), z, 0xFF000000 | 0xFFFFFF, false);
+		p.push(); // aro de luz virado para quem olha
+		p.multiply(MinecraftClient.getInstance().gameRenderer.getCamera().getRotation());
+		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(t * 2));
+		placa(luz(tex("coroa")), z * 2.05f, z * 2.05f, argb(cor, 235));
+		p.pop();
 		colado = false;
 		p.push();
 		p.multiply(RotationAxis.POSITIVE_X.rotationDegrees(18));

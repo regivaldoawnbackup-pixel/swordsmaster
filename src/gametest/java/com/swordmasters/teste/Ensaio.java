@@ -408,6 +408,16 @@ public class Ensaio implements ClientModInitializer {
 		chefeAtaca("mestre", "guarda_inverno", true, 1, 3500, 0, 33);
 		chefeAtaca("tita_areia", "guarda_tempestade", true, 0, 13400, 0, 28);
 		chefeAtaca("soberano", "guarda_crepusculo", false, 2, 0, 0, 34);
+		chefeAtaca("devorador", "devorador", false, 0, 0, 0, 44, 57);
+		for (String n : List.of("mestre", "yeti", "basilisco", "golem")) ataque("perto-" + n, 0, p -> {
+			hora(p, 3500);
+			longe = 1.3;
+			chefe(p, "mestre", n, 0);
+			longe = 1;
+		}, p -> {
+			boneco(p, 0.4);
+			ATORES.get(0).swingHand(net.minecraft.util.Hand.MAIN_HAND);
+		}, 3, 5);
 		bichoAtaca("cao_infernal", 40);
 		bichoAtaca("yeti", 44);
 		for (String n : List.of("basilisco", "salamandra", "cogumelao", "golem", "sentinela", "cavaleiro_gelo")) bichoAtaca(n, 0, 27);
