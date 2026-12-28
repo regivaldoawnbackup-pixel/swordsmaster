@@ -12,7 +12,7 @@ import net.minecraft.world.World;
 /** A música das lutas: começa quando um chefe está perto, acelera na fúria e some quando ele cai. Segue o volume de Música. */
 public final class Trilha extends MovingSoundInstance {
 	private static final double PERTO = 40, LONGE = 60;
-	private static final float VOLUME = 0.5f;
+	private static final float VOLUME = 0.3f;
 	private static Trilha atual;
 	private static int relogio, mudo;
 	private final String nome;

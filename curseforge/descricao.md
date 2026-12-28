@@ -10,7 +10,8 @@
 - Arrows take the color, the trail and the power of the elemental bow, even when they hit the ground
 - A trident you can throw, always with Loyalty
 - An orb whose blades float behind you, fly at your target and work as wings
-- 4 boss weapons that unleash the attack of their old owner
+- 5 boss weapons that unleash the attack of their old owner
+- Weapon mastery: every weapon learns as you use it, up to level X, with more damage and three bonuses
 - The Trinity of Blades and the Void Sword as the final goals
 
 ## Classes and progression
@@ -21,12 +22,15 @@
 - Press **K** for the panel. Every key, including one for each ability, can be changed in Controls
 
 ## World
-- Over 30 new monsters in the Overworld, Nether and End, some of them out by day, and 17 bosses, most with their own attack patterns
+- Over 30 new monsters in the Overworld, Nether and End, some of them out by day, and 18 bosses, each with its own attacks
+- The final boss: the Primordial Smith, in the Eternal Forge, with five attacks, his own arena, weapon and music
+- Rematches: beat a boss, then fight it again from level I to X for bigger rewards, with your best time saved
+- Four original battle tracks that speed up when the boss rages
 - Bosses built in full 3D: layered armor, spikes, chains, crystals and glowing runes, with weapons that leave trails
 - 26 original particles, one for each element, coming from monsters, weapons, armor and every hit
 - Bosses scale with your level, your health and the size of your group. Nightmare mode adds new attacks and exclusive loot
 - An endless dungeon in its own dimension, opened with a key, with treasure chests, cursed floors and a special boss every 10 floors
-- 43 structures and 7 boss arenas
+- 43 structures and 8 boss arenas
 - Every village in the game becomes a bigger Village of Blades, in 8 styles, with a tavern, temple, library, market, windmill, watchtowers, guards, raids and 20 story quests
 - Blood Moon, the Souls Merchant, clans, companions that level up and a dragon you can ride
 - 4 backpacks with their own screens and 30 original sounds
@@ -50,9 +54,13 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional: wi
 - 6 classes para sempre (dá para deixar no sorteio), 6 monarcas, 12 combos e luta com duas lâminas
 - Golpes que fazem o que o nome diz, flechas com o poder do arco, tridente que volta para a mão e orbe com lâminas que viram asas
 - Nível 200, 13 habilidades, 66 artefatos e 324 peças de armadura
-- Mais de 30 monstros e 17 bosses no mundo normal, Nether e End, com modo Pesadelo e 4 armas de chefe
+- Mais de 30 monstros e 18 bosses no mundo normal, Nether e End, com modo Pesadelo e 5 armas de chefe
+- O chefe final: o Forjador Primordial, na Forja Eterna, com cinco ataques, arena, arma e música próprias
+- Revanche: vença um chefe e lute de novo do nível I ao X, com prêmio maior e o seu melhor tempo guardado
+- Maestria: cada arma aprende com o uso, até o nível X
+- Quatro músicas originais nas lutas, que aceleram quando o chefe se enfurece
 - Chefes com armaduras em 3D, correntes, cristais e runas que brilham no escuro, e 26 partículas próprias
-- Masmorra sem fim, aberta com chave e cheia de baús, 43 estruturas e 7 arenas de chefes
+- Masmorra sem fim, aberta com chave e cheia de baús, 43 estruturas e 8 arenas de chefes
 - Chefes e monstros com ataques em 3D: o chão mostra onde o golpe vai cair, e depois vêm espinhos, meteoros, feixes, relâmpagos, buraco negro e eclipse
 - Chefes que acompanham a sua força: a luta dura minutos em qualquer nível, e todo golpe deles conta
 - Quebre a postura do chefe para deixá-lo tonto, interrompa a cura dele e levante o escudo contra os golpes que atordoam
