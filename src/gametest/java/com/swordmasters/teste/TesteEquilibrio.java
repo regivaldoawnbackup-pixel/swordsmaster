@@ -62,6 +62,11 @@ public class TesteEquilibrio implements FabricGameTest {
 		String a = q.armadura.endsWith("_1") ? q.armadura.substring(0, q.armadura.length() - 2) : q.armadura;
 		for (int i = 0; i < 4; i++) p.equipStack(slot[i], item(peca[i] + "_" + a));
 		for (int i = 0; i < 15; i++) ArtefatosInventory.de(p).setStack(i, i < q.artefatos.size() ? item("art_" + q.artefatos.get(i)) : ItemStack.EMPTY);
+		if (q.nome.startsWith("infuso")) {
+			int r = q.nivel > 100 ? 6 : 3;
+			p.setStackInHand(Hand.MAIN_HAND, infunde(p.getMainHandStack(), r, com.swordmasters.Elemento.FOGO, com.swordmasters.Elemento.GELO, com.swordmasters.Elemento.RAIO));
+			for (EquipmentSlot e : slot) p.equipStack(e, infunde(p.getEquippedStack(e), r, com.swordmasters.Elemento.TERRA, com.swordmasters.Elemento.CAOS, com.swordmasters.Elemento.SANGUE));
+		}
 		Bonus.contar(p);
 		Niveis.aplicarCorpo(p);
 		p.setHealth(p.getMaxHealth());
@@ -69,13 +74,29 @@ public class TesteEquilibrio implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "equilibrio", tickLimit = 20000)
 	public void duracaoDasLutas(TestContext c) {
+		lutas(c, PERFIS, List.of("arauto", "mestre", "soberano_2", "forjador"));
+	}
+
+	/** O máximo do mod: tudo com três pedras Míticas em cada peça. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "equilibrioInfusao", tickLimit = 3000)
+	public void lutasComInfusao(TestContext c) {
+		Perfil q = PERFIS.stream().filter(x -> x.nome.equals("nivel 200")).findFirst().orElseThrow(), n = PERFIS.stream().filter(x -> x.nome.equals("nivel 50")).findFirst().orElseThrow();
+		lutas(c, List.of(new Perfil("infuso 200", 200, q.espada, q.armadura, q.pontos, q.artefatos), new Perfil("infuso 50", 50, n.espada, n.armadura, n.pontos, n.artefatos)), List.of("mestre", "forjador"));
+	}
+
+	private static ItemStack infunde(ItemStack s, int r, com.swordmasters.Elemento... l) {
+		for (int i = 0; i < Math.min(l.length, com.swordmasters.raridade.Infusao.espacos(s)); i++) s = com.swordmasters.raridade.Infusao.por(s, new com.swordmasters.raridade.Infusao.Pedra(l[i], r));
+		return s;
+	}
+
+	private void lutas(TestContext c, List<Perfil> perfis, List<String> chefes) {
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
 		p.setPosition(c.getAbsolutePos(new BlockPos(2, 1, 4)).toBottomCenterPos());
 		p.setYaw(-90);
 		c.getWorld().spawnEntity(p);
 		List<String> erros = new ArrayList<>();
 		int t = 5;
-		for (Perfil q : PERFIS) for (String n : List.of("arauto", "mestre", "soberano_2", "forjador")) {
+		for (Perfil q : perfis) for (String n : chefes) {
 			Monstro[] m = {null};
 			double[] tirou = {0, 0};
 			int[] golpes = {0};

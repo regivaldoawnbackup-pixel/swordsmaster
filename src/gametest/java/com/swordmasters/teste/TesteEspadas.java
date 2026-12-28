@@ -66,7 +66,7 @@ public class TesteEspadas implements FabricGameTest {
 			Block b = Registries.BLOCK.get(SwordMasters.id("minerio_" + t));
 			var pos = c.getAbsolutePos(new BlockPos(1, 1, 1));
 			var drops = Block.getDroppedStacks(b.getDefaultState(), m, pos, null, null, new ItemStack(Items.NETHERITE_PICKAXE));
-			c.assertTrue(drops.size() == 1 && drops.get(0).isOf(item("gema_" + t)), "drop errado: " + t + " " + drops);
+			c.assertTrue(drops.size() == 1 && com.swordmasters.raridade.Infusao.pedra(drops.get(0)) instanceof com.swordmasters.raridade.Infusao.Pedra q && q.elemento().id().equals(t), "drop errado: " + t + " " + drops);
 		}
 		for (String nome : new String[]{"primeira", "todas"})
 			c.assertTrue(m.getServer().getAdvancementLoader().get(SwordMasters.id(nome)) != null, "conquista ausente: " + nome);
@@ -74,7 +74,7 @@ public class TesteEspadas implements FabricGameTest {
 		c.complete();
 	}
 
-	private static final int RECEITAS = 2193;
+	private static final int RECEITAS = 2225;
 	private static final String[] SONS = {"block.beacon.activate", "block.fire.extinguish", "block.glass.break", "block.portal.travel", "block.respawn_anchor.deplete", "entity.blaze.shoot", "entity.ender_dragon.flap", "entity.ender_dragon.growl", "entity.enderman.teleport", "entity.experience_orb.pickup", "entity.firework_rocket.large_blast", "entity.firework_rocket.twinkle", "entity.generic.explode", "entity.lightning_bolt.thunder", "entity.player.levelup", "entity.player.splash.high_speed", "entity.ravager.roar", "entity.shulker.shoot", "entity.warden.sonic_boom", "entity.wither.shoot", "entity.wither.spawn", "item.totem.use"};
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)

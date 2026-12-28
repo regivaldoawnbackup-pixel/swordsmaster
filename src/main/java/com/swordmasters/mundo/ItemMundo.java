@@ -39,8 +39,8 @@ public class ItemMundo extends Item {
 
 	public static void registrar() {
 		List<String> l = Dados.linhas("materiais21.txt");
-		// os quatro últimos são dos chefes
-		for (int i = 0; i < l.size(); i++) MATERIAIS.add(por(l.get(i), new Settings().rarity(i >= l.size() - 4 ? Rarity.EPIC : Rarity.UNCOMMON), true));
+		// os cinco últimos são dos chefes
+		for (int i = 0; i < l.size(); i++) MATERIAIS.add(por(l.get(i), new Settings().rarity(i >= l.size() - 5 ? Rarity.EPIC : Rarity.UNCOMMON), true));
 		COMIDAS.add(por("carne_javali", new Settings().food(new FoodComponent.Builder().nutrition(3).saturationModifier(0.3f).build()), false));
 		COMIDAS.add(por("carne_javali_assada", new Settings().food(new FoodComponent.Builder().nutrition(9).saturationModifier(0.9f).statusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 400, 0), 1).build()), false));
 		COMIDAS.add(por("ensopado_fungo", new Settings().maxCount(16).food(new FoodComponent.Builder().nutrition(8).saturationModifier(0.8f).usingConvertsTo(Items.BOWL).statusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 200, 1), 1).build()), false));

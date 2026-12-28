@@ -154,6 +154,7 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/mundo21.py',encoding='utf
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/chefes3d.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/particulas.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/tres.py',encoding='utf-8').read())
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/raridade.py',encoding='utf-8').read())
 # o graveto comum não serve mais: todo equipamento leva o Graveto Divino
 _gr=0
 for _p in glob.glob(f'{R}data/{M}/recipe/*.json'):

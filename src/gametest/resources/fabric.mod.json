@@ -6,7 +6,7 @@
   "environment": "*",
   "entrypoints": {
     "fabric-gametest": [
-      "com.swordmasters.teste.TesteEspadas", "com.swordmasters.teste.TesteClasses", "com.swordmasters.teste.TesteAliados", "com.swordmasters.teste.TesteMundo", "com.swordmasters.teste.TesteNovidades", "com.swordmasters.teste.TesteDesafio", "com.swordmasters.teste.TesteVila", "com.swordmasters.teste.TesteMochila", "com.swordmasters.teste.TesteAba", "com.swordmasters.teste.TesteDois", "com.swordmasters.teste.TesteVinteUm", "com.swordmasters.teste.TesteEquilibrio"
+      "com.swordmasters.teste.TesteEspadas", "com.swordmasters.teste.TesteClasses", "com.swordmasters.teste.TesteAliados", "com.swordmasters.teste.TesteMundo", "com.swordmasters.teste.TesteNovidades", "com.swordmasters.teste.TesteDesafio", "com.swordmasters.teste.TesteVila", "com.swordmasters.teste.TesteMochila", "com.swordmasters.teste.TesteAba", "com.swordmasters.teste.TesteDois", "com.swordmasters.teste.TesteVinteUm", "com.swordmasters.teste.TesteEquilibrio", "com.swordmasters.teste.TesteRaridade"
     ],
     "client": [
       "com.swordmasters.teste.Capturas", "com.swordmasters.teste.Ensaio"

@@ -75,6 +75,8 @@ public final class Jei implements IModPlugin {
 
 	static final RecipeType<Tarefa> MISSOES = RecipeType.create(SwordMasters.MOD_ID, "missoes", Tarefa.class);
 	static final RecipeType<RecipeEntry<FusaoRecipe>> FUSAO = RecipeType.createRecipeHolderType(SwordMasters.id("fusao"));
+	static final RecipeType<com.swordmasters.raridade.Criacao.Receita> CRIACAO = RecipeType.create(SwordMasters.MOD_ID, "criacao", com.swordmasters.raridade.Criacao.Receita.class);
+	static final RecipeType<com.swordmasters.raridade.Infusao.Pedra> INFUSAO = RecipeType.create(SwordMasters.MOD_ID, "infusao", com.swordmasters.raridade.Infusao.Pedra.class);
 	private static final List<Tarefa> TODAS = new ArrayList<>();
 	private static IJeiRuntime jogo;
 	private static CategoriaMissoes categoria;
@@ -116,7 +118,7 @@ public final class Jei implements IModPlugin {
 	public void registerCategories(IRecipeCategoryRegistration r) {
 		IGuiHelper g = r.getJeiHelpers().getGuiHelper();
 		categoria = new CategoriaMissoes(g);
-		r.addRecipeCategories(categoria, new CategoriaFusao(g));
+		r.addRecipeCategories(categoria, new CategoriaFusao(g), new CategoriaCriacao(g), new CategoriaInfusao(g));
 	}
 
 	@Override
@@ -129,6 +131,10 @@ public final class Jei implements IModPlugin {
 		r.addRecipes(MISSOES, List.copyOf(TODAS));
 		var mundo = MinecraftClient.getInstance().world;
 		if (mundo != null) r.addRecipes(FUSAO, mundo.getRecipeManager().listAllOfType(Fusao.TIPO));
+		r.addRecipes(CRIACAO, com.swordmasters.raridade.Criacao.todas());
+		List<com.swordmasters.raridade.Infusao.Pedra> pedras = new ArrayList<>();
+		for (String e : com.swordmasters.raridade.Raridade.PEDRAS) for (int k = 1; k <= 6; k++) pedras.add(new com.swordmasters.raridade.Infusao.Pedra(com.swordmasters.Elemento.de(e), k));
+		r.addRecipes(INFUSAO, pedras);
 		// de onde vem cada artefato e cada item da masmorra
 		for (Item a : Equipamentos.ARTEFATOS) {
 			String k = Registries.ITEM.getId(a).getPath().substring(4);
@@ -145,6 +151,8 @@ public final class Jei implements IModPlugin {
 	public void registerRecipeCatalysts(IRecipeCatalystRegistration r) {
 		r.addRecipeCatalyst(item("quadro_caca"), MISSOES);
 		r.addRecipeCatalyst(item("bancada_fusao"), FUSAO);
+		r.addRecipeCatalyst(item("bancada_criacao"), CRIACAO);
+		r.addRecipeCatalyst(item("bancada_infusao"), INFUSAO);
 	}
 
 	/** A lista do JEI abre espaço para a aba de artefatos. */
@@ -157,6 +165,129 @@ public final class Jei implements IModPlugin {
 				return ArtefatoSlot.escondido || c == null ? List.of() : List.of(new Rect2i(c[0], c[1], ArtefatoSlot.LARGURA, ArtefatoSlot.ALTURA));
 			}
 		});
+	}
+
+	/** Duas iguais e uma gema. */
+	private static final class CategoriaCriacao implements IRecipeCategory<com.swordmasters.raridade.Criacao.Receita> {
+		private final IDrawable icone;
+
+		CategoriaCriacao(IGuiHelper g) {
+			icone = g.createDrawableItemStack(item("bancada_criacao"));
+		}
+
+		@Override
+		public RecipeType<com.swordmasters.raridade.Criacao.Receita> getRecipeType() {
+			return CRIACAO;
+		}
+
+		@Override
+		public Text getTitle() {
+			return Text.translatable("block.swordmasters.bancada_criacao");
+		}
+
+		@Override
+		public int getWidth() {
+			return 118;
+		}
+
+		@Override
+		public int getHeight() {
+			return 34;
+		}
+
+		@Override
+		public IDrawable getIcon() {
+			return icone;
+		}
+
+		@Override
+		public void setRecipe(IRecipeLayoutBuilder b, com.swordmasters.raridade.Criacao.Receita t, IFocusGroup f) {
+			b.addInputSlot(1, 1).setStandardSlotBackground().addItemStack(t.igual());
+			b.addInputSlot(20, 1).setStandardSlotBackground().addItemStack(t.igual());
+			b.addInputSlot(42, 1).setStandardSlotBackground().addItemStack(t.gema());
+			b.addOutputSlot(97, 5).setOutputSlotBackground().addItemStack(t.saida());
+		}
+
+		@Override
+		public void createRecipeExtras(IRecipeExtrasBuilder b, com.swordmasters.raridade.Criacao.Receita t, IFocusGroup f) {
+			b.addRecipeArrow().setPosition(65, 1);
+		}
+
+		@Override
+		public void draw(com.swordmasters.raridade.Criacao.Receita t, IRecipeSlotsView v, DrawContext c, double mx, double my) {
+			var r = com.swordmasters.raridade.Raridade.de(t.saida());
+			if (r != null) c.drawText(MinecraftClient.getInstance().textRenderer, Text.translatable("swordmasters.raridade." + r.numero()), 2, 24, escuro(r.cor), false);
+		}
+	}
+
+	/** Uma pedra em qualquer arma ou armadura, com o que ela dá em cada uma. */
+	private static final class CategoriaInfusao implements IRecipeCategory<com.swordmasters.raridade.Infusao.Pedra> {
+		private final IDrawable icone;
+
+		CategoriaInfusao(IGuiHelper g) {
+			icone = g.createDrawableItemStack(item("bancada_infusao"));
+		}
+
+		@Override
+		public RecipeType<com.swordmasters.raridade.Infusao.Pedra> getRecipeType() {
+			return INFUSAO;
+		}
+
+		@Override
+		public Text getTitle() {
+			return Text.translatable("block.swordmasters.bancada_infusao");
+		}
+
+		@Override
+		public int getWidth() {
+			return 160;
+		}
+
+		@Override
+		public int getHeight() {
+			return 84;
+		}
+
+		@Override
+		public IDrawable getIcon() {
+			return icone;
+		}
+
+		private static List<ItemStack> pecas() {
+			return List.of(item("espada_fogo_3"), item("peitoral_dragao_3"), item("arco_gelo"), item("elmo_luz_3"));
+		}
+
+		@Override
+		public void setRecipe(IRecipeLayoutBuilder b, com.swordmasters.raridade.Infusao.Pedra t, IFocusGroup f) {
+			b.addInputSlot(1, 1).setStandardSlotBackground().addItemStacks(pecas());
+			b.addInputSlot(24, 1).setStandardSlotBackground().addItemStack(new ItemStack(t.item()));
+			b.addInputSlot(43, 1).setStandardSlotBackground().addItemStack(new ItemStack(com.swordmasters.raridade.Raridade.joia(t.r())));
+			b.addInputSlot(62, 1).setStandardSlotBackground().addItemStack(new ItemStack(com.swordmasters.raridade.Raridade.barra(t.r()), com.swordmasters.raridade.Infusao.BARRAS));
+			// a saída fica fora da busca, para a espada de exemplo não listar as 78 pedras
+			b.addSlot(mezz.jei.api.recipe.RecipeIngredientRole.RENDER_ONLY, 121, 1).setStandardSlotBackground().addItemStacks(pecas().stream().map(s -> com.swordmasters.raridade.Infusao.por(s, t)).toList());
+		}
+
+		@Override
+		public void createRecipeExtras(IRecipeExtrasBuilder b, com.swordmasters.raridade.Infusao.Pedra t, IFocusGroup f) {
+			b.addRecipeArrow().setPosition(88, 1);
+		}
+
+		@Override
+		public void draw(com.swordmasters.raridade.Infusao.Pedra t, IRecipeSlotsView v, DrawContext c, double mx, double my) {
+			TextRenderer l = MinecraftClient.getInstance().textRenderer;
+			var r = com.swordmasters.raridade.Raridade.de(t.r());
+			c.drawText(l, Text.translatable("swordmasters.raridade." + r.numero()), 2, 23, escuro(r.cor), false);
+			Text a = tr("inf.arma", com.swordmasters.raridade.Infusao.texto(t, false)), b = tr("inf.armadura", com.swordmasters.raridade.Infusao.texto(t, true));
+			c.drawTextWrapped(l, a, 2, 35, 157, 0x404040);
+			c.drawTextWrapped(l, b, 2, 37 + l.getWrappedLinesHeight(a, 157), 157, 0x404040);
+		}
+	}
+
+	/** A cor da raridade, mais escura para se ler no fundo claro. */
+	static int escuro(int c) {
+		int r = 0;
+		for (int s = 16; s >= 0; s -= 8) r |= (int) ((c >> s & 255) * 0.6f) << s;
+		return r;
 	}
 
 	private static final class CategoriaMissoes implements IRecipeCategory<Tarefa> {

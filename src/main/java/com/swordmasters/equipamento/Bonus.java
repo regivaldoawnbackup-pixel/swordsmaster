@@ -97,6 +97,7 @@ public final class Bonus {
 		Map<String, Float> soma = new HashMap<>(Classes.crescimento(f));
 		juntar(soma, Magia.bonus(p, f), 1);
 		juntar(soma, com.swordmasters.classe.Companheiros.bonus(p), 1);
+		com.swordmasters.raridade.Infusao.contar(p, soma);
 		Set<String> tem = new HashSet<>();
 		ArtefatosInventory bolsa = ArtefatosInventory.de(p);
 		// a aba vem primeiro; ao todo valem no máximo 15 de uma vez

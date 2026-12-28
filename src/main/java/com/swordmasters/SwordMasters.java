@@ -79,6 +79,7 @@ public class SwordMasters implements ModInitializer {
 	private static final List<ItemConvertible> MATERIAIS = new ArrayList<>();
 	/** Elemento -> nível mínimo da picareta, que também define a experiência. */
 	private static final Map<String, Integer> MINERIOS = new java.util.LinkedHashMap<>();
+	private static final List<ItemConvertible> RARIDADES = new ArrayList<>();
 	private static final List<String> SEM_ARDOSIA = List.of("astral", "vazio", "caos");
 
 	static {
@@ -96,6 +97,7 @@ public class SwordMasters implements ModInitializer {
 			if (a.value() instanceof com.swordmasters.mixin.LimiteAccessor x) x.swordmasters$maximo(1024);
 		Sons.registrar();
 		blocos();
+		raridades();
 		com.swordmasters.mochila.Mochilas.registrar();
 		MATERIAIS.addAll(com.swordmasters.mochila.Mochilas.ITENS);
 		for (String nome : Dados.linhas("materiais.txt")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new Item(new Item.Settings())));
@@ -117,6 +119,9 @@ public class SwordMasters implements ModInitializer {
 		MATERIAIS.add(Loja.sino);
 		com.swordmasters.vila.Ataque.registrar();
 		MATERIAIS.add(com.swordmasters.vila.Ataque.berrante);
+		com.swordmasters.raridade.Raridade.registrar();
+		com.swordmasters.raridade.MesaScreenHandler.registrar();
+		MATERIAIS.addAll(com.swordmasters.raridade.Raridade.ITENS);
 		Lugares.registrar();
 		Masmorra.registrar();
 		MATERIAIS.add(Masmorra.chave);
@@ -164,9 +169,25 @@ public class SwordMasters implements ModInitializer {
 		});
 	}
 
-	private static void bloco(String nome, Block b) {
+	/** Os seis minérios das raridades e as duas bancadas. */
+	private static void raridades() {
+		String[] m = com.swordmasters.raridade.Raridade.METAIS;
+		for (int i = 0; i < m.length; i++) {
+			int brilho = i < 3 ? 0 : i + 2;
+			AbstractBlock.Settings s = AbstractBlock.Settings.create().mapColor(i < 3 ? MapColor.STONE_GRAY : i == 3 ? MapColor.DARK_RED : MapColor.PALE_YELLOW).strength(3 + i * 0.5f, 1200).requiresTool().luminance(x -> brilho);
+			if (i == 3) s.sounds(BlockSoundGroup.NETHER_ORE);
+			RARIDADES.add(bloco("minerio_" + m[i], new Block(s)));
+			if (i < 3) RARIDADES.add(bloco("minerio_" + m[i] + "_profundo", new Block(AbstractBlock.Settings.create().mapColor(MapColor.DEEPSLATE_GRAY).strength(4.5f + i * 0.5f, 1200).requiresTool().sounds(BlockSoundGroup.DEEPSLATE))));
+		}
+		RARIDADES.add(bloco("bancada_criacao", new com.swordmasters.raridade.MesaBlock(false, AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).strength(2.5f, 1200).requiresTool().sounds(BlockSoundGroup.STONE).nonOpaque().luminance(x -> 8))));
+		RARIDADES.add(bloco("bancada_infusao", new com.swordmasters.raridade.MesaBlock(true, AbstractBlock.Settings.create().mapColor(MapColor.PURPLE).strength(2.5f, 1200).requiresTool().sounds(BlockSoundGroup.STONE).nonOpaque().luminance(x -> 10))));
+	}
+
+	private static Item bloco(String nome, Block b) {
 		Registry.register(Registries.BLOCK, id(nome), b);
-		MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new BlockItem(b, new Item.Settings())));
+		Item i = Registry.register(Registries.ITEM, id(nome), new BlockItem(b, new Item.Settings()));
+		MATERIAIS.add(i);
+		return i;
 	}
 
 	private static void espadas() {
@@ -220,6 +241,11 @@ public class SwordMasters implements ModInitializer {
 		aba("classes", "cajado_fogo", Magia.ITENS);
 		aba("materiais", "bancada_fusao", resto);
 		aba("monstros", "ovo_escorpiao", Monstros.OVOS);
+		// cada pedra ao lado das suas raridades
+		List<ItemConvertible> pedras = new ArrayList<>(RARIDADES);
+		pedras.addAll(com.swordmasters.raridade.Raridade.ITENS.stream().filter(i -> !Registries.ITEM.getId(i).getPath().startsWith("pedra_")).toList());
+		for (String e : com.swordmasters.raridade.Raridade.PEDRAS) for (int r = 1; r <= 6; r++) pedras.add(com.swordmasters.raridade.Raridade.pedra(e, r));
+		aba("pedras", "pedra_fogo_5", pedras);
 	}
 
 	private static void aba(String nome, String icone, List<? extends ItemConvertible> itens) {
@@ -239,6 +265,9 @@ public class SwordMasters implements ModInitializer {
 			BiomeModifications.addFeature(onde, GenerationStep.Feature.UNDERGROUND_ORES,
 					RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("veio_" + tipo)));
 		}
+		String[] m = com.swordmasters.raridade.Raridade.METAIS;
+		for (int i = 0; i < m.length; i++) BiomeModifications.addFeature(i < 3 ? BiomeSelectors.foundInOverworld() : i == 3 ? BiomeSelectors.foundInTheNether() : BiomeSelectors.foundInTheEnd(), GenerationStep.Feature.UNDERGROUND_ORES,
+				RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("veio_" + m[i])));
 	}
 
 	private static void eventos() {
