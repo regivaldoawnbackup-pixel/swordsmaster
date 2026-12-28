@@ -1088,7 +1088,7 @@ public class Capturas implements ClientModInitializer {
 	}
 
 	private static net.minecraft.server.world.ServerWorld de(net.minecraft.server.MinecraftServer s, String l) {
-		if (java.util.List.of("cao_infernal", "fenix", "forte", "colosso", "salamandra", "carrasco", "brasalume", "senhor_brasas").contains(l)) return s.getWorld(net.minecraft.world.World.NETHER);
+		if (java.util.List.of("cao_infernal", "fenix", "forte", "colosso", "salamandra", "carrasco", "brasalume", "senhor_brasas", "forjador").contains(l)) return s.getWorld(net.minecraft.world.World.NETHER);
 		if (java.util.List.of("vigia", "arco", "soberano", "sentinela", "arraia", "cavaleiro_estelar", "devorador").contains(l)) return s.getWorld(net.minecraft.world.World.END);
 		return s.getOverworld();
 	}
