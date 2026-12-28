@@ -69,6 +69,14 @@ public class TesteRaridade implements FabricGameTest {
 			}
 			brilho[0]++;
 		}
+		// veio de 2 ou 3 blocos quase nunca põe nenhum no mundo: foi assim que Caosita, Luz e Sombra sumiram
+		var veios = c.getWorld().getRegistryManager().get(RegistryKeys.CONFIGURED_FEATURE);
+		int n = 0;
+		for (var v : veios.getEntrySet()) if (v.getKey().getValue().getNamespace().equals(SwordMasters.MOD_ID) && v.getValue().config() instanceof net.minecraft.world.gen.feature.OreFeatureConfig o) {
+			c.assertTrue(o.size >= 4, "veio pequeno demais: " + v.getKey().getValue());
+			n++;
+		}
+		c.assertTrue(n == 19, "veios: " + n);
 		// raridade do que já existia
 		String[][] v = {{"espada_fogo", "1"}, {"espada_fogo_5", "5"}, {"espada_supremo_5", "6"}, {"lamina_primordial", "6"}, {"trindade_fogo", "6"}, {"elmo_luz_3", "3"}, {"gema_caos", "1"}, {"essencia", "5"}, {"art_bigorna_eterna", "6"}, {"martelo_guerra_4", "4"}};
 		for (String[] x : v) c.assertTrue(Raridade.de(s(x[0])).numero() == Integer.parseInt(x[1]), x[0] + " é " + Raridade.de(s(x[0])));
