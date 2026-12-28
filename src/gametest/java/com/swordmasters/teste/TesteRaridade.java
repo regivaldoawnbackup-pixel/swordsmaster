@@ -115,9 +115,15 @@ public class TesteRaridade implements FabricGameTest {
 		h.setCursorStack(ItemStack.EMPTY);
 		h.onSlotClick(0, 0, SlotActionType.QUICK_MOVE, p); // com shift, faz todas
 		c.assertTrue(p.getInventory().count(item("pedra_fogo_2")) == 2 && h.em(2).isEmpty() && h.em(0).getCount() == 2, "shift: " + p.getInventory().count(item("pedra_fogo_2")) + " " + h.em(0));
-		h.onClosed(p);
-		int chao = c.getWorld().getEntitiesByClass(net.minecraft.entity.ItemEntity.class, p.getBoundingBox().expand(4), x -> x.getStack().isOf(item("gema_fogo"))).stream().mapToInt(x -> x.getStack().getCount()).sum();
-		c.assertTrue(h.em(0).isEmpty() && p.getInventory().count(item("gema_fogo")) + chao == 4, "não devolveu: " + chao);
+		// fechar devolve o que sobrou; o jogo só faz isso com um jogador de servidor
+		var real = net.fabricmc.fabric.api.entity.FakePlayer.get(c.getWorld());
+		real.getInventory().clear();
+		var fecha = new MesaScreenHandler(false, 3, real.getInventory(), ScreenHandlerContext.create(c.getWorld(), c.getAbsolutePos(q)));
+		fecha.getSlot(1).setStack(new ItemStack(item("gema_fogo"), 4));
+		fecha.getSlot(3).setStack(s("joia_2"));
+		fecha.onClosed(real);
+		c.assertTrue(real.getInventory().count(item("gema_fogo")) == 4 && real.getInventory().count(item("joia_2")) == 1 && real.getInventory().count(item("pedra_fogo_2")) == 0, "não devolveu: " + real.getInventory().count(item("gema_fogo")));
+		real.getInventory().clear();
 
 		p.getInventory().clear();
 		c.setBlockState(q, Registries.BLOCK.get(SwordMasters.id("bancada_infusao")).getDefaultState());
