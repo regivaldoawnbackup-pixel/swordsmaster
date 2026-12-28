@@ -953,7 +953,7 @@ def _(o):
 def _(o):
     o.__class__=Sala;F='glacial';o.casco(F,'packed_ice','blue_ice','sea_lantern','lampiao_cristal','entalhado_glacial')
     # chão: um floco de neve de gelo azul sobre placas claras
-    o.B('placa_glacial',-15,0,-15,15,0,15);o.beirada_('packed_ice',14);o.piso(lambda a,b,d:'entalhado_glacial' if d<1.1 else 'blue_ice' if d<11.8 and (b==0 or a==b or 5<a<9 and b==a-5 or 8<a<12 and b==a-8) else 'packed_ice' if 12.4<=d<13.4 else 'tijolos_glacial' if d<4.5 and d>=3.5 else None)
+    o.B('placa_glacial',-15,0,-15,15,0,15);o.beirada_('chao_cristal',14);o.piso(lambda a,b,d:'entalhado_glacial' if d<1.1 else 'chao_cristal' if d<11.8 and (b==0 or a==b or 5<a<9 and b==a-5 or 8<a<12 and b==a-8) else 'chao_cristal' if 12.4<=d<13.4 else 'tijolos_glacial' if d<4.5 and d>=3.5 else None)
     o.colunas(F,'blue_ice',None);o.canto(F,'estatua_lamina','azul','braseiro_alma')
     # nichos de gelo com alguém preso dentro, e cascatas congeladas
     def gelo(l,u,i):
