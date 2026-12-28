@@ -148,7 +148,7 @@ _SV=[
 _SV=[(re.compile(l[0]+r'\Z'),l[1],l[2] if len(l)>2 else None) for l in _SV]
 _gr={};_falta=[]
 for _i in _todos:
-    if _i.startswith(('art_','mochila_')):continue # os artefatos têm os textos deles; as mochilas saíram do mod
+    if _i.startswith(('art_','mochila_')) or _i=='portal_reino':continue # os artefatos têm os textos deles; as mochilas saíram do mod
     _r=next((x for x in _SV if x[0].match(_i)),None)
     if not _r:_falta.append(_i);continue
     _o=_r[2];_x=_i.split('_')[1] if '_' in _i else _i
