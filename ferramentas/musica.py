@@ -179,5 +179,24 @@ def forja():
     for b in(16,32,64,96,128,160,192):z.poe('prato',prato(3),b,1.1,.2)
     for b in(28,60,92,156,188,220):z.poe('prato',subida(z.b*4),b,1)
     z.fecha('musica_forja',dict(bigorna=(.6,.6),corda=(1,.6),baixo=(1.2,.1),tambor=(1.6,.35),caixa=(.62,.4),chimbal=(.18,.2),metal=(1.35,.7),solo=(.85,.85),coro=(1.15,1),longa=(.8,1),sino=(.5,1),prato=(.5,.7)),2.8,.24)
+# ---------- Reino: o Rei Partido, mi menor; o coro pergunta e o metal responde, meio compasso atrasado ----------
+def reino():
+    z=Mesa(148,52);A=['e3 b3 e4 g4','c3 g3 c4 e4','a2 e3 a3 c4','b2 f#3 b3 d#4'];B=['g2 d3 g3 b3','d3 a3 d4 f#4','a2 e3 a3 c4','b2 f#3 b3 d#4'];C=['c3 g3 c4 e4','d3 a3 d4 f#4','e3 b3 e4 g4','e3 b3 e4 g4']
+    acordes(z,'longa',longa,['e3 b3 g4','c3 g3 e4','a2 e3 c4','b2 f#3 d#4'],0,4,1);z.canta('sino',sino,'e5:2 b4:2 g5:3 f#5:1 e5:2 c5:2 d#5:4',0,1.1,.2);z.canta('sino',sino,'e5:2 b4:2 g5:3 f#5:1 e5:2 c5:2 d#5:4',2,.5,-.4,-12)
+    ostinato(z,'corda',corda,A,'0321032103210321',4,16,1,-.2);ostinato(z,'corda',corda,B,'0213021302130213',20,8,1,-.2);ostinato(z,'corda',corda,A,'0..3..2.0..3..2.',28,8,.85,-.2);ostinato(z,'corda',corda,C,'0123210123210123',36,16,1.1,-.2)
+    graves(z,['e2','c2','a1','b1']*4,4,'x..x..x.');graves(z,['g1','d2','a1','b1']*2,20,'x.xx.xx.');graves(z,['e2','c2','a1','b1']*2,28,'x.......');graves(z,['c2','d2','e2','e2']*4,36,'x.xx.xxo')
+    tambores(z,0,4,'X...............',1,False);tambores(z,4,12,'X..x..X.s..x..x.');tambores(z,12,28,'X..xs.X.x.X.s.xx',1.05);tambores(z,28,36,'X.......X.......',1,False);tambores(z,36,52,'X.xxs.xxX.xxs.xx',1.1)
+    t='e4:1.5 g4:.5 b4:2 a4:1 g4:1 e4:2 c5:1.5 b4:.5 a4:2 f#4:1 d#4:1 b3:2'
+    for i,b in enumerate((16,32,48,64)):
+        z.canta('coro',coro,t,b,1.25,-.1,0 if i<2 else 12)
+        if i:z.canta('metal',metal,t,b+.5,.8,.3,-12)
+    u='b4:3 d5:1 a4:3 f#4:1 e5:2 c5:2 d#5:4';z.canta('solo',solo,u,80,1.1,.1);z.canta('solo',solo,u,96,1.1,.1,12);z.canta('metal',metal,u,96,1,-.2);acordes(z,'coro',coro,['g3 b3 d4 g4','a3 d4 f#4 a4','a3 c4 e4 a4','b3 d#4 f#4 b4']*2,20,4,1)
+    acordes(z,'coro',coro,['e4 g4 b4','c4 e4 g4','c4 e4 a4','b3 d#4 f#4']*2,28,4,1.2);acordes(z,'longa',longa,['e3 b3 g4','c3 g3 e4','a2 e3 c4','b2 f#3 d#4']*2,28,4,1);z.canta('sino',sino,'g5:3 b5:1 e6:4 c6:3 b5:1 a5:2 f#5:2 e5:3 g5:1 b5:4 a5:2 c6:2 d#6:4',112,1,.2)
+    v='g5:1.5 f#5:.5 e5:2 a5:1.5 g5:.5 f#5:2 b5:2 g5:1 e5:1 b4:4'
+    for i,b in enumerate((144,160,176,192)):
+        z.canta('metal',metal,v,b,1.15,-.25,-12);z.canta('coro',coro,v,b,1,.1,-12);z.canta('solo',solo,v,b+(.5 if i%2 else 0),1.05,.15,0 if i<2 else 12);z.poe('sino',sino(m('e4'),4),b,1,.3)
+    for b in(16,48,80,112,144,176):z.poe('prato',prato(3),b,1.1,.2)
+    for b in(12,44,76,108,140,172):z.poe('prato',subida(z.b*4),b,1)
+    z.fecha('musica_reino',dict(corda=(1,.6),baixo=(1.2,.1),tambor=(1.55,.38),caixa=(.6,.42),chimbal=(.18,.2),metal=(1.2,.75),solo=(.8,.9),coro=(1.45,1),longa=(.9,1),sino=(.62,1),prato=(.5,.7)),3.2,.28)
 if __name__=='__main__':
-    for f in sys.argv[1:] or('aco','brasa','vazio','forja'):globals()[f]()
+    for f in sys.argv[1:] or('aco','brasa','vazio','forja','reino'):globals()[f]()

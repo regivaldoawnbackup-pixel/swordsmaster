@@ -1206,7 +1206,7 @@ public class PainelScreen extends Screen {
 		var b = bicho(criatura);
 		if (b != null) {
 			b.age = (int) (Estado.agora() / 50);
-			float t = (alto - 14) / Math.max(e.altura() * 1.12f, e.largura() * 1.25f);
+			float t = (alto - 14) / Math.max(e.altura(), e.largura() * 1.1f) / (e.chefe() ? 1.55f : 1.12f);
 			c().draw();
 			if (n == 0) com.mojang.blaze3d.systems.RenderSystem.setShaderColor(0, 0, 0, 1);
 			InventoryScreen.drawEntity(c(), (int) px + 7, (int) qy + 1, (int) (px + pw) - 7, (int) (qy + alto) - 1, Math.max(5, (int) t), 0.0625f, (float) mx, (float) my, b);

@@ -59,6 +59,13 @@ public class EstruturaPlanta extends Structure {
 				}
 				return p.tipo.equals("colosso") ? 48 : nao;
 			}
+			case "reino", "reino_chefe" -> {
+				int y = chao(c, x, z, Heightmap.Type.WORLD_SURFACE_WG);
+				if (p.tipo.equals("reino_chefe")) return y > 60 && y < 130 ? y : 92;
+				// o lugar inteiro tem de caber na ilha
+				for (int[] d : new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}) if (Math.abs(chao(c, x + d[0] * p.raio, z + d[1] * p.raio, Heightmap.Type.WORLD_SURFACE_WG) - y) > 9) return nao;
+				return y > 50 && y < 140 ? y - 1 : nao;
+			}
 			case "fim", "soberano" -> {
 				int y = chao(c, x, z, Heightmap.Type.WORLD_SURFACE_WG);
 				if (y > 40) return y;

@@ -70,6 +70,10 @@ public class SwordMastersCliente implements ClientModInitializer {
 		HandledScreens.register(com.swordmasters.oficina.AparenciaScreenHandler.TIPO, AparenciaScreen::new);
 		for (var t : com.swordmasters.mochila.Mochilas.TELAS) HandledScreens.register(t, MochilaScreen::new);
 		ArmorRenderer.register(new ArmaduraRenderer(), Equipamentos.ARMADURAS.toArray(new net.minecraft.item.Item[0]));
+		var recorte = net.minecraft.client.render.RenderLayer.getCutout();
+		for (String n : java.util.List.of("capim_prata", "flor_lamina", "broto_brasa", "dente_cristal")) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.swordmasters.mundo.Reino.BLOCOS.get(n), recorte);
+		for (String n : java.util.List.of("folhas_prata", "folhas_rubro")) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.swordmasters.mundo.Reino.BLOCOS.get(n), net.minecraft.client.render.RenderLayer.getCutoutMipped());
+		net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.swordmasters.mundo.Reino.BLOCOS.get("cristal_partido"), net.minecraft.client.render.RenderLayer.getTranslucent());
 		var trofeu = new TrofeuRenderer();
 		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.swordmasters.mundo.TrofeuBlock.TIPO, c -> trofeu);
 		for (var b : com.swordmasters.mundo.TrofeuBlock.TODOS) net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(b, trofeu);

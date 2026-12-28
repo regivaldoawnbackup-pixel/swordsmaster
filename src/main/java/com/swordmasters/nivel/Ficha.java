@@ -92,6 +92,9 @@ public class Ficha {
 	/** Quantas de cada criatura já derrotou. */
 	public NbtCompound abates = new NbtCompound();
 
+	/** De onde partiu para o Reino Partido: x y z giro. */
+	public String ancora = "";
+
 	/** Já ganhou o livro-guia. */
 	public boolean livro;
 	public final Set<String> feitas = new LinkedHashSet<>();
@@ -224,6 +227,7 @@ public class Ficha {
 		n.putBoolean("livro", livro);
 		n.putInt("passo", passo);
 		n.put("abates", abates.copy());
+		n.putString("ancora", ancora);
 		n.put("chefes", chefes.copy());
 		n.put("escolha", escolha.copy());
 		n.putBoolean("semGuia", semGuia);
@@ -287,6 +291,7 @@ public class Ficha {
 		f.passo = n.contains("passo") ? n.getInt("passo") : f.nivel > 5 || !f.classe.isEmpty() ? Passos.TODOS.size() : 0;
 		f.semGuia = n.getBoolean("semGuia");
 		f.abates = n.getCompound("abates").copy();
+		f.ancora = n.getString("ancora");
 		f.chefes = n.getCompound("chefes").copy();
 		f.escolha = n.getCompound("escolha").copy();
 		NbtCompound b = n.getCompound("bonus");

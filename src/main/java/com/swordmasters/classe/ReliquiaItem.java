@@ -59,6 +59,7 @@ public class ReliquiaItem extends SwordItem {
 		por("lamina_brasas", Elemento.FOGO, 160, -2.6f);
 		por("foice_estelar", Elemento.ASTRAL, 170, -2.7f);
 		por("lamina_primordial", Elemento.SUPREMO, 250, -2.5f);
+		por("lamina_partida", Elemento.VAZIO, 300, -2.5f);
 	}
 
 	private static void por(String nome, Elemento e, int dano, float v) {
@@ -98,6 +99,18 @@ public class ReliquiaItem extends SwordItem {
 					ferir(p, e, n * 0.35);
 					incendiar(m, e, 5);
 				}
+			}
+			case "lamina_partida" -> { // o mesmo corte, outra vez, do lado de dentro
+				roda(m, Elemento.VAZIO, p.getPos(), 3, 14, 0, 1);
+				Agenda.depois(6, () -> {
+					if (!vale(p)) return;
+					roda(m, Elemento.LUZ, o, 2.6, 14, 0.6, 1);
+					som(m, "entity.player.attack.sweep", o, 0.6, 1);
+					for (LivingEntity x : perto(m, o, 3.4)) {
+						x.timeUntilRegen = 0;
+						ferir(p, x, n * 0.55);
+					}
+				});
 			}
 			case "lamina_primordial" -> { // um dos três elementos da Trindade por golpe
 				Elemento e = new Elemento[]{Elemento.FOGO, Elemento.VENTO, Elemento.SANGUE}[p.getRandom().nextInt(3)];
@@ -189,6 +202,22 @@ public class ReliquiaItem extends SwordItem {
 					double g = i * 2.4, r = i == 0 ? 0 : 1.5 + i * 0.35;
 					if (vale(p)) cair(p, m, Elemento.FOGO, q.add(Math.cos(g) * r, 0, Math.sin(g) * r), 3.5, n * 0.55, e -> incendiar(m, e, 6));
 				});
+			}
+			case "lamina_partida" -> {
+				Vec3d v = plana(p);
+				som(m, "entity.warden.sonic_boom", o, 1.5, 1.5);
+				for (int k = -1; k <= 1; k++) {
+					double a = k * 0.32;
+					Vec3d d = new Vec3d(v.x * Math.cos(a) - v.z * Math.sin(a), 0, v.x * Math.sin(a) + v.z * Math.cos(a)).multiply(2.4);
+					Elemento e = k == 0 ? Elemento.SUPREMO : k < 0 ? Elemento.LUZ : Elemento.VAZIO;
+					com.swordmasters.rede.Golpes.linha(m, "pilar", e, o.add(d), d, 1.6, 4, 1, 9);
+					for (int i = 1; i <= 9; i++) {
+						Vec3d x = o.add(d.multiply(i));
+						Agenda.depois(4 + i, () -> {
+							if (aqui(p, m)) estouro(p, m, e, x, 2.1, n * 0.95, y -> efeito(y, StatusEffects.WEAKNESS, 4, 1));
+						});
+					}
+				}
 			}
 			case "lamina_primordial" -> {
 				Vec3d q = ponto(p, 28);

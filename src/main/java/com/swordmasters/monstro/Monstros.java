@@ -68,6 +68,7 @@ public final class Monstros {
 		selo("selo_senhor_brasas", "senhor_brasas", World.NETHER);
 		selo("selo_devorador", "devorador", World.END);
 		selo("selo_forjador", "forjador", World.NETHER);
+		selo("selo_rei_partido", "rei_partido", com.swordmasters.mundo.Reino.MUNDO);
 		nascer();
 	}
 
@@ -148,7 +149,7 @@ public final class Monstros {
 		SpawnRestriction.register(TIPOS.get(id), SpawnLocationTypes.ON_GROUND, Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, (t, m, motivo, pos, r) -> {
 			if (m.getDifficulty() == Difficulty.PEACEFUL || !HostileEntity.canMobSpawn(t, m, motivo, pos, r)) return false;
 			var onde = m.toServerWorld().getRegistryKey();
-			if (onde == World.NETHER || onde == World.END) return true;
+			if (onde == World.NETHER || onde == World.END || onde == com.swordmasters.mundo.Reino.MUNDO) return true;
 			return l.serve(m, pos, m.getLightLevel(net.minecraft.world.LightType.SKY, pos)) && HostileEntity.isSpawnDark(m, pos, r);
 		});
 	}
@@ -191,6 +192,13 @@ public final class Monstros {
 		nasce("espantalho", 7, 2, em(ConventionalBiomeTags.IS_PLAINS, BiomeTags.IS_SAVANNA));
 		nasce("cogumelao", 7, 2, em(ConventionalBiomeTags.IS_SWAMP, BiomeTags.IS_JUNGLE).or(BiomeSelectors.includeByKey(BiomeKeys.DARK_FOREST)));
 		nasce("mariposa", 7, 2, em(BiomeTags.IS_FOREST).or(BiomeSelectors.includeByKey(BiomeKeys.CHERRY_GROVE, BiomeKeys.MEADOW)));
+		Predicate<BiomeSelectionContext> reino = c -> com.swordmasters.mundo.Reino.BIOMAS.stream().anyMatch(b -> c.getBiomeKey().equals(com.swordmasters.mundo.Reino.bioma(b)));
+		nasce("armadura_vazia", 14, 3, BiomeSelectors.includeByKey(com.swordmasters.mundo.Reino.bioma("campos_laminas")));
+		nasce("cervo_lamina", 14, 2, BiomeSelectors.includeByKey(com.swordmasters.mundo.Reino.bioma("bosque_rubro")));
+		nasce("rastejante_cristal", 14, 4, BiomeSelectors.includeByKey(com.swordmasters.mundo.Reino.bioma("ermo_cristal")));
+		nasce("forjado", 14, 2, BiomeSelectors.includeByKey(com.swordmasters.mundo.Reino.bioma("forja_morta")));
+		nasce("lamina_viva", 5, 2, reino);
+		nasce("armadura_vazia", 3, 2, reino);
 		nasce("espectro", 3, 2, BiomeSelectors.foundInTheEnd());
 		nasce("vigia", 3, 2, BiomeSelectors.foundInTheEnd());
 		nasce("caranguejo", 12, 2, em(BiomeTags.IS_BEACH));

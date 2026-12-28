@@ -85,7 +85,7 @@ final class Auras {
 		return switch (id) {
 			case "lobo_gelo", "cao_infernal", "corvo", "fenix", "gargula", "guarda_lua", "yeti", "viuva", "arraia", "mariposa", "medusa", "vigia" -> "garra";
 			case "basilisco", "mimico", "planta", "salamandra", "hidra", "devorador", "brasalume" -> "mordida";
-			case "golem", "golem_cristal", "ent", "colosso", "guarda_cinzas", "sentinela", "tita_areia", "cogumelao", "caranguejo", "escorpiao", "javali_runico", "forjador" -> "pancada";
+			case "golem", "golem_cristal", "ent", "colosso", "guarda_cinzas", "sentinela", "tita_areia", "cogumelao", "caranguejo", "escorpiao", "javali_runico", "forjador", "forjado", "rastejante_cristal" -> "pancada";
 			default -> "arma";
 		};
 	}

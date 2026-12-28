@@ -1,0 +1,1 @@
+{"type":"minecraft:ore","config":{"size":5,"discard_chance_on_air_exposure":0.0,"targets":[{"target":{"predicate_type":"minecraft:block_match","block":"swordmasters:rocha_partida"},"state":{"Name":"swordmasters:minerio_reinita"}}]}}

@@ -126,6 +126,8 @@ public class SwordMasters implements ModInitializer {
 		com.swordmasters.raridade.MesaScreenHandler.registrar();
 		com.swordmasters.oficina.AparenciaScreenHandler.registrar();
 		MATERIAIS.addAll(com.swordmasters.raridade.Raridade.ITENS);
+		com.swordmasters.mundo.Reino.registrar();
+		MATERIAIS.addAll(com.swordmasters.mundo.Reino.ITENS);
 		Lugares.registrar();
 		Masmorra.registrar();
 		MATERIAIS.add(Masmorra.chave);
@@ -258,6 +260,9 @@ public class SwordMasters implements ModInitializer {
 		pedras.addAll(com.swordmasters.raridade.Raridade.ITENS.stream().filter(i -> !Registries.ITEM.getId(i).getPath().startsWith("pedra_")).toList());
 		for (String e : com.swordmasters.raridade.Raridade.PEDRAS) for (int r = 1; r <= 6; r++) pedras.add(com.swordmasters.raridade.Raridade.pedra(e, r));
 		aba("pedras", "pedra_fogo_5", pedras);
+		List<ItemConvertible> reino = new ArrayList<>(com.swordmasters.mundo.Reino.ITENS);
+		reino.addAll(com.swordmasters.mundo.TrofeuBlock.TODOS);
+		aba("reino", "ancora_fenda", reino);
 	}
 
 	private static void aba(String nome, String icone, List<? extends ItemConvertible> itens) {
@@ -312,6 +317,7 @@ public class SwordMasters implements ModInitializer {
 			if (Agenda.agora() % 10 == 0) com.swordmasters.vila.Ataque.passar(servidor);
 			if (Agenda.agora() % 40 == 0) servidor.getPlayerManager().getPlayerList().forEach(com.swordmasters.vila.Pedidos::cuidar);
 			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Fenda.passar(servidor);
+			if (Agenda.agora() % 5 == 0) com.swordmasters.mundo.Reino.passar(servidor);
 			Niveis.passar(servidor, Agenda.agora());
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(Combate::podeFerir);
@@ -348,6 +354,7 @@ public class SwordMasters implements ModInitializer {
 			Magia.esquecer(quem);
 			Monarcas.esquecer(quem);
 			Rede.esquecer(quem);
+			com.swordmasters.mundo.Reino.esquecer(quem);
 		});
 		ServerLifecycleEvents.SERVER_STOPPED.register(servidor -> {
 			Agenda.limpar();
@@ -366,6 +373,7 @@ public class SwordMasters implements ModInitializer {
 			Masmorra.limpar();
 			com.swordmasters.vila.Ataque.limpar();
 			com.swordmasters.mundo.Fenda.limpar();
+			com.swordmasters.mundo.Reino.limpar();
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(Efeitos::ler);
 		ServerPlayConnectionEvents.JOIN.register((rede, envio, servidor) -> {

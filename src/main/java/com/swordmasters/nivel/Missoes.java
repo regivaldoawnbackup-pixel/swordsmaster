@@ -37,7 +37,7 @@ public final class Missoes {
 	}
 
 	public static final List<Missao> TODAS = new ArrayList<>();
-	public static final int CAPITULOS = 6;
+	public static final int CAPITULOS = 7;
 
 	private Missoes() {}
 
@@ -99,10 +99,13 @@ public final class Missoes {
 			case "conjunto5" -> f.conjunto >= 5;
 			case "artefato" -> !f.artefatos.isEmpty();
 			case "colecao" -> f.artefatos.size() >= 8;
-			case "mimico", "mestre", "colosso", "hidra", "tita_areia", "senhor_brasas", "devorador", "forjador" -> f.fez.contains(id);
+			case "mimico", "mestre", "colosso", "hidra", "tita_areia", "senhor_brasas", "devorador", "forjador", "rei_partido", "reino" -> f.fez.contains(id);
 			case "soberano" -> f.fez.contains("soberano_2");
 			case "cinco" -> tipos(f) >= 5;
 			case "quinze" -> tipos(f) >= 15;
+			case "reinita" -> p.getInventory().count(com.swordmasters.raridade.Raridade.item("reinita")) > 0;
+			case "criaturas" -> com.swordmasters.mundo.Reino.MONSTROS.stream().allMatch(f.fez::contains);
+			case "paginas" -> com.swordmasters.mundo.Reino.lidas(f) == com.swordmasters.mundo.Reino.PAGINAS;
 			case "bestiario" -> Bestiario.vistos(f) >= 20;
 			case "caderno" -> Bestiario.vistos(f) >= Bestiario.total();
 			case "dragao" -> f.fez.contains("ender_dragon");

@@ -95,3 +95,10 @@ pedra_caos_4 4
 pedra_caos_5 5
 pedra_caos_6 6
 estilhaco_fenda 3
+reinita 4
+placa_oca 4
+galhada_lamina 4
+quelicera_cristal 4
+nucleo_forjado 4
+fio_vivo 4
+fragmento_coroa 6

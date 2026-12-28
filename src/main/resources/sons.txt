@@ -31,4 +31,5 @@ vitoria
 musica_aco
 musica_brasa
 musica_forja
+musica_reino
 musica_vazio

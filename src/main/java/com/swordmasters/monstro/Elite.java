@@ -158,7 +158,7 @@ public final class Elite {
 			if (p != null) f.setTarget(p);
 		}
 		if (p == null) return;
-		String tema = m.getRegistryKey() == net.minecraft.world.World.NETHER ? "nether" : m.getRegistryKey() == net.minecraft.world.World.END ? "fim" : "mundo";
+		String tema = m.getRegistryKey() == net.minecraft.world.World.NETHER ? "nether" : m.getRegistryKey() == net.minecraft.world.World.END ? "fim" : m.getRegistryKey() == com.swordmasters.mundo.Reino.MUNDO ? "reino" : "mundo";
 		for (ItemStack s : Baus.premio(m, Math.min(5, e.elite() + 1 + (Niveis.de(p).nivel >= 100 ? 1 : 0)), tema, PECA[e.elite()])) e.dropStack(s, 0.4f);
 	}
 }

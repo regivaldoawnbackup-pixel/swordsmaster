@@ -66,3 +66,4 @@ art_brasa_real
 art_olho_estelar
 art_bigorna_eterna
 art_codice_cacador
+art_coroa_partida

@@ -84,7 +84,7 @@ final class Ataques {
 			case "colosso" -> 90;
 			case "soberano", "arauto" -> 80;
 			case "soberano_2", "guarda_tempestade", "guarda_lua", "devorador" -> 60;
-			case "senhor_brasas", "hidra", "forjador" -> 70;
+			case "senhor_brasas", "hidra", "forjador", "rei_partido" -> 70;
 			case "tita_areia" -> 85;
 			default -> 75;
 		};
@@ -93,7 +93,7 @@ final class Ataques {
 
 	/** Quantos ataques cada um conhece. */
 	static int quantos(String id) {
-		return id.equals("soberano_2") ? 6 : id.startsWith("guarda_") ? 4 : id.equals("forjador") ? 5 : 3;
+		return id.equals("soberano_2") || id.equals("rei_partido") ? 6 : id.startsWith("guarda_") ? 4 : id.equals("forjador") ? 5 : 3;
 	}
 
 	/** Escolhe e solta um ataque, nunca o mesmo duas vezes seguidas. Devolve qual foi. */
@@ -164,6 +164,16 @@ final class Ataques {
 					case 2 -> saltos(c, m, l, furia);
 					case 3 -> metades(c, m, l, furia, Elemento.FOGO);
 					default -> abrigos(c, m, furia);
+				}
+			}
+			case "rei_partido" -> {
+				switch (qual) {
+					case 0 -> partir(c, m, l, furia);
+					case 1 -> coroa(c, m, l, furia);
+					case 2 -> metades(c, m, l, furia, Elemento.SUPREMO);
+					case 3 -> saltos(c, m, l, furia);
+					case 4 -> reflexos(c, m, l, furia);
+					default -> laminas(c, m, l, furia);
 				}
 			}
 			case "arauto" -> {
@@ -312,6 +322,77 @@ final class Ataques {
 				bater(c, p, 34);
 				p.setOnFireForTicks(80);
 			}
+		});
+	}
+
+	// ---------- Rei Partido ----------
+	/** O espadão corta o chão em leque; cada corte volta pelo vão do anterior. */
+	private static void partir(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		for (int i = 0; i < (furia ? 4 : 3); i++) {
+			int vez = i;
+			Agenda.depois(1 + i * 24, () -> {
+				PlayerEntity p = l.get(vez % l.size());
+				if (!pode(c) || !Util.vale(p)) return;
+				c.animar("corte");
+				Vec3d o = c.getPos();
+				double a0 = Math.atan2(p.getZ() - o.z, p.getX() - o.x) + (vez % 2 == 0 ? 0 : 0.24);
+				Elemento cor = vez % 2 == 0 ? Elemento.LUZ : Elemento.VAZIO;
+				for (int k = -2; k <= 2; k++) {
+					double a = a0 + k * 0.48;
+					Vec3d v = new Vec3d(Math.cos(a) * 2.6, 0, Math.sin(a) * 2.6);
+					Golpes.linha(m, Golpes.forma(cor), cor, o.add(v), v, 1.45, 22, 1, 8);
+					for (int q = 1; q <= 8; q++) zona(c, m, "", cor, o.add(v.multiply(q)), 1.45, 26, 22 + q, NADA);
+				}
+				Agenda.depois(22, () -> Util.som(m, "item.trident.thunder", o, 1.6, 1));
+			});
+		}
+	}
+
+	/** Um anel de espadas se fecha até ele. Há sempre uma falha, e ela gira. */
+	private static void coroa(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		c.animar("invocar");
+		dizer(c, m, Text.translatable("swordmasters.chefe.rei_partido.coroa").formatted(net.minecraft.util.Formatting.LIGHT_PURPLE));
+		Vec3d o = c.getPos();
+		PlayerEntity p = l.get(0);
+		double vao = Math.atan2(p.getZ() - o.z, p.getX() - o.x), lado = c.getRandom().nextBoolean() ? 0.42 : -0.42;
+		Golpes.preso(m, "carga", Elemento.SUPREMO, c, null, Vec3d.ZERO, c.getWidth() * 0.7, 24, 0);
+		int voltas = furia ? 5 : 4;
+		for (int i = 0; i < voltas; i++) {
+			double raio = 15 - i * (furia ? 2.5 : 3), meio = vao + lado * i;
+			int quantas = (int) Math.round(raio * 1.9);
+			Agenda.depois(6 + i * 17, () -> {
+				if (!pode(c)) return;
+				Util.som(m, "item.trident.riptide_1", o, 0.7, 1.5);
+				for (int k = 0; k < quantas; k++) {
+					double a = Math.PI * 2 * k / quantas, d = Math.abs(Math.atan2(Math.sin(a - meio), Math.cos(a - meio)));
+					if (d * raio > 3.2) zona(c, m, "espada", k % 2 == 0 ? Elemento.LUZ : Elemento.VAZIO, o.add(Math.cos(a) * raio, 0, Math.sin(a) * raio), 1.6, 25, 26, NADA);
+				}
+			});
+		}
+		if (furia) Agenda.depois(6 + voltas * 17 + 20, () -> {
+			if (pode(c)) explosao(c, m, 5, Elemento.SUPREMO, 28, NADA);
+		});
+	}
+
+	/** As metades se separam: vultos dele atravessam a arena de lados opostos, e o último é o verdadeiro. */
+	private static void reflexos(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		c.animar("investida");
+		int n = furia ? 5 : 3;
+		for (int i = 0; i < n; i++) {
+			int vez = i;
+			Agenda.depois(1 + i * 15, () -> {
+				PlayerEntity p = l.get(c.getRandom().nextInt(l.size()));
+				if (!pode(c) || !Util.vale(p)) return;
+				double a = c.getRandom().nextDouble() * Math.PI * 2;
+				Vec3d v = new Vec3d(Math.cos(a), 0, Math.sin(a)), de = p.getPos().subtract(v.multiply(11));
+				Elemento cor = vez % 2 == 0 ? Elemento.LUZ : Elemento.VAZIO;
+				Golpes.vulto(m, cor, c, de, v.multiply(22), 20, 12);
+				Golpes.linha(m, Golpes.forma(cor), cor, de.add(v.multiply(2)), v.multiply(2.6), 1.5, 22, 1, 8);
+				for (int q = 0; q < 8; q++) zona(c, m, "", cor, de.add(v.multiply(2 + q * 2.6)), 1.5, 24, 22 + q, NADA);
+			});
+		}
+		Agenda.depois(1 + n * 15 + 12, () -> {
+			if (pode(c)) investida(c, m, l, 30, Elemento.SUPREMO, NADA);
 		});
 	}
 
@@ -930,7 +1011,7 @@ final class Ataques {
 			case "hidra", "guarda_podridao" -> Elemento.VENENO;
 			case "carcereiro" -> Elemento.WITHER;
 			case "devorador" -> Elemento.ASTRAL;
-			case "soberano_2" -> Elemento.SUPREMO;
+			case "soberano_2", "rei_partido" -> Elemento.SUPREMO;
 			case "arauto" -> Elemento.LUZ;
 			default -> null;
 		};
@@ -973,6 +1054,7 @@ final class Ataques {
 			case "senhor_brasas" -> "salamandra 3";
 			case "devorador" -> "arraia 3";
 			case "forjador" -> "carrasco 2";
+			case "rei_partido" -> "armadura_vazia 3";
 			default -> null;
 		};
 		if (quem == null) return;
@@ -1034,12 +1116,12 @@ final class Ataques {
 	/** Alcance do ataque especial de cada um; 0 = não tem. */
 	static double alcance(String id) {
 		return switch (id) {
-			case "golem", "cogumelao", "carrasco" -> 4.5;
+			case "golem", "cogumelao", "carrasco", "forjado" -> 4.5;
 			case "basilisco", "cao_infernal", "salamandra", "mariposa" -> 6.5;
 			case "escorpiao", "ent", "planta", "viuva", "caranguejo" -> 9;
-			case "corvo", "lobo_gelo", "samurai", "javali_runico", "arraia", "yeti", "gargula" -> 11;
+			case "corvo", "lobo_gelo", "samurai", "javali_runico", "arraia", "yeti", "gargula", "armadura_vazia", "cervo_lamina" -> 11;
 			case "cavaleiro_fogo", "cavaleiro_gelo", "cavaleiro_veneno", "golem_cristal", "sentinela", "espectro" -> 12;
-			case "farao", "fenix", "medusa", "necromante", "vigia", "espantalho", "brasalume", "cavaleiro_estelar" -> 15;
+			case "farao", "fenix", "medusa", "necromante", "vigia", "espantalho", "brasalume", "cavaleiro_estelar", "rastejante_cristal", "lamina_viva" -> 15;
 			default -> 0;
 		};
 	}
@@ -1074,6 +1156,11 @@ final class Ataques {
 			case "cavaleiro_veneno" -> linha(c, m, l, 5, Elemento.VENENO, d, poe(StatusEffects.POISON, 3, 0));
 			case "golem_cristal" -> linha(c, m, l, 5, Elemento.RAIO, d, NADA);
 			case "sentinela" -> linha(c, m, l, 5, Elemento.ASTRAL, d, NADA);
+			case "armadura_vazia" -> investida(c, m, l, d * 1.1f, Elemento.VAZIO, NADA);
+			case "cervo_lamina" -> investida(c, m, l, d * 1.2f, Elemento.SANGUE, NADA);
+			case "rastejante_cristal" -> varias(c, m, t, 3, 9, "espinhos", Elemento.GELO, d * 0.8f, poe(StatusEffects.SLOWNESS, 2, 1));
+			case "forjado" -> explosao(c, m, 4.6, Elemento.FOGO, d, e -> e.setOnFireForTicks(60));
+			case "lamina_viva" -> varias(c, m, t, 3, 8, "espada", Elemento.LUZ, d * 0.7f, NADA);
 			case "espectro" -> passo(c, m, l, Elemento.VAZIO, d);
 			case "vigia" -> raio(c, m, t, Elemento.VAZIO, d);
 			case "medusa" -> raio(c, m, t, Elemento.ASTRAL, d);
@@ -1190,6 +1277,11 @@ final class Ataques {
 			case "hidra" -> Util.efeito(e, StatusEffects.POISON, 6, 1);
 			case "tita_areia" -> Util.efeito(e, StatusEffects.SLOWNESS, 3, 2);
 			case "devorador" -> Util.efeito(e, StatusEffects.WITHER, 4, 1);
+			case "armadura_vazia" -> Util.efeito(e, StatusEffects.WEAKNESS, 4, 0);
+			case "cervo_lamina", "lamina_viva" -> Util.efeito(e, StatusEffects.WITHER, 2, 0);
+			case "rastejante_cristal" -> Util.efeito(e, StatusEffects.SLOWNESS, 3, 1);
+			case "forjado" -> Util.queimar(e, 5);
+			case "rei_partido" -> Util.efeito(e, StatusEffects.WEAKNESS, 5, 1);
 			default -> { }
 		}
 	}
