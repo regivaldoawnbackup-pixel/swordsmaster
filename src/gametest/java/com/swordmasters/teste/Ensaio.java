@@ -562,8 +562,11 @@ public class Ensaio implements ClientModInitializer {
 		for (String x : List.of("village/village_weaponsmith", "simple_dungeon", "desert_pyramid", "bastion_treasure", "end_city_treasure", "ancient_city")) for (int k = 0; k < 2; k++) {
 			int q = k;
 			cena("tela-bau-" + x.replaceAll(".*/", "") + "-" + k, olho, false, p -> {
-				BlockPos b = p.getBlockPos().add(0, 0, 2);
+				// o espectador não abre baú que ainda não foi sorteado
+				bancadas(p, -1);
+				p.changeGameMode(GameMode.SURVIVAL);
 				var w = p.getServerWorld();
+				BlockPos b = p.getBlockPos().add(0, 0, 2);
 				w.setBlockState(b, Blocks.AIR.getDefaultState());
 				w.setBlockState(b, Blocks.CHEST.getDefaultState().with(net.minecraft.block.ChestBlock.FACING, net.minecraft.util.math.Direction.NORTH));
 				// os dois primeiros baús, da semente 1 em diante, que trazem uma peça pronta: é o que a foto quer mostrar
