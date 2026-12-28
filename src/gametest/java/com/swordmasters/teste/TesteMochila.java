@@ -2,7 +2,6 @@ package com.swordmasters.teste;
 
 import com.swordmasters.Sons;
 import com.swordmasters.SwordMasters;
-import com.swordmasters.mochila.AjudaMochila;
 import com.swordmasters.mochila.MochilaItem;
 import com.swordmasters.mochila.Mochilas;
 import net.fabricmc.fabric.api.gametest.v1.FabricGameTest;
