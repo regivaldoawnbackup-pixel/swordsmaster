@@ -238,3 +238,5 @@ for p in glob.glob(R+f'data/{M}/loot_table/bau/*.json'):
         t['pools'].append({'rolls':1,'entries':[e],'conditions':[{'condition':'minecraft:random_chance','chance':ch}]})
     json.dump(t,open(p,'w'),separators=(',',':'))
 print(len(LISTA),'itens de raridade',len(MIN),'minérios')
+
+nv('pet.golem.onde','Cavernas abaixo da camada 25','Caves below layer 25') # como em Monstros.nascer
