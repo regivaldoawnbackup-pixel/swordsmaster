@@ -47,7 +47,7 @@ final class Censo {
 		RegistryKey<Biome> chave = RegistryKey.of(RegistryKeys.BIOME, Identifier.ofVanilla(bioma));
 		var achou = w.locateBiome(b -> b.matchesKey(chave), new BlockPos(onde == World.END ? 1400 : 0, 64, 0), 6400, 32, 64);
 		if (achou == null) {
-			System.out.println("CENSO " + bioma + " não achado");
+			System.out.println("CENA CENSO " + bioma + " não achado");
 			return;
 		}
 		BlockPos c = achou.getFirst();
@@ -100,8 +100,8 @@ final class Censo {
 			e.getPassengerList().forEach(Entity::discard);
 			e.discard();
 		});
-		System.out.println("CENSO " + bioma + " " + hora + " superficie " + resumo(fora));
-		System.out.println("CENSO " + bioma + " " + hora + " caverna " + resumo(baixo));
+		System.out.println("CENA CENSO " + bioma + " " + hora + " superficie " + resumo(fora));
+		System.out.println("CENA CENSO " + bioma + " " + hora + " caverna " + resumo(baixo));
 	}
 
 	private static String resumo(Map<String, Integer> m) {
@@ -120,11 +120,11 @@ final class Censo {
 				e.discard();
 			}
 		}
-		System.out.println("CENSO " + bioma + " diurnos em " + vezes + " sorteios " + m);
+		System.out.println("CENA CENSO " + bioma + " diurnos em " + vezes + " sorteios " + m);
 	}
 
 	static void minerios() {
-		MINERIOS.forEach((k, v) -> System.out.printf(java.util.Locale.ROOT, "CENSO minerio %s: %.2f por pedaço, altura %d a %d%n", k, v[0] / (double) PEDACOS.get(k.split(" ")[0]), v[1], v[2]));
-		System.out.println("CENSO pedaços " + PEDACOS);
+		MINERIOS.forEach((k, v) -> System.out.printf(java.util.Locale.ROOT, "CENA CENSO minerio %s: %.2f por pedaço, altura %d a %d%n", k, v[0] / (double) PEDACOS.get(k.split(" ")[0]), v[1], v[2]));
+		System.out.println("CENA CENSO pedaços " + PEDACOS);
 	}
 }
