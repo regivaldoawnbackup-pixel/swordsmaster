@@ -33,7 +33,7 @@ t=chapa('34303a',8,.34);r=np.random.default_rng(8);t[r.random((16,16))>.965]=_rg
 t=chapa('a8c8ec',9,.1);t[((xx+yy)%7==0)]*=1.14;t[((xx-yy)%9==0)]*=.86;_bl('chao_cristal',t);bloco('chao_cristal','Chão de Cristal','Crystal Ground')
 t=chapa('ff8a2c',10,.2);d=np.minimum.reduce([np.hypot((xx-a+8)%16-8,(yy-b+8)%16-8) for a,b in((3,4),(11,3),(7,10),(14,12),(1,13))]);t[d>3.3]=_rgb('4a2420');t[d<1.4]=_rgb('ffe27a');_bl('brasa_viva',t);bloco('brasa_viva','Brasa Viva','Living Ember')
 # cristal que deixa ver através
-t=np.dstack([chapa('b48cff',11,.1),np.full((16,16),150.)]);q=((xx+yy*2)%11<2);t[q,:3]=_rgb('e8d8ff');t[q,3]=210;bd=(xx==0)|(yy==0)|(xx==15)|(yy==15);t[bd,:3]=_rgb('d8b8ff');t[bd,3]=235;_bl('cristal_partido',t);bloco('cristal_partido','Cristal Partido','Sundered Crystal')
+t=np.dstack([chapa('b48cff',11,.1),np.full((16,16),150.)]);q=((xx+yy*2)%11<2);t[q,:3]=_rgb('e8d8ff');t[q,3]=210;bd=(xx==0)|(yy==0)|(xx==15)|(yy==15);t[bd,:3]=_rgb('c4a0ff');t[bd,3]=180;_bl('cristal_partido',t);bloco('cristal_partido','Cristal Partido','Sundered Crystal')
 # minério
 t=PEDRA.copy();r=_rb.Random(21)
 for x,y in((3,3),(10,2),(6,8),(12,10),(2,12),(9,13)):
@@ -144,7 +144,7 @@ def arv(n,t,alt,r,tipo='straight'):cf('arvore_'+n,'minecraft:tree',{'ignore_vine
  'trunk_placer':{'type':f'minecraft:{tipo}_trunk_placer','base_height':alt[0],'height_rand_a':alt[1],'height_rand_b':alt[2]},'foliage_placer':({'type':'minecraft:fancy_foliage_placer','radius':r,'offset':4,'height':4} if tipo=='fancy' else {'type':'minecraft:blob_foliage_placer','radius':r,'offset':0,'height':3})})
 arv('prata','prata',(6,3,2),2);arv('rubra','rubro',(9,5,3),2,'fancy');arv('rubra_baixa','rubro',(5,2,1),2)
 pf('arvore_prata','arvore_prata',_co(2),_q,_hm,_em('grama_prata'));pf('arvore_rubra','arvore_rubra',_co(7),_q,_hm,_em('grama_rubra'));pf('arvore_rubra_baixa','arvore_rubra_baixa',_co(4),_q,_hm,_em('grama_rubra'))
-for n,f,c,b in(('espada_petrea','espada_petrea',3,('grama_prata','grama_rubra')),('espigao_cristal','espigao_cristal',0,('chao_cristal',)),('coluna_brasa','coluna_brasa',0,('cinza_viva',))):cf(n,f'{M}:{f}',{});pf(n,n,_rar(c) if c else _co(3),_q,_hw,_em(*b))
+for n,f,c,b in(('espada_petrea','espada_petrea',3,('grama_prata','grama_rubra')),('espigao_cristal','espigao_cristal',-2,('chao_cristal',)),('coluna_brasa','coluna_brasa',-1,('cinza_viva',))):cf(n,f'{M}:{f}',{});pf(n,n,_rar(c) if c>0 else _co(-c),_q,_hw,_em(*b))
 def moita(n,q,t,*b):cf(n,'minecraft:random_patch',{'tries':t,'xz_spread':7,'y_spread':3,'feature':{'feature':{'type':'minecraft:simple_block','config':{'to_place':_sp(n)}},'placement':[{'type':'minecraft:block_predicate_filter','predicate':{'type':'minecraft:all_of','predicates':[{'type':'minecraft:matching_blocks','blocks':'minecraft:air'},{'type':'minecraft:matching_blocks','offset':[0,-1,0],'blocks':[f'{M}:{x}' for x in b]}]}}]}});pf(n,n,_co(q),_q,_hw)
 moita('capim_prata',6,40,'grama_prata','grama_rubra');moita('flor_lamina',1,10,'grama_prata','grama_rubra');moita('broto_brasa',3,16,'cinza_viva');moita('dente_cristal',4,20,'chao_cristal')
 cf('veio_reinita','minecraft:ore',{'size':5,'discard_chance_on_air_exposure':0.0,'targets':[{'target':{'predicate_type':'minecraft:block_match','block':f'{M}:rocha_partida'},'state':{'Name':f'{M}:minerio_reinita'}}]})

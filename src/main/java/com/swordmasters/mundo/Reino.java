@@ -181,7 +181,7 @@ public final class Reino {
 		public boolean generate(FeatureContext<DefaultFeatureConfig> c) {
 			Random r = c.getRandom();
 			int h = 4 + r.nextInt(r.nextInt(5) == 0 ? 16 : 7);
-			double g = 0.8 + h * 0.13, ax = (r.nextDouble() - 0.5) * 0.7, az = (r.nextDouble() - 0.5) * 0.7;
+			double g = 0.8 + h * 0.13, ax = (r.nextDouble() - 0.5) * 0.5, az = (r.nextDouble() - 0.5) * 0.5;
 			for (int y = -2; y < h; y++) {
 				double raio = g * (1 - (double) Math.max(0, y) / h);
 				int k = (int) Math.ceil(raio);

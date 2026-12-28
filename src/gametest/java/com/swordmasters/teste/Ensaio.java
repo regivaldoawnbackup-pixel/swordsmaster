@@ -646,13 +646,14 @@ public class Ensaio implements ClientModInitializer {
 			var w = p.getServerWorld();
 			BlockPos b = p.getBlockPos().add(0, 0, 4);
 			var l = com.swordmasters.mundo.TrofeuBlock.TODOS;
-			for (int x = -5; x <= 5; x++) for (int z = -2; z <= 1; z++) for (int y = 0; y < 3; y++) w.setBlockState(b.add(x, y, z), Blocks.AIR.getDefaultState());
+			for (BlockPos q : BlockPos.iterate(b.add(-9, 0, -3), b.add(9, 6, 3))) w.setBlockState(q, Blocks.AIR.getDefaultState());
 			for (int i = 0; i < l.size(); i++) {
-				BlockPos q = b.add(4 - i % 9, i / 18 , i / 9 % 2 == 0 ? 0 : -1);
-				if (i >= 18) q = b.add(4 - i % 9, i / 9 - 1, 1);
-				if (i >= 18 || i < 9) w.setBlockState(q.down(i < 9 ? 1 : 0), Blocks.POLISHED_BLACKSTONE.getDefaultState());
-				w.setBlockState(i >= 18 ? q.up() : q, l.get(i).getDefaultState().with(com.swordmasters.mundo.TrofeuBlock.GIRO, 8));
+				int fila = i / 10;
+				BlockPos q = b.add(9 - i % 10 * 2, fila, fila * 2 + 3);
+				for (int x = -1; x <= 1; x++) for (int z = 0; z < 2; z++) for (int y = 0; y < fila; y++) w.setBlockState(new BlockPos(q.getX() + x, b.getY() + y, q.getZ() + z), Blocks.POLISHED_BLACKSTONE_BRICKS.getDefaultState());
+				w.setBlockState(q, l.get(i).getDefaultState().with(com.swordmasters.mundo.TrofeuBlock.GIRO, 8));
 			}
+			p.teleport(w, p.getX(), p.getY() + 3, p.getZ() - 2, 0, 18);
 		});
 		for (int k = 0; k < 2; k++) {
 			boolean espelho = k == 1;

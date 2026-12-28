@@ -1,6 +1,6 @@
 # SwordMasters
 
-**Elemental swords, dual blades, bosses that grow with you and an endless dungeon.** Fabric, Minecraft 1.21.1. Every text is in English and Portuguese.
+**Elemental swords, dual blades, bosses that grow with you, an endless dungeon and a realm of its own.** Fabric, Minecraft 1.21.1. Every text is in English and Portuguese.
 
 ## Weapons
 - 15 elemental swords in 5 levels, each with a power (right-click) and a super power (sneak + right-click)
@@ -10,7 +10,7 @@
 - Arrows take the color, the trail and the power of the elemental bow, even when they hit the ground
 - A trident you can throw, always with Loyalty
 - An orb whose blades float behind you, fly at your target and work as wings
-- 5 boss weapons that unleash the attack of their old owner
+- 6 boss weapons that unleash the attack of their old owner
 - Six rarities, from Common to Mythic, for gems, weapons, armor and artifacts, with six new ores across the three dimensions
 - Creation Bench to make jewels and fuse gems into rarer ones, and Infusion Bench to put up to 3 gems inside a weapon or armor
 - Weapon mastery: every weapon learns as you use it, up to level X, with more damage and three bonuses
@@ -19,20 +19,32 @@
 ## Classes and progression
 - 6 classes and 6 monarchs. Your class is forever, and there is a button to let fate choose. Each has abilities, passives and 12 combos
 - Warrior and Assassin fight with a blade in each hand
-- Level 200, 13 skills, 66 artifacts and 324 armor pieces that get much stronger at each level
+- Level 200, 13 skills, 69 artifacts and 324 armor pieces that get much stronger at each level
+- Bestiary: study each creature by defeating it and deal more damage to it, up to 10%
+- Salvage Bench: turn spare pieces into gems, jewels and ingots
+- Mirror of Looks: wear one armor with the look of another
 - 15 artifact slots beside the armor in the inventory
 - Press **K** for the panel. Every key, including one for each ability, can be changed in Controls
 
+## The Sundered Realm
+- A dimension of floating islands, cut apart by a single sword, reached with the Rift Anchor
+- 4 biomes, 19 new blocks, 5 monsters, 5 structures, a new ore and five pages that tell the story
+- The Sundered King, the strongest boss of the mod, with six attacks and his own arena, weapon, artifact and music
+
 ## World
-- Over 30 new monsters in the Overworld, Nether and End, some of them out by day, and 18 bosses, each with its own attacks
-- The final boss: the Primordial Smith, in the Eternal Forge, with five attacks, his own arena, weapon and music
+- Elite monsters with their own name, one to three stars and up to three of 11 powers
+- Elemental Rifts that open near you: beat the waves and take the prize
+- A 3D trophy of each boss you beat, and another one for Nightmare
+- Over 30 new monsters in the Overworld, Nether and End, some of them out by day, and 19 bosses, each with its own attacks
+- The Primordial Smith, in the Eternal Forge, with five attacks, his own arena, weapon and music
 - Rematches: beat a boss, then fight it again from level I to X for bigger rewards, with your best time saved
-- Four original battle tracks that speed up when the boss rages
+- Five original battle tracks that speed up when the boss rages
 - Bosses built in full 3D: layered armor, spikes, chains, crystals and glowing runes, with weapons that leave trails
 - 26 original particles, one for each element, coming from monsters, weapons, armor and every hit
 - Bosses scale with your level, your health and the size of your group. Nightmare mode adds new attacks and exclusive loot
 - An endless dungeon in its own dimension, opened with a key, with treasure chests, cursed floors and a special boss every 10 floors
-- 43 structures and 8 boss arenas
+- 48 structures and 9 boss arenas
+- A config file for spawns, health, damage, ores, chests, XP, elites and rifts
 - Every Minecraft chest can hold items from the mod, rolled per chest: village chests give simple things, Ancient Cities, Bastion treasures and End Cities give the best
 - Every village in the game becomes a bigger Village of Blades, in 8 styles, with a tavern, temple, library, market, windmill, watchtowers, guards, raids and 20 story quests
 - Blood Moon, the Souls Merchant, clans, companions that level up and a dragon you can ride
@@ -51,21 +63,26 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional: wi
 
 # Em português
 
-**Espadas elementais, duas lâminas, bosses que crescem com você e uma masmorra sem fim.** Fabric, Minecraft 1.21.1. Todos os textos em português e inglês.
+**Espadas elementais, duas lâminas, bosses que crescem com você, uma masmorra sem fim e um reino só do mod.** Fabric, Minecraft 1.21.1. Todos os textos em português e inglês.
 
 - 15 espadas elementais em 5 níveis, 572 espadas de fusão e mais 160 armas em 3D
 - 6 classes para sempre (dá para deixar no sorteio), 6 monarcas, 12 combos e luta com duas lâminas
 - Golpes que fazem o que o nome diz, flechas com o poder do arco, tridente que volta para a mão e orbe com lâminas que viram asas
-- Nível 200, 13 habilidades, 66 artefatos e 324 peças de armadura
-- Mais de 30 monstros e 18 bosses no mundo normal, Nether e End, com modo Pesadelo e 5 armas de chefe
-- O chefe final: o Forjador Primordial, na Forja Eterna, com cinco ataques, arena, arma e música próprias
+- Nível 200, 13 habilidades, 69 artefatos e 324 peças de armadura
+- **O Reino Partido:** uma dimensão de ilhas cortadas por uma espada, com 4 biomas, 5 monstros, 5 estruturas, minério próprio, uma história em cinco páginas e o Rei Partido, o chefe mais forte do mod
+- Monstros de elite com nome próprio e até três poderes, e Fendas Elementais que se abrem perto de você
+- Bestiário que dá mais dano contra o que você estudou, e troféu em 3D de cada chefe vencido
+- Bancada de Desmonte para as peças repetidas e Espelho das Aparências para usar uma armadura com o visual de outra
+- Arquivo de configuração para ajustar monstros, chefes, minérios, baús, XP, elites e fendas
+- Mais de 30 monstros e 19 bosses no mundo normal, Nether, End e Reino Partido, com modo Pesadelo e 6 armas de chefe
+- O Forjador Primordial, na Forja Eterna, com cinco ataques, arena, arma e música próprias
 - Revanche: vença um chefe e lute de novo do nível I ao X, com prêmio maior e o seu melhor tempo guardado
 - Seis raridades, do Comum ao Mítico, para pedras, armas, armaduras e artefatos, com seis minérios novos nas três dimensões
 - Bancada de Criação, que faz gemas e funde pedras, e Bancada de Infusão, que coloca até 3 pedras em cada arma ou armadura
 - Maestria: cada arma aprende com o uso, até o nível X
-- Quatro músicas originais nas lutas, que aceleram quando o chefe se enfurece
+- Cinco músicas originais nas lutas, que aceleram quando o chefe se enfurece
 - Chefes com armaduras em 3D, correntes, cristais e runas que brilham no escuro, e 26 partículas próprias
-- Masmorra sem fim, aberta com chave e cheia de baús, 43 estruturas e 8 arenas de chefes
+- Masmorra sem fim, aberta com chave e cheia de baús, 48 estruturas e 9 arenas de chefes
 - Chefes e monstros com ataques em 3D: o chão mostra onde o golpe vai cair, e depois vêm espinhos, meteoros, feixes, relâmpagos, buraco negro e eclipse
 - Chefes que acompanham a sua força: a luta dura minutos em qualquer nível, e todo golpe deles conta
 - Quebre a postura do chefe para deixá-lo tonto, interrompa a cura dele e levante o escudo contra os golpes que atordoam
