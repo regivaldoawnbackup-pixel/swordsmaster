@@ -582,6 +582,84 @@ public class Ensaio implements ClientModInitializer {
 				}
 			});
 		}
+		for (int k = 0; k < 3; k++) {
+			String quem = List.of("yeti", "hidra", "forjador").get(k);
+			cena("tela-bestiario-" + k, olho, false, p -> {
+				var f = Niveis.de(p);
+				int n = 0;
+				for (boolean ch : new boolean[]{false, true}) for (String id : com.swordmasters.nivel.Bestiario.lista(ch)) if (n++ % 4 != 3 && !id.equals("forjador")) f.abates.putInt(id, new int[]{3, 14, 70, 260}[n % 4] / (ch ? 12 : 1) + 1);
+				f.abates.putInt("elites", 17);
+				Niveis.salvar(p);
+				MinecraftClient.getInstance().execute(() -> {
+					com.swordmasters.cliente.PainelScreen.irPara(com.swordmasters.cliente.PainelScreen.Aba.BESTIARIO, null);
+					com.swordmasters.cliente.PainelScreen.verCriatura(quem);
+					MinecraftClient.getInstance().setScreen(new com.swordmasters.cliente.PainelScreen());
+				});
+			});
+		}
+		cena("rpg-trofeus", olho, false, p -> {
+			bancadas(p, -1);
+			var w = p.getServerWorld();
+			BlockPos b = p.getBlockPos().add(0, 0, 4);
+			var l = com.swordmasters.mundo.TrofeuBlock.TODOS;
+			for (int x = -5; x <= 5; x++) for (int z = -2; z <= 1; z++) for (int y = 0; y < 3; y++) w.setBlockState(b.add(x, y, z), Blocks.AIR.getDefaultState());
+			for (int i = 0; i < l.size(); i++) {
+				BlockPos q = b.add(4 - i % 9, i / 18 , i / 9 % 2 == 0 ? 0 : -1);
+				if (i >= 18) q = b.add(4 - i % 9, i / 9 - 1, 1);
+				if (i >= 18 || i < 9) w.setBlockState(q.down(i < 9 ? 1 : 0), Blocks.POLISHED_BLACKSTONE.getDefaultState());
+				w.setBlockState(i >= 18 ? q.up() : q, l.get(i).getDefaultState().with(com.swordmasters.mundo.TrofeuBlock.GIRO, 8));
+			}
+		});
+		for (int k = 0; k < 2; k++) {
+			boolean espelho = k == 1;
+			cena(espelho ? "tela-espelho" : "tela-desmonte", olho, false, p -> {
+				bancadas(p, -1);
+				p.changeGameMode(GameMode.SURVIVAL);
+				var w = p.getServerWorld();
+				BlockPos b = p.getBlockPos().add(0, 0, 2);
+				var e = Registries.BLOCK.get(SwordMasters.id(espelho ? "espelho_aparencias" : "bancada_desmonte")).getDefaultState();
+				w.setBlockState(b, e);
+				p.openHandledScreen(e.createScreenHandlerFactory(w, b));
+				String[] l = espelho ? new String[]{"", "peitoral_dragao_5", "peitoral_vazio_5"} : new String[]{"espada_fogo_3", "peitoral_gelo_2", "adaga_raio_2", "art_livro_mortos", "espada_luz_4"};
+				for (int i = 0; i < l.length; i++) if (!l[i].isEmpty()) p.currentScreenHandler.getSlot(i).setStack(new ItemStack(item(l[i]).getItem()));
+				p.currentScreenHandler.sendContentUpdates();
+			});
+		}
+		cena("rpg-oficina", olho, false, p -> {
+			bancadas(p, -1);
+			var w = p.getServerWorld();
+			BlockPos b = p.getBlockPos().add(0, 0, 3);
+			w.setBlockState(b.add(1, 0, 0), Registries.BLOCK.get(SwordMasters.id("bancada_desmonte")).getDefaultState());
+			w.setBlockState(b.add(-1, 0, 0), Registries.BLOCK.get(SwordMasters.id("espelho_aparencias")).getDefaultState());
+		});
+		cena("rpg-elites", olho, false, p -> {
+			bancadas(p, -1);
+			String[] l = {"yeti", "samurai", "lobo_gelo"};
+			for (int i = 0; i < 3; i++) {
+				var e = Monstros.TIPOS.get(l[i]).create(p.getServerWorld());
+				e.refreshPositionAndAngles(p.getX() + 3.2 - i * 3.2, p.getBlockY(), p.getZ() + 5.5, 180, 0);
+				e.setHeadYaw(180);
+				e.setBodyYaw(180);
+				com.swordmasters.monstro.Elite.tornar(e, 3 - i, p.getRandom());
+				e.setAiDisabled(true);
+				p.getServerWorld().spawnEntity(e);
+			}
+		});
+		for (int k = 0; k < 2; k++) {
+			boolean luta = k == 1;
+			cena("rpg-fenda-" + k, olho, false, p -> {
+				hora(p, 13000);
+				BlockPos q = praca(p, "planicie").add(40, 0, 40);
+				var w = p.getServer().getOverworld();
+				w.getChunk(q.getX() >> 4, q.getZ() >> 4);
+				w.getChunk(q.getX() >> 4, (q.getZ() - 12) >> 4);
+				int y = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, q.getX(), q.getZ()), yp = w.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, q.getX(), q.getZ() - 12);
+				p.changeGameMode(luta ? GameMode.CREATIVE : GameMode.SPECTATOR);
+				p.teleport(w, q.getX() + 0.5, Math.max(y, yp) + 0.3, q.getZ() - (luta ? 9 : 12), 0, 2);
+				com.swordmasters.mundo.Fenda.limpar();
+				com.swordmasters.mundo.Fenda.abrirEm(w, Vec3d.ofBottomCenter(new BlockPos(q.getX(), y, q.getZ())), luta ? com.swordmasters.Elemento.FOGO : com.swordmasters.Elemento.SOMBRA, 60);
+			});
+		}
 		cena("tela-chefes", olho, false, p -> {
 			var f = Niveis.de(p);
 			for (int k = 0; k < 9; k++) f.anotarChefe(com.swordmasters.mundo.Revanche.LISTA.get(k), k % 4, 1400 + k * 317);
