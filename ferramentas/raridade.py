@@ -50,7 +50,7 @@ for i,m_ in enumerate(MET):
         silk={'type':'minecraft:item','name':f'{M}:{n}','conditions':[{'condition':'minecraft:match_tool','predicate':{'predicates':{'minecraft:enchantments':[{'enchantments':'minecraft:silk_touch','levels':{'min':1}}]}}}]}
         w(f'data/{M}/loot_table/blocks/{n}.json',{'type':'minecraft:block','pools':[{'rolls':1,'entries':[{'type':'minecraft:alternatives','children':[silk,{'type':'minecraft:item','name':f'{M}:bruto_{m_}','functions':[{'function':'minecraft:apply_bonus','enchantment':'minecraft:fortune','formula':'minecraft:ore_drops'}]}]}]}]})
 #          veios por pedaço, tamanho, camada de baixo, de cima
-GER=((9,8,-20,110),(5,6,-60,40),(1.8,5,-60,-16),(3,5,10,110),(1.5,4,8,65),(.35,2,8,60))
+GER=((9,8,-20,110),(5,6,-60,40),(1.8,5,-60,-16),(3,5,10,110),(1.5,4,8,65),(.4,4,8,60))
 ONDE=(('Mundo normal, da camada -20 à 110','Overworld, layers -20 to 110'),('Mundo normal, da camada -60 à 40','Overworld, layers -60 to 40'),('Mundo normal, da camada -60 à -16','Overworld, layers -60 to -16'),('Nether, da camada 10 à 110','Nether, layers 10 to 110'),('End, nas ilhas','The End, on the islands'),('End, nas ilhas, e é muito difícil de achar','The End, on the islands, and very hard to find'))
 for i,(v,t,a,b) in enumerate(GER):
     m_=MET[i];st=lambda n:{'Name':f'{M}:minerio_{n}'};tg=lambda x:{'predicate_type':'minecraft:tag_match','tag':'minecraft:'+x}
