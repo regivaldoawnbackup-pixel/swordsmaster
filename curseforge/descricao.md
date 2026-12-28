@@ -33,6 +33,7 @@
 - Bosses scale with your level, your health and the size of your group. Nightmare mode adds new attacks and exclusive loot
 - An endless dungeon in its own dimension, opened with a key, with treasure chests, cursed floors and a special boss every 10 floors
 - 43 structures and 8 boss arenas
+- Every Minecraft chest can hold items from the mod, rolled per chest: village chests give simple things, Ancient Cities, Bastion treasures and End Cities give the best
 - Every village in the game becomes a bigger Village of Blades, in 8 styles, with a tavern, temple, library, market, windmill, watchtowers, guards, raids and 20 story quests
 - Blood Moon, the Souls Merchant, clans, companions that level up and a dragon you can ride
 - 4 backpacks with their own screens and 30 original sounds
@@ -69,6 +70,7 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional: wi
 - Chefes que acompanham a sua força: a luta dura minutos em qualquer nível, e todo golpe deles conta
 - Quebre a postura do chefe para deixá-lo tonto, interrompa a cura dele e levante o escudo contra os golpes que atordoam
 - Todas as vilas do jogo viram Vilas das Lâminas, maiores e em 8 estilos, com guardas, ataques e 20 pedidos com história
+- Todos os baús do Minecraft podem trazer itens do mod, sorteados em cada um: nas vilas, coisas simples; nas Cidades Ancestrais, tesouros de Bastião e Cidades do End, o melhor
 - Lua de Sangue, mercador, clãs, companheiros e um dragão para montar
 - 15 espaços de artefato ao lado da armadura e teclas próprias, que você troca nos Controles
 - 4 mochilas com telas próprias e 30 sons próprios

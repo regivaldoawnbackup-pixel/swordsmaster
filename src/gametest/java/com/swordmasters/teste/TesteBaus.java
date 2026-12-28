@@ -39,6 +39,11 @@ public class TesteBaus implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
 	public void baus(TestContext c) {
+		for (var k : net.minecraft.loot.LootTables.getAll()) {
+			String n = k.getValue().getPath();
+			// os prêmios comum, raro e único são partes do baú de prêmio
+			if (n.startsWith("chests/") && !n.matches(".*(dispenser|reward_.*(common|rare|unique))")) c.assertTrue(Baus.JOGO.containsKey(n), "baú do jogo esquecido: " + n);
+		}
 		int[][] soma = new int[6][7];
 		int[] abertos = new int[6], comAlgo = new int[6], pecas = new int[6];
 		for (Map.Entry<String, Baus.Bau> e : Baus.JOGO.entrySet()) {
