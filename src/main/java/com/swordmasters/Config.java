@@ -110,6 +110,11 @@ public final class Config {
 				c.getSource().sendFeedback(() -> ruins.isEmpty() ? Text.translatable("swordmasters.config.leu") : Text.translatable("swordmasters.config.ruim", String.join(", ", ruins)), true);
 				return ruins.isEmpty() ? 1 : 0;
 			}));
+			raiz.then(CommandManager.literal("fenda").executes(c -> {
+				var p = c.getSource().getPlayerOrThrow();
+				Elemento[] l = {Elemento.FOGO, Elemento.GELO, Elemento.VENENO, Elemento.SOMBRA, Elemento.LUZ, Elemento.SANGUE};
+				return com.swordmasters.mundo.Fenda.abrir(p.getServerWorld(), p, l[p.getRandom().nextInt(l.length)]) ? 1 : 0;
+			}));
 			d.register(raiz);
 		});
 	}

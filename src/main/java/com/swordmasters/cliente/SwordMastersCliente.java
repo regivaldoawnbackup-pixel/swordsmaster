@@ -70,6 +70,9 @@ public class SwordMastersCliente implements ClientModInitializer {
 		HandledScreens.register(com.swordmasters.oficina.AparenciaScreenHandler.TIPO, AparenciaScreen::new);
 		for (var t : com.swordmasters.mochila.Mochilas.TELAS) HandledScreens.register(t, MochilaScreen::new);
 		ArmorRenderer.register(new ArmaduraRenderer(), Equipamentos.ARMADURAS.toArray(new net.minecraft.item.Item[0]));
+		var trofeu = new TrofeuRenderer();
+		net.minecraft.client.render.block.entity.BlockEntityRendererFactories.register(com.swordmasters.mundo.TrofeuBlock.TIPO, c -> trofeu);
+		for (var b : com.swordmasters.mundo.TrofeuBlock.TODOS) net.fabricmc.fabric.api.client.rendering.v1.BuiltinItemRendererRegistry.INSTANCE.register(b, trofeu);
 		Monstros.TIPOS.forEach((id, t) -> EntityRendererRegistry.register(t, c -> new MonstroRenderer(c, Monstros.ESPECIES.get(id))));
 		for (net.minecraft.item.Item o : Monstros.OVOS) ColorProviderRegistry.ITEM.register((s, camada) -> 0xFF000000 | ((net.minecraft.item.SpawnEggItem) o).getColor(camada), o);
 		ResourceManagerHelper.get(ResourceType.CLIENT_RESOURCES).registerReloadListener(new SimpleSynchronousResourceReloadListener() {

@@ -69,7 +69,7 @@ public class TesteOficina implements FabricGameTest {
 		c.setBlockState(b, Registries.BLOCK.get(SwordMasters.id("bancada_desmonte")));
 		var h = new DesmonteScreenHandler(1, p.getInventory(), ScreenHandlerContext.create(c.getWorld(), c.getAbsolutePos(b)));
 		ItemStack e = Infusao.por(s("espada_fogo_3"), new Infusao.Pedra(com.swordmasters.Elemento.GELO, 2));
-		p.getInventory().setStack(9, e);
+		p.getInventory().setStack(9, e.copy());
 		h.quickMove(p, 18);
 		c.assertTrue(h.slots.get(0).getStack().isOf(e.getItem()), "a espada entrou");
 		var previa = h.previa().toString();
@@ -96,7 +96,7 @@ public class TesteOficina implements FabricGameTest {
 		h.slots.get(1).inventory.setStack(0, forte.copy());
 		c.assertTrue(h.em(0).isEmpty(), "sem modelo não sai nada");
 		h.slots.get(1).inventory.setStack(1, bonita.copy());
-		ItemStack r = h.em(0);
+		ItemStack r = h.em(0).copy();
 		c.assertTrue(r.isOf(forte.getItem()) && Aparencia.de(r) == bonita.getItem() && Infusao.de(r).equals(Infusao.de(forte)), "visual novo com a força antiga");
 		h.onSlotClick(0, 0, SlotActionType.PICKUP, p);
 		c.assertTrue(Aparencia.mudou(h.getCursorStack()) && h.em(1).isEmpty() && h.em(2).isOf(bonita.getItem()), "o modelo fica");

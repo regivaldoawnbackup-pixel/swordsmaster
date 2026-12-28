@@ -25,6 +25,8 @@
 2 infusao 1 joia_2*2 moeda_alma*4
 2 desmonte 1 barra_verdanio*3 moeda_alma*3
 2 aparencia 1 joia_2*2 moeda_alma*4
+2 elite 1 joia_2*2 moeda_alma*5
+2 fenda 1 joia_3*1 moeda_alma*6
 3 wither 1 elixir_vida*4 moeda_alma*6
 3 dragao 1 elixir_mana*4 moeda_alma*6
 3 lua 1 moeda_alma*21
@@ -32,6 +34,8 @@
 3 pet10 1 laco_almas*2 moeda_alma*15
 3 segunda 1 elixir_mana*3 moeda_alma*3
 3 graal 1 essencia*1 moeda_alma*8
+3 campeao 1 joia_3*2 moeda_alma*8
+3 bestiario 1 joia_4*1 moeda_alma*10
 4 andar5 1 chave_masmorra*2 essencia*1 moeda_alma*10
 4 monarca 1 essencia*1 moeda_alma*12
 4 conde 1 moeda_alma*35
@@ -52,3 +56,4 @@
 5 devorador 1 essencia*4 cristal_mana*2
 5 forjador 1 essencia*8 coracao_vida*4
 5 mitica 1 essencia*5 joia_5*1
+5 caderno 1 essencia*6 joia_5*2

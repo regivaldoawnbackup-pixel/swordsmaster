@@ -151,9 +151,10 @@ public final class Niveis {
 		int xp = id.getNamespace().equals("minecraft") ? XP.getOrDefault(id.getPath(), 0) : morto instanceof Monstro x ? x.especie.xpHabilidade() : 0;
 		// o soldado matando sozinho não dá XP, mas ergue outros
 		if (luta == null && fonte.getAttacker() instanceof Soldado s && s.dono != null) Passivas.aoDerrotar(s.dono, morto);
-		xp *= com.swordmasters.mundo.LuaDeSangue.xp(m);
+		if (morto instanceof Monstro x && x.semSaque) xp = 0;
+		xp *= com.swordmasters.mundo.LuaDeSangue.xp(m) * com.swordmasters.monstro.Elite.xp(morto);
 		if (luta == null || xp == 0) return;
-		boolean chefe = Bonus.chefe(morto) || xp >= CHEFE;
+		boolean chefe = Bonus.chefe(morto) || xp >= CHEFE && !(morto instanceof Monstro x && x.elite() > 0);
 		PlayerEntity ultimo = null;
 		long quando = -1;
 		for (var e : luta.entrySet()) {
@@ -167,6 +168,7 @@ public final class Niveis {
 				Missoes.anotar(p, id.getPath());
 				com.swordmasters.vila.Pedidos.derrotou(p, morto);
 				Monarcas.derrotou(p, id.getPath());
+				if (morto instanceof Monstro x) Bestiario.derrotou(p, x);
 			}
 			if (e.getValue() > quando) {
 				quando = e.getValue();
@@ -178,7 +180,11 @@ public final class Niveis {
 			darXp(ultimo, xp);
 			Companheiros.ganharJunto(ultimo, xp);
 		}
-		if (!chefe && morto instanceof Monstro) Missoes.anotar(ultimo, id.getPath());
+		if (!chefe && morto instanceof Monstro x) {
+			Bestiario.derrotou(ultimo, x);
+			Missoes.anotar(ultimo, id.getPath());
+			if (x.elite() > 0) Missoes.anotar(ultimo, x.elite() > 1 ? "campeao" : "elite");
+		}
 		com.swordmasters.mundo.LuaDeSangue.aoMorrer(morto, fonte, ultimo);
 		com.swordmasters.vila.OficioBlock.derrotou(ultimo, morto);
 		if (!chefe) com.swordmasters.vila.Pedidos.derrotou(ultimo, morto);
@@ -198,7 +204,7 @@ public final class Niveis {
 		dano = Arsenal.flecha(p, fonte.getSource(), alvo, dano);
 		dano = Passivas.danoCausado(p, alvo, fonte, Bonus.danoCausado(p, alvo, dano)) * (1 + 0.06f * f.hab(Hab.FORCA));
 		if (alvo.getHealth() < alvo.getMaxHealth() * 0.3f) dano *= 1 + 0.1f * f.hab(Hab.EXECUCAO);
-		dano *= com.swordmasters.classe.Maestria.dano(p);
+		dano *= com.swordmasters.classe.Maestria.dano(p) * Bestiario.dano(f, alvo);
 		if (p.getRandom().nextFloat() < 0.04f * f.hab(Hab.CRITICO) || com.swordmasters.classe.Maestria.afiou(p)) {
 			dano *= 2;
 			m.spawnParticles(ParticleTypes.CRIT, alvo.getX(), alvo.getBodyY(0.6), alvo.getZ(), 14, 0.3, 0.3, 0.3, 0.4);

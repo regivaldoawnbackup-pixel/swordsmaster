@@ -105,6 +105,16 @@ public final class Baus {
 		});
 	}
 
+	private static final Map<String, LootTable> PREMIOS = new HashMap<>();
+
+	/** O mesmo sorteio dos baús, para elites e fendas. */
+	public static List<ItemStack> premio(net.minecraft.server.world.ServerWorld m, int forca, String tema, float chance) {
+		int f = Math.clamp(forca, 1, 5) - 1;
+		Bau b = new Bau(f + 1, tema.equals("nether") ? NETHER : tema.equals("fim") ? FIM : MUNDO, List.of());
+		LootTable t = PREMIOS.computeIfAbsent(f + tema + chance, k -> LootTable.builder().pool(sorteio(MATERIAL[f], 1, MIN[f], MAX[f], r -> materiais(b, r))).pool(sorteio(PRONTO[f], chance, 1, 1, r -> prontos(b, r))).build());
+		return t.generateLoot(new net.minecraft.loot.context.LootContextParameterSet.Builder(m).build(net.minecraft.loot.context.LootContextTypes.EMPTY));
+	}
+
 	private static LootPool.Builder sorteio(int[] pesos, float chance, int min, int max, java.util.function.IntFunction<LootTable> de) {
 		LootPool.Builder p = LootPool.builder().rolls(UniformLootNumberProvider.create(min, max)).conditionally(RandomChanceLootCondition.builder(Math.min(1, chance * com.swordmasters.Config.de("baus"))));
 		for (int r = 1; r <= 6; r++) {

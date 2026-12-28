@@ -89,6 +89,9 @@ public class Ficha {
 		chefes.put(chefe, n);
 	}
 
+	/** Quantas de cada criatura já derrotou. */
+	public NbtCompound abates = new NbtCompound();
+
 	/** Já ganhou o livro-guia. */
 	public boolean livro;
 	public final Set<String> feitas = new LinkedHashSet<>();
@@ -220,6 +223,7 @@ public class Ficha {
 		n.putInt("conjunto", conjunto);
 		n.putBoolean("livro", livro);
 		n.putInt("passo", passo);
+		n.put("abates", abates.copy());
 		n.put("chefes", chefes.copy());
 		n.put("escolha", escolha.copy());
 		n.putBoolean("semGuia", semGuia);
@@ -282,6 +286,7 @@ public class Ficha {
 		// quem já jogava antes do guia não volta para o começo
 		f.passo = n.contains("passo") ? n.getInt("passo") : f.nivel > 5 || !f.classe.isEmpty() ? Passos.TODOS.size() : 0;
 		f.semGuia = n.getBoolean("semGuia");
+		f.abates = n.getCompound("abates").copy();
 		f.chefes = n.getCompound("chefes").copy();
 		f.escolha = n.getCompound("escolha").copy();
 		NbtCompound b = n.getCompound("bonus");

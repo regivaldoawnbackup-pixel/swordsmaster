@@ -34,7 +34,7 @@ public class PainelScreen extends Screen {
 	static final int OURO = 0xFFFFAA00, ROXO = 0xFFD9A86C, BRANCO = 0xFFFFFFFF, CINZA = 0xFFC6B79E, APAGADO = 0xFF85785F, VERDE = 0xFF55FF55;
 
 	public enum Aba {
-		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), CLASSE("calice_graal"), COMPANHEIROS("apito_almas"), MISSOES("pergaminho_xp"), MASMORRA("chave_masmorra"), CHEFES("selo_soberano"), CLA("moeda_alma"), OPCOES(null);
+		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), CLASSE("calice_graal"), COMPANHEIROS("apito_almas"), MISSOES("pergaminho_xp"), MASMORRA("chave_masmorra"), CHEFES("selo_soberano"), BESTIARIO("art_codice_cacador"), CLA("moeda_alma"), OPCOES(null);
 
 		final String icone;
 
@@ -212,6 +212,7 @@ public class PainelScreen extends Screen {
 			case OPCOES -> opcoes(f);
 			case MASMORRA -> masmorra(f);
 			case CHEFES -> chefes(f);
+			case BESTIARIO -> bestiario(f);
 			case CLA -> cla(f);
 		}
 		pilha.pop();
@@ -1137,6 +1138,102 @@ public class PainelScreen extends Screen {
 			}
 			alturaLista = y + rolagem - cy;
 		});
+	}
+
+	// ---------- Bestiário ----------
+	private static String criatura = "";
+	private static final Map<String, net.minecraft.entity.LivingEntity> BICHOS = new HashMap<>();
+	private static final int[] CORES_GRAU = {APAGADO, 0xFFC8CCD4, 0xFF5BE06A, 0xFF4FA3FF, 0xFFFFB92E};
+
+	public static void verCriatura(String id) {
+		criatura = id;
+	}
+
+	private net.minecraft.entity.LivingEntity bicho(String id) {
+		if (client == null || client.world == null) return null;
+		var m = BICHOS.get(id);
+		if (m != null && m.getWorld() == client.world) return m;
+		m = com.swordmasters.monstro.Monstros.TIPOS.get(id).create(client.world);
+		if (m == null) return null;
+		m.setPosition(0, -9000, 0);
+		BICHOS.put(id, m);
+		return m;
+	}
+
+	private void bestiario(Ficha f) {
+		float lado = Math.min(178, cw * 0.46f), px = cx + lado + 6, pw = cw - lado - 10, inteira = cw;
+		if (criatura.isEmpty()) criatura = com.swordmasters.nivel.Bestiario.lista(false).get(0);
+		cw = lado;
+		lista(() -> {
+			float y = cy - rolagem;
+			d.texto(tr("bs.vistos", com.swordmasters.nivel.Bestiario.vistos(f), com.swordmasters.nivel.Bestiario.total()), cx + 2, y + 1, 0.8f, OURO);
+			d.direita(tr("bs.elites", f.abates.getInt("elites")), cx + cw - 6, y + 1, 0.7f, CINZA);
+			y += 12;
+			int cols = Math.max(4, (int) ((cw - 4) / 22));
+			for (boolean chefes : new boolean[]{false, true}) {
+				d.texto(tr(chefes ? "bs.chefes" : "bs.monstros"), cx + 2, y, 0.75f, CINZA);
+				y += 10;
+				List<String> l = com.swordmasters.nivel.Bestiario.lista(chefes);
+				for (int i = 0; i < l.size(); i++) {
+					String id = l.get(i);
+					float sx = cx + 2 + i % cols * 22, sy = y + i / cols * 22;
+					int g = com.swordmasters.nivel.Bestiario.grau(f, id);
+					boolean em = sobre(sx, sy, 20, 20);
+					d.slot(sx, sy, 20);
+					if (g > 0) d.item(item("ovo_" + id), sx + 2, sy + 2, 16);
+					else d.centro(Text.literal("?"), sx + 10, sy + 6, 1.1f, 0xFF4A4A4A);
+					if (g > 1) d.contorno(sx, sy, 20, 20, CORES_GRAU[g]);
+					if (id.equals(criatura)) d.contorno(sx - 1, sy - 1, 22, 22, BRANCO);
+					else if (em) d.contorno(sx - 1, sy - 1, 22, 22, 0xFFFFFFA0);
+					zona(sx, sy, 20, 20, () -> {
+						clique();
+						criatura = id;
+					});
+				}
+				y += (l.size() + cols - 1) / cols * 22 + 5;
+			}
+			alturaLista = y + rolagem - cy;
+		});
+		cw = inteira;
+		var e = com.swordmasters.monstro.Monstros.ESPECIES.get(criatura);
+		int n = com.swordmasters.nivel.Bestiario.abates(f, criatura), g = com.swordmasters.nivel.Bestiario.grau(f, criatura), falta = com.swordmasters.nivel.Bestiario.proximo(f, criatura);
+		cartao(px, cy, pw, ch, 0.2f, CORES_GRAU[g]);
+		Text nome = n > 0 ? Text.translatable("entity.swordmasters." + criatura) : tr("bs.oculto");
+		d.centro(nome, px + pw / 2, cy + 6, Math.min(1.05f, (pw - 10) / Desenho.largura(nome, 1)), n > 0 ? BRANCO : CINZA);
+		float alto = Math.min(88, ch * 0.44f), qy = cy + 18;
+		d.blocos("deepslate_tiles", px + 6, qy, pw - 12, alto, 0.42f);
+		d.relevo(px + 6, qy, pw - 12, alto, 0xFF24160C, 0xFF7A5735);
+		var b = bicho(criatura);
+		if (b != null) {
+			b.age = (int) (Estado.agora() / 50);
+			float t = (alto - 14) / Math.max(e.altura() * 1.12f, e.largura() * 1.25f);
+			c().draw();
+			if (n == 0) com.mojang.blaze3d.systems.RenderSystem.setShaderColor(0, 0, 0, 1);
+			InventoryScreen.drawEntity(c(), (int) px + 7, (int) qy + 1, (int) (px + pw) - 7, (int) (qy + alto) - 1, Math.max(5, (int) t), 0.0625f, (float) mx, (float) my, b);
+			c().draw();
+			com.mojang.blaze3d.systems.RenderSystem.setShaderColor(1, 1, 1, 1);
+		}
+		float y = qy + alto + 5;
+		for (int i = 0; i < 4; i++) d.gomos(px + 8 + i * 10, y, 8, i < g ? 1 : 0, 1, CORES_GRAU[Math.max(1, g)]);
+		d.texto(tr("bs.grau." + g), px + 52, y + 1, 0.8f, CORES_GRAU[g]);
+		d.direita(falta > 0 ? tr("bs.conta", n, falta) : tr("bs.vezes", n), px + pw - 8, y + 1, 0.75f, CINZA);
+		y += 13;
+		y += d.paragrafo(tr("bicho." + criatura), px + 8, y, pw - 16, 0.72f, n > 0 ? 0xFFDAD6E6 : CINZA) + 3;
+		if (g > 1) {
+			d.texto(tr("bs.forca", Math.round(e.vida()), Math.round(e.dano())), px + 8, y, 0.72f, 0xFFFF9A8A);
+			d.direita(tr("bs.bonus", com.swordmasters.nivel.Bestiario.bonus(g)), px + pw - 8, y, 0.72f, VERDE);
+		} else d.texto(tr("bs.estude", com.swordmasters.nivel.Bestiario.bonus(2)), px + 8, y, 0.68f, APAGADO);
+		y += 10;
+		if (g == 0) return;
+		int k = 0;
+		for (var q : e.saque()) for (String i : q.itens()) {
+			if (k >= (int) ((pw - 14) / 19) || k > 2 && g < 3) break;
+			ItemStack s = i.contains(":") ? new ItemStack(Registries.ITEM.get(net.minecraft.util.Identifier.of(i))) : item(i);
+			float sx = px + 8 + k++ * 19, sy = Math.min(y, cy + ch - 22);
+			d.slot(sx, sy, 18);
+			d.item(s, sx + 1, sy + 1, 16);
+			if (sobre(sx, sy, 18, 18)) c().drawTooltip(net.minecraft.client.MinecraftClient.getInstance().textRenderer, s.getName(), (int) mx, (int) my);
+		}
 	}
 
 	private void masmorra(Ficha f) {

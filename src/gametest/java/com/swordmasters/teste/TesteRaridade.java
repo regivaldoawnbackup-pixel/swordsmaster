@@ -50,7 +50,7 @@ public class TesteRaridade implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
 	public void itensEMinerios(TestContext c) {
-		c.assertTrue(Raridade.ITENS.size() == 18 + 65, "itens: " + Raridade.ITENS.size());
+		c.assertTrue(Raridade.ITENS.size() == 18 + 65 + 1, "itens: " + Raridade.ITENS.size());
 		for (Item i : Raridade.ITENS) {
 			String n = Registries.ITEM.getId(i).getPath();
 			c.assertTrue(tem("models/item/" + n + ".json") && tem("textures/item/" + n + ".png"), "sem arte: " + n);

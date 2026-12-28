@@ -47,6 +47,34 @@ public class Monstro extends HostileEntity {
 	private long comecou;
 	private final java.util.Set<java.util.UUID> lutaram = new java.util.HashSet<>();
 	private int perigo = 120;
+	/** 0 é um monstro comum; de 1 a 3, um elite com esse tanto de dons. */
+	private int elite;
+	private java.util.List<Elite.Dom> dons = java.util.List.of();
+	/** Os pedaços do Dividido não rendem nada. */
+	public boolean semSaque;
+
+	public int elite() {
+		return elite;
+	}
+
+	public java.util.List<Elite.Dom> dons() {
+		return dons;
+	}
+
+	void vestirElite(int grau, java.util.List<Elite.Dom> l) {
+		elite = grau;
+		dons = java.util.List.copyOf(l);
+		setCustomName(Elite.nome(this, grau, dons));
+		setCustomNameVisible(true);
+	}
+
+	@Override
+	public net.minecraft.entity.EntityData initialize(net.minecraft.world.ServerWorldAccess m, net.minecraft.world.LocalDifficulty d, net.minecraft.entity.SpawnReason motivo, net.minecraft.entity.EntityData dados) {
+		var r = super.initialize(m, d, motivo, dados);
+		if (getClass() == Monstro.class && !especie.chefe() && (motivo == net.minecraft.entity.SpawnReason.NATURAL || motivo == net.minecraft.entity.SpawnReason.STRUCTURE)) Elite.sortear(this, m.toServerWorld());
+		return r;
+	}
+
 	/** Só no cliente: animação especial em andamento. */
 	public String especial = "";
 	public int especialDesde;
@@ -333,7 +361,10 @@ public class Monstro extends HostileEntity {
 	@Override
 	public boolean tryAttack(net.minecraft.entity.Entity alvo) {
 		if (!super.tryAttack(alvo)) return false;
-		if (alvo instanceof LivingEntity e) Ataques.golpeComum(especie.id(), e);
+		if (alvo instanceof LivingEntity e) {
+			Ataques.golpeComum(especie.id(), e);
+			if (elite > 0) Elite.acertou(this, e, dons);
+		}
 		return true;
 	}
 
@@ -344,6 +375,11 @@ public class Monstro extends HostileEntity {
 		if (resiste != 1) n.putFloat("resiste", resiste);
 		if (decidiu) n.putBoolean("pesadelo", pesadelo);
 		if (ultimaForca) n.putBoolean("ultimaForca", true);
+		if (semSaque) n.putBoolean("semSaque", true);
+		if (elite > 0) {
+			n.putInt("elite", elite);
+			n.putString("dons", String.join(" ", dons.stream().map(Enum::name).toList()));
+		}
 		if (!especie.chefe()) return;
 		n.putLong("visto", getWorld().getTime());
 		n.putInt("quebras", quebras);
@@ -357,6 +393,12 @@ public class Monstro extends HostileEntity {
 		if (n.contains("casa")) casa = Vec3d.ofBottomCenter(net.minecraft.util.math.BlockPos.fromLong(n.getLong("casa")));
 		if (n.contains("resiste")) resiste = n.getFloat("resiste");
 		ultimaForca = n.getBoolean("ultimaForca");
+		semSaque = n.getBoolean("semSaque");
+		if (n.getInt("elite") > 0) try {
+			vestirElite(Math.min(3, n.getInt("elite")), java.util.Arrays.stream(n.getString("dons").split(" ")).map(Elite.Dom::valueOf).toList());
+		} catch (IllegalArgumentException e) {
+			elite = 0;
+		}
 		visto = n.getLong("visto");
 		quebras = n.getInt("quebras");
 		curas = n.getInt("curas");
@@ -416,6 +458,12 @@ public class Monstro extends HostileEntity {
 	}
 
 	protected final boolean aplicarDano(DamageSource fonte, float dano) {
+		if (elite > 0 && !getWorld().isClient) {
+			float tinha = getHealth();
+			boolean pegou = super.damage(fonte, dano * especie.fatorDano() / resiste * Elite.recebe(dons));
+			Elite.apanhou(this, fonte, tinha - getHealth(), dons);
+			return pegou;
+		}
 		if (!especie.chefe() || getWorld().isClient) return super.damage(fonte, dano * especie.fatorDano() / resiste);
 		float antes = getHealth();
 		freio = 1;
@@ -436,11 +484,12 @@ public class Monstro extends HostileEntity {
 
 	@Override
 	protected void dropLoot(DamageSource fonte, boolean porJogador) {
-		if (!porJogador) return;
+		if (!porJogador || semSaque) return;
 		PlayerEntity p = fonte.getAttacker() instanceof PlayerEntity a ? a : null;
 		// cada nível de Pilhagem rende 25% a mais; o saque dos chefes cai perto de quem venceu
 		float vezes = p == null ? 1 : 1 + 0.25f * com.swordmasters.equipamento.Bonus.pilhagem(p);
 		if (pesadelo) vezes *= 2;
+		vezes *= Elite.saque(this);
 		premiado = especie.chefe() && p != null && p.squaredDistanceTo(this) < 6400 ? p : null;
 		for (Especie.Saque s : especie.saque()) {
 			int n = Math.round((s.min() + random.nextInt(s.max() - s.min() + 1)) * vezes);
@@ -492,6 +541,7 @@ public class Monstro extends HostileEntity {
 	public void tick() {
 		super.tick();
 		if (especie.chefe() && isAlive() && getWorld() instanceof ServerWorld m) ritmo(m);
+		if (elite > 0 && isAlive() && getWorld() instanceof ServerWorld m) Elite.passar(this, m, dons);
 		if (getWorld().isClient) {
 			System.arraycopy(rastro, 0, rastro, 1, rastro.length - 1);
 			rastro[0] = getPos();
@@ -510,7 +560,9 @@ public class Monstro extends HostileEntity {
 	/** O Soberano volta na forma verdadeira. */
 	@Override
 	public void onDeath(DamageSource fonte) {
+		boolean vivia = !isRemoved() && !dead;
 		super.onDeath(fonte);
+		if (vivia && elite > 0 && getWorld() instanceof ServerWorld m) Elite.morreu(this, m, fonte.getAttacker() instanceof PlayerEntity p ? p : null, dons);
 		if (especie.chefe() && getWorld() instanceof ServerWorld m) Ataques.fim(this, m, fonte);
 	}
 

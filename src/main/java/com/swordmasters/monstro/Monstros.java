@@ -72,7 +72,7 @@ public final class Monstros {
 	}
 
 	/** Soldado e companheiros: lutam pelo jogador. */
-	private static boolean aliado(String id) {
+	public static boolean aliado(String id) {
 		return id.equals("soldado") || id.equals("mercador") || id.equals("guarda_vila") || id.startsWith("pet_");
 	}
 

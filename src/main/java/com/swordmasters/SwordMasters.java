@@ -137,6 +137,7 @@ public class SwordMasters implements ModInitializer {
 		for (String nome : List.of("laco_almas", "apito_almas", "ovo_dragonita")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new com.swordmasters.classe.AliadoItem(nome)));
 		Equipamentos.registrar();
 		Monstros.registrar();
+		com.swordmasters.mundo.TrofeuBlock.registrar();
 		Mineracao.registrar();
 		Fusao.registrar();
 		com.swordmasters.mundo.Baus.registrar();
@@ -310,6 +311,7 @@ public class SwordMasters implements ModInitializer {
 			if (Agenda.agora() % 10 == 0) Masmorra.passar();
 			if (Agenda.agora() % 10 == 0) com.swordmasters.vila.Ataque.passar(servidor);
 			if (Agenda.agora() % 40 == 0) servidor.getPlayerManager().getPlayerList().forEach(com.swordmasters.vila.Pedidos::cuidar);
+			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Fenda.passar(servidor);
 			Niveis.passar(servidor, Agenda.agora());
 		});
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(Combate::podeFerir);
@@ -363,6 +365,7 @@ public class SwordMasters implements ModInitializer {
 			Clas.limpar();
 			Masmorra.limpar();
 			com.swordmasters.vila.Ataque.limpar();
+			com.swordmasters.mundo.Fenda.limpar();
 		});
 		ServerLifecycleEvents.SERVER_STARTED.register(Efeitos::ler);
 		ServerPlayConnectionEvents.JOIN.register((rede, envio, servidor) -> {

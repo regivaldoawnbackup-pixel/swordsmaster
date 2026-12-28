@@ -94,3 +94,4 @@ pedra_caos_3 3
 pedra_caos_4 4
 pedra_caos_5 5
 pedra_caos_6 6
+estilhaco_fenda 3
