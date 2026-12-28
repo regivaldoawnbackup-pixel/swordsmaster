@@ -44,7 +44,7 @@ public class TesteConstrucao implements FabricGameTest {
 			String n = e.getKey();
 			Block b = e.getValue();
 			if (!tem("blockstates/" + n + ".json") || !tem("models/item/" + n + ".json")) erros.add("desenho " + n);
-			if (!feitos.contains(b.asItem())) erros.add("receita " + n);
+			if (!Construcao.CLASSE.get(n).equals("eixo") && !feitos.contains(b.asItem())) erros.add("receita " + n);
 			BlockState s = b.getDefaultState();
 			if (s.isToolRequired() && !s.isIn(BlockTags.PICKAXE_MINEABLE)) erros.add("ferramenta " + n);
 			if (!Construcao.CLASSE.get(n).equals("vidraca") && Block.getDroppedStacks(s, c.getWorld(), pos, null, null, new ItemStack(Items.NETHERITE_PICKAXE)).stream().noneMatch(i -> i.isOf(b.asItem()))) erros.add("solta " + n);

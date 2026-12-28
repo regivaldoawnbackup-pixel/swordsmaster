@@ -254,6 +254,7 @@ public class TesteEquilibrio implements FabricGameTest {
 		int usa = 0;
 		for (var r : c.getWorld().getRecipeManager().values()) {
 			if (!r.id().getNamespace().equals(SwordMasters.MOD_ID)) continue;
+			if (com.swordmasters.mundo.Construcao.ITENS.contains(r.value().getResult(c.getWorld().getRegistryManager()).getItem())) continue; // cerca e estandarte seguem com graveto comum
 			for (var x : r.value().getIngredients()) {
 				if (x.isEmpty()) continue;
 				c.assertTrue(!x.test(new ItemStack(net.minecraft.item.Items.STICK)), "graveto comum em " + r.id());

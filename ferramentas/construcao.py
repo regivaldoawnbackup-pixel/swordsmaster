@@ -191,7 +191,7 @@ for i,(k,(a,b,claro,casca,mapa,vid)) in enumerate(MAD.items()):
         for x0 in(2,10):t[y0:y0+4,x0:x0+4,3]=0
     _bl('alcapao_'+k,t);_alcapao('alcapao_'+k,'Alçapão de '+a,b+' Trapdoor',MB('alcapao_'+k))
     for q,c in(('escada_','escada'),('laje_','laje'),('cerca_','cerca'),('portao_','portao'),('porta_','porta'),('alcapao_','alcapao')):_reg(q+k,c,mapa,'madeira',2 if q not in('porta_','alcapao_') else 3,0,'tabuas_'+k)
-    _fam_receitas('tabuas_'+k,k);receita('cerca_'+k,['TPT','TPT'],I,3);receita('portao_'+k,['PTP','PTP'],I,1);receita('porta_'+k,['TT','TT','TT'],I,3);receita('alcapao_'+k,['TTT','TTT'],I,2)
+    _fam_receitas('tabuas_'+k,k);receita('cerca_'+k,['TPT','TPT'],I,3);receita('portao_'+k,['PTP','PTP'],I,1);I={'T':I['T']};receita('porta_'+k,['TT','TT','TT'],I,3);receita('alcapao_'+k,['TTT','TTT'],I,2)
 # ---------- telhas ----------
 TELHAS=dict(azul=('Azul','Blue','3f6cb0','COLOR_BLUE','blue_dye'),rubra=('Rubra','Red','b0402f','COLOR_RED','red_dye'),verde=('Verde','Green','3f8a5c','COLOR_GREEN','green_dye'),roxa=('Roxa','Purple','6e46a8','COLOR_PURPLE','purple_dye'),escura=('Escura','Dark','474a5c','COLOR_BLACK','black_dye'),dourada=('Dourada','Golden','d09a34','GOLD','yellow_dye'))
 for i,(k,(a,b,cor,mapa,dye)) in enumerate(TELHAS.items()):

@@ -64,6 +64,9 @@ public class Ensaio implements ClientModInitializer {
 	// ---------- lugares ----------
 	private static ServerWorld mundo(ServerPlayerEntity p, String l) {
 		var s = p.getServer();
+		var pl = com.swordmasters.mundo.Planta.todas().get(l);
+		if (pl != null && pl.tipo.equals("nether")) return s.getWorld(World.NETHER);
+		if (pl != null && pl.tipo.equals("fim")) return s.getWorld(World.END);
 		if (List.of("salamandra", "carrasco", "brasalume", "senhor_brasas", "colosso", "forjador").contains(l)) return s.getWorld(World.NETHER);
 		if (List.of("sentinela", "arraia", "cavaleiro_estelar", "devorador", "soberano").contains(l)) return s.getWorld(World.END);
 		if (l.equals("rei_partido") || com.swordmasters.mundo.Reino.MONSTROS.contains(l)) return s.getWorld(com.swordmasters.mundo.Reino.MUNDO);
