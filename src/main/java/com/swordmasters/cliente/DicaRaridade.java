@@ -28,7 +28,7 @@ final class DicaRaridade {
 		List<Text> novo = new ArrayList<>();
 		if (r != null) {
 			// quem deu nome próprio à peça fica com ele do jeito que escreveu
-			if (!s.contains(net.minecraft.component.DataComponentTypes.CUSTOM_NAME)) l.set(0, Text.literal(l.get(0).getString()).withColor(cor(r)));
+			if (!s.contains(net.minecraft.component.DataComponentTypes.CUSTOM_NAME)) l.set(0, Text.literal(Formatting.strip(l.get(0).getString())).withColor(cor(r)));
 			novo.add(Text.translatable("swordmasters.raridade.linha", Text.translatable("swordmasters.raridade." + r.numero())).withColor(cor(r)));
 		}
 		Infusao.Pedra p = Infusao.pedra(s);

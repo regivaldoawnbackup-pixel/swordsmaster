@@ -537,7 +537,7 @@ public class Ensaio implements ClientModInitializer {
 			boolean inf = k == 1;
 			cena("tela-raro-jei-" + k, olho, false, p -> {
 				bancadas(p, inf ? 2 : 0);
-				MinecraftClient.getInstance().execute(() -> System.out.println("CENA jei " + com.swordmasters.cliente.jei.Jei.abrirBancada(inf)));
+				com.swordmasters.Agenda.depois(16, () -> MinecraftClient.getInstance().execute(() -> System.out.println("CENA jei " + com.swordmasters.cliente.jei.Jei.abrirBancada(inf))));
 			});
 		}
 		cena("tela-chefes", olho, false, p -> {
