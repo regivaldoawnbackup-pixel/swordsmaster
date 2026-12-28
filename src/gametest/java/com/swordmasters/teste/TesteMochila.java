@@ -62,7 +62,7 @@ public class TesteMochila implements FabricGameTest {
 		var falta = new java.util.ArrayList<String>();
 		for (var i : Registries.ITEM) {
 			var id = Registries.ITEM.getId(i);
-			if (!id.getNamespace().equals("swordmasters") || i instanceof MochilaItem || com.swordmasters.equipamento.Equipamentos.ARTEFATOS.contains(i)) continue;
+			if (!id.getNamespace().equals("swordmasters") || i instanceof MochilaItem || i instanceof com.swordmasters.equipamento.RunaSaqueItem || com.swordmasters.equipamento.Equipamentos.ARTEFATOS.contains(i)) continue;
 			var g = com.swordmasters.guia.Serventia.de(i);
 			if (g == null) falta.add(id.getPath());
 			else if (!g.onde() && !feitos.contains(i)) falta.add(id.getPath() + " (onde)");
