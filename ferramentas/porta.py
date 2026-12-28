@@ -158,15 +158,17 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/tres.py',encoding='utf-8'
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/raridade.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/rpg.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/reino.py',encoding='utf-8').read())
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/construcao.py',encoding='utf-8').read())
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/casas.py',encoding='utf-8').read())
 # armas, ferramentas e armas de classe remodeladas na 3.3 (arquivo do dono do mod)
 import zipfile
 for _n in(_z:=zipfile.ZipFile(os.path.dirname(os.path.abspath(__file__))+'/../arte/armas_3_3.zip')).namelist():
     _p=R+'assets/swordmasters/'+_n;os.makedirs(os.path.dirname(_p),exist_ok=True);open(_p,'wb').write(_z.read(_n))
 # o graveto comum não serve mais: todo equipamento leva o Graveto Divino
-_gr=0
+_gr=0;_obra={l.split()[0] for l in CONS} # escada, porta e estandarte continuam com graveto comum
 for _p in glob.glob(f'{R}data/{M}/recipe/*.json'):
     _t=open(_p,encoding='utf-8').read()
-    if '"minecraft:stick"' in _t:open(_p,'w',encoding='utf-8').write(_t.replace('"minecraft:stick"',f'"{M}:graveto_divino"'));_gr+=1
+    if '"minecraft:stick"' in _t and (json.loads(_t).get('result') or {}).get('id','').split(':')[-1] not in _obra:open(_p,'w',encoding='utf-8').write(_t.replace('"minecraft:stick"',f'"{M}:graveto_divino"'));_gr+=1
 print(_gr,'receitas com graveto divino')
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/golpes.py',encoding='utf-8').read(),dict(globals())) # à parte, para não misturar os nomes curtos
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/livro.py',encoding='utf-8').read())

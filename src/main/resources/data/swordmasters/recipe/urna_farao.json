@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["B B","B B","BDB"],"key":{"B":{"item":"minecraft:brick"},"D":{"item":"minecraft:lapis_lazuli"}},"result":{"id":"swordmasters:urna_farao","count":2}}

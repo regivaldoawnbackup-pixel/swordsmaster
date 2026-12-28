@@ -113,6 +113,56 @@ public class Ensaio implements ClientModInitializer {
 		camera(p, w, c.add(r * 0.75, r * 0.55, -r), c);
 	}
 
+	/** Uma família de blocos por coluna, num tablado de grama no céu. */
+	private static void mostruario(ServerPlayerEntity p, int qual) {
+		ServerWorld w = p.getServer().getOverworld();
+		BlockPos o = new BlockPos(3000 + qual * 64, 180, 3000);
+		for (BlockPos q : BlockPos.iterate(o.add(-14, 0, -4), o.add(14, 0, 10))) w.setBlockState(q, Blocks.GRASS_BLOCK.getDefaultState());
+		var b = com.swordmasters.mundo.Construcao.BLOCOS;
+		var alto = net.minecraft.block.enums.BlockHalf.TOP;
+		if (qual < 2) {
+			String[] f = qual == 0 ? new String[]{"aco", "marmore", "umbra", "farao"} : new String[]{"fornalha", "glacial", "jade", "carmim"};
+			for (int k = 0; k < 4; k++) {
+				BlockPos q = o.add(-10 + k * 7, 1, 2);
+				for (BlockPos r : BlockPos.iterate(q.add(-2, 0, 2), q.add(2, 3, 2))) w.setBlockState(r, b.get("tijolos_" + f[k]).getDefaultState());
+				w.setBlockState(q.add(0, 2, 2), b.get("entalhado_" + f[k]).getDefaultState());
+				for (int x = -2; x <= 2; x++) {
+					w.setBlockState(q.add(x, 4, 2), b.get("laje_" + f[k]).getDefaultState());
+					w.setBlockState(q.add(x, -1, 1), b.get("placa_" + f[k]).getDefaultState());
+					w.setBlockState(q.add(x, -1, 0), b.get("placa_" + f[k]).getDefaultState());
+				}
+				for (int y = 0; y < 4; y++) for (int x = -2; x <= 2; x += 4) w.setBlockState(q.add(x, y, 0), b.get("pilar_" + f[k]).getDefaultState(), 3);
+				for (int x = -1; x <= 1; x++) w.setBlockState(q.add(x, 0, 1), b.get("escada_" + f[k]).getDefaultState().with(net.minecraft.block.StairsBlock.FACING, net.minecraft.util.math.Direction.SOUTH));
+				for (int x = -2; x <= 2; x++) w.setBlockState(q.add(x, 4, 0), b.get("escada_" + f[k]).getDefaultState().with(net.minecraft.block.StairsBlock.FACING, net.minecraft.util.math.Direction.SOUTH).with(net.minecraft.block.StairsBlock.HALF, alto));
+				w.setBlockState(q.add(0, 0, -2), b.get("muro_" + f[k]).getDefaultState());
+			}
+		} else {
+			String[] f = {"prata", "rubro"}, t = {"azul", "rubra", "verde", "roxa", "escura", "dourada"}, e = {"braseiro", "lampiao_cristal", "braseiro_alma", "lampiao_ouro", "estatua_lamina", "lampiao_rubro", "estatua_sombria", "urna_farao", "urna_jade"}, v = {"azul", "rubro", "ambar", "roxo"}, n = {"azul", "rubro", "roxo", "verde"};
+			for (int k = 0; k < 2; k++) {
+				BlockPos q = o.add(-9 + k * 7, 1, 4);
+				for (BlockPos r : BlockPos.iterate(q.add(-2, 0, 0), q.add(2, 2, 0))) w.setBlockState(r, com.swordmasters.mundo.Reino.BLOCOS.get("tabuas_" + f[k]).getDefaultState());
+				for (int x = -2; x <= 2; x += 4) for (int y = 0; y < 3; y++) w.setBlockState(q.add(x, y, 0), b.get("tronco_descascado_" + f[k]).getDefaultState());
+				for (int x = -2; x <= 2; x++) {
+					w.setBlockState(q.add(x, 3, -1), b.get("escada_" + f[k]).getDefaultState().with(net.minecraft.block.StairsBlock.FACING, net.minecraft.util.math.Direction.SOUTH));
+					w.setBlockState(q.add(x, 4, 0), b.get("laje_" + f[k]).getDefaultState());
+					if (x != 0) w.setBlockState(q.add(x, 0, -3), b.get("cerca_" + f[k]).getDefaultState(), 3);
+				}
+				w.setBlockState(q.add(0, 0, -3), b.get("portao_" + f[k]).getDefaultState());
+				var d = b.get("porta_" + f[k]).getDefaultState().with(net.minecraft.block.DoorBlock.FACING, net.minecraft.util.math.Direction.SOUTH);
+				w.setBlockState(q, d, 2 | 16);
+				w.setBlockState(q.up(), d.with(net.minecraft.block.DoorBlock.HALF, net.minecraft.block.enums.DoubleBlockHalf.UPPER), 2 | 16);
+				w.setBlockState(q.add(1, 1, -1), b.get("alcapao_" + f[k]).getDefaultState().with(net.minecraft.block.TrapdoorBlock.FACING, net.minecraft.util.math.Direction.NORTH).with(net.minecraft.block.TrapdoorBlock.OPEN, true));
+			}
+			for (int k = 0; k < 6; k++) for (int y = 0; y < 3; y++) w.setBlockState(o.add(4 + k + (k > 2 ? 1 : 0), 1 + y, 4 - y + 3), b.get((y == 1 ? "telhas_" : "escada_telha_") + t[k]).getDefaultState());
+			for (int k = 0; k < e.length; k++) w.setBlockState(o.add(-10 + k * 2, 1, -2), b.get(e[k]).getDefaultState());
+			for (BlockPos r : BlockPos.iterate(o.add(4, 1, 8), o.add(11, 5, 8))) w.setBlockState(r, b.get("tijolos_marmore").getDefaultState());
+			for (int k = 0; k < 4; k++) for (int y = 2; y <= 4; y++) w.setBlockState(o.add(4 + k * 2, y, 8), b.get("vitral_" + v[k]).getDefaultState(), 3);
+			for (int k = 0; k < 4; k++) for (int y = 5; y >= 3; y--) w.setBlockState(o.add(5 + k * 2, y, 7), b.get("estandarte_" + n[k]).getDefaultState(), 3);
+		}
+		hora(p, 5000);
+		camera(p, w, Vec3d.ofCenter(o).add(1.5, 5.5, -10.5), Vec3d.ofCenter(o).add(0, 2, 3));
+	}
+
 	private static BlockPos achar(ServerWorld w, String l) {
 		return LUGARES.computeIfAbsent(l, k -> {
 			var r = w.getRegistryManager().get(RegistryKeys.STRUCTURE);
@@ -706,6 +756,22 @@ public class Ensaio implements ClientModInitializer {
 				p.teleport(w, q.getX() + 0.5, Math.max(y, yp) + 0.3, q.getZ() - (luta ? 9 : 12), 0, 2);
 				com.swordmasters.mundo.Fenda.limpar();
 				com.swordmasters.mundo.Fenda.abrirEm(w, Vec3d.ofBottomCenter(new BlockPos(q.getX(), y, q.getZ())), luta ? com.swordmasters.Elemento.FOGO : com.swordmasters.Elemento.SOMBRA, 60);
+			});
+		}
+		for (int k = 0; k < 3; k++) {
+			int q = k;
+			cena("obra-blocos-" + k, olho, false, p -> mostruario(p, q));
+		}
+		for (var pl : com.swordmasters.mundo.Planta.todas().values()) if (!pl.tipo.equals("vila") && !pl.tipo.equals("masmorra")) cena("obra-lugar-" + pl.nome, olho, false, p -> {
+			hora(p, 5000);
+			lugarReino(p, pl.nome);
+		});
+		for (String e : new String[]{"planicie", "neve", "deserto", "savana", "taiga", "pantano", "selva", "cerejeira"}) for (int k = 0; k < 2; k++) {
+			int q = k;
+			cena("obra-vila-" + e + "-" + k, olho, false, p -> {
+				hora(p, 5000);
+				if (q == 0) vila(p, e, 30, 24, -34);
+				else vila(p, e, -14, 7, -16);
 			});
 		}
 		String[] ordem = {"fogo", "gelo", "raio", "luz", "sombra", "dragao", "agua", "vento", "terra", "veneno", "sangue", "caos", "astral", "wither", "vazio", "supremo"};

@@ -133,7 +133,7 @@ public class PecaPlanta extends StructurePiece {
 		for (int i = 0; i < l.length; i += 7) {
 			BlockState s = p.blocos[l[i]].rotate(giro);
 			BlockPos a = new BlockPos(l[i + 1], l[i + 2], l[i + 3]).rotate(giro), b = new BlockPos(l[i + 4], l[i + 5], l[i + 6]).rotate(giro);
-			boolean liga = s.getBlock() instanceof FenceBlock || s.getBlock() instanceof PaneBlock || s.getBlock() instanceof WallBlock;
+			boolean liga = s.getBlock() instanceof FenceBlock || s.getBlock() instanceof PaneBlock || s.getBlock() instanceof WallBlock || s.getBlock() instanceof net.minecraft.block.StairsBlock || s.contains(Construcao.Parte.P);
 			int x0 = Math.max(c.getMinX(), o.getX() + Math.min(a.getX(), b.getX())), x1 = Math.min(c.getMaxX(), o.getX() + Math.max(a.getX(), b.getX()));
 			int y0 = Math.max(c.getMinY(), o.getY() + a.getY()), y1 = Math.min(c.getMaxY(), o.getY() + b.getY());
 			int z0 = Math.max(c.getMinZ(), o.getZ() + Math.min(a.getZ(), b.getZ())), z1 = Math.min(c.getMaxZ(), o.getZ() + Math.max(a.getZ(), b.getZ()));

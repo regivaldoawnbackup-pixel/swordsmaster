@@ -72,6 +72,11 @@ public class SwordMastersCliente implements ClientModInitializer {
 		ArmorRenderer.register(new ArmaduraRenderer(), Equipamentos.ARMADURAS.toArray(new net.minecraft.item.Item[0]));
 		var recorte = net.minecraft.client.render.RenderLayer.getCutout();
 		for (String n : java.util.List.of("capim_prata", "flor_lamina", "broto_brasa", "dente_cristal")) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.swordmasters.mundo.Reino.BLOCOS.get(n), recorte);
+		com.swordmasters.mundo.Construcao.BLOCOS.forEach((n, b) -> {
+			String c = com.swordmasters.mundo.Construcao.CLASSE.get(n);
+			if (c.equals("vidraca")) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(b, net.minecraft.client.render.RenderLayer.getTranslucent());
+			else if (java.util.List.of("porta", "alcapao", "lampiao", "estandarte", "braseiro").contains(c)) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(b, recorte);
+		});
 		for (String n : java.util.List.of("folhas_prata", "folhas_rubro")) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.swordmasters.mundo.Reino.BLOCOS.get(n), net.minecraft.client.render.RenderLayer.getCutoutMipped());
 		net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.swordmasters.mundo.Reino.BLOCOS.get("cristal_partido"), net.minecraft.client.render.RenderLayer.getTranslucent());
 		var trofeu = new TrofeuRenderer();

@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"swordmasters:block/estatua_sombria"},"facing=east":{"model":"swordmasters:block/estatua_sombria","y":90},"facing=south":{"model":"swordmasters:block/estatua_sombria","y":180},"facing=west":{"model":"swordmasters:block/estatua_sombria","y":270}}}

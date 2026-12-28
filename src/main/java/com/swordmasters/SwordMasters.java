@@ -127,6 +127,7 @@ public class SwordMasters implements ModInitializer {
 		com.swordmasters.oficina.AparenciaScreenHandler.registrar();
 		MATERIAIS.addAll(com.swordmasters.raridade.Raridade.ITENS);
 		com.swordmasters.mundo.Reino.registrar();
+		com.swordmasters.mundo.Construcao.registrar();
 		MATERIAIS.addAll(com.swordmasters.mundo.Reino.ITENS);
 		Lugares.registrar();
 		Masmorra.registrar();
@@ -263,6 +264,7 @@ public class SwordMasters implements ModInitializer {
 		List<ItemConvertible> reino = new ArrayList<>(com.swordmasters.mundo.Reino.ITENS);
 		reino.addAll(com.swordmasters.mundo.TrofeuBlock.TODOS);
 		aba("reino", "ancora_fenda", reino);
+		aba("construcao", "entalhado_aco", com.swordmasters.mundo.Construcao.ITENS);
 	}
 
 	private static void aba(String nome, String icone, List<? extends ItemConvertible> itens) {
