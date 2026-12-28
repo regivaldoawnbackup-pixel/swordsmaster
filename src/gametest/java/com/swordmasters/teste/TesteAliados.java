@@ -60,7 +60,7 @@ public class TesteAliados implements FabricGameTest {
 			ArcoItem x = (ArcoItem) Arsenal.ARCOS.get(k);
 			boolean fim = k == 31;
 			LivingEntity[] e = {null};
-			c.runAtTick(2 + k * 80, () -> {
+			com.swordmasters.teste.Passo.em(c, 2 + k * 80, () -> {
 				e[0] = alvo(c);
 				Mana.somar(p, 999);
 				p.getInventory().clear();
@@ -75,7 +75,7 @@ public class TesteAliados implements FabricGameTest {
 				c.assertTrue(n >= (rajada ? 3 : 1), "flechas: " + n);
 				c.assertTrue(Mana.de(p) == mana - (rajada ? 15 : 0), "mana da rajada");
 			});
-			c.runAtTick(75 + k * 80, () -> {
+			com.swordmasters.teste.Passo.em(c, 75 + k * 80, () -> {
 				float dano = 1000 - e[0].getHealth();
 				c.assertTrue(dano > 8, "arco " + x.tipo + " causou " + dano);
 				e[0].discard();
@@ -94,14 +94,14 @@ public class TesteAliados implements FabricGameTest {
 		Arsenal.cuidar(p);
 		p.damage(e.getDamageSources().mobAttack(e), 10);
 		c.assertTrue(p.getHealth() == 20, "bloqueio perfeito: " + p.getHealth());
-		c.runAtTick(30, () -> {
+		com.swordmasters.teste.Passo.em(c, 30, () -> {
 			c.assertTrue(Niveis.de(p).fez.contains("perfeito"), "missão do bloqueio");
 			c.assertTrue(p.getOffHandStack().getDamage() > 0, "o escudo não gastou");
 			p.damage(e.getDamageSources().mobAttack(e), 10);
 			float tirou = 20 - p.getHealth();
 			c.assertTrue(tirou > 2 && tirou < 4.5f, "escudo de Sombra bloqueia 72%, tirou " + tirou);
 		});
-		c.runAtTick(60, () -> {
+		com.swordmasters.teste.Passo.em(c, 60, () -> {
 			p.setHealth(20);
 			p.setYaw(90); // de costas
 			p.damage(e.getDamageSources().mobAttack(e), 10);
@@ -147,7 +147,7 @@ public class TesteAliados implements FabricGameTest {
 			String id = Companheiros.LISTA.get(k).id();
 			int de = 2 + k * 130;
 			LivingEntity[] h = {null};
-			c.runAtTick(de, () -> {
+			com.swordmasters.teste.Passo.em(c, de, () -> {
 				h[0] = alvo(c);
 				Ficha.Amigo a = new Ficha.Amigo();
 				a.nivel = 50;
@@ -158,20 +158,20 @@ public class TesteAliados implements FabricGameTest {
 				Companheiros.cuidar(p);
 				if (id.equals("fenix")) c.assertTrue(p.getHealth() > 20 - 1 || p.getHealth() > 5, "a Fênix não curou");
 			});
-			c.runAtTick(de + 20, () -> Companheiros.cuidar(p));
-			c.runAtTick(de + 110, () -> {
+			com.swordmasters.teste.Passo.em(c, de + 20, () -> Companheiros.cuidar(p));
+			com.swordmasters.teste.Passo.em(c, de + 110, () -> {
 				c.assertTrue(h[0].getHealth() < 960, id + " não usou a habilidade: " + h[0].getHealth());
 				h[0].discard();
 				Companheiros.guardar(p, false);
 			});
 		}
-		c.runAtTick(530, () -> Companheiros.montar(p));
-		c.runAtTick(540, () -> {
+		com.swordmasters.teste.Passo.em(c, 530, () -> Companheiros.montar(p));
+		com.swordmasters.teste.Passo.em(c, 540, () -> {
 			c.assertTrue(p.getVehicle() instanceof DragaoAlado, "não montou: " + p.getVehicle());
 			c.assertTrue(!p.getVehicle().damage(p.getDamageSources().generic(), 50), "a montaria se feriu");
 			p.stopRiding();
 		});
-		c.runAtTick(580, () -> {
+		com.swordmasters.teste.Passo.em(c, 580, () -> {
 			Companheiros.cuidar(p);
 			c.assertTrue(Companheiros.fora(p) == null, "o dragão não foi embora");
 			Companheiros.cuidar(p);

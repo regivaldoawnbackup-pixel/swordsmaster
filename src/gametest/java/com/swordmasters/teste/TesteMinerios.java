@@ -114,7 +114,7 @@ public class TesteMinerios implements FabricGameTest {
 		}
 		c.setBlockState(p, Minerios.CRISTAIS.get("fogo").getDefaultState());
 		c.setBlockState(p.down(), Blocks.AIR);
-		c.runAtTick(3, () -> {
+		com.swordmasters.teste.Passo.em(c, 3, () -> {
 			c.assertTrue(c.getBlockState(p).isAir(), "cristal ficou no ar");
 			c.complete();
 		});

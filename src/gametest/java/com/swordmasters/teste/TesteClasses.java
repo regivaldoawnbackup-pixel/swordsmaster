@@ -92,7 +92,7 @@ public class TesteClasses implements FabricGameTest {
 		for (int k = 0; k < n; k++) {
 			int i = k;
 			LivingEntity[] e = {null};
-			c.runAtTick(2 + i * 160, () -> {
+			com.swordmasters.teste.Passo.em(c, 2 + i * 160, () -> {
 				arrumar(c, p);
 				e[0] = alvo(c);
 				int dono = Classes.apontar(f, g + i);
@@ -103,7 +103,7 @@ public class TesteClasses implements FabricGameTest {
 				if (g.equals("crepusculo") && i == 0) c.assertTrue(Monarcas.soldados(p) == 3, "soldados: " + Monarcas.soldados(p));
 				if (g.equals("crepusculo") && i == 3) c.assertTrue(Monarcas.soldados(p) == 6, "exército: " + Monarcas.soldados(p));
 			});
-			c.runAtTick(150 + i * 160, () -> {
+			com.swordmasters.teste.Passo.em(c, 150 + i * 160, () -> {
 				c.assertTrue(SEM_DANO.contains(g + i) || e[0].getHealth() < 1000, g + i + " não feriu");
 				poupou(c, a, g + i);
 				e[0].discard();
@@ -125,7 +125,7 @@ public class TesteClasses implements FabricGameTest {
 			var x = l.get(k);
 			boolean fim = k == l.size() - 1;
 			LivingEntity[] e = {null};
-			c.runAtTick(2 + k * 120, () -> {
+			com.swordmasters.teste.Passo.em(c, 2 + k * 120, () -> {
 				arrumar(c, p);
 				Estados.esquecer(p.getUuid());
 				e[0] = alvo(c);
@@ -134,7 +134,7 @@ public class TesteClasses implements FabricGameTest {
 				String id = com.swordmasters.classe.AjudaCombo.fazer(p, c.getWorld(), x == null ? "guerreiro0" : x.grupo() + x.de(), x == null ? "arcano1" : x.grupo() + x.para());
 				c.assertTrue(id != null && id.equals(x == null ? "uniao" : x.id()), "combo não saiu: " + (x == null ? "uniao" : x.id()) + " veio " + id);
 			});
-			c.runAtTick(2 + k * 120 + 60, () -> {
+			com.swordmasters.teste.Passo.em(c, 2 + k * 120 + 60, () -> {
 				c.assertTrue(e[0].getHealth() < 1000, "combo não feriu: " + (x == null ? "uniao" : x.id()));
 				poupou(c, a, "combo");
 				e[0].discard();
@@ -155,7 +155,7 @@ public class TesteClasses implements FabricGameTest {
 		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item(nome)));
 		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
 		float[] v = {0};
-		c.runAtTick(60, () -> {
+		com.swordmasters.teste.Passo.em(c, 60, () -> {
 			v[0] = e.getHealth();
 			c.assertTrue(v[0] < 1000, nome + " não feriu");
 			arrumar(c, p);
@@ -163,7 +163,7 @@ public class TesteClasses implements FabricGameTest {
 			p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
 			c.assertTrue(com.swordmasters.classe.Magia.falta(p, (MagicoItem) item(nome), true) > 0, nome + " forte não funcionou");
 		});
-		c.runAtTick(200, () -> {
+		com.swordmasters.teste.Passo.em(c, 200, () -> {
 			c.assertTrue(nome.equals("maca_sagrada") || e.getHealth() < v[0], nome + " forte não feriu");
 			c.assertTrue(Niveis.de(p).fez.contains("arma_classe"), "missão da arma");
 			poupou(c, a, nome);
@@ -184,7 +184,7 @@ public class TesteClasses implements FabricGameTest {
 		for (int k = 0; k < 9; k++) {
 			int i = k;
 			LivingEntity[] e = {null};
-			c.runAtTick(2 + i * 130, () -> {
+			com.swordmasters.teste.Passo.em(c, 2 + i * 130, () -> {
 				arrumar(c, p);
 				p.setHealth(5);
 				e[0] = alvo(c);
@@ -193,7 +193,7 @@ public class TesteClasses implements FabricGameTest {
 				p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
 				c.assertTrue(com.swordmasters.classe.Magia.falta(p, x, false) > 0 || i == 3, "magia " + i + " não funcionou");
 			});
-			c.runAtTick(120 + i * 130, () -> {
+			com.swordmasters.teste.Passo.em(c, 120 + i * 130, () -> {
 				c.assertTrue(Set.of(1, 2, 3, 6, 8).contains(i) || e[0].getHealth() < 1000, "magia " + i + " não feriu");
 				poupou(c, a, "magia " + i);
 				e[0].discard();
@@ -214,21 +214,21 @@ public class TesteClasses implements FabricGameTest {
 			boolean fim = k == l.size() - 1;
 			LivingEntity[] e = {null};
 			float[] v = {0};
-			c.runAtTick(2 + k * 150, () -> {
+			com.swordmasters.teste.Passo.em(c, 2 + k * 150, () -> {
 				arrumar(c, p);
 				p.setSneaking(false);
 				e[0] = alvo(c);
 				p.setStackInHand(Hand.MAIN_HAND, new ItemStack(x));
 				p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
 			});
-			c.runAtTick(27 + k * 150, () -> {
+			com.swordmasters.teste.Passo.em(c, 27 + k * 150, () -> {
 				v[0] = e[0].getHealth();
 				c.assertTrue(v[0] < 1000, "cajado " + x.nome + " não feriu");
 				p.setSneaking(true);
 				p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
 				c.assertTrue(com.swordmasters.classe.Magia.falta(p, x, true) > 0, "magia maior " + x.nome);
 			});
-			c.runAtTick(145 + k * 150, () -> {
+			com.swordmasters.teste.Passo.em(c, 145 + k * 150, () -> {
 				c.assertTrue(e[0].getHealth() < v[0], "magia maior " + x.nome + " não feriu");
 				poupou(c, a, x.nome);
 				e[0].discard();
@@ -293,7 +293,7 @@ public class TesteClasses implements FabricGameTest {
 			int n = de + k;
 			var t = com.swordmasters.classe.Vocacao.LISTA.get(n);
 			LivingEntity[] e = {null};
-			c.runAtTick(2 + k * 260, () -> {
+			com.swordmasters.teste.Passo.em(c, 2 + k * 260, () -> {
 				arrumar(c, p);
 				Ficha f = Niveis.de(p);
 				f.classe = t.classe();
@@ -320,7 +320,7 @@ public class TesteClasses implements FabricGameTest {
 				Habilidades.usarNa(p, Classes.TECLA[3]);
 				c.assertTrue(Estados.falta(p, "r:" + h) > 0, "não funcionou: " + t.id());
 			});
-			c.runAtTick(240 + k * 260, () -> {
+			com.swordmasters.teste.Passo.em(c, 240 + k * 260, () -> {
 				c.assertTrue(e[0].getHealth() < 1000, t.id() + " não feriu");
 				poupou(c, a, t.id());
 				System.out.println("LIMITE vocacao " + t.id() + " dano " + Math.round((1000 - e[0].getHealth()) / Classes.dano(Niveis.de(p)) * 10) / 10.0 + "x");
@@ -390,7 +390,7 @@ public class TesteClasses implements FabricGameTest {
 			c.assertTrue(ing.stream().anyMatch(x -> x.test(new ItemStack(net.minecraft.item.Items.DIAMOND))) && ing.stream().noneMatch(x -> x.test(new ItemStack(net.minecraft.item.Items.NETHERITE_INGOT))), "selo sem diamante: " + r);
 		}
 		e.discard();
-		c.runAtTick(150, () -> {
+		com.swordmasters.teste.Passo.em(c, 150, () -> {
 			Monarcas.esquecer(p.getUuid());
 			c.complete();
 		});

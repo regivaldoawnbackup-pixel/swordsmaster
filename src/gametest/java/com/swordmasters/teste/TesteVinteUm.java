@@ -120,12 +120,12 @@ public class TesteVinteUm implements FabricGameTest {
 		ItemStack s = new ItemStack(x);
 		p.setStackInHand(Hand.MAIN_HAND, s);
 		p.getInventory().setStack(5, new ItemStack(Items.ARROW, 3));
-		c.runAtTick(3, () -> {
+		com.swordmasters.teste.Passo.em(c, 3, () -> {
 			x.onStoppedUsing(s, c.getWorld(), p, x.getMaxUseTime(s, p) - 25);
 			var l = c.getWorld().getEntitiesByType(FlechaElemental.TIPO, p.getBoundingBox().expand(8), a -> true);
 			c.assertTrue(l.size() == 1 && l.get(0).elemento() == Elemento.FOGO && l.get(0).isOnFire(), "flecha: " + l);
 		});
-		c.runAtTick(25, () -> {
+		com.swordmasters.teste.Passo.em(c, 25, () -> {
 			c.assertTrue(e.getHealth() < 1000 && e.isOnFire(), "o poder não saiu no chão: vida " + e.getHealth() + " fogo " + e.isOnFire());
 			c.complete();
 		});
@@ -140,13 +140,13 @@ public class TesteVinteUm implements FabricGameTest {
 			ReliquiaItem r = ReliquiaItem.ITENS.get(i);
 			LivingEntity[] e = {null};
 			float[] v = {0};
-			c.runAtTick(2 + i * 160, () -> {
+			com.swordmasters.teste.Passo.em(c, 2 + i * 160, () -> {
 				e[0] = alvo(c, 3);
 				p.setStackInHand(Hand.MAIN_HAND, new ItemStack(r));
 				p.attack(e[0]);
 				c.assertTrue(e[0].getHealth() < 1000, r + " não bateu");
 			});
-			c.runAtTick(30 + i * 160, () -> {
+			com.swordmasters.teste.Passo.em(c, 30 + i * 160, () -> {
 				e[0].setHealth(1000);
 				Mana.somar(p, 999);
 				int mana = Mana.de(p);
@@ -154,12 +154,12 @@ public class TesteVinteUm implements FabricGameTest {
 				c.assertTrue(Mana.de(p) == mana - 40 && r.falta(p) > 0, r + " não gastou mana: " + (mana - Mana.de(p)));
 				c.assertTrue(!p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND).getResult().isAccepted(), "sem recarga");
 			});
-			c.runAtTick(135 + i * 160, () -> {
+			com.swordmasters.teste.Passo.em(c, 135 + i * 160, () -> {
 				c.assertTrue(e[0].getHealth() < 900, "poder de " + r + ": vida " + e[0].getHealth());
 				e[0].discard();
 			});
 		}
-		c.runAtTick(820, c::complete);
+		com.swordmasters.teste.Passo.em(c, 820, c::complete);
 	}
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vuItens")

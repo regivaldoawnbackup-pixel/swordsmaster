@@ -44,7 +44,7 @@ public class TesteVila implements FabricGameTest {
 		PlayerEntity p = jogador(c);
 		g.damage(p.getDamageSources().playerAttack(p), 50);
 		c.assertTrue(g.getHealth() == g.getMaxHealth(), "jogador feriu o guarda");
-		c.runAtTick(240, () -> {
+		com.swordmasters.teste.Passo.em(c, 240, () -> {
 			c.assertTrue(z.getHealth() < 500, "o guarda não lutou");
 			c.assertTrue(g.isAlive() && g.shouldSave(), "o guarda sumiu");
 			g.discard();
@@ -110,7 +110,7 @@ public class TesteVila implements FabricGameTest {
 		c.assertTrue(!Ataque.comecar(c.getWorld(), o.add(5, 0, 5), f.nivel, 20), "dois ataques na mesma vila");
 		int[] maior = {0};
 		boolean[] capitao = {false};
-		for (int t = 1; t < 1150; t++) c.runAtTick(t, () -> {
+		for (int t = 1; t < 1150; t++) com.swordmasters.teste.Passo.em(c, t, () -> {
 			p.setHealth(p.getMaxHealth());
 			int[] s = Ataque.estado(c.getWorld(), o);
 			if (s == null || s[0] != Ataque.ONDA) return;
@@ -121,7 +121,7 @@ public class TesteVila implements FabricGameTest {
 				e.damage(p.getDamageSources().playerAttack(p), 9_000_000);
 			}
 		});
-		c.runAtTick(1155, () -> {
+		com.swordmasters.teste.Passo.em(c, 1155, () -> {
 			c.assertTrue(Ataque.estado(c.getWorld(), o) == null, "o ataque não acabou: " + java.util.Arrays.toString(Ataque.estado(c.getWorld(), o)));
 			c.assertTrue(maior[0] == 4 && capitao[0], "ondas: " + maior[0] + ", capitão: " + capitao[0]);
 			c.assertTrue(f.defesas == 1 && f.fez.contains("vila"), "defesa não contada");

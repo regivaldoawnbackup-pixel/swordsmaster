@@ -100,14 +100,14 @@ public class TesteEquilibrio implements FabricGameTest {
 			Monstro[] m = {null};
 			double[] tirou = {0, 0};
 			int[] golpes = {0};
-			c.runAtTick(t, () -> {
+			com.swordmasters.teste.Passo.em(c, t, () -> {
 				vestir(p, q);
 				m[0] = c.spawnEntity(Monstros.TIPOS.get(n), new BlockPos(5, 1, 4));
 				m[0].setAiDisabled(true);
 			});
 			for (int k = 10; k < 610; k++) {
 				int fase = k < 410 ? 0 : 1, quando = k - 10;
-				c.runAtTick(t + k, () -> {
+				com.swordmasters.teste.Passo.em(c, t + k, () -> {
 					float cheio = m[0].getMaxHealth() * (fase == 0 ? 1 : 0.25f);
 					tirou[fase] += Math.max(0, cheio - m[0].getHealth()) / m[0].especie.fatorDano();
 					m[0].setHealth(cheio);
@@ -123,13 +123,13 @@ public class TesteEquilibrio implements FabricGameTest {
 					}
 				});
 				// usa o poder da espada e a habilidade quando a mana e a recarga deixam
-				if (k % 5 == 0 && quando % 100 < 60) c.runAtTick(t + k, () -> {
+				if (k % 5 == 0 && quando % 100 < 60) com.swordmasters.teste.Passo.em(c, t + k, () -> {
 					Mana.somar(p, (float) (Niveis.de(p).manaPorSegundo() / 4));
 					p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
 					Habilidades.usarNa(p, 0);
 				});
 			}
-			c.runAtTick(t + 612, () -> {
+			com.swordmasters.teste.Passo.em(c, t + 612, () -> {
 				double dps = tirou[0] / 20, fim = tirou[1] / 10;
 				double[] levou = {0};
 				for (int i = 0; i < 200; i++) {
@@ -150,7 +150,7 @@ public class TesteEquilibrio implements FabricGameTest {
 			});
 			t += 620;
 		}
-		c.runAtTick(t, () -> {
+		com.swordmasters.teste.Passo.em(c, t, () -> {
 			p.discard();
 			Niveis.esquecer(p.getUuid());
 			c.assertTrue(erros.isEmpty(), "fora da medida: " + erros);

@@ -91,7 +91,7 @@ public class TesteAba implements FabricGameTest {
 		p.getInventory().clear();
 		c.getWorld().spawnEntity(p);
 		p.kill();
-		c.runAtTick(5, () -> {
+		com.swordmasters.teste.Passo.em(c, 5, () -> {
 			// o jogador de teste não cria os itens no chão; o de verdade cria
 			c.assertTrue(bolsa.isEmpty(), "ficaram com quem morreu");
 			p.discard();
@@ -116,7 +116,7 @@ public class TesteAba implements FabricGameTest {
 		Rede.agir(p, new Rede.AcaoPayload("usar_n", 2, 0));
 		c.assertTrue(f.ativa[0] == 1, "usou habilidade ainda fechada");
 		Rede.agir(p, new Rede.AcaoPayload("usar_n", 40, 0));
-		c.runAtTick(60, () -> {
+		com.swordmasters.teste.Passo.em(c, 60, () -> {
 			p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("espada_terra_3")));
 			com.swordmasters.Mana.somar(p, 999);
 			Rede.agir(p, new Rede.AcaoPayload("poder", 0, 0));
@@ -124,7 +124,7 @@ public class TesteAba implements FabricGameTest {
 			Rede.agir(p, new Rede.AcaoPayload("poder", 1, 0));
 			c.assertTrue(com.swordmasters.Combate.falta(p, com.swordmasters.Elemento.TERRA, true) > 0 && !p.isSneaking(), "tecla do superpoder");
 		});
-		c.runAtTick(200, () -> {
+		com.swordmasters.teste.Passo.em(c, 200, () -> {
 			e.discard();
 			c.complete();
 		});
@@ -146,7 +146,7 @@ public class TesteAba implements FabricGameTest {
 		}
 		por[0].run();
 		w.setTimeOfDay(6000);
-		c.runAtTick(10, () -> {
+		com.swordmasters.teste.Passo.em(c, 10, () -> {
 			PlayerEntity p = jogador(c);
 			p.setPosition(o.toBottomCenterPos());
 			int n = 0;

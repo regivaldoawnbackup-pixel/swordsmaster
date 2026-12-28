@@ -69,13 +69,13 @@ public class TesteDois implements FabricGameTest {
 		String[] armas = {"espada_fogo", "espada_fogo_5", "adaga_fogo", "martelo_fogo", "trindade_fogo", "espada_dragao"};
 		for (int i = 0; i < armas.length; i++) {
 			String a = armas[i];
-			c.runAtTick(2 + i * 40, () -> {
+			com.swordmasters.teste.Passo.em(c, 2 + i * 40, () -> {
 				e.extinguish();
 				bater(p, e, a);
 			});
-			c.runAtTick(8 + i * 40, () -> c.assertTrue(e.getFireTicks() > 60, a + " não pôs fogo: " + e.getFireTicks()));
+			com.swordmasters.teste.Passo.em(c, 8 + i * 40, () -> c.assertTrue(e.getFireTicks() > 60, a + " não pôs fogo: " + e.getFireTicks()));
 		}
-		c.runAtTick(300, () -> {
+		com.swordmasters.teste.Passo.em(c, 300, () -> {
 			c.assertTrue(e.getHealth() < 1000, "não queimou");
 			e.discard();
 			c.complete();
@@ -90,11 +90,11 @@ public class TesteDois implements FabricGameTest {
 		for (int i = 0; i < armas.length; i++) {
 			String a = armas[i];
 			boolean[] viu = {false};
-			c.runAtTick(2 + i * 60, () -> bater(p, e, a));
-			for (int k = 1; k < 20; k++) c.runAtTick(2 + i * 60 + k, () -> viu[0] |= !c.getWorld().getEntitiesByClass(LightningEntity.class, e.getBoundingBox().expand(4), x -> true).isEmpty());
-			c.runAtTick(24 + i * 60, () -> c.assertTrue(viu[0], a + " não chamou o raio"));
+			com.swordmasters.teste.Passo.em(c, 2 + i * 60, () -> bater(p, e, a));
+			for (int k = 1; k < 20; k++) com.swordmasters.teste.Passo.em(c, 2 + i * 60 + k, () -> viu[0] |= !c.getWorld().getEntitiesByClass(LightningEntity.class, e.getBoundingBox().expand(4), x -> true).isEmpty());
+			com.swordmasters.teste.Passo.em(c, 24 + i * 60, () -> c.assertTrue(viu[0], a + " não chamou o raio"));
 		}
-		c.runAtTick(200, () -> {
+		com.swordmasters.teste.Passo.em(c, 200, () -> {
 			bater(p, e, "espada_gelo");
 			c.assertTrue(e.getFrozenTicks() > 0 && e.hasStatusEffect(StatusEffects.SLOWNESS), "o gelo não congelou");
 			e.discard();
@@ -113,7 +113,7 @@ public class TesteDois implements FabricGameTest {
 		p.setStackInHand(Hand.MAIN_HAND, s);
 		TridenteLancado[] t = {TridenteLancado.lancar(p, c.getWorld(), p.getMainHandStack())};
 		c.assertTrue(t[0] != null && p.getMainHandStack().isEmpty(), "não saiu da mão");
-		c.runAtTick(60, () -> {
+		com.swordmasters.teste.Passo.em(c, 60, () -> {
 			ItemStack v = p.getInventory().getStack(2);
 			c.assertTrue(e.getHealth() < 1000 && e.hasStatusEffect(StatusEffects.WITHER), "não acertou: " + e.getHealth());
 			c.assertTrue(t[0].isRemoved() && EspadaItem.de(v) != null && v.hasEnchantments(), "não voltou para o mesmo lugar: " + v);
@@ -121,7 +121,7 @@ public class TesteDois implements FabricGameTest {
 			p.setPitch(-80);
 			t[0] = TridenteLancado.lancar(p, c.getWorld(), v);
 		});
-		c.runAtTick(190, () -> {
+		com.swordmasters.teste.Passo.em(c, 190, () -> {
 			c.assertTrue(EspadaItem.de(p.getInventory().getStack(2)) != null, "o do alto não voltou");
 			e.discard();
 			c.complete();
@@ -134,8 +134,8 @@ public class TesteDois implements FabricGameTest {
 		LivingEntity e = alvo(c, EntityType.HUSK, 7);
 		c.assertTrue(!Orbe.atacar(p), "atacou sem orbe");
 		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("orbe_laminas_3")));
-		c.runAtTick(5, () -> c.assertTrue(Orbe.atacar(p) && !Orbe.atacar(p), "não lançou, ou lançou sem esperar"));
-		c.runAtTick(40, () -> {
+		com.swordmasters.teste.Passo.em(c, 5, () -> c.assertTrue(Orbe.atacar(p) && !Orbe.atacar(p), "não lançou, ou lançou sem esperar"));
+		com.swordmasters.teste.Passo.em(c, 40, () -> {
 			c.assertTrue(e.getHealth() < 995, "as lâminas não feriram: " + e.getHealth());
 			e.discard();
 			c.complete();

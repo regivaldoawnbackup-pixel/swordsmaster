@@ -145,7 +145,7 @@ public class TesteRpg implements FabricGameTest {
 		Fenda.abrirEm(m, q, Elemento.GELO, 60);
 		var ondas = new HashSet<Integer>();
 		int[] elites = {0};
-		for (int t = 1; t < 900; t++) c.runAtTick(t, () -> {
+		for (int t = 1; t < 900; t++) com.swordmasters.teste.Passo.em(c, t, () -> {
 			p.setHealth(p.getMaxHealth());
 			p.setPosition(q.add(0, 0, 2));
 			int[] s = Fenda.estado(m, q);
@@ -157,7 +157,7 @@ public class TesteRpg implements FabricGameTest {
 				if (e.age > 5) e.damage(m.getDamageSources().playerAttack(p), 9_000_000);
 			}
 		});
-		c.runAtTick(950, () -> {
+		com.swordmasters.teste.Passo.em(c, 950, () -> {
 			c.assertTrue(ondas.size() == 3 && Fenda.estado(m, q) == null, "ondas " + ondas);
 			c.assertTrue(elites[0] == 2, "guardião de duas estrelas: " + elites[0]);
 			c.assertTrue(tem(p, "estilhaco_fenda") >= 2 && Niveis.de(p).fez.contains("fenda"), "prêmio da fenda");

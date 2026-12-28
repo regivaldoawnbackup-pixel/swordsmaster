@@ -74,13 +74,13 @@ public class TesteDesafio implements FabricGameTest {
 		boolean[] feriu = new boolean[3];
 		for (int k = 0; k < 3; k++) {
 			int q = k;
-			c.runAtTick(5 + k * 120, () -> {
+			com.swordmasters.teste.Passo.em(c, 5 + k * 120, () -> {
 				p.setHealth(400);
 				AjudaChefe.pesadelo(m, q);
 			});
 			for (int d = 3; d < 116; d += 3) {
 				double a = d * 0.1;
-				c.runAtTick(5 + k * 120 + d, () -> {
+				com.swordmasters.teste.Passo.em(c, 5 + k * 120 + d, () -> {
 					if (p.getHealth() < 400) feriu[q] = true;
 					p.setHealth(400);
 					// longe da luz, dando a volta no chefe
@@ -89,13 +89,13 @@ public class TesteDesafio implements FabricGameTest {
 				});
 			}
 		}
-		c.runAtTick(370, () -> {
+		com.swordmasters.teste.Passo.em(c, 370, () -> {
 			c.assertTrue(feriu[0] && feriu[1] && feriu[2], "ataques do Pesadelo: " + java.util.Arrays.toString(feriu));
 			p.setPosition(m.getX() - 2, m.getY(), m.getZ());
 			m.timeUntilRegen = 0;
 			m.damage(p.getDamageSources().playerAttack(p), 9_000_000);
 		});
-		c.runAtTick(400, () -> {
+		com.swordmasters.teste.Passo.em(c, 400, () -> {
 			var fr = Registries.ITEM.get(SwordMasters.id("fragmento_pesadelo"));
 			int n = c.getWorld().getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(20), e -> e.getStack().isOf(fr)).stream().mapToInt(e -> e.getStack().getCount()).sum() + p.getInventory().count(fr);
 			c.assertTrue(n == 2, "fragmentos do Colosso: " + n);

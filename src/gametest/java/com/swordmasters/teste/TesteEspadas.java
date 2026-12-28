@@ -203,7 +203,7 @@ public class TesteEspadas implements FabricGameTest {
 			c.assertTrue(e.getKey().equals("soberano") || Niveis.de(p).nivel > 1, "não deu XP");
 		}
 		for (var a : Bonus.ARTEFATOS.values()) for (String m : a.mobs()) c.assertTrue(Registries.ENTITY_TYPE.containsId(Identifier.of(m)) || m.contains("conde") || m.startsWith("minecraft:"), "monstro inexistente: " + m);
-		c.runAtTick(120, () -> {
+		com.swordmasters.teste.Passo.em(c, 120, () -> {
 			var forma = c.getWorld().getEntitiesByType(Monstros.TIPOS.get("soberano_2"), new net.minecraft.util.math.Box(c.getAbsolutePos(new BlockPos(3, 2, 3))).expand(5), x -> x.isAlive());
 			c.assertTrue(!forma.isEmpty(), "o Soberano não voltou na segunda forma");
 			forma.forEach(net.minecraft.entity.Entity::discard);
@@ -229,7 +229,7 @@ public class TesteEspadas implements FabricGameTest {
 		ItemStack s = new ItemStack(item(espada));
 		p.setStackInHand(Hand.MAIN_HAND, s);
 		acao.fazer(p, s, alvo);
-		c.runAtTick(130, () -> {
+		com.swordmasters.teste.Passo.em(c, 130, () -> {
 			c.assertTrue(!deveFerir || alvo.getHealth() < 1000, espada + " não feriu");
 			c.assertTrue(aldeao.isAlive() && aldeao.getHealth() == aldeao.getMaxHealth(), espada + " feriu aldeão");
 			c.complete();
@@ -261,7 +261,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gFOGO", tickLimit = 200)
 	public void golpeFogo(TestContext c) {
 		ensaio(c, "espada_fogo_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -278,7 +278,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gGELO", tickLimit = 200)
 	public void golpeGelo(TestContext c) {
 		ensaio(c, "espada_gelo_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -295,7 +295,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gRAIO", tickLimit = 200)
 	public void golpeRaio(TestContext c) {
 		ensaio(c, "espada_raio_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -312,7 +312,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gVENENO", tickLimit = 200)
 	public void golpeVeneno(TestContext c) {
 		ensaio(c, "espada_veneno_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -329,7 +329,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gVENTO", tickLimit = 200)
 	public void golpeVento(TestContext c) {
 		ensaio(c, "espada_vento_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -346,7 +346,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gTERRA", tickLimit = 200)
 	public void golpeTerra(TestContext c) {
 		ensaio(c, "espada_terra_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -363,7 +363,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gAGUA", tickLimit = 200)
 	public void golpeAgua(TestContext c) {
 		ensaio(c, "espada_agua_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -380,7 +380,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gSOMBRA", tickLimit = 200)
 	public void golpeSombra(TestContext c) {
 		ensaio(c, "espada_sombra_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -397,7 +397,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gLUZ", tickLimit = 200)
 	public void golpeLuz(TestContext c) {
 		ensaio(c, "espada_luz_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -414,7 +414,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gSANGUE", tickLimit = 200)
 	public void golpeSangue(TestContext c) {
 		ensaio(c, "espada_sangue_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -431,7 +431,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gASTRAL", tickLimit = 200)
 	public void golpeAstral(TestContext c) {
 		ensaio(c, "espada_astral_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -448,7 +448,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gVAZIO", tickLimit = 200)
 	public void golpeVazio(TestContext c) {
 		ensaio(c, "espada_vazio_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -465,7 +465,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gWITHER", tickLimit = 200)
 	public void golpeWither(TestContext c) {
 		ensaio(c, "espada_wither_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -482,7 +482,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gDRAGAO", tickLimit = 200)
 	public void golpeDragao(TestContext c) {
 		ensaio(c, "espada_dragao_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -499,7 +499,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gCAOS", tickLimit = 200)
 	public void golpeCaos(TestContext c) {
 		ensaio(c, "espada_caos_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 
@@ -516,7 +516,7 @@ public class TesteEspadas implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "gSUPREMO", tickLimit = 200)
 	public void golpeSupremo(TestContext c) {
 		ensaio(c, "espada_supremo_5", true, (p, s, alvo) -> {
-			for (int i = 0; i < 6; i++) c.runAtTick(1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
+			for (int i = 0; i < 6; i++) com.swordmasters.teste.Passo.em(c, 1 + i * 12, () -> s.getItem().postHit(s, alvo, p));
 		});
 	}
 }
