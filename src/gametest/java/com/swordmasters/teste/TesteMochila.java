@@ -87,7 +87,7 @@ public class TesteMochila implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
 	public void sons(TestContext c) {
-		c.assertTrue(Sons.TODOS.size() == 34, "sons: " + Sons.TODOS.size());
+		c.assertTrue(Sons.TODOS.size() == 35, "sons: " + Sons.TODOS.size());
 		for (String n : Sons.TODOS) {
 			c.assertTrue(Registries.SOUND_EVENT.containsId(SwordMasters.id(n)), "som não registrado: " + n);
 			c.assertTrue(SwordMasters.class.getResource("/assets/swordmasters/sounds/" + n + ".ogg") != null, "arquivo ausente: " + n);

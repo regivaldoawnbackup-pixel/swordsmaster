@@ -96,6 +96,8 @@ public class Capturas implements ClientModInitializer {
 		l.setPage(pagina - 1);
 	}
 
+	private static net.minecraft.util.math.Vec3d casa, firme;
+
 	private static void exige(boolean ok, String o) {
 		System.out.println((ok ? "CERTO " : "PAINEL_ERRO ") + o);
 	}
@@ -1225,6 +1227,52 @@ public class Capturas implements ClientModInitializer {
 			p.teleport(p.getServerWorld(), p.getX(), p.getY(), p.getZ(), (float) (Math.toDegrees(Math.atan2(v.z, v.x)) - 90), 6);
 		}));
 		if (r == 2642) servidor(mc, p -> System.out.println("ATAQUE " + java.util.Arrays.toString(com.swordmasters.vila.Ataque.estado(p.getServerWorld(), p.getBlockPos())) + " moradores " + p.getServerWorld().getEntitiesByClass(net.minecraft.entity.passive.VillagerEntity.class, p.getBoundingBox().expand(60), e -> e.isAlive()).size() + " guardas " + p.getServerWorld().getEntitiesByClass(com.swordmasters.monstro.Guarda.class, p.getBoundingBox().expand(60), e -> e.isAlive()).size()));
-		if (r == 2650) mc.scheduleStop();
+		if (r == 2650) servidor(mc, p -> {
+			p.changeGameMode(GameMode.SURVIVAL);
+			limpar(p.getServerWorld());
+			var w = p.getServerWorld();
+			casa = p.getPos();
+			Niveis.de(p).nivel = 100;
+			p.setHealth(p.getMaxHealth());
+			exige(com.swordmasters.mundo.Reino.ir(p, p.getBlockPos()), "o Reino existe");
+			exige(p.getServerWorld().getRegistryKey() == com.swordmasters.mundo.Reino.MUNDO && Niveis.de(p).fez.contains("reino"), "chegou ao Reino");
+		});
+		if (r == 2750) {
+			foto(mc, "P0-reino");
+			servidor(mc, p -> {
+				p.getAbilities().allowFlying = p.getAbilities().flying = false;
+				p.sendAbilitiesUpdate();
+				exige(p.isOnGround() && p.getY() > 40, "chão firme no Reino: " + p.getPos());
+				exige(net.minecraft.util.math.BlockPos.stream(p.getBoundingBox().expand(4)).anyMatch(q -> p.getServerWorld().getBlockState(q).isOf(com.swordmasters.mundo.Reino.ancora)), "âncora de volta");
+				firme = p.getPos();
+				p.teleport(p.getServerWorld(), p.getX(), 2, p.getZ(), 0, 0);
+			});
+		}
+		if (r == 2775) servidor(mc, p -> {
+			exige(p.getPos().distanceTo(firme) < 3 && p.isAlive() && p.getHealth() < p.getMaxHealth() * 0.9, "voltou do vazio: " + p.getPos() + " vida " + p.getHealth());
+			p.changeGameMode(GameMode.CREATIVE);
+			p.getServerWorld().getGameRules().get(GameRules.DO_MOB_SPAWNING).set(true, p.getServer());
+		});
+		if (r > 2800 && r <= 3300 && r % 100 == 0) servidor(mc, p -> {
+			var c = new java.util.TreeMap<String, Integer>();
+			p.getServerWorld().iterateEntities().forEach(e -> {
+				if (e instanceof net.minecraft.entity.mob.MobEntity) c.merge(net.minecraft.registry.Registries.ENTITY_TYPE.getId(e.getType()).toString(), 1, Integer::sum);
+			});
+			System.out.println("NASCEU reino " + p.getServerWorld().getBiome(p.getBlockPos()).getIdAsString() + " " + c);
+			if (r == 3300) exige(c.size() > 0 && c.keySet().stream().allMatch(x -> x.startsWith("swordmasters:")), "monstros do Reino: " + c);
+		});
+		if (r == 3302) servidor(mc, p -> {
+			var w = p.getServerWorld();
+			w.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, p.getServer());
+			limpar(w);
+			p.resetPortalCooldown();
+			p.setPortalCooldown(0);
+			for (var q : net.minecraft.util.math.BlockPos.iterate(p.getBlockPos().add(-6, -4, -6), p.getBlockPos().add(6, 4, 6))) if (w.getBlockState(q).isOf(com.swordmasters.mundo.Reino.ancora)) {
+				w.getBlockState(q).onUse(w, p, new net.minecraft.util.hit.BlockHitResult(q.toCenterPos(), net.minecraft.util.math.Direction.UP, q.toImmutable(), false));
+				break;
+			}
+			exige(p.getServerWorld() == p.getServer().getOverworld() && p.getPos().distanceTo(casa) < 2, "a âncora trouxe de volta: " + p.getPos());
+		});
+		if (r == 3340) mc.scheduleStop();
 	}
 }

@@ -387,7 +387,8 @@ public final class Reino {
 
 	static void resgatar(ServerPlayerEntity p, ServerWorld r) {
 		Vec3d q = FIRME.get(p.getUuid());
-		if (q == null) q = Vec3d.ofBottomCenter(chegada(r, p.getBlockPos()));
+		// se o chão guardado sumiu, cair de novo nele não teria fim
+		if (q == null || r.getBlockState(BlockPos.ofFloored(q).down()).getCollisionShape(r, BlockPos.ofFloored(q).down()).isEmpty()) q = Vec3d.ofBottomCenter(chegada(r, p.getBlockPos()));
 		p.stopRiding();
 		p.setVelocity(Vec3d.ZERO);
 		p.velocityModified = true;

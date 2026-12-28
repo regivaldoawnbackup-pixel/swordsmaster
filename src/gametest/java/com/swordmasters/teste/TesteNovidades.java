@@ -237,7 +237,7 @@ public class TesteNovidades implements FabricGameTest {
 				AjudaChefe.especial(m[0], p);
 			});
 			// quem ataca correndo precisa das pernas
-			if (List.of("arraia", "corvo", "javali_runico", "lobo_gelo", "samurai").contains(n)) c.runAtTick(t + 15, () -> m[0].setAiDisabled(false));
+			if (List.of("arraia", "corvo", "javali_runico", "lobo_gelo", "samurai", "armadura_vazia", "cervo_lamina").contains(n)) c.runAtTick(t + 15, () -> m[0].setAiDisabled(false));
 			for (int d = 2; d < 80; d++) {
 				int k = d;
 				c.runAtTick(t + d, () -> {

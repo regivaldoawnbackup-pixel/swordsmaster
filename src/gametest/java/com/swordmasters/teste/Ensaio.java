@@ -66,7 +66,51 @@ public class Ensaio implements ClientModInitializer {
 		var s = p.getServer();
 		if (List.of("salamandra", "carrasco", "brasalume", "senhor_brasas", "colosso", "forjador").contains(l)) return s.getWorld(World.NETHER);
 		if (List.of("sentinela", "arraia", "cavaleiro_estelar", "devorador", "soberano").contains(l)) return s.getWorld(World.END);
+		if (l.equals("rei_partido") || com.swordmasters.mundo.Reino.MONSTROS.contains(l)) return s.getWorld(com.swordmasters.mundo.Reino.MUNDO);
 		return s.getOverworld();
+	}
+
+	/** Paisagem de um bioma do Reino: ponto alto com chão firme perto, olhando para onde há mais coisa. */
+	private static void paisagem(ServerPlayerEntity p, String b, int qual) {
+		ServerWorld w = p.getServer().getWorld(com.swordmasters.mundo.Reino.MUNDO);
+		BlockPos q = w.locateBiome(x -> x.matchesKey(com.swordmasters.mundo.Reino.bioma(b)), new BlockPos(qual * 900, 90, 300), 6400, 32, 64).getFirst();
+		for (int x = -7; x <= 7; x++) for (int z = -7; z <= 7; z++) w.getChunk((q.getX() >> 4) + x, (q.getZ() >> 4) + z);
+		var tipo = net.minecraft.world.Heightmap.Type.MOTION_BLOCKING;
+		Vec3d olho = null, alvo = null;
+		double nota = -1e9;
+		for (int x = -64; x <= 64; x += 8) for (int z = -64; z <= 64; z += 8) {
+			int y = w.getTopY(tipo, q.getX() + x, q.getZ() + z);
+			if (y < 40) continue;
+			Vec3d o = new Vec3d(q.getX() + x + 0.5, y + (qual == 0 ? 3 : 14), q.getZ() + z + 0.5);
+			for (int g = 0; g < 360; g += 30) {
+				Vec3d d = new Vec3d(Math.sin(Math.toRadians(g)), qual == 0 ? 0.02 : -0.24, Math.cos(Math.toRadians(g)));
+				double s = 0;
+				for (int l = -30; l <= 30; l += 10) {
+					Vec3d r = d.rotateY((float) Math.toRadians(l));
+					var h = w.raycast(new RaycastContext(o, o.add(r.multiply(60)), RaycastContext.ShapeType.VISUAL, RaycastContext.FluidHandling.NONE, p));
+					double longe = h.getPos().distanceTo(o);
+					s += longe < 9 ? -30 : h.getType() == HitResult.Type.MISS ? 3 : 14;
+					if (!w.getBiome(BlockPos.ofFloored(o.add(r.multiply(25)))).matchesKey(com.swordmasters.mundo.Reino.bioma(b))) s -= 12;
+				}
+				if (s > nota) {
+					nota = s;
+					olho = o;
+					alvo = o.add(d.multiply(20));
+				}
+			}
+		}
+		if (olho == null) throw new IllegalStateException("sem chão em " + b);
+		camera(p, w, olho, alvo);
+	}
+
+	/** O lugar inteiro visto de cima e de lado. */
+	private static void lugarReino(ServerPlayerEntity p, String l) {
+		ServerWorld w = mundo(p, l);
+		achar(w, l);
+		BlockBox b = CAIXAS.get(l);
+		Vec3d c = new Vec3d((b.getMinX() + b.getMaxX()) / 2.0, (b.getMinY() * 2 + b.getMaxY()) / 3.0, (b.getMinZ() + b.getMaxZ()) / 2.0);
+		double r = b.getBlockCountX() * 0.8 + 8;
+		camera(p, w, c.add(r * 0.75, r * 0.55, -r), c);
 	}
 
 	private static BlockPos achar(ServerWorld w, String l) {
@@ -629,6 +673,7 @@ public class Ensaio implements ClientModInitializer {
 			bancadas(p, -1);
 			var w = p.getServerWorld();
 			BlockPos b = p.getBlockPos().add(0, 0, 3);
+			for (BlockPos q : BlockPos.iterate(b.add(-6, 0, -2), b.add(6, 3, 3))) w.setBlockState(q, Blocks.AIR.getDefaultState());
 			w.setBlockState(b.add(1, 0, 0), Registries.BLOCK.get(SwordMasters.id("bancada_desmonte")).getDefaultState());
 			w.setBlockState(b.add(-1, 0, 0), Registries.BLOCK.get(SwordMasters.id("espelho_aparencias")).getDefaultState());
 		});
@@ -660,6 +705,24 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.mundo.Fenda.abrirEm(w, Vec3d.ofBottomCenter(new BlockPos(q.getX(), y, q.getZ())), luta ? com.swordmasters.Elemento.FOGO : com.swordmasters.Elemento.SOMBRA, 60);
 			});
 		}
+		for (String b : com.swordmasters.mundo.Reino.BIOMAS) for (int k = 0; k < 2; k++) {
+			int q = k;
+			cena("reino-bioma-" + b + "-" + k, olho, false, p -> paisagem(p, b, q));
+		}
+		for (String b : com.swordmasters.mundo.Reino.MONSTROS) {
+			cena("reino-lugar-" + b, olho, false, p -> lugarReino(p, b));
+			cena("reino-bicho-" + b, olho, false, p -> bicho(p, b));
+		}
+		cena("reino-lugar-rei_partido", olho, false, p -> lugarReino(p, "rei_partido"));
+		cena("reino-rei-0", olho, false, p -> chefe(p, "rei_partido", "rei_partido", 0));
+		cena("reino-rei-1", olho, false, p -> chefe(p, "rei_partido", "rei_partido", 1));
+		cena("reino-ancora", olho, false, p -> {
+			com.swordmasters.mundo.Reino.ir(p, new BlockPos(40, 64, 40));
+			Vec3d c = p.getPos();
+			camera(p, p.getServerWorld(), c.add(3.5, 3, 5), c.add(0, 0.6, -2));
+		});
+		int[][] rei = {{0, 34}, {1, 32}, {2, 34}, {3, 36}, {4, 38}, {5, 36}};
+		for (int[] r : rei) chefeAtaca("rei_partido", "rei_partido", r[0] > 3, r[0], 0, 0, r[1] - 12, r[1]);
 		cena("tela-chefes", olho, false, p -> {
 			var f = Niveis.de(p);
 			for (int k = 0; k < 9; k++) f.anotarChefe(com.swordmasters.mundo.Revanche.LISTA.get(k), k % 4, 1400 + k * 317);
