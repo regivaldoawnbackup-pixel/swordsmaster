@@ -103,6 +103,14 @@ public class Capturas implements ClientModInitializer {
 	@Override
 	public void onInitializeClient() {
 		if (!Boolean.getBoolean("swordmasters.capturas")) return;
+		// o roteiro não pode parar porque um monstro da foto alcançou o jogador; mas o registro diz quem foi
+		var fontes = new java.util.HashSet<String>();
+		net.fabricmc.fabric.api.entity.event.v1.ServerLivingEntityEvents.ALLOW_DAMAGE.register((e, fonte, dano) -> {
+			if (!(e instanceof net.minecraft.server.network.ServerPlayerEntity)) return true;
+			String q = fonte.getName() + " de " + (fonte.getAttacker() == null ? "ninguém" : fonte.getAttacker().getType().getUntranslatedName());
+			if (fontes.add(q)) System.out.println("CERTO o jogador levaria dano: " + q + " " + dano + " no passo " + t);
+			return false;
+		});
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (!criou && mc.currentScreen instanceof TitleScreen && mc.getOverlay() == null) {
 				criou = true;
