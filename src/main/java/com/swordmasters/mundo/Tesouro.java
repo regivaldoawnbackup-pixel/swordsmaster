@@ -26,6 +26,7 @@ public final class Tesouro {
 
 	private static final List<Achado> BAU = List.of(
 			new Achado("poeira_alma", 3, 8, 1, 1), new Achado("fragmento_chave", 1, 2, 0.6f, 1), new Achado("elixir_furia", 1, 2, 0.45f, 1), new Achado("elixir_pedra", 1, 2, 0.45f, 1),
+			new Achado("elixir_foco", 1, 2, 0.3f, 2), new Achado("elixir_sombras", 1, 1, 0.25f, 2), new Achado("elixir_escamas", 1, 1, 0.25f, 1), new Achado("elixir_pureza", 1, 2, 0.35f, 1),
 			new Achado("bomba_almas", 1, 3, 0.5f, 1), new Achado("pedra_retorno", 1, 1, 0.3f, 2), new Achado("moeda_alma", 1, 4, 0.7f, 1), new Achado("elo_carcereiro", 1, 1, 0.25f, 4),
 			new Achado("art_lampiao_perdido", 1, 1, 0.04f, 5), new Achado("essencia", 1, 1, 0.12f, 6), new Achado("minecraft:golden_apple", 1, 2, 0.4f, 1), new Achado("minecraft:diamond", 1, 3, 0.35f, 3),
 			new Achado("minecraft:iron_ingot", 3, 8, 0.6f, 1), new Achado("minecraft:arrow", 8, 24, 0.5f, 1), new Achado("minecraft:cooked_beef", 2, 6, 0.6f, 1), new Achado("minecraft:enchanted_golden_apple", 1, 1, 0.05f, 10));
@@ -35,7 +36,7 @@ public final class Tesouro {
 	private Tesouro() {}
 
 	public static void registrar() {
-		for (String n : List.of("poeira_alma", "fragmento_chave", "elo_carcereiro", "elixir_furia", "elixir_pedra", "bomba_almas", "pedra_retorno"))
+		for (String n : List.of("poeira_alma", "fragmento_chave", "elo_carcereiro", "elixir_furia", "elixir_pedra", "elixir_foco", "elixir_sombras", "elixir_escamas", "elixir_pureza", "bomba_almas", "pedra_retorno"))
 			ITENS.add(Registry.register(Registries.ITEM, SwordMasters.id(n), new ItemMasmorra(n)));
 	}
 
@@ -49,7 +50,7 @@ public final class Tesouro {
 		if (chefe) soltar(m, o, "elo_carcereiro", 1 + (andar >= 10 ? 1 : 0));
 		if (r.nextFloat() < 0.35f) soltar(m, o, "poeira_alma", 1 + r.nextInt(2));
 		if (r.nextFloat() < 0.07f) soltar(m, o, "fragmento_chave", 1);
-		if (r.nextFloat() < 0.04f) soltar(m, o, List.of("elixir_furia", "elixir_pedra", "bomba_almas").get(r.nextInt(3)), 1);
+		if (r.nextFloat() < 0.04f) soltar(m, o, List.of("elixir_furia", "elixir_pedra", "elixir_foco", "elixir_pureza", "bomba_almas").get(r.nextInt(5)), 1);
 	}
 
 	private static void soltar(ServerWorld m, Vec3d o, String n, int q) {

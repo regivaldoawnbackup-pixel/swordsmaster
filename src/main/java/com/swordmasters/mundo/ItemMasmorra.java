@@ -53,6 +53,29 @@ public class ItemMasmorra extends Item {
 				Util.som(m, "entity.generic.drink", o, 0.9, 1);
 				Util.som(m, "block.stone.place", o, 0.6, 1);
 			}
+			case "elixir_foco" -> {
+				Combate.adiantarTudo(p, 300);
+				com.swordmasters.classe.Estados.adiantar(p, 300);
+				com.swordmasters.Mana.somar(p, 60);
+				beber(m, o, Elemento.RAIO, "block.beacon.power_select", 1.6);
+			}
+			case "elixir_sombras" -> {
+				Util.efeito(p, StatusEffects.INVISIBILITY, 20, 0);
+				for (var e : m.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, p.getBoundingBox().expand(32), e -> e.getTarget() == p && !com.swordmasters.equipamento.Bonus.chefe(e))) e.setTarget(null);
+				beber(m, o, Elemento.SOMBRA, "entity.illusioner.mirror_move", 1);
+			}
+			case "elixir_escamas" -> {
+				Util.efeito(p, StatusEffects.FIRE_RESISTANCE, 300, 0);
+				Util.efeito(p, StatusEffects.WATER_BREATHING, 300, 0);
+				Util.efeito(p, StatusEffects.NIGHT_VISION, 300, 0);
+				beber(m, o, Elemento.AGUA, "ambient.underwater.enter", 1.2);
+			}
+			case "elixir_pureza" -> {
+				for (var e : List.copyOf(p.getActiveStatusEffects().keySet())) if (e.value().getCategory() == net.minecraft.entity.effect.StatusEffectCategory.HARMFUL) p.removeStatusEffect(e);
+				p.extinguish();
+				p.heal(10);
+				beber(m, o, Elemento.LUZ, "block.beacon.activate", 1.8);
+			}
 			case "bomba_almas" -> {
 				Vec3d q = Util.mirar(p, 24);
 				if (q == null) return TypedActionResult.fail(s);
@@ -77,6 +100,12 @@ public class ItemMasmorra extends Item {
 		s.decrementUnlessCreative(1, p);
 		p.getItemCooldownManager().set(this, nome.equals("bomba_almas") ? 30 : 20);
 		return TypedActionResult.success(s, false);
+	}
+
+	private static void beber(ServerWorld m, Vec3d o, Elemento cor, String som, double tom) {
+		Util.onda(m, cor, o, 3);
+		Util.som(m, "entity.generic.drink", o, 0.9, 1);
+		Util.som(m, som, o, tom, 0.7);
 	}
 
 	private boolean usavel() {

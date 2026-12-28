@@ -138,6 +138,8 @@ public class SwordMasters implements ModInitializer {
 		com.swordmasters.mundo.ItemMundo.registrar();
 		MATERIAIS.addAll(com.swordmasters.mundo.ItemMundo.MATERIAIS);
 		MATERIAIS.addAll(com.swordmasters.mundo.ItemMundo.COMIDAS);
+		com.swordmasters.mundo.PratoItem.registrar();
+		MATERIAIS.addAll(com.swordmasters.mundo.PratoItem.TODOS);
 		for (String nome : List.of("laco_almas", "apito_almas", "ovo_dragonita")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new com.swordmasters.classe.AliadoItem(nome)));
 		Equipamentos.registrar();
 		Monstros.registrar();
@@ -409,6 +411,7 @@ public class SwordMasters implements ModInitializer {
 				Niveis.roubarVida(p);
 				Bonus.aoAcertar(p, e);
 				Passivas.acertar(p, e);
+				com.swordmasters.equipamento.Encantos.acertar(p, e);
 				com.swordmasters.classe.Duplo.acertar(p, e);
 			}
 			return ActionResult.PASS;

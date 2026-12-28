@@ -1,0 +1,1 @@
+{"description":{"translate":"enchantment.swordmasters.corte_duplo"},"supported_items":"#swordmasters:enchantable/golpe","weight":4,"max_level":3,"min_cost":{"base":12,"per_level_above_first":12},"max_cost":{"base":42,"per_level_above_first":12},"anvil_cost":2,"slots":["mainhand"],"effects":{}}

@@ -13,7 +13,7 @@ public final class Estados {
 
 	private Estados() {}
 
-	static void ligar(PlayerEntity p, String nome, double seg) {
+	public static void ligar(PlayerEntity p, String nome, double seg) {
 		ATE.computeIfAbsent(p.getUuid(), k -> new HashMap<>()).put(nome, Agenda.agora() + Math.round(seg * 20));
 	}
 
@@ -33,7 +33,7 @@ public final class Estados {
 	}
 
 	/** Adianta as recargas das habilidades, sem mexer nos outros efeitos. */
-	static void adiantar(PlayerEntity p, int ticks) {
+	public static void adiantar(PlayerEntity p, int ticks) {
 		Map<String, Long> m = ATE.get(p.getUuid());
 		if (m != null) m.replaceAll((k, v) -> k.startsWith("r:") ? v - ticks : v);
 	}

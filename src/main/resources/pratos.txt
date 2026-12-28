@@ -1,0 +1,9 @@
+espeto_javali 8 0.8 300 0 dano=10,critico=5
+torta_lunar 7 0.7 480 0 danoNoite=20,visao=1
+sopa_magma 8 0.8 300 1 semfogo=1,fogo=4
+gelatina_brasa 5 0.5 300 0 veloz=1,pulo=1,queda=50
+caldo_cacador 9 1.0 480 1 vida=2,regen=0.5
+pao_espantalho 7 0.6 480 0 xp=25
+salada_estelar 6 0.7 480 1 mana=60,regenMana=2
+doce_cristal 3 0.3 300 0 recarga=12,custo=12
+banquete_rei 18 1.2 600 0 dano=12,defesa=12,vida=2,mana=40,regenMana=1.5

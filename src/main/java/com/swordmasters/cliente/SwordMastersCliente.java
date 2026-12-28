@@ -138,7 +138,10 @@ public class SwordMastersCliente implements ClientModInitializer {
 			for (String q : new String[]{"afiada", "sedenta", "desperta"})
 				if (n >= (q.equals("afiada") ? com.swordmasters.classe.Maestria.AFIADA : q.equals("sedenta") ? com.swordmasters.classe.Maestria.SEDENTA : com.swordmasters.classe.Maestria.DESPERTA)) l.add(onde++, Text.translatable("swordmasters.maestria." + q).formatted(net.minecraft.util.Formatting.AQUA));
 		});
-		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((s, x, tipo, l) -> DicaRaridade.por(s, l));
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((s, x, tipo, l) -> {
+			DicaRaridade.por(s, l);
+			DicaRaridade.encantos(s, l);
+		});
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.rede.Golpes.Golpe.ID, (g, x) -> x.client().execute(() -> GolpesCliente.novo(g)));
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(OrbitaCliente::desenhar);
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(OrbeCliente::desenhar);

@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["PPP","AOT"],"key":{"P":{"item":"swordmasters:po_lunar"},"A":{"item":"minecraft:sugar"},"O":{"item":"minecraft:egg"},"T":{"item":"minecraft:wheat"}},"result":{"id":"swordmasters:torta_lunar","count":2}}

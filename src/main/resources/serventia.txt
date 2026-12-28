@@ -157,3 +157,16 @@
 156 0 estandarte_azul estandarte_rubro estandarte_roxo estandarte_verde
 157 0 estatua_lamina estatua_sombria urna_farao urna_jade
 158 1 cristal_fogo cristal_gelo cristal_raio cristal_agua cristal_vento cristal_terra cristal_veneno cristal_luz cristal_sombra cristal_sangue cristal_astral cristal_vazio cristal_caos
+159 0 espeto_javali
+160 0 torta_lunar
+161 0 sopa_magma
+162 0 gelatina_brasa
+163 0 caldo_cacador
+164 0 pao_espantalho
+165 0 salada_estelar
+166 0 doce_cristal
+167 0 banquete_rei
+168 1 elixir_foco
+169 1 elixir_sombras
+170 1 elixir_escamas
+171 1 elixir_pureza

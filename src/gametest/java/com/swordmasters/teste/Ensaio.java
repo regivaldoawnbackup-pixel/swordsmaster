@@ -857,6 +857,34 @@ public class Ensaio implements ClientModInitializer {
 				}
 			});
 		}
+		for (int k = 0; k < 5; k++) {
+			int q = k;
+			cena("tela-cozinha-" + k, olho, false, p -> {
+				p.changeGameMode(GameMode.SURVIVAL);
+				p.getInventory().clear();
+				int n = 9;
+				for (var x : com.swordmasters.mundo.PratoItem.TODOS) p.getInventory().setStack(n++, new net.minecraft.item.ItemStack(x, 3));
+				for (String x : List.of("foco", "sombras", "escamas", "pureza")) p.getInventory().setStack(n++, new net.minecraft.item.ItemStack(Registries.ITEM.get(com.swordmasters.SwordMasters.id("elixir_" + x)), 2));
+				n = 27;
+				var reg = p.getServerWorld().getRegistryManager().get(RegistryKeys.ENCHANTMENT);
+				for (String x : com.swordmasters.equipamento.Encantos.TODOS) {
+					var e = reg.getEntry(com.swordmasters.SwordMasters.id(x)).orElseThrow();
+					p.getInventory().setStack(n++, net.minecraft.item.EnchantedBookItem.forEnchantment(new net.minecraft.enchantment.EnchantmentLevelEntry(e, e.value().getMaxLevel())));
+				}
+				var espada = new net.minecraft.item.ItemStack(Registries.ITEM.get(com.swordmasters.SwordMasters.id("espada_fogo_5")));
+				for (String x : List.of("corte_duplo", "sede_mana", "eco", "cacador_chefes")) espada.addEnchantment(reg.getEntry(com.swordmasters.SwordMasters.id(x)).orElseThrow(), 2);
+				p.getInventory().setStack(0, espada);
+				com.swordmasters.mundo.PratoItem.TODOS.get(8).finishUsing(new net.minecraft.item.ItemStack(com.swordmasters.mundo.PratoItem.TODOS.get(8)), p.getServerWorld(), p);
+				int slot = new int[]{17, 9, 27, 30, 36}[q];
+				com.swordmasters.Agenda.depois(6, () -> MinecraftClient.getInstance().execute(() -> MinecraftClient.getInstance().setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(MinecraftClient.getInstance().player) {
+					@Override
+					public void render(net.minecraft.client.gui.DrawContext g, int mx, int my, float d) {
+						var s = handler.slots.get(slot);
+						super.render(g, x + s.x + 8, y + s.y + 8, d);
+					}
+				})));
+			});
+		}
 		for (int k = 0; k < 3; k++) {
 			String quem = List.of("yeti", "hidra", "forjador").get(k);
 			cena("tela-bestiario-" + k, olho, false, p -> {

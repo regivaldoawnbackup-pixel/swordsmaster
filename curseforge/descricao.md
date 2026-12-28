@@ -18,6 +18,7 @@
 
 ## Classes and progression
 - 6 classes and 6 monarchs. Your class is forever, and there is a button to let fate choose. Each has abilities, passives and 12 combos
+- At level 100 your main class evolves: 12 vocations, two for each class, each with a passive, a seventh ability and an emblem on your back
 - Warrior and Assassin fight with a blade in each hand
 - Earn a second class and use both in the same fight, each with its own key, icon and cooldown
 - Every ability has its own pixel art icon
@@ -73,6 +74,7 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional but
 - 20 minérios em relevo, cada um com a sua forma e o miolo que brilha no escuro, filões que se ramificam, cristais nas cavernas, geodos elementais e biomas ricos em cada elemento
 - 110 blocos de construção com aba própria: oito pedras com escada, laje, muro e pilar que se monta sozinho, duas madeiras com porta, alçapão e cerca, telhas em seis cores, vitrais, braseiros, lampiões, estandartes, estátuas e urnas
 - 6 classes para sempre (dá para deixar no sorteio), 6 monarcas, 12 combos e luta com duas lâminas
+- No nível 100 a classe principal evolui: 12 vocações, duas para cada classe, com passiva, sétima habilidade e um brasão nas costas
 - Segunda classe para usar na mesma luta, com tecla, ícone e recarga próprios, e um ícone em pixel art para cada habilidade
 - Golpes que fazem o que o nome diz, flechas com o poder do arco, tridente que volta para a mão e orbe com lâminas que viram asas
 - Nível 200, 13 habilidades, 69 artefatos e 324 peças de armadura

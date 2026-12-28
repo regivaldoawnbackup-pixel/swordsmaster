@@ -22,6 +22,16 @@ final class DicaRaridade {
 		return ColorHelper.Argb.lerp(t * 0.75f, 0xFFFF3D5E, 0xFFFFC24A) & 0xFFFFFF;
 	}
 
+	/** Nos livros encantados, o que cada encantamento do mod faz. */
+	static void encantos(ItemStack s, List<Text> l) {
+		var livro = s.get(net.minecraft.component.DataComponentTypes.STORED_ENCHANTMENTS);
+		if (livro == null) return;
+		for (String k : com.swordmasters.equipamento.Encantos.TODOS) {
+			int n = com.swordmasters.equipamento.Encantos.nivel(livro, k);
+			if (n > 0) l.add(Text.translatable("swordmasters.enc." + k + "." + n).formatted(Formatting.DARK_GREEN));
+		}
+	}
+
 	static void por(ItemStack s, List<Text> l) {
 		if (s.isEmpty() || l.isEmpty()) return;
 		Raridade r = Raridade.de(s);

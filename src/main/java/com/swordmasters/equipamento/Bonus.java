@@ -97,6 +97,9 @@ public final class Bonus {
 		Map<String, Float> soma = new HashMap<>(Classes.crescimento(f));
 		juntar(soma, Magia.bonus(p, f), 1);
 		juntar(soma, com.swordmasters.classe.Companheiros.bonus(p), 1);
+		var prato = com.swordmasters.mundo.PratoItem.de(p);
+		if (prato != null) juntar(soma, prato.bonus, 1);
+		Encantos.contar(p, soma);
 		com.swordmasters.raridade.Infusao.contar(p, soma);
 		Set<String> tem = new HashSet<>();
 		ArtefatosInventory bolsa = ArtefatosInventory.de(p);
@@ -189,7 +192,7 @@ public final class Bonus {
 		long hora = p.getWorld().getTimeOfDay() % 24000;
 		if (hora > 13000 && hora < 23000) mais += b(p, "danoNoite");
 		if (alvo.getType().isIn(EntityTypeTags.UNDEAD)) mais += b(p, "danoMorto");
-		if (chefe(alvo)) mais += b(p, "danoChefe");
+		if (chefe(alvo)) mais += b(p, "danoChefe") + 6 * Encantos.nivel(p.getMainHandStack(), "cacador_chefes");
 		dano *= 1 + mais / 100;
 		return p.getRandom().nextFloat() * 100 < b(p, "critico") ? dano * 2 : dano;
 	}
@@ -211,6 +214,7 @@ public final class Bonus {
 		if (fonte.isIn(DamageTypeTags.IS_EXPLOSION)) dano *= 1 - b(p, "explosao") / 100;
 		if (fonte.isIn(DamageTypeTags.IS_PROJECTILE)) dano *= 1 - b(p, "projetil") / 100;
 		dano *= 1 - b(p, "defesa") / 100;
+		if (fonte.getAttacker() instanceof LivingEntity a && chefe(a)) dano *= 1 - b(p, "defesaChefe") / 100;
 		if (b(p, "espinhos") > 0 && !devolvendo && fonte.getAttacker() instanceof LivingEntity a && a != p) {
 			float volta = Math.max(1, Math.round(antes * b(p, "espinhos") / 100));
 			Agenda.depois(1, () -> {
