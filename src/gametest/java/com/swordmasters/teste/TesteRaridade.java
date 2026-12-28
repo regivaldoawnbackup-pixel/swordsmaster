@@ -76,7 +76,9 @@ public class TesteRaridade implements FabricGameTest {
 			c.assertTrue(o.size >= 4, "veio pequeno demais: " + v.getKey().getValue());
 			n++;
 		}
-		c.assertTrue(n == 22, "veios: " + n);
+		c.assertTrue(n == 2, "bolsões do Reino: " + n);
+		long filoes = veios.getEntrySet().stream().filter(v -> v.getValue().config() instanceof com.swordmasters.mundo.Minerios.ConfigFilao f && f.tamanho() >= 3).count();
+		c.assertTrue(filoes == 33, "filões: " + filoes);
 		// raridade do que já existia
 		String[][] v = {{"espada_fogo", "1"}, {"espada_fogo_5", "5"}, {"espada_supremo_5", "6"}, {"lamina_primordial", "6"}, {"trindade_fogo", "6"}, {"elmo_luz_3", "3"}, {"gema_caos", "1"}, {"essencia", "5"}, {"art_bigorna_eterna", "6"}, {"martelo_guerra_4", "4"}};
 		for (String[] x : v) c.assertTrue(Raridade.de(s(x[0])).numero() == Integer.parseInt(x[1]), x[0] + " é " + Raridade.de(s(x[0])));

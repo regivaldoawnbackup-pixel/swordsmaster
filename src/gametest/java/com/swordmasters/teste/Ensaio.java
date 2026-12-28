@@ -150,7 +150,7 @@ public class Ensaio implements ClientModInitializer {
 			}
 		}
 		hora(p, escuro ? 18000 : 5000);
-		camera(p, w, Vec3d.ofCenter(o).add(0, 2.4, escuro ? -6.5 : -7), Vec3d.ofCenter(o).add(0, cristais ? 1.5 : 2.6, 3));
+		camera(p, w, Vec3d.ofCenter(o).add(0, 2.4, escuro ? -5 : -4.4), Vec3d.ofCenter(o).add(0, cristais ? 1.5 : 2.6, 3));
 	}
 
 	/** Filões de verdade nas paredes de uma caverna, ou um geodo cortado ao meio. */

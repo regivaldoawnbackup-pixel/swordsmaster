@@ -239,7 +239,7 @@ public final class Minerios {
 				BlockState n;
 				if (d < raio - 2.3 || fresta) n = Blocks.CAVE_AIR.getDefaultState();
 				else if (d < raio - 1.25) {
-					BlockState rica = r.nextFloat() < 0.34f ? minerio(tipo, o.getY() < 0 && !casca.isOf(Blocks.BLACKSTONE) && !casca.isOf(Blocks.END_STONE_BRICKS) ? Blocks.DEEPSLATE.getDefaultState() : m.getBlockState(o).isAir() ? Blocks.STONE.getDefaultState() : firme(s) ? s : Blocks.STONE.getDefaultState()) : null;
+					BlockState rica = r.nextFloat() < 0.26f ? minerio(tipo, o.getY() < 0 && !casca.isOf(Blocks.BLACKSTONE) && !casca.isOf(Blocks.END_STONE_BRICKS) ? Blocks.DEEPSLATE.getDefaultState() : m.getBlockState(o).isAir() ? Blocks.STONE.getDefaultState() : firme(s) ? s : Blocks.STONE.getDefaultState()) : null;
 					n = rica != null ? rica : forro;
 					dentro.add(q.toImmutable());
 				} else n = casca;

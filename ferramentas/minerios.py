@@ -177,9 +177,9 @@ for n in ELEM:
 _mais('data/minecraft/tags/block/mineable/pickaxe.json',[f'{M}:cristal_{n}' for n in ELEM])
 #       por pedaço, tamanho do filão, camada de baixo, de cima, parte que acha pedra, cristal
 VEIO=dict(terra=(34,9,-20,56,1),vento=(23,8,0,56,1),agua=(19,8,-40,56,1),veneno=(13,7,-60,16,1),gelo=(8.8,6,-60,30,1),fogo=(7.4,6,-60,10,1),raio=(4.2,6,-60,0,1),sangue=(2.2,5,-60,-10,1),luz=(2.1,5,-60,-10,1),sombra=(2,5,-60,-30,1),
- astral=(3,5,10,60,.7),vazio=(1.7,4,10,60,.7),caos=(1.2,4,8,30,.5),cinzanio=(30,8,-20,110,1),verdanio=(17,7,-60,40,1),azuranio=(5.4,5,-60,-16,1),violanio=(3.4,5,10,110,.33),douranio=(3,5,8,65,.7),rubranio=(.7,3,8,60,.7),reinita=(12,6,20,110,.7))
+ astral=(1.8,5,10,60,.7),vazio=(.9,4,10,60,.7),caos=(.6,4,8,30,.5),cinzanio=(36,8,-20,110,1),verdanio=(17,7,-60,40,1),azuranio=(5.4,5,-60,-16,1),violanio=(3.8,5,10,110,.33),douranio=(2.2,5,8,65,.7),rubranio=(.42,3,8,60,.7),reinita=(12,6,20,110,.7))
 def _filao(nome,tipo,conta,tam,a,b,forma='trapezoid'):
-    w(f'data/{M}/worldgen/configured_feature/{nome}.json',{'type':f'{M}:filao','config':{'tipo':tipo,'tamanho':tam,'cristal':.3 if tipo in ELEM else 0}})
+    w(f'data/{M}/worldgen/configured_feature/{nome}.json',{'type':f'{M}:filao','config':{'tipo':tipo,'tamanho':tam,'cristal':.42 if tipo in ELEM else 0}})
     q=int(conta);f=round((conta-q)*100);cnt=q if not f else {'type':'minecraft:weighted_list','distribution':[{'weight':100-f,'data':q},{'weight':f,'data':q+1}]}
     w(f'data/{M}/worldgen/placed_feature/{nome}.json',{'feature':f'{M}:{nome}','placement':[{'type':f'{M}:quantidade'},{'type':'minecraft:count','count':cnt},{'type':'minecraft:in_square'},{'type':'minecraft:height_range','height':{'type':'minecraft:'+forma,'min_inclusive':{'absolute':a},'max_inclusive':{'absolute':b}}},{'type':'minecraft:biome'}]})
 for n,(q,t,a,b,p) in VEIO.items():_filao('veio_'+n,n,q/t/p,t,a,b)
@@ -196,7 +196,7 @@ def _geodo(nome,tipos,raro,a,b):
     w(f'data/{M}/worldgen/configured_feature/{nome}.json',{'type':f'{M}:geodo','config':{'tipos':tipos}})
     w(f'data/{M}/worldgen/placed_feature/{nome}.json',{'feature':f'{M}:{nome}','placement':[{'type':f'{M}:quantidade'},{'type':'minecraft:rarity_filter','chance':raro},{'type':'minecraft:in_square'},{'type':'minecraft:height_range','height':{'type':'minecraft:uniform','min_inclusive':{'absolute':a},'max_inclusive':{'absolute':b}}},{'type':'minecraft:biome'}]})
 _geodo('geodo_mundo',[e for e,q in(('terra',4),('vento',4),('agua',4),('veneno',4),('gelo',4),('fogo',4),('raio',3),('sangue',2),('luz',2),('sombra',2)) for _ in range(q)],24,-52,36)
-_geodo('geodo_nether',['caos'],22,14,100);_geodo('geodo_fim',['astral','astral','astral','vazio','vazio'],18,14,52)
+_geodo('geodo_nether',['caos'],36,14,100);_geodo('geodo_fim',['astral','astral','astral','vazio','vazio'],32,14,52)
 # onde achar, nos textos
 for n,(q,t,a,b,_) in VEIO.items():
     if n in RICO:
