@@ -757,12 +757,18 @@ public class Ensaio implements ClientModInitializer {
 		}
 		for (int k = 0; k < 4; k++) {
 			int q = k;
-			cena("arq-puxa-" + k, List.of(Perspective.THIRD_PERSON_FRONT, Perspective.THIRD_PERSON_BACK, Perspective.FIRST_PERSON, Perspective.THIRD_PERSON_FRONT).get(k), false, p -> {
+			cena((k == 2 ? "ataque-hud-" : "") + "arq-puxa-" + k, List.of(Perspective.THIRD_PERSON_FRONT, Perspective.THIRD_PERSON_BACK, Perspective.FIRST_PERSON, Perspective.THIRD_PERSON_FRONT).get(k), false, p -> {
 				heroi(p, "planicie", new int[]{9, 9}, "arqueira", "vendaval" + List.of("_4", "_3", "_2", "").get(q), null);
 				ServerWorld w = p.getServer().getOverworld();
 				caixa(w, new BlockPos(3986, 179, 4386), new BlockPos(4014, 179, 4414), Blocks.MOSS_BLOCK.getDefaultState());
 				p.teleport(w, 4000.5, 180, 4400, 20, 0);
-				if (q < 3) com.swordmasters.Agenda.depois(14, () -> MinecraftClient.getInstance().execute(() -> MinecraftClient.getInstance().options.useKey.setPressed(true)));
+				if (q < 3) {
+					com.swordmasters.Agenda.repetir(40, 2, n -> MinecraftClient.getInstance().execute(() -> {
+						var mc = MinecraftClient.getInstance();
+						mc.options.useKey.setPressed(true);
+						if (mc.player != null && !mc.player.isUsingItem()) mc.player.setCurrentHand(net.minecraft.util.Hand.MAIN_HAND);
+					}));
+				}
 				com.swordmasters.Agenda.depois(100, () -> MinecraftClient.getInstance().execute(() -> MinecraftClient.getInstance().options.useKey.setPressed(false)));
 			});
 		}

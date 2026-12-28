@@ -28,6 +28,11 @@ public final class Encantos {
 
 	private Encantos() {}
 
+	/** Pilhagem e Fortuna do jogo, que aqui passam do III. */
+	public static boolean vaiAteCinco(net.minecraft.enchantment.Enchantment e) {
+		return e.description().getContent() instanceof net.minecraft.text.TranslatableTextContent t && (t.getKey().equals("enchantment.minecraft.looting") || t.getKey().equals("enchantment.minecraft.fortune"));
+	}
+
 	public static int nivel(ItemEnchantmentsComponent l, String id) {
 		if (l.isEmpty()) return 0;
 		Identifier q = SwordMasters.id(id);

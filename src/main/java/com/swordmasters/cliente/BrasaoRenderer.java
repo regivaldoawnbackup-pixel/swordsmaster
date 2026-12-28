@@ -34,7 +34,7 @@ class BrasaoRenderer extends FeatureRenderer<AbstractClientPlayerEntity, PlayerE
 		VertexConsumer v = vcp.getBuffer(RenderLayer.getEntityTranslucentEmissive(SwordMasters.id("textures/brasao/" + n + ".png")));
 		p.push();
 		getContextModel().body.rotate(p);
-		p.translate(0, 0.16f + Math.sin(idade * 0.07f) * 0.025f, asa ? 0.5f : 0.36f);
+		p.translate(0, 0.16f + Math.sin(idade * 0.07f) * 0.025f, asa || quem.getEquippedStack(EquipmentSlot.CHEST).getItem() instanceof com.swordmasters.equipamento.ArmaduraItem t && t.traje && t.grupo.equals("arqueira") ? 0.5f : 0.36f);
 		p.push();
 		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(idade * 0.9f % 360));
 		placa(v, p.peek(), 0.74f, 0, 0xD8);

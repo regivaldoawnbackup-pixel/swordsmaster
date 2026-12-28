@@ -250,7 +250,7 @@ public final class Bonus {
 		if (f.bonus("roubo") > 0) p.heal(f.bonus("roubo"));
 	}
 
-	/** Nível de Pilhagem da arma na mão; as Runas de Saque levam até V. */
+	/** Nível de Pilhagem da arma na mão, até V. */
 	public static int pilhagem(PlayerEntity p) {
 		for (var e : p.getMainHandStack().getEnchantments().getEnchantmentEntries()) if (e.getKey().matchesKey(net.minecraft.enchantment.Enchantments.LOOTING)) return e.getIntValue();
 		return 0;

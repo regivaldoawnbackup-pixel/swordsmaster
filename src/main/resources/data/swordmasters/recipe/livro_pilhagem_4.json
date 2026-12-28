@@ -1,0 +1,1 @@
+{"type":"swordmasters:fusao","pattern":["LBL","EKE","LBL"],"key":{"L":{"item":"swordmasters:laminita"},"B":{"item":"minecraft:lapis_block"},"E":{"item":"swordmasters:essencia"},"K":{"item":"minecraft:book"}},"result":{"id":"minecraft:enchanted_book","count":1,"components":{"minecraft:stored_enchantments":{"levels":{"minecraft:looting":4}}}}}

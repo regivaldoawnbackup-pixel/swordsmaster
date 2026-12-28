@@ -1,6 +1,6 @@
 ferreiro_elemental traz :iron_ingot 16 moeda_alma*4 gema_terra*6
 ferreiro_elemental mata cavaleiro_fogo 3 moeda_alma*5 gema_fogo*4
-ferreiro_elemental traz gema_vento 8 moeda_alma*6 runa_saque_4*1
+ferreiro_elemental traz gema_vento 8 moeda_alma*6 orbe_xp*2
 ferreiro_elemental traz gema_sangue 5 moeda_alma*8 laminita*2
 ferreiro_elemental mata mestre 1 cabo_mestre*1 essencia*2
 arcanista traz :amethyst_shard 12 elixir_mana*3 moeda_alma*4

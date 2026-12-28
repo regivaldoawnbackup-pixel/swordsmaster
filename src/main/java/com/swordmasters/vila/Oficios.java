@@ -75,7 +75,7 @@ public final class Oficios {
 				3 | :emerald 18 + gema_gelo 2 > arco_gelo 1 | 2 15
 				4 | :emerald 14 > fusao_fogo_gelo 1 | 3 20
 				4 | :emerald 24 + gema_raio 2 > espada_raio 1 | 2 20
-				4 | :emerald 16 > runa_saque_4 1 | 1 25
+				4 | :emerald 10 > graveto_divino 4 | 4 20
 				5 | :emerald 30 + moeda_alma 8 > nucleo_fogo_vento 1 | 2 30
 				5 | :emerald 32 + moeda_alma 10 > laminita 1 | 1 30""");
 		oficio("arcanista", mesa, SoundEvents.ENTITY_VILLAGER_WORK_CLERIC, """

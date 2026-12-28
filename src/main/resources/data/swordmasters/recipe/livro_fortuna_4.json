@@ -1,0 +1,1 @@
+{"type":"swordmasters:fusao","pattern":["DGD","EKE","DGD"],"key":{"D":{"item":"minecraft:diamond"},"G":{"item":"minecraft:emerald_block"},"E":{"item":"swordmasters:essencia"},"K":{"item":"minecraft:book"}},"result":{"id":"minecraft:enchanted_book","count":1,"components":{"minecraft:stored_enchantments":{"levels":{"minecraft:fortune":4}}}}}

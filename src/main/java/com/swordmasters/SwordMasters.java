@@ -170,7 +170,7 @@ public class SwordMasters implements ModInitializer {
 		bloco("quadro_caca", quadro);
 		com.swordmasters.vila.Oficios.registrar(bancada, mesa, lapidadora, quadro);
 		bloco("barril_xp", new com.swordmasters.nivel.BarrilXpBlock(AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).strength(1, 1200).sounds(BlockSoundGroup.WOOD).luminance(s -> 10)));
-		for (int n = 4; n < 6; n++) MATERIAIS.add(Registry.register(Registries.ITEM, id("runa_saque_" + n), new com.swordmasters.equipamento.RunaSaqueItem(n)));
+		for (int n = 4; n < 6; n++) Registry.register(Registries.ITEM, id("runa_saque_" + n), new com.swordmasters.equipamento.RunaSaqueItem(n));
 		MINERIOS.forEach((tipo, nivel) -> {
 			boolean longe = SEM_ARDOSIA.contains(tipo);
 			var xp = UniformIntProvider.create(nivel, nivel * 2 + 1);
@@ -307,6 +307,7 @@ public class SwordMasters implements ModInitializer {
 				Trindade.cuidar(p, Agenda.agora());
 				if (Agenda.agora() % 20 == 0) {
 					com.swordmasters.mochila.Mochilas.cuidar(p);
+					com.swordmasters.equipamento.RunaSaqueItem.cuidar(p);
 					com.swordmasters.classe.Vocacao.mostrar(p);
 					Monarcas.cuidar(p);
 					Companheiros.cuidar(p);

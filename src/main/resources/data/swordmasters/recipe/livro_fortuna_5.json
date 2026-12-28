@@ -1,0 +1,1 @@
+{"type":"swordmasters:fusao","pattern":["RSR","EKE","RSR"],"key":{"R":{"item":"swordmasters:reinita"},"S":{"item":"swordmasters:soberanita"},"E":{"item":"swordmasters:essencia"},"K":{"item":"minecraft:book"}},"result":{"id":"minecraft:enchanted_book","count":1,"components":{"minecraft:stored_enchantments":{"levels":{"minecraft:fortune":5}}}}}

@@ -420,13 +420,38 @@ public class TesteNovidades implements FabricGameTest {
 		ItemStack s = new ItemStack(item("espada_fogo_5"));
 		s.addEnchantment(pilhagem, 3);
 		p.getInventory().setStack(5, s);
-		for (int n = 5; n > 3; n--) {
-			p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("runa_saque_" + n)));
-			p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
-			c.assertTrue(net.minecraft.enchantment.EnchantmentHelper.getLevel(pilhagem, s) == (n == 5 ? 3 : 4), "runa " + n);
+		var fortuna = c.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.ENCHANTMENT).getEntry(net.minecraft.enchantment.Enchantments.FORTUNE).orElseThrow();
+		var durar = c.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.ENCHANTMENT).getEntry(net.minecraft.enchantment.Enchantments.UNBREAKING).orElseThrow();
+		c.assertTrue(pilhagem.value().getMaxLevel() == 5 && fortuna.value().getMaxLevel() == 5 && durar.value().getMaxLevel() == 3, "níveis máximos");
+		// a runa antiga vira o livro
+		p.getInventory().setStack(9, new ItemStack(item("runa_saque_4"), 2));
+		com.swordmasters.equipamento.RunaSaqueItem.cuidar(p);
+		int livros = 0;
+		for (int i = 0; i < p.getInventory().size(); i++) {
+			ItemStack q = p.getInventory().getStack(i);
+			c.assertTrue(!(q.getItem() instanceof com.swordmasters.equipamento.RunaSaqueItem), "sobrou runa");
+			if (q.isOf(net.minecraft.item.Items.ENCHANTED_BOOK) && q.get(net.minecraft.component.DataComponentTypes.STORED_ENCHANTMENTS).getLevel(pilhagem) == 4) livros++;
 		}
-		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("runa_saque_5")));
-		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
+		c.assertTrue(livros == 2, "livros: " + livros);
+		// dois livros IV na bigorna fazem o V
+		var bigorna = new net.minecraft.screen.AnvilScreenHandler(0, p.getInventory());
+		for (int i = 0; i < 2; i++) bigorna.getSlot(i).setStack(net.minecraft.item.EnchantedBookItem.forEnchantment(new net.minecraft.enchantment.EnchantmentLevelEntry(fortuna, 4)));
+		bigorna.updateResult();
+		ItemStack v = bigorna.getSlot(2).getStack();
+		c.assertTrue(v.isOf(net.minecraft.item.Items.ENCHANTED_BOOK) && v.get(net.minecraft.component.DataComponentTypes.STORED_ENCHANTMENTS).getLevel(fortuna) == 5, "bigorna: " + v);
+		bigorna.getSlot(0).setStack(ItemStack.EMPTY);
+		bigorna.getSlot(1).setStack(ItemStack.EMPTY);
+		for (String r : new String[]{"pilhagem", "fortuna"}) for (int n = 4; n < 6; n++) {
+			ItemStack q = c.getWorld().getRecipeManager().get(SwordMasters.id("livro_" + r + "_" + n)).orElseThrow().value().getResult(c.getWorld().getRegistryManager());
+			c.assertTrue(q.isOf(net.minecraft.item.Items.ENCHANTED_BOOK) && q.get(net.minecraft.component.DataComponentTypes.STORED_ENCHANTMENTS).getLevel(r.equals("fortuna") ? fortuna : pilhagem) == n, "receita " + r + " " + n + ": " + q);
+		}
+		// a mesa cheia de estantes dá o IV de vez em quando
+		int quatro = 0;
+		var todos = c.getWorld().getRegistryManager().get(net.minecraft.registry.RegistryKeys.ENCHANTMENT).getEntryList(net.minecraft.registry.tag.EnchantmentTags.IN_ENCHANTING_TABLE).orElseThrow();
+		for (int k = 0; k < 400; k++) for (var l : net.minecraft.enchantment.EnchantmentHelper.generateEnchantments(net.minecraft.util.math.random.Random.create(k), new ItemStack(net.minecraft.item.Items.GOLDEN_PICKAXE), 30, todos.stream())) if (l.enchantment.equals(fortuna) && l.level >= 4) quatro++;
+		System.out.println("LIMITE Fortuna IV ou V em 400 idas à mesa com picareta de ouro: " + quatro);
+		c.assertTrue(quatro > 0, "a mesa nunca dá Fortuna IV");
+		net.minecraft.enchantment.EnchantmentHelper.apply(s, x -> x.set(pilhagem, 5));
 		p.setStackInHand(Hand.MAIN_HAND, s);
 		c.assertTrue(com.swordmasters.equipamento.Bonus.pilhagem(p) == 5, "pilhagem V");
 		BlockPos q = new BlockPos(3, 2, 3);

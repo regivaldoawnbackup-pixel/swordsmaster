@@ -58,8 +58,8 @@ _SV=[
  (r'dragonita',('Faz as armas do Dragão, a Essência Primordial e o nível IV das espadas e armaduras.','Makes the Dragon weapons, the Primordial Essence and level IV swords and armor.'),('Cai do Dragão do End, de 12 a 26. O Mercador das Almas também vende.','Drops from the Ender Dragon, 12 to 26. The Soul Merchant also sells it.')),
  (r'fragmento_wither',('Faz as armas do Wither, a Essência Primordial e o nível IV das espadas e armaduras.','Makes the Wither weapons, the Primordial Essence and level IV swords and armor.'),('Cai do Wither, de 12 a 26. O Mercador das Almas também vende.','Drops from the Wither, 12 to 26. The Soul Merchant also sells it.')),
  (r'essencia',('Leva espadas e armaduras ao nível V e entra na Trindade das Lâminas.','Takes swords and armor to level V and goes into the Blade Trinity.')),
- (r'laminita',('Vai nos cantos da Trindade das Lâminas, evolui a Espada do Vazio e faz a Runa de Saque IV.','Goes in the corners of the Blade Trinity, upgrades the Void Sword and makes the Looting Rune IV.'),('Cai do Mestre das Lâminas. O Mercador e o Ferreiro Elemental também vendem.','Drops from the Blade Master. The Merchant and the Elemental Smith also sell it.')),
- (r'primordita',('Evolui a Espada do Vazio e faz a Runa de Saque V.','Upgrades the Void Sword and makes the Looting Rune V.'),('Cai do Colosso Primordial. O Mercador das Almas também vende.','Drops from the Primordial Colossus. The Soul Merchant also sells it.')),
+ (r'laminita',('Vai nos cantos da Trindade das Lâminas, evolui a Espada do Vazio e faz o livro de Pilhagem IV.','Goes in the corners of the Blade Trinity, upgrades the Void Sword and makes the Looting IV book.'),('Cai do Mestre das Lâminas. O Mercador e o Ferreiro Elemental também vendem.','Drops from the Blade Master. The Merchant and the Elemental Smith also sell it.')),
+ (r'primordita',('Evolui a Espada do Vazio e faz o livro de Pilhagem V.','Upgrades the Void Sword and makes the Looting V book.'),('Cai do Colosso Primordial. O Mercador das Almas também vende.','Drops from the Primordial Colossus. The Soul Merchant also sells it.')),
  (r'soberanita',('Faz e evolui o equipamento Supremo.','Makes and upgrades the Supreme gear.'),('Cai do Soberano do Vazio na forma verdadeira. O Mercador das Almas também vende.','Drops from the true form of the Void Sovereign. The Soul Merchant also sells it.')),
  (r'lamina_vazio',('Uma das três partes da Espada do Vazio: junte com o Punhal Primordial e o Cabo do Mestre.','One of the three parts of the Void Sword: join it with the Primordial Dagger and the Master Hilt.')),
  (r'punhal_primordial',('Uma das três partes da Espada do Vazio.','One of the three parts of the Void Sword.'),('Cai do Colosso Primordial.','Drops from the Primordial Colossus.')),
@@ -107,7 +107,6 @@ _SV=[
  (r'orbe_lunar',('Chama a Lua de Sangue no começo da noite.','Calls the Blood Moon at nightfall.')),
  (r'sino_mercador',('Chama o Mercador das Almas por 3 minutos.','Calls the Soul Merchant for 3 minutes.')),
  (r'berrante_guerra',('Toque dentro de uma vila para chamar um ataque e ganhar a recompensa.','Blow it inside a village to call an attack and earn the reward.')),
- (r'runa_saque_\d',('Use para levar a Pilhagem da arma além do III.','Use it to take the Looting of the weapon beyond III.')),
  (r'chave_masmorra',('Use para abrir a Masmorra das Almas. Vencer um andar pela primeira vez devolve a chave.','Use it to open the Dungeon of Souls. Clearing a floor for the first time gives the key back.')),
  (r'mesa_arcana',('Cada lápis-lazúli usado nela vira 40 de mana. Perto de um aldeão sem trabalho, cria um Arcanista.','Each lapis lazuli used on it becomes 40 mana. Near a jobless villager, makes an Arcanist.')),
  (r'lapidadora',('Troca 3 pedras elementais iguais por outra ao acaso. Perto de um aldeão sem trabalho, cria um Joalheiro.','Trades 3 equal elemental stones for a random other one. Near a jobless villager, makes a Jeweler.')),
@@ -154,7 +153,7 @@ _SV=[
 _SV=[(re.compile(l[0]+r'\Z'),l[1],l[2] if len(l)>2 else None) for l in _SV]
 _gr={};_falta=[]
 for _i in _todos:
-    if _i.startswith(('art_','mochila_')) or _i=='portal_reino':continue # os artefatos têm os textos deles; as mochilas saíram do mod
+    if _i.startswith(('art_','mochila_','runa_saque_')) or _i=='portal_reino':continue # os artefatos têm os textos deles; as mochilas saíram do mod
     _r=next((x for x in _SV if x[0].match(_i)),None)
     if not _r:_falta.append(_i);continue
     _o=_r[2];_x=_i.split('_')[1] if '_' in _i else _i
