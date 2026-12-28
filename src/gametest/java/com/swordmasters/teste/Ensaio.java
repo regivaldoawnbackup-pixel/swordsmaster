@@ -517,6 +517,8 @@ public class Ensaio implements ClientModInitializer {
 			chefe(p, n, n, 0);
 			longe = 1;
 		}, p -> { }, 40, 100);
+		for (String[] g : new String[][]{Censo.MUNDO, Censo.INFERNO, Censo.FIM}) for (String b : g) cena("censo-" + b, olho, false, p -> Censo.fazer(p, b));
+		cena("censo-zz", olho, false, p -> Censo.minerios());
 		// conta os minérios de verdade em 49 pedaços de cada mundo
 		cena("conta-minerios", olho, false, p -> {
 			var vai = List.of(World.OVERWORLD, World.NETHER, World.END);
