@@ -77,7 +77,7 @@ public final class Classes {
 	}
 
 	public static Gasto gasto(String grupo, int i) {
-		return GASTOS.get(grupo).get(i);
+		return i >= Vocacao.HABILIDADE ? Vocacao.da(grupo).get(i - Vocacao.HABILIDADE).gasto() : GASTOS.get(grupo).get(i);
 	}
 
 	public static boolean ehMonarca(String g) {
@@ -157,10 +157,21 @@ public final class Classes {
 	/** Primeira tecla direta de cada dono: 6 da classe principal, 5 da segunda e 4 do monarca. */
 	public static final int[] TECLA = {0, 6, 11, 15};
 
+	/** A tecla direta da k-ésima habilidade do dono; a da vocação, que veio depois, é a última de todas. */
+	public static int tecla(int dono, int k) {
+		return dono == 0 && k >= TECLA[1] ? TECLA[3] : TECLA[dono] + k;
+	}
+
 	/** As habilidades de um dono só: 0 classe principal, 1 segunda classe, 2 monarca. Vazia enquanto não houver. */
 	public static List<Ativa> ativas(Ficha f, int dono) {
 		return switch (dono) {
-			case 0 -> f.classe.isEmpty() ? List.of() : doGrupo(f.classe, true);
+			case 0 -> {
+				if (f.classe.isEmpty()) yield List.of();
+				List<Ativa> l = doGrupo(f.classe, true);
+				Vocacao.Tipo t = Vocacao.atual(f);
+				if (t != null) l.add(new Ativa(f.classe, Vocacao.HABILIDADE + t.qual(), Vocacao.NIVEL));
+				yield l;
+			}
 			case 1 -> f.classe.isEmpty() || f.segunda.isEmpty() ? List.of() : doGrupo(f.segunda, false);
 			case 2 -> venceu(f) ? doGrupo(f.monarca, true) : List.of();
 			default -> List.of();
@@ -197,7 +208,7 @@ public final class Classes {
 	}
 
 	public static float espera(Ficha f) {
-		return (1 - 0.0015f * (f.nivel - 1)) * f.fatorRecarga() * (passiva(f, "invocador", 1) ? 1 - 0.15f * auge(f, "invocador") : 1);
+		return (1 - 0.0015f * (f.nivel - 1)) * f.fatorRecarga() * (passiva(f, "invocador", 1) ? 1 - 0.15f * auge(f, "invocador") : 1) * Vocacao.recarga(f);
 	}
 
 	/** O que a classe, a segunda classe (pela metade) e o monarca somam aos atributos. */
@@ -216,6 +227,7 @@ public final class Classes {
 		});
 		o.values().removeIf(v -> v == 0);
 		if (passiva(f, "arcano", 0)) o.merge("mana", 50 * auge(f, "arcano"), Float::sum);
+		if (Vocacao.atual(f) != null) Vocacao.atual(f).bonus().forEach((k, v) -> o.merge(k, v, Float::sum));
 		if (f.dom && DOM.containsKey(f.monarca)) DOM.get(f.monarca).forEach((k, v) -> o.merge(k, v, Float::sum));
 		return o;
 	}

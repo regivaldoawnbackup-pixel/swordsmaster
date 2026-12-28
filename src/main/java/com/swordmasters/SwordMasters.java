@@ -113,6 +113,7 @@ public class SwordMasters implements ModInitializer {
 		com.swordmasters.classe.FlechaElemental.registrar();
 		com.swordmasters.classe.ReliquiaItem.registrar();
 		Trindade.registrar();
+		com.swordmasters.classe.Vocacao.registrar();
 		com.swordmasters.lendario.TridenteLancado.registrar();
 		LuaDeSangue.registrar();
 		Loja.registrar();
@@ -304,6 +305,7 @@ public class SwordMasters implements ModInitializer {
 				Trindade.cuidar(p, Agenda.agora());
 				if (Agenda.agora() % 20 == 0) {
 					com.swordmasters.mochila.Mochilas.cuidar(p);
+					com.swordmasters.classe.Vocacao.mostrar(p);
 					Monarcas.cuidar(p);
 					Companheiros.cuidar(p);
 				}
@@ -354,6 +356,7 @@ public class SwordMasters implements ModInitializer {
 			Bonus.esquecer(quem);
 			Estados.esquecer(quem);
 			com.swordmasters.classe.Combos.esquecer(quem);
+			com.swordmasters.classe.Vocacao.esquecer(quem);
 			Passivas.esquecer(quem);
 			com.swordmasters.classe.Duplo.esquecer(quem);
 			Magia.esquecer(quem);
@@ -368,6 +371,7 @@ public class SwordMasters implements ModInitializer {
 			Estados.limpar();
 			Monarcas.limpar();
 			Companheiros.limpar();
+			com.swordmasters.classe.Vocacao.limpar();
 			Arsenal.limpar();
 			Lugares.limpar();
 			Trindade.limpar();
@@ -395,6 +399,7 @@ public class SwordMasters implements ModInitializer {
 			for (int i = 0; i < a.size(); i++) com.swordmasters.equipamento.ArtefatosInventory.de(novo).setStack(i, a.getStack(i));
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((velho, novo, vivo) -> {
+			com.swordmasters.classe.Vocacao.esquecer(novo.getUuid());
 			Niveis.aplicarCorpo(novo);
 			if (!vivo) novo.setHealth(novo.getMaxHealth());
 			Niveis.salvar(novo);

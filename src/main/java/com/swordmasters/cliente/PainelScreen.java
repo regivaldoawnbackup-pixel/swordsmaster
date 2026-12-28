@@ -282,7 +282,7 @@ public class PainelScreen extends Screen {
 				d.caixa(sx + 1, sy + 1, t - 2, t - 2, 0, 0x80FFFFFF);
 				c().getMatrices().pop();
 			}
-			if (a == Aba.HABILIDADES && Estado.ficha.pontos() > 0 || a == Aba.CLASSE && (Estado.ficha.classe.isEmpty() || Classes.provou(Estado.ficha) && Estado.ficha.segunda.isEmpty())) {
+			if (a == Aba.HABILIDADES && Estado.ficha.pontos() > 0 || a == Aba.CLASSE && (Estado.ficha.classe.isEmpty() || Classes.provou(Estado.ficha) && Estado.ficha.segunda.isEmpty() || com.swordmasters.classe.Vocacao.pode(Estado.ficha))) {
 				c().getMatrices().push();
 				c().getMatrices().translate(0, 0, 250);
 				d.texto("!", x0 + 25, ay - 1 + (float) Math.abs(Math.sin(tempo() * 3)) * -1.5f, 1, 0xFFFFFF55);
@@ -736,14 +736,24 @@ public class PainelScreen extends Screen {
 			d.texto(tr("cl.graal").append(": +50%"), cx + 8, ey + 2, 0.75f, OURO);
 			ey += 12;
 		}
+		var voc = base == 0 ? com.swordmasters.classe.Vocacao.atual(f) : null;
+		if (voc != null) {
+			float bh = Math.max(40, 28 + Desenho.altura(voc.diz(), lw - 36, 0.7f));
+			cartao(cx, ey, lw, bh, 0.6f, OURO);
+			d.simbolo("voc_" + voc.id(), cx + 5, ey + bh / 2 - 10, 20, 1);
+			d.texto(voc.nome(), cx + 29, ey + 5, Math.min(0.9f, (lw - 36) / Desenho.largura(voc.nome(), 1)), OURO);
+			d.texto(voc.passiva(), cx + 29, ey + 15, Math.min(0.75f, (lw - 36) / Desenho.largura(voc.passiva(), 1)), BRANCO);
+			d.paragrafo(voc.diz(), cx + 29, ey + 24, lw - 36, 0.7f, CINZA);
+			ey += bh + 4;
+		}
 		int fila = 0;
-		for (Classes.Ativa a : Classes.doGrupo(g, suprema)) {
-			int i = a.i(), k = base < 0 ? -1 : Classes.TECLA[base] + fila++;
+		for (Classes.Ativa a : base == 0 ? Classes.ativas(f, 0) : Classes.doGrupo(g, suprema)) {
+			int i = a.i(), k = base < 0 ? -1 : Classes.tecla(base, fila++);
 			boolean abre = base >= 0 && f.nivel >= a.nivel() && (!m || Classes.venceu(f)), usa = base >= 0 && a.equals(Classes.escolhida(f, base));
 			Text z = a.diz();
 			float bh = Math.max(34, 26 + Desenho.altura(z, rw - 42, 0.7f));
 			boolean em = abre && !usa && sobre(rx, Math.max(dy, cy), rw, bh) && my < cy + ch;
-			cartao(rx, dy, rw, bh, suave("ha" + g + i, usa ? 1 : em ? 0.7f : 0, 12), i == 3 ? OURO : cor);
+			cartao(rx, dy, rw, bh, suave("ha" + g + i, usa ? 1 : em ? 0.7f : 0, 12), i == 3 || i >= com.swordmasters.classe.Vocacao.HABILIDADE ? OURO : cor);
 			Text n = i == 3 ? a.nome().copy().append(" (").append(tr("cl.suprema")).append(")") : a.nome();
 			d.simbolo("hc_" + g + "_" + i, rx + 5, dy + bh / 2 - 12, 24, base < 0 || abre ? 1 : 0.4f);
 			d.texto(n, rx + 34, dy + 5, Math.min(0.9f, (rw - 76) / Desenho.largura(n, 1)), base >= 0 && !abre ? APAGADO : i == 3 ? OURO : BRANCO);
@@ -752,7 +762,7 @@ public class PainelScreen extends Screen {
 				d.direita(tr("cl.tecla", SwordMastersCliente.nome(SwordMastersCliente.DIRETAS[k])), rx + rw - 7, dy + bh - 9, 0.65f, OURO);
 			d.paragrafo(z, rx + 34, dy + 14, rw - 42, 0.7f, CINZA);
 			float seg = base >= 0 ? com.swordmasters.classe.Habilidades.espera(f, a) / 20f : a.gasto().seg();
-			d.texto(tr("cl.custo", base >= 0 ? (int) Math.ceil(a.gasto().mana() * f.fatorCusto()) : a.gasto().mana(), decimal(seg).replace(".0", "")), rx + 34, dy + bh - 9, 0.65f, 0xFF8CC2FF);
+			d.texto(tr("cl.custo", base >= 0 ? (int) Math.ceil(a.gasto().mana() * f.fatorCusto() * com.swordmasters.classe.Vocacao.custo(f)) : a.gasto().mana(), decimal(seg).replace(".0", "")), rx + 34, dy + bh - 9, 0.65f, 0xFF8CC2FF);
 			if (abre && !usa) zona(rx, dy, rw, bh, () -> {
 				clique();
 				SwordMastersCliente.pedir("escolher", k, 0);
@@ -820,10 +830,45 @@ public class PainelScreen extends Screen {
 						y += 22;
 					}
 				}
+				if (quem == 0 && com.swordmasters.classe.Vocacao.pode(f)) y = vocacoes(f, y);
 				y = habilidadesDe(f, g[quem], y, quem != 1, quem);
+				if (quem == 0 && !com.swordmasters.classe.Vocacao.pode(f) && com.swordmasters.classe.Vocacao.atual(f) == null) y = vocacoes(f, y + 6);
 			}
 			alturaLista = y + rolagem - cy;
 		});
+	}
+
+	/** Os dois caminhos da classe, lado a lado; antes do nível 100, só para olhar. */
+	private float vocacoes(Ficha f, float y) {
+		boolean pode = com.swordmasters.classe.Vocacao.pode(f);
+		Text titulo = tr(pode ? "voc.escolha" : "voc.depois");
+		d.centro(titulo, cx + cw / 2, y + 2, Math.min(1, (cw - 10) / Desenho.largura(titulo, 1)), OURO);
+		y += 15;
+		var l = com.swordmasters.classe.Vocacao.da(f.classe);
+		float bw = (cw - 8) / 2, tw = bw - 14, maior = 0;
+		for (int i = 0; i < l.size(); i++) {
+			var t = l.get(i);
+			int q = i;
+			Text resumo = tr("voc." + t.id() + ".resumo"), soma = tr("voc." + t.id() + ".soma"), passiva = t.passiva().copy().append(": ").append(t.diz()),
+					ativa = tr("hc." + f.classe + "." + (com.swordmasters.classe.Vocacao.HABILIDADE + i)).copy().append(": ").append(tr("hc." + f.classe + "." + (com.swordmasters.classe.Vocacao.HABILIDADE + i) + ".diz"));
+			float x = cx + i * (bw + 4), a1 = Desenho.altura(resumo, tw - 34, 0.7f), a2 = Desenho.altura(passiva, tw - 20, 0.7f), a3 = Desenho.altura(ativa, tw - 20, 0.7f), a4 = Desenho.altura(soma, tw, 0.7f);
+			float bh = Math.max(36, 20 + a1) + Math.max(18, a2) + Math.max(18, a3) + a4 + 18 + (pode ? 20 : 0);
+			maior = Math.max(maior, bh);
+			cartao(x, y, bw, bh, pode && sobre(x, y, bw, bh) ? 0.6f : 0.15f, 0xFF000000 | t.cor().cor);
+			d.simbolo("voc_" + t.id(), x + 7, y + 6, 26, 1);
+			d.texto(t.nome(), x + 39, y + 7, Math.min(1.1f, (tw - 34) / Desenho.largura(t.nome(), 1)), 0xFF000000 | t.cor().cor);
+			d.paragrafo(resumo, x + 39, y + 19, tw - 34, 0.7f, CINZA);
+			float k = y + Math.max(36, 20 + a1) + 2;
+			d.simbolo("voc_" + t.id(), x + 7, k, 14, 1);
+			d.paragrafo(passiva, x + 27, k + 1, tw - 20, 0.7f, 0xFFDAD6E6);
+			k += Math.max(18, a2) + 2;
+			d.simbolo("hc_" + f.classe + "_" + (com.swordmasters.classe.Vocacao.HABILIDADE + i), x + 7, k, 14, 1);
+			d.paragrafo(ativa, x + 27, k + 1, tw - 20, 0.7f, 0xFFDAD6E6);
+			k += Math.max(18, a3) + 3;
+			d.paragrafo(soma, x + 7, k, tw, 0.7f, VERDE);
+			if (pode) botao("voc" + i, x + bw / 2 - 45, y + bh - 20, 90, 15, tr("voc.seguir"), OURO, true, () -> perguntar(tr("voc.confirma", t.nome()), tr("voc.confirma.diz"), () -> SwordMastersCliente.pedir("vocacao", q, 0)));
+		}
+		return y + maior + 8;
 	}
 
 	private float recado(Text t, float y) {
@@ -1098,6 +1143,7 @@ public class PainelScreen extends Screen {
 			y = opcao(y, "barra", tr(f.barra ? "ligada" : "desligada"), f.barra ? VERDE : CINZA, () -> SwordMastersCliente.pedir("barra", 0, 0));
 			if (f.passo < com.swordmasters.nivel.Passos.TODOS.size()) y = opcao(y, "guia", tr(f.semGuia ? "desligada" : "ligada"), f.semGuia ? CINZA : VERDE, () -> SwordMastersCliente.pedir("guia", 0, 0));
 			y = opcao(y, "dif", tr("op.dif." + f.dif), f.dif == 2 ? 0xFFFF5555 : f.dif == 0 ? VERDE : OURO, () -> SwordMastersCliente.pedir("dif", 0, 0));
+			if (com.swordmasters.classe.Vocacao.atual(f) != null) y = opcao(y, "brasao", tr(f.semBrasao ? "desligada" : "ligada"), f.semBrasao ? CINZA : VERDE, () -> SwordMastersCliente.pedir("brasao", 0, 0));
 			y = opcao(y, "lua", tr(f.semLua ? "desligada" : "ligada"), f.semLua ? CINZA : 0xFFFF5555, () -> SwordMastersCliente.pedir("lua", 0, 0));
 			y = opcao(y, "efeitos", tr("op.efeitos." + f.efeitos), ROXO, () -> SwordMastersCliente.pedir("efeitos", 0, 0));
 			botao("recomeca", cx, y + 2, 130, 16, tr("recomecar"), 0xFFFF4D5E, f.nivel > 1 || f.xp > 0, () -> perguntar(tr("recomecar"), tr("recomecar.diz"), () -> SwordMastersCliente.pedir("recomecar", 0, 0)));

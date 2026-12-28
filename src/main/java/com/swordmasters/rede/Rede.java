@@ -122,6 +122,8 @@ public final class Rede {
 			case "trocar" -> Habilidades.proxima(p, a.alvo);
 			case "escolher" -> Habilidades.escolher(p, a.alvo);
 			case "classe" -> Monarcas.escolherClasse(p, a.alvo, a.n == 1);
+			case "vocacao" -> com.swordmasters.classe.Vocacao.escolher(p, a.alvo);
+			case "brasao" -> f.semBrasao = !f.semBrasao;
 			case "item" -> {
 				Monarcas.pedirItem(p, a.alvo == 1);
 				return;

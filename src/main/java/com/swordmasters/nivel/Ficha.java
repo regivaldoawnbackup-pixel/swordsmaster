@@ -27,6 +27,9 @@ public class Ficha {
 	public int efeitos;
 	/** Classe principal, segunda classe e monarca; vazio enquanto não houver. */
 	public String classe = "", segunda = "", monarca = "";
+	/** O caminho escolhido no nível 100, e se o brasão dele fica escondido. */
+	public String vocacao = "";
+	public boolean semBrasao;
 	/** Habilidade escolhida de cada um: classe principal, segunda classe e monarca. */
 	public final int[] ativa = new int[3];
 	/** Magia escolhida no livro. */
@@ -189,6 +192,8 @@ public class Ficha {
 		n.putInt("efeitos", efeitos);
 		for (Hab h : Hab.values()) if (hab(h) > 0) n.putInt("hab_" + h.id(), hab(h));
 		n.putString("classe", classe);
+		n.putString("vocacao", vocacao);
+		n.putBoolean("semBrasao", semBrasao);
 		n.putString("segunda", segunda);
 		n.putString("monarca", monarca);
 		n.putIntArray("ativas", ativa);
@@ -248,6 +253,8 @@ public class Ficha {
 		f.barra = n.getBoolean("barra");
 		f.efeitos = n.getInt("efeitos");
 		f.classe = n.getString("classe");
+		f.vocacao = n.getString("vocacao");
+		f.semBrasao = n.getBoolean("semBrasao");
 		f.segunda = n.getString("segunda");
 		f.monarca = n.getString("monarca");
 		int[] at = n.getIntArray("ativas");

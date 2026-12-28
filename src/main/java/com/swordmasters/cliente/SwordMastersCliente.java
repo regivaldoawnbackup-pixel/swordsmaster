@@ -34,9 +34,9 @@ public class SwordMastersCliente implements ClientModInitializer {
 	public static final KeyBinding PODER = new KeyBinding("key.swordmasters.poder", GLFW.GLFW_KEY_V, "key.categories.swordmasters");
 	public static final KeyBinding SUPER = new KeyBinding("key.swordmasters.super", GLFW.GLFW_KEY_H, "key.categories.swordmasters");
 	/** Uma tecla para cada habilidade, na ordem da aba Classe: teclado numérico, de 1 a 9. */
-	public static final KeyBinding[] DIRETAS = new KeyBinding[15];
+	public static final KeyBinding[] DIRETAS = new KeyBinding[16];
 	private static final int[] TECLAS = {GLFW.GLFW_KEY_KP_1, GLFW.GLFW_KEY_KP_2, GLFW.GLFW_KEY_KP_3, GLFW.GLFW_KEY_KP_4, GLFW.GLFW_KEY_KP_5, GLFW.GLFW_KEY_KP_6, GLFW.GLFW_KEY_KP_7, GLFW.GLFW_KEY_KP_8, GLFW.GLFW_KEY_KP_9,
-			GLFW.GLFW_KEY_KP_0, GLFW.GLFW_KEY_KP_DECIMAL, GLFW.GLFW_KEY_KP_DIVIDE, GLFW.GLFW_KEY_KP_MULTIPLY, GLFW.GLFW_KEY_KP_SUBTRACT, GLFW.GLFW_KEY_KP_ADD};
+			GLFW.GLFW_KEY_KP_0, GLFW.GLFW_KEY_KP_DECIMAL, GLFW.GLFW_KEY_KP_DIVIDE, GLFW.GLFW_KEY_KP_MULTIPLY, GLFW.GLFW_KEY_KP_SUBTRACT, GLFW.GLFW_KEY_KP_ADD, GLFW.GLFW_KEY_KP_ENTER};
 	/** Cada dono tem a sua tecla: classe principal, segunda classe e monarca. */
 	public static final KeyBinding SEGUNDA = new KeyBinding("key.swordmasters.segunda", GLFW.GLFW_KEY_Z, "key.categories.swordmasters");
 	public static final KeyBinding MONARCA = new KeyBinding("key.swordmasters.monarca", GLFW.GLFW_KEY_Y, "key.categories.swordmasters");
@@ -49,7 +49,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 	/** O jogo mostra o 1 do teclado numérico como "1", igual ao de cima; aqui ele diz qual é. */
 	static Text nome(KeyBinding k) {
 		String id = k.getBoundKeyTranslationKey(), n = "key.keyboard.keypad.";
-		return id.startsWith(n) && !id.endsWith("enter") && !id.endsWith("equal") ? Text.translatable("swordmasters.numerico", curta(k).substring(1)) : k.getBoundKeyLocalizedText();
+		return id.startsWith(n) && !id.endsWith("equal") ? Text.translatable("swordmasters.numerico", curta(k).substring(1)) : k.getBoundKeyLocalizedText();
 	}
 
 	/** O nome da tecla em até 3 letras, para caber no canto de um slot; vazio se não houver tecla. */
@@ -62,6 +62,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 			case "multiply" -> "*";
 			case "subtract" -> "-";
 			case "add" -> "+";
+			case "enter" -> "Ent";
 			default -> id.substring(20, 21);
 		};
 		if (id.startsWith("key.mouse.")) return "M" + s.replaceAll("\\D", "");
@@ -158,6 +159,11 @@ public class SwordMastersCliente implements ClientModInitializer {
 			net.minecraft.client.MinecraftClient.getInstance().setScreen(new PainelScreen());
 		};
 		botaoDoCriativo();
+		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.classe.Vocacao.Brasao.ID, (o, x) -> x.client().execute(() -> BrasaoRenderer.QUEM.put(o.quem(), o.qual())));
+		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((r, mc) -> BrasaoRenderer.QUEM.clear());
+		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((t, r, h, c) -> {
+			if (r instanceof net.minecraft.client.render.entity.PlayerEntityRenderer q) h.register(new BrasaoRenderer(q));
+		});
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.vila.Loja.Abrir.ID, (o, x) -> x.client().execute(() -> LojaScreen.abrir(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.vila.Pedidos.Conversa.ID, (o, x) -> x.client().execute(() -> ConversaScreen.abrir(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mundo.LuaDeSangue.Ceu.ID, (o, x) -> x.client().execute(() -> Estado.lua = o.vermelho()));

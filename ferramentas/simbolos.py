@@ -338,5 +338,58 @@ hab_defesa=lambda i:(i.s('escudo',4,3,'aco'),i.l(7,4,7,10,'ouro',3),i.l(5,6,9,6,
 hab_agil=lambda i:(i.s('asa',0,1,'luz'),i.s('bota',7,6,'couro','ouro')),
 hab_cacador=lambda i:(i.disco(7.5,7.5,6,'sangue',True,5),i.l(7,0,7,4,'sangue',3),i.l(7,11,7,15,'sangue',3),i.l(0,7,4,7,'sangue',3),i.l(11,7,15,7,'sangue',3),i.px(7,7,RP['raio'][4])),
 )
+cada(
+# ---------- vocações: a passiva de cada caminho e a habilidade que ele abre ----------
+voc_berserker=lambda i:(i.s('machado',3,2,'fogo','madeira'),i.pt('fogo',(1,5),(1,10),(14,12),(12,13),t=3)),
+voc_cavaleiro=lambda i:(i.s('elmo',3,4,'aco','luz'),i.l(8,1,11,2,'sangue',3),i.l(9,2,13,5,'sangue',2),i.l(8,0,10,0,'sangue',4)),
+voc_ceifador=lambda i:(i.s('foice',3,3,'sombra','osso'),i.pt('sombra',(2,3),(13,12),(11,14),t=4)),
+voc_duelista=lambda i:(i.esp(4,11,8,'aco',cabo=2),i.l(9,1,15,1,'raio',4),i.l(14,2,14,7,'raio',3),i.pt('raio',(6,3),(12,10),(4,6),t=4)),
+voc_elementalista=lambda i:(i.disco(7.5,3.2,2.8,'fogo'),i.disco(12,7.5,2.8,'gelo'),i.disco(7.5,11.8,2.8,'verde'),i.disco(3,7.5,2.8,'raio'),i.px(7,7,RP['luz'][4]),i.px(8,8,RP['luz'][4]),i.px(8,7,RP['luz'][3]),i.px(7,8,RP['luz'][3])),
+voc_cronomante=lambda i:(i.s('relogio',3,3,'ouro','astral'),i.disco(7.5,7.5,7.4,'astral',False,6.8,(200,290)),i.disco(7.5,7.5,7.4,'astral',False,6.8,(20,110))),
+voc_paladino=lambda i:(i.s('martelo',3,3,'luz','ouro'),i.pt('luz',(1,2),(14,2),(1,9),(14,9),t=4)),
+voc_bastiao=lambda i:(i.s('torre',4,1,'pedra'),i.s('escudo',7,6,'ouro')),
+voc_vampiro=lambda i:(i.l(1,5,6,8,'sangue',2,cont=True),i.l(14,5,9,8,'sangue',2,cont=True),i.l(1,6,5,9,'sangue',1,cont=True),i.l(14,6,10,9,'sangue',1,cont=True),i.pt('sangue',(2,8),(4,10),(13,8),(11,10),t=1),i.disco(7.5,8,2.6,'sangue'),i.pt('sangue',(6,5),(9,5),t=2),i.pt('raio',(6,7),(9,7),t=4),i.pt('osso',(7,10),(8,10),t=4)),
+voc_hemomante=lambda i:(i.disco(7.5,7.5,7,'sangue',True,5.6),i.s('gota',5,4,'sangue'),i.pt('luz',(7,0),(7,15),(0,7),(15,7),t=3)),
+voc_comandante=lambda i:(i.s('bandeira',4,3,'vazio','ouro'),i.s('coroa',5,4,'ouro','sangue') if 0 else i.pt('vazio',(7,6),(9,6),(8,5),(8,7),t=4)),
+voc_armeiro=lambda i:(i.espv(3,12,8,'vazio'),i.espv(11,12,8,'vazio'),i.espv(7,11,10,'astral')),
+hc_guerreiro_6=lambda i:(i.s('chama',4,0,'fogo'),i.s('punho',4,7,'carne','fogo'),i.pt('fogo',(2,6),(13,6),(1,10),(14,10),t=3)),
+hc_guerreiro_7=lambda i:([(i.l(1,y,11,y,'madeira',3,cont=True),i.l(11,y,15,y,'luz',4,cont=True),i.px(11,y-1,RP['luz'][3]),i.px(11,y+1,RP['luz'][2])) for y in(3,8,13)],),
+hc_assassino_6=lambda i:(i.s('caveira',1,6,'osso'),i.s('foice',6,0,'sangue','madeira')),
+hc_assassino_7=lambda i:([i.l(x,y,x+7,y-5,'raio',4,cont=True,fim=2) for x,y in((0,15),(3,12),(1,8),(6,15),(8,10),(5,6))],),
+hc_arcano_6=lambda i:([i.disco(7.5,7.5,7,c,False,5.4,z) for c,z in(('fogo',(5,85)),('gelo',(95,175)),('raio',(185,265)),('verde',(275,355)))],i.s('estrela',4,4,'astral')),
+hc_arcano_7=lambda i:(i.disco(7.5,7.5,7.4,'gelo',False,6.4),i.s('ampulheta',4,3,'astral','ouro')),
+hc_guardiao_6=lambda i:([i.l(x,0,x,3,'luz',3) for x in(3,7,11)],i.s('martelo',3,4,'luz','ouro'),i.l(1,14,14,14,'pedra',2),i.l(3,15,12,15,'pedra',1)),
+hc_guardiao_7=lambda i:(i.s('torre',4,3,'aco'),i.disco(7.5,8,7.2,'couro',False,6.2,(150,210)),i.disco(7.5,8,7.2,'couro',False,6.2,(-30,30)),i.l(1,14,14,14,'pedra',2)),
+hc_sanguinario_6=lambda i:[(i.disco(x,y+1,1.2,'sangue'),i.l(x-4,y-1,x-1,y+1,'sangue',2,cont=True),i.l(x+4,y-1,x+1,y+1,'sangue',2,cont=True),i.pt('sangue',(x-3,y+1),(x-2,y+2),(x+3,y+1),(x+2,y+2),t=1),i.px(x,y+1,RP['raio'][3])) for x,y in((4,1),(11,6),(4,11))],
+hc_sanguinario_7=lambda i:([i.l(7.5+a*3,7.5+b*3,7.5+a*7.4,7.5+b*7.4,'sangue',3,cont=True,fim=1) for a,b in((1,0),(-1,0),(0,1),(0,-1),(.72,.72),(-.72,.72),(.72,-.72),(-.72,-.72))],i.disco(7.5,7.5,4,'sangue'),i.disco(7.5,7.5,2,'luz',False)),
+hc_invocador_6=lambda i:(i.s('bandeira',5,1,'vazio','ouro'),i.disco(2.5,10.5,1.8,'vazio'),i.l(1,13,4,13,'vazio',1),i.disco(12.5,10.5,1.8,'vazio'),i.l(11,13,14,13,'vazio',1)),
+hc_invocador_7=lambda i:([i.espv(x,y,h,'vazio' if x%2 else 'astral',cima=False) for x,y,h in((2,5,7),(6,1,8),(10,6,8),(13,2,7))],),
+)
+_AROS=dict(berserker=('fogo',12,'espinho'),cavaleiro=('luz',8,'losango'),ceifador=('sombra',6,'foice'),duelista=('raio',4,'espada'),elementalista=('gelo',4,'gema'),cronomante=('astral',12,'traco'),
+ paladino=('luz',16,'raio'),bastiao=('pedra',8,'ameia'),vampiro=('sangue',5,'foice'),hemomante=('sangue',9,'gota'),comandante=('vazio',6,'losango'),armeiro=('astral',10,'espada'))
+def brasao(n):
+    """128x64: o aro que gira à esquerda e o emblema com asas à direita, em pixel art"""
+    c,q,f=_AROS[n];P=RP[c];o=_n.zeros((64,128,4),_n.uint8);y,x=_n.mgrid[0:64,0:64]+.5;dx,dy=x-32,y-32;r=_n.hypot(dx,dy);g=(_n.degrees(_n.arctan2(dy,dx))+360)%360;v=360/q;k=(g+v/2)%v-v/2 # ângulo até o enfeite mais perto
+    def por(m,cor,a=255):o[:,:64][m]=tuple(cor)+(a,)
+    por((r<24.5)&(r>=21),P[1]);por((r<23.6)&(r>=22),P[3]);por((r<19.6)&(r>=18.6),P[2])
+    s=_n.radians(k)*r # distância de lado até o raio do enfeite
+    if f=='espinho':m=(r>=23)&(r<31)&(abs(s)<(31-r)*.32)
+    elif f=='losango':m=abs(s)+abs(r-26.5)<4.4
+    elif f=='foice':m=(r>=22)&(r<31)&(abs(s-(r-22)**2*.09+2)<1.5+(31-r)*.14)
+    elif f=='espada':m=(r>=17)&(r<31.5)&(abs(s)<_n.where(r>29,31.5-r,1.6))|(abs(r-20)<1)&(abs(s)<3.4)
+    elif f=='gema':m=_n.hypot(s,r-26.5)<4.6
+    elif f=='traco':m=(r>=24)&(r<29)&(abs(s)<1.1)
+    elif f=='raio':m=(r>=24)&(r<_n.where(((g+v/2)//v)%2==0,31.5,28))&(abs(s)<1.2)
+    elif f=='ameia':m=(r>=24)&(r<29)&(abs(s)<3.2)
+    else:m=_n.hypot(s,r-26)<3.2-.35*_n.clip(r-26,0,9)
+    por(m,P[2]);por(m&(s<0),P[3]);
+    cheio=o[:,:64,3]>0;b=_n.zeros_like(cheio)
+    for a_,b_ in((1,0),(-1,0),(0,1),(0,-1)):b|=_n.roll(cheio,(a_,b_),(0,1))
+    por(b&~cheio,P[0],230)
+    if n=='elementalista': # cada gema com a sua cor
+        for w_,e in enumerate(('raio','verde','fogo','gelo')):
+            z=(abs((g-w_*90+180)%360-180)<20)&(_n.hypot(s,r-26.5)<4.6);o[:,:64][z]=tuple(RP[e][2])+(255,);z&=(s<0);o[:,:64][z]=tuple(RP[e][3])+(255,)
+    e=_n.kron(SB['voc_'+n],_n.ones((2,2,1),_n.uint8));o[16:48,80:112]=e;return _I.fromarray(o)
 def salvar_simbolos():
     for k,a in SB.items():png(_I.fromarray(a),f'textures/habilidade/{k}.png')
+    for n in _AROS:png(brasao(n),f'textures/brasao/{n}.png')

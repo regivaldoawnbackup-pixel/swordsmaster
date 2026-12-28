@@ -53,13 +53,13 @@ public final class Habilidades {
 			avisar(p, "volta", a.nome(), (falta + 19) / 20);
 			return;
 		}
-		int custo = p.isCreative() ? 0 : (int) Math.ceil(a.gasto().mana() * f.fatorCusto());
+		int custo = p.isCreative() ? 0 : (int) Math.ceil(a.gasto().mana() * f.fatorCusto() * Vocacao.custo(f));
 		if (Mana.de(p) < custo) {
 			avisar(p, "mana", custo);
 			return;
 		}
 		double d = Classes.dano(f);
-		if (!(Classes.ehMonarca(a.grupo()) ? Monarcas.usar(a.chave(), p, m, d) : usar(a.chave(), p, m, d))) return;
+		if (!(a.i() >= Vocacao.HABILIDADE ? Vocacao.usar(Vocacao.da(a.grupo()).get(a.i() - Vocacao.HABILIDADE), p, m, d) : Classes.ehMonarca(a.grupo()) ? Monarcas.usar(a.chave(), p, m, d) : usar(a.chave(), p, m, d))) return;
 		Mana.somar(p, -custo);
 		com.swordmasters.nivel.Missoes.anotar(p, "habilidade");
 		ligar(p, "r:" + a.chave(), espera(f, a) / 20.0);
@@ -80,13 +80,14 @@ public final class Habilidades {
 		int dono = daTecla(i);
 		if (dono < 0) return;
 		List<Classes.Ativa> l = Classes.ativas(f, dono);
-		int k = i - Classes.TECLA[dono];
+		int k = i == Classes.TECLA[3] ? Classes.TECLA[1] : i - Classes.TECLA[dono];
 		if (k >= l.size() || f.nivel < l.get(k).nivel()) return;
 		f.ativa[dono] = k;
 		avisar(p, "trocou", l.get(k).nome());
 	}
 
 	private static int daTecla(int i) {
+		if (i == Classes.TECLA[3]) return 0;
 		for (int d = 0; d < 3; d++) if (i >= Classes.TECLA[d] && i < Classes.TECLA[d + 1]) return d;
 		return -1;
 	}
@@ -97,7 +98,7 @@ public final class Habilidades {
 		int dono = daTecla(i);
 		if (dono < 0) return;
 		List<Classes.Ativa> l = Classes.ativas(f, dono);
-		int k = i - Classes.TECLA[dono];
+		int k = i == Classes.TECLA[3] ? Classes.TECLA[1] : i - Classes.TECLA[dono];
 		if (k >= l.size()) return;
 		if (f.nivel < l.get(k).nivel()) {
 			avisar(p, "abre", l.get(k).nome(), l.get(k).nivel());
@@ -122,7 +123,7 @@ public final class Habilidades {
 		for (int k = 1; k <= l.size(); k++) {
 			int i = (Math.max(0, f.ativa[dono]) + k) % l.size();
 			if (f.nivel < l.get(i).nivel()) continue;
-			escolher(p, Classes.TECLA[dono] + i);
+			escolher(p, Classes.tecla(dono, i));
 			return;
 		}
 	}
@@ -390,7 +391,7 @@ public final class Habilidades {
 		return true;
 	}
 
-	private static void corte(ServerWorld m, Elemento c, Vec3d q, double g, double r) {
+	static void corte(ServerWorld m, Elemento c, Vec3d q, double g, double r) {
 		risco(m, c, q.add(Math.cos(g) * r, 0.8, Math.sin(g) * r), q.add(-Math.cos(g) * r, -0.7, -Math.sin(g) * r), 0.6);
 	}
 

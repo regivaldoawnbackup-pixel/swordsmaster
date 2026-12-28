@@ -46,7 +46,7 @@ public final class Passivas {
 		Ficha f = Niveis.de(p);
 		if (f.classe.isEmpty() && f.monarca.isEmpty()) return grupo(p, n);
 		float parte = p.getHealth() / p.getMaxHealth();
-		n = grupo(p, n);
+		n = Vocacao.danoCausado(p, f, alvo, grupo(p, n));
 		if (ligado(p, "lua")) n *= 1.3f;
 		Conta c = FURIA.get(p.getUuid());
 		if (c != null && c.ate > Agenda.agora() && passiva(f, "guerreiro", 0)) n *= 1 + 0.03f * c.n * auge(f, "guerreiro");
@@ -99,6 +99,7 @@ public final class Passivas {
 	public static void acertar(PlayerEntity p, LivingEntity e) {
 		Ficha f = Niveis.de(p);
 		if (f.classe.isEmpty() && f.monarca.isEmpty() || e instanceof Soldado || p.getAttackCooldownProgress(0.5f) < 0.5f) return;
+		Vocacao.acertar(p, f, e);
 		if (passiva(f, "guerreiro", 0)) {
 			Conta c = FURIA.get(p.getUuid());
 			FURIA.put(p.getUuid(), new Conta(Math.min(10, c != null && c.ate > Agenda.agora() ? c.n + 1 : 1), Agenda.agora() + 100));
@@ -134,11 +135,16 @@ public final class Passivas {
 			avisar(p, "esquiva");
 			return false;
 		}
+		if (fonte.getAttacker() != null && fonte.getAttacker() != p && Vocacao.apara(p, f)) {
+			avisar(p, "aparou");
+			return false;
+		}
 		return true;
 	}
 
 	public static float danoRecebido(PlayerEntity p, DamageSource fonte, float n) {
 		Ficha f = Niveis.de(p);
+		n = Vocacao.danoRecebido(p, f, n);
 		if (ligado(p, "fortaleza")) n *= 0.2f;
 		if (ligado(p, "escudo")) n *= 0.4f;
 		if (ligado(p, "cheia")) n *= 0.6f;
@@ -181,6 +187,7 @@ public final class Passivas {
 	public static void aoDerrotar(PlayerEntity p, LivingEntity morto) {
 		if (!vale(p) || !(morto.getWorld() instanceof ServerWorld m)) return;
 		Ficha f = Niveis.de(p);
+		Vocacao.aoDerrotar(p, f);
 		if (passiva(f, "guerreiro", 2)) p.heal(p.getMaxHealth() * 0.15f * auge(f, "guerreiro"));
 		if (passiva(f, "arcano", 2)) Mana.somar(p, 15 * auge(f, "arcano"));
 		if (passiva(f, "sanguinario", 2)) efeito(p, StatusEffects.REGENERATION, 4 * auge(f, "sanguinario"), 2);
@@ -207,9 +214,10 @@ public final class Passivas {
 	public static void cuidar(PlayerEntity p, long tick) {
 		Ficha f = Niveis.de(p);
 		if (f.classe.isEmpty() && f.monarca.isEmpty() || !vale(p) || !(p.getWorld() instanceof ServerWorld m)) return;
+		Vocacao.cuidar(p, f, m, tick);
 		if (tick % 60 == 0 && passiva(f, "invocador", 0) && !p.isSpectator())
 			for (LivingEntity e : primeiros(monstros(p, 8), passiva(f, "invocador", 2) ? Classes.graal(f) && f.classe.equals("invocador") ? 3 : 2 : 1))
-				Habilidades.lamina(p, m, e, Classes.dano(f) * 0.4 * auge(f, "invocador"), null);
+				Habilidades.lamina(p, m, e, Classes.dano(f) * 0.4 * auge(f, "invocador") * Vocacao.laminas(f), null);
 		if (tick % 8 == 0 && Classes.graal(f) && !ligado(p, "veu") && !p.isSpectator())
 			for (double g : new double[]{tick * 0.12, tick * 0.12 + Math.PI})
 				m.spawnParticles(Util.po(LUZ, 0.6f), p.getX() + Math.cos(g) * 0.45, p.getY() + 2.4, p.getZ() + Math.sin(g) * 0.45, 1, 0, 0, 0, 0);
