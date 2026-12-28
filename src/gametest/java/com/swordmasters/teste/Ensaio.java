@@ -559,6 +559,26 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.Agenda.depois(16, () -> MinecraftClient.getInstance().execute(() -> System.out.println("CENA jei " + com.swordmasters.cliente.jei.Jei.abrirBancada(inf))));
 			});
 		}
+		for (String x : List.of("village/village_weaponsmith", "simple_dungeon", "desert_pyramid", "bastion_treasure", "end_city_treasure", "ancient_city")) for (int k = 0; k < 2; k++) {
+			int q = k;
+			cena("tela-bau-" + x.replaceAll(".*/", "") + "-" + k, olho, false, p -> {
+				BlockPos b = p.getBlockPos().add(0, 0, 2);
+				var w = p.getServerWorld();
+				w.setBlockState(b, Blocks.AIR.getDefaultState());
+				w.setBlockState(b, Blocks.CHEST.getDefaultState().with(net.minecraft.block.ChestBlock.FACING, net.minecraft.util.math.Direction.NORTH));
+				// os dois primeiros baús, da semente 1 em diante, que trazem uma peça pronta: é o que a foto quer mostrar
+				int n = 0;
+				for (long s = 1; s < 400; s++) {
+					boolean tem = TesteBaus.abrir(w, net.minecraft.util.Identifier.ofVanilla("chests/" + x), s).stream().anyMatch(i -> Registries.ITEM.getId(i.getItem()).getNamespace().equals("swordmasters") && i.getMaxCount() == 1);
+					if (!tem || n++ < q) continue;
+					if (w.getBlockEntity(b) instanceof net.minecraft.block.entity.ChestBlockEntity c) {
+						c.setLootTable(net.minecraft.registry.RegistryKey.of(RegistryKeys.LOOT_TABLE, net.minecraft.util.Identifier.ofVanilla("chests/" + x)), s);
+						p.openHandledScreen(c);
+					}
+					break;
+				}
+			});
+		}
 		cena("tela-chefes", olho, false, p -> {
 			var f = Niveis.de(p);
 			for (int k = 0; k < 9; k++) f.anotarChefe(com.swordmasters.mundo.Revanche.LISTA.get(k), k % 4, 1400 + k * 317);

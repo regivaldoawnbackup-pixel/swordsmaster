@@ -135,6 +135,7 @@ public class SwordMasters implements ModInitializer {
 		Monstros.registrar();
 		Mineracao.registrar();
 		Fusao.registrar();
+		com.swordmasters.mundo.Baus.registrar();
 		Niveis.registrar();
 		Efeitos.nivel();
 		Atordoar.registrar(); // antes dos outros: quem está tonto não faz nada
