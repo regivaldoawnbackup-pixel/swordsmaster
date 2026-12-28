@@ -517,6 +517,23 @@ public class Ensaio implements ClientModInitializer {
 			chefe(p, n, n, 0);
 			longe = 1;
 		}, p -> { }, 40, 100);
+		// conta os minérios de verdade em 49 pedaços de cada mundo
+		cena("conta-minerios", olho, false, p -> {
+			var vai = List.of(World.OVERWORLD, World.NETHER, World.END);
+			for (var k : vai) {
+				ServerWorld w = p.getServer().getWorld(k);
+				java.util.TreeMap<String, Integer> n = new java.util.TreeMap<>();
+				for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) {
+					var c = w.getChunk(x, z);
+					for (var s : c.getSectionArray()) if (!s.isEmpty()) for (int i = 0; i < 4096; i++) {
+						BlockState b = s.getBlockState(i & 15, i >> 8, i >> 4 & 15);
+						String q = Registries.BLOCK.getId(b.getBlock()).getPath();
+						if (q.startsWith("minerio_") || q.contains("diamond_ore") || q.contains("iron_ore")) n.merge(q, 1, Integer::sum);
+					}
+				}
+				System.out.println("CENA minerios " + k.getValue() + " " + n);
+			}
+		});
 		cena("raro-pedras", olho, false, p -> {
 			List<String> l = new ArrayList<>();
 			for (String e : List.of("fogo", "gelo", "raio", "sombra", "terra")) for (int r = 1; r <= 6; r++) l.add(r == 1 ? "gema_" + e : "pedra_" + e + "_" + r);
