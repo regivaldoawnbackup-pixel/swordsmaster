@@ -32,6 +32,7 @@
 - The Sundered King, the strongest boss of the mod, with six attacks and his own arena, weapon, artifact and music
 
 ## World
+- 20 ores sculpted in relief, each with its own shape, with cores that glow in dark caves; winding veins, crystals growing on cave walls, elemental geodes and biomes rich in each element
 - Elite monsters with their own name, one to three stars and up to three of 11 powers
 - Elemental Rifts that open near you: beat the waves and take the prize
 - A 3D trophy of each boss you beat, and another one for Nightmare
@@ -67,6 +68,7 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional: wi
 **Espadas elementais, duas lâminas, bosses que crescem com você, uma masmorra sem fim e um reino só do mod.** Fabric, Minecraft 1.21.1. Todos os textos em português e inglês.
 
 - 15 espadas elementais em 5 níveis, esculpidas em 3D pixel por pixel, com katanas de Fogo, Raio, Água, Vento e Sangue, 572 espadas de fusão e mais 160 armas em 3D
+- 20 minérios em relevo, cada um com a sua forma e o miolo que brilha no escuro, filões que se ramificam, cristais nas cavernas, geodos elementais e biomas ricos em cada elemento
 - 110 blocos de construção com aba própria: oito pedras com escada, laje, muro e pilar que se monta sozinho, duas madeiras com porta, alçapão e cerca, telhas em seis cores, vitrais, braseiros, lampiões, estandartes, estátuas e urnas
 - 6 classes para sempre (dá para deixar no sorteio), 6 monarcas, 12 combos e luta com duas lâminas
 - Golpes que fazem o que o nome diz, flechas com o poder do arco, tridente que volta para a mão e orbe com lâminas que viram asas
