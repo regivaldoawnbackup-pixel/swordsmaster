@@ -447,7 +447,7 @@ public class Ensaio implements ClientModInitializer {
 		chefeAtaca("forjador", "forjador", true, 1, 0, 90, 34, 50);
 		chefeAtaca("forjador", "forjador", false, 2, 0, 0, 14, 28);
 		chefeAtaca("forjador", "forjador", false, 3, 0, 0, 20, 33);
-		chefeAtaca("forjador", "forjador", false, 4, 0, 96, 40, 84);
+		chefeAtaca("forjador", "forjador", false, 4, 0, 96, 40, 66);
 		chefeAtaca("mestre", "guarda_inverno", false, 3, 3500, 0, 30, 60);
 		chefeAtaca("colosso", "guarda_cinzas", false, 3, 0, 60, 34, 50);
 		chefeAtaca("tita_areia", "guarda_tempestade", false, 3, 13400, 0, 30, 61);
@@ -460,6 +460,12 @@ public class Ensaio implements ClientModInitializer {
 			chefe(p, n, n, 0);
 			longe = 1;
 		}, p -> AjudaChefe.arena(ATORES.get(0), boneco(p, 0.48)), 24, 42);
+		for (String n : List.of("mestre", "colosso", "devorador", "forjador")) ataque("musica-" + n, 0, p -> {
+			hora(p, 3500);
+			longe = 1.6;
+			chefe(p, n, n, 0);
+			longe = 1;
+		}, p -> { }, 40, 100);
 		cena("tela-chefes", olho, false, p -> {
 			var f = Niveis.de(p);
 			for (int k = 0; k < 9; k++) f.anotarChefe(com.swordmasters.mundo.Revanche.LISTA.get(k), k % 4, 1400 + k * 317);
@@ -581,7 +587,10 @@ public class Ensaio implements ClientModInitializer {
 				});
 				int k = t - ESPERA, fim = c.filme;
 				for (int f : c.fotos) fim = Math.max(fim, f);
-				for (int f : c.fotos) if (f == k) foto(mc, c.nome + "-" + f);
+				for (int f : c.fotos) if (f == k) {
+					foto(mc, c.nome + "-" + f);
+					System.out.println("CENA trilha " + c.nome + " " + com.swordmasters.cliente.Trilha.tocando() + " " + com.swordmasters.cliente.Trilha.soa(mc));
+				}
 				if (k == 12) for (Entity e : mc.world.getEntities()) if (e instanceof Monstro m && !m.especial.isEmpty()) System.out.println("CENA " + c.nome + " pose " + m.especial + " ha " + (m.age - m.especialDesde));
 				if (c.filme > 0 && k >= -2 && k < c.filme) foto(mc, String.format(Locale.ROOT, "f_%s_%03d", c.nome, k + 2));
 				if (k > fim) {
@@ -593,7 +602,6 @@ public class Ensaio implements ClientModInitializer {
 			}
 			if (t == ESPERA) {
 				ScreenshotRecorder.saveScreenshot(mc.runDirectory, c.nome + ".png", mc.getFramebuffer(), x -> System.out.println("FOTO " + c.nome));
-				System.out.println("TRILHA " + c.nome + " " + com.swordmasters.cliente.Trilha.tocando());
 				if (i == cenas.size() - 1) mc.scheduleStop();
 				else passa(mc);
 			}

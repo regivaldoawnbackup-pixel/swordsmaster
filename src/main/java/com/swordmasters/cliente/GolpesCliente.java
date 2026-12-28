@@ -1355,7 +1355,7 @@ public final class GolpesCliente {
 		caixa(b, 0, 0.15f, 0, 0.16f, 0.25f, 0.07f, 0xFFFFFFFF);
 		caixa(b, 0, 0.6f, 0, 0.27f, 0.25f, 0.09f, 0xFFFFFFFF);
 		caixa(b, 0, 2.05f, 0, 0.36f, 1.25f, 0.1f, 0xFFFFFFFF);
-		VertexConsumer g = duro(tex("m_supremo"));
+		VertexConsumer g = duro(tex("m_trindade"));
 		caixa(g, 0, 3.4f, 0, 1.0f, 0.16f, 0.2f, 0xFFFFFFFF);
 		caixa(g, -1.02f, 3.52f, 0, 0.16f, 0.26f, 0.22f, 0xFFFFFFFF);
 		caixa(g, 1.02f, 3.52f, 0, 0.16f, 0.26f, 0.22f, 0xFFFFFFFF);

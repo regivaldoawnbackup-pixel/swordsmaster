@@ -14,7 +14,7 @@ public final class Trilha extends MovingSoundInstance {
 	private static final double PERTO = 40, LONGE = 60;
 	private static final float VOLUME = 0.5f;
 	private static Trilha atual;
-	private static int relogio;
+	private static int relogio, mudo;
 	private final String nome;
 	private boolean sai, furia;
 
@@ -31,6 +31,11 @@ public final class Trilha extends MovingSoundInstance {
 	/** Qual está tocando, ou vazio. */
 	public static String tocando() {
 		return atual == null ? "" : atual.nome;
+	}
+
+	/** Se ela está mesmo saindo pela placa de som. */
+	public static boolean soa(MinecraftClient mc) {
+		return atual != null && mc.getSoundManager().isPlaying(atual);
 	}
 
 	static String de(Monstro c) {
@@ -55,7 +60,13 @@ public final class Trilha extends MovingSoundInstance {
 			d = x.squaredDistanceTo(mc.player);
 			chefe = x;
 		}
-		if (atual != null && atual.isDone()) atual = null;
+		// o jogo derruba todos os sons ao recarregar pacotes ou trocar a saída de áudio
+		mudo = atual == null || soa(mc) ? 0 : mudo + 1;
+		if (atual != null && (atual.isDone() || mudo > 3)) {
+			atual.setDone();
+			atual = null;
+			mudo = 0;
+		}
 		if (chefe == null) {
 			if (atual != null) atual.sai = true;
 			return;
