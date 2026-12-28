@@ -78,10 +78,10 @@ public class TesteEquilibrio implements FabricGameTest {
 	}
 
 	/** O máximo do mod: tudo com três pedras Míticas em cada peça. */
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "equilibrioInfusao", tickLimit = 3000)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "equilibrioInfusao", tickLimit = 4400)
 	public void lutasComInfusao(TestContext c) {
 		Perfil q = PERFIS.stream().filter(x -> x.nome.equals("nivel 200")).findFirst().orElseThrow(), n = PERFIS.stream().filter(x -> x.nome.equals("nivel 50")).findFirst().orElseThrow();
-		lutas(c, List.of(new Perfil("infuso 200", 200, q.espada, q.armadura, q.pontos, q.artefatos), new Perfil("infuso 50", 50, n.espada, n.armadura, n.pontos, n.artefatos)), List.of("mestre", "forjador"));
+		lutas(c, List.of(new Perfil("infuso 200", 200, q.espada, q.armadura, q.pontos, q.artefatos), new Perfil("infuso 50", 50, n.espada, n.armadura, n.pontos, n.artefatos)), List.of("mestre", "forjador", "rei_partido"));
 	}
 
 	private static ItemStack infunde(ItemStack s, int r, com.swordmasters.Elemento... l) {
@@ -143,7 +143,7 @@ public class TesteEquilibrio implements FabricGameTest {
 						p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE), p.getMaxHealth(), levou[0] / 200, levou[0] / 2 / p.getMaxHealth());
 				// a medida que o mod promete: de 2 a 4 minutos nos principais, sem ninguém cair em segundos
 				double tira = levou[0] / 2 / p.getMaxHealth();
-				double de = n.equals("arauto") ? 25 : n.equals("mestre") ? 45 : n.equals("forjador") ? 130 : 110, ate = n.equals("arauto") ? 150 : n.equals("mestre") ? 300 : n.equals("forjador") ? 1000 : 720;
+				double de = n.equals("arauto") ? 25 : n.equals("mestre") ? 45 : n.equals("forjador") || n.equals("rei_partido") ? 130 : 110, ate = n.equals("arauto") ? 150 : n.equals("mestre") ? 300 : n.equals("forjador") ? 1000 : n.equals("rei_partido") ? 1300 : 720;
 				if (dura < de || dura > ate) erros.add(n + " " + q.nome + " dura " + Math.round(dura));
 				if (tira < (q.nome.startsWith("tranquila") ? 2 : 4) || tira > 16) erros.add(n + " " + q.nome + " tira " + Math.round(tira) + "%");
 				m[0].discard();
