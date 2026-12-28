@@ -11,6 +11,8 @@
 - A trident you can throw, always with Loyalty
 - An orb whose blades float behind you, fly at your target and work as wings
 - 5 boss weapons that unleash the attack of their old owner
+- Six rarities, from Common to Mythic, for gems, weapons, armor and artifacts, with six new ores across the three dimensions
+- Creation Bench to make jewels and fuse gems into rarer ones, and Infusion Bench to put up to 3 gems inside a weapon or armor
 - Weapon mastery: every weapon learns as you use it, up to level X, with more damage and three bonuses
 - The Trinity of Blades and the Void Sword as the final goals
 
@@ -57,6 +59,8 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional: wi
 - Mais de 30 monstros e 18 bosses no mundo normal, Nether e End, com modo Pesadelo e 5 armas de chefe
 - O chefe final: o Forjador Primordial, na Forja Eterna, com cinco ataques, arena, arma e música próprias
 - Revanche: vença um chefe e lute de novo do nível I ao X, com prêmio maior e o seu melhor tempo guardado
+- Seis raridades, do Comum ao Mítico, para pedras, armas, armaduras e artefatos, com seis minérios novos nas três dimensões
+- Bancada de Criação, que faz gemas e funde pedras, e Bancada de Infusão, que coloca até 3 pedras em cada arma ou armadura
 - Maestria: cada arma aprende com o uso, até o nível X
 - Quatro músicas originais nas lutas, que aceleram quando o chefe se enfurece
 - Chefes com armaduras em 3D, correntes, cristais e runas que brilham no escuro, e 26 partículas próprias

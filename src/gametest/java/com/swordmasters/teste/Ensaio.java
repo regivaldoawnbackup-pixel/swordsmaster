@@ -533,6 +533,13 @@ public class Ensaio implements ClientModInitializer {
 			int q = k;
 			cena("tela-raro-" + k, olho, false, p -> bancadas(p, q));
 		}
+		for (int k = 0; k < 2; k++) {
+			boolean inf = k == 1;
+			cena("tela-raro-jei-" + k, olho, false, p -> {
+				bancadas(p, inf ? 2 : 0);
+				MinecraftClient.getInstance().execute(() -> System.out.println("CENA jei " + com.swordmasters.cliente.jei.Jei.abrirBancada(inf)));
+			});
+		}
 		cena("tela-chefes", olho, false, p -> {
 			var f = Niveis.de(p);
 			for (int k = 0; k < 9; k++) f.anotarChefe(com.swordmasters.mundo.Revanche.LISTA.get(k), k % 4, 1400 + k * 317);

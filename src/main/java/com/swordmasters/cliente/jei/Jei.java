@@ -99,6 +99,13 @@ public final class Jei implements IModPlugin {
 		return true;
 	}
 
+	/** Abre as receitas de uma das bancadas novas; false se o JEI ainda não estiver pronto. */
+	public static boolean abrirBancada(boolean infusao) {
+		if (jogo == null) return false;
+		jogo.getRecipesGui().showTypes(List.of(infusao ? INFUSAO : CRIACAO));
+		return true;
+	}
+
 	@Override
 	public Identifier getPluginUid() {
 		return SwordMasters.id("jei");
@@ -163,6 +170,14 @@ public final class Jei implements IModPlugin {
 			public List<Rect2i> getGuiExtraAreas(InventoryScreen t) {
 				int[] c = AbaArtefatos.canto();
 				return ArtefatoSlot.escondido || c == null ? List.of() : List.of(new Rect2i(c[0], c[1], ArtefatoSlot.LARGURA, ArtefatoSlot.ALTURA));
+			}
+		});
+		// a seta de cada bancada abre as receitas dela
+		r.addGuiContainerHandler(com.swordmasters.cliente.MesaScreen.class, new IGuiContainerHandler<>() {
+			@Override
+			public java.util.Collection<mezz.jei.api.gui.handlers.IGuiClickableArea> getGuiClickableAreas(com.swordmasters.cliente.MesaScreen t, double mx, double my) {
+				boolean i = t.getScreenHandler().infunde;
+				return List.of(mezz.jei.api.gui.handlers.IGuiClickableArea.createBasic(i ? 94 : 88, i ? 27 : 33, 22, 17, i ? INFUSAO : CRIACAO));
 			}
 		});
 	}
