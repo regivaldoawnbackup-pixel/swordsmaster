@@ -862,18 +862,132 @@ def _(o):
     for s,b,e in((-1,'estatua_lamina','azul'),(1,'estatua_sombria','roxo')):o.B('placa_partido',s*4,1,-20);o.B(b+'[facing=north]',s*4,2,-20);o.P('partido' if s>0 else 'marmore',s*6,1,-20,7);o.bandeira(e,'north',s*6,6,-21,3)
     o.caminho(-2,-22,2,-15,['placa_marmore','placa_partido'])
 # ---------- salas da masmorra ----------
-def sala_(nome,F,est,ban,**t):
-    @mais_('masmorra_'+nome,**t)
-    def _(o):
+# 37 por 37, 12 de altura. O miolo, até 14 blocos do centro, fica livre para a luta: só as quatro colunas entram nele.
+LADOS_=((0,-1,'north'),(0,1,'south'),(-1,0,'west'),(1,0,'east'))
+class Sala(Casa):
+    def na(s,l,u,d):
+        """ponto da parede l: u ao longo dela, d para dentro"""
+        dx,dz,_=l;return (u,dz*(18-d)) if dz else (dx*(18-d),u)
+    def W(s,b,l,u,y,d=0,U=None,Y=None,D=None):
+        a,c=s.na(l,u,d),s.na(l,u if U is None else U,d if D is None else D);s.B(b,min(a[0],c[0]),y,min(a[1],c[1]),max(a[0],c[0]),y if Y is None else Y,max(a[1],c[1]))
+    def lado(s,l,passo):
+        """a direção que anda ao longo da parede"""
+        return ('east' if passo>0 else 'west') if l[1] else ('south' if passo>0 else 'north')
+    def casco(s,F,teto,nerv,luz,pend,faixa):
+        """paredes, arcos, cornija e abóbada com nervuras"""
+        s.B('tijolos_'+F,-18,0,-18,18,0,18);s.B(teto,-18,12,-18,18,12,18)
+        for l in LADOS_:
+            s.W('tijolos_'+F,l,-18,1,0,18,11);s.W('placa_'+F,l,-18,1,0,18,1);s.W(faixa,l,-18,9,0,18,9)
+            for u in(-15,-9,-3,3,9,15): # pilastras
+                s.W('pilar_'+F,l,u,1,1,u,8)
+            for u in(-12,-6,0,6,12): # arcos entre elas
+                for k in(-1,1):
+                    x,z=s.na(l,u+k*2,1);s.E(F,s.lado(l,k),x,8,z,alto=True)
+                s.W('laje_'+F+'[type=top]',l,u-1,8,1,u+1,8)
+            for k in(-1,1):s.W('tijolos_'+F,l,k*17,1,1,k*16,8)
+            s.W('placa_'+F,l,-17,9,1,17,9)
+        # a abóbada desce em três degraus até a cornija
+        s.beirada(F,-17,10,-17,17,17,alto=True,fora=True);s.beirada(F,-16,11,-16,16,16,alto=True,fora=True)
+        for k in(-17,17):s.B('tijolos_'+F,k,11,-17,k,11,17);s.B('tijolos_'+F,-17,11,k,17,11,k)
+        for k in(-9,9): # nervuras que cruzam o teto de coluna a coluna
+            s.B(nerv,k,11,-15,k,11,15);s.B(nerv,-15,11,k,15,11,k)
+        s.B(nerv,-9,11,0,9,11,0);s.B(nerv,0,11,-9,0,11,9);s.disco('entalhado_'+F,11,2);s.B(luz,-1,11,-1,1,11,1);s.B('entalhado_'+F,0,11,0)
+        for x,z in((-4,-4),(4,-4),(-4,4),(4,4)):s.pendura(pend,x,11,z,1)
+        for x,z in((-13,-13),(13,-13),(-13,13),(13,13)):s.pendura(pend,x,11,z,2)
+    def piso(s,f,r=13):
+        """desenho simétrico nas oito direções: f recebe a maior e a menor distância aos eixos, e o raio"""
+        for x in range(-r,r+1):
+            for z in range(-r,r+1):
+                a,b=max(abs(x),abs(z)),min(abs(x),abs(z));q=f(a,b,math.hypot(a,b))
+                if q:s.B(q,x,0,z)
+    def beirada_(s,b,r):
+        for k in(-r,r):s.B(b,-r,0,k,r,0,k);s.B(b,k,0,-r,k,0,r)
+    def colunas(s,F,base,fogo):
         for sx in(-1,1):
             for sz in(-1,1):
-                o.B('placa_'+F,sx*15-1,1,sz*15-1,sx*15+1,1,sz*15+1);o.P(F,sx*15,2,sz*15,8);o.beirada(F,sx*15-1,10,sz*15-1,sx*15+1,sz*15+1,alto=True,fora=True)
-                o.B('placa_'+F,sx*6,1,sz*16);o.B(est+f'[facing={"north" if sz>0 else "south"}]',sx*6,2,sz*16)
-                o.B('placa_'+F,sx*16,1,sz*6);o.B(est+f'[facing={"west" if sx>0 else "east"}]',sx*16,2,sz*6)
-sala_('calabouco','aco','estatua_sombria','verde',deepslate_bricks='tijolos_aco',polished_deepslate='placa_aco')
-sala_('fornalha','fornalha','estatua_lamina','rubro',polished_blackstone_bricks='tijolos_fornalha',nether_bricks='placa_fornalha')
-sala_('gelida','glacial','estatua_lamina','azul',light_blue_concrete='tijolos_glacial',quartz_block='entalhado_glacial')
-sala_('vazia','umbra','estatua_sombria','roxo',end_stone_bricks='tijolos_umbra',purpur_block='placa_umbra',purpur_pillar='pilar_umbra')
+                x,z=sx*9,sz*9;s.P(F,x,1,z,10)
+                for dx,dz,f in((1,0,'west'),(-1,0,'east'),(0,1,'north'),(0,-1,'south')):s.E(F,f,x+dx,1,z+dz);s.E(F,f,x+dx,10,z+dz,alto=True)
+                s.B(base,x,0,z)
+    def canto(s,F,est,ban,fogo):
+        """uma estátua em cada canto, no alto de um pedestal, com dois estandartes"""
+        for sx in(-1,1):
+            for sz in(-1,1):
+                f='north' if sz>0 else 'south'
+                x,z=sx*15,sz*15;s.B('entalhado_'+F,x,1,z);s.B(est+f'[facing={f}]',x,2,z);s.E(F,'south' if sz>0 else 'north',x,1,z-sz);s.E(F,'east' if sx>0 else 'west',x-sx,1,z);s.B(fogo,x-sx,1,z-sz)
+        for l in LADOS_:
+            for u in(-9,-3,3,9):
+                x,z=s.na(l,u,2);s.bandeira(ban,OP[l[2]],x,8,z,3)
+    def nichos(s,f):
+        for l in LADOS_:
+            for i,u in enumerate((-12,-6,0,6,12)):f(l,u,i)
+@casa_('masmorra_calabouco')
+def _(o):
+    o.__class__=Sala;F='aco';o.casco(F,'deepslate_tiles','polished_deepslate','verdant_froglight','lampiao_cristal','entalhado_aco')
+    # chão: rosácea de placas dentro de um quadrado, com o ralo no meio
+    o.B('placa_aco',-15,0,-15,15,0,15);o.beirada_('polished_deepslate',14);o.piso(lambda a,b,d:'entalhado_aco' if d<1.6 else 'placa_aco' if d<4.5 else 'tijolos_jade' if d<5.5 or 11.5<=d<12.5 else ('polished_deepslate' if b<=1 or a-b<=1 else 'tijolos_aco') if d<11.5 else None)
+    o.colunas(F,'entalhado_aco',None);o.canto(F,'estatua_sombria','verde','braseiro_alma')
+    # celas com grade: em cada uma alguém que não saiu
+    R_=o.r_
+    def cela(l,u,i):
+        o.W('deepslate_tiles',l,u-1,1,0,u+1,7);o.W('iron_bars',l,u-1,2,1,u+1,7);o.W('placa_aco',l,u-1,1,1,u+1,1)
+        o.W('chain',l,u+(1 if i%2 else -1),6,2,Y=7);o.W('lampiao_cristal[hanging=true]',l,u+(1 if i%2 else -1),5,2)
+        if i%2==0:x,z=o.na(l,u,2);o.B(('skeleton_skull','cobweb','urna_jade')[i//2%3],x,1,z)
+    o.nichos(cela)
+    for x,z in((-16,-6),(16,6),(-6,16),(6,-16),(16,-12),(-16,12)):o.B('cobweb',x,8,z)
+@casa_('masmorra_fornalha')
+def _(o):
+    o.__class__=Sala;F='fornalha';o.casco(F,'polished_blackstone_bricks','chiseled_polished_blackstone','shroomlight','lampiao_ouro','entalhado_fornalha')
+    # chão: a brasa corre em raios do centro até as paredes
+    o.B('polished_blackstone_bricks',-15,0,-15,15,0,15);o.beirada_('placa_fornalha',14);o.piso(lambda a,b,d:'entalhado_fornalha' if d<2.5 else 'brasa_viva' if d<3.5 else 'gilded_blackstone' if 7.5<=d<8.5 or 11.5<=d<12.5 else ('placa_fornalha' if a-b<=2 else 'polished_blackstone') if d<11.5 else None)
+    for k in range(4,17):
+        for x,z in((k,0),(-k,0),(0,k),(0,-k)):o.B('brasa_viva' if k%4 else 'entalhado_fornalha',x,0,z)
+    o.colunas(F,'shroomlight',None);o.canto(F,'estatua_lamina','rubro','braseiro')
+    # quedas de lava atrás do vidro, e forjas entre elas
+    def boca(l,u,i):
+        if i%2==0:
+            o.W('polished_blackstone_bricks',l,u-1,1,1,u+1,1);o.W('orange_stained_glass',l,u-1,2,1,u+1,7);o.W('lava',l,u-1,2,0,u+1,7)
+        else:
+            o.W('polished_blackstone_bricks',l,u-1,1,0,u+1,7);o.W('brasa_viva',l,u,2,0,u,6);x,z=o.na(l,u,1);o.B(f'blast_furnace[facing={OP[l[2]]},lit=true]',x,1,z);o.W('chain',l,u,5,1,Y=7);o.W('lampiao_rubro[hanging=true]',l,u,4,1);o.W('anvil[facing='+OP[l[2]]+']',l,u+1,1,1);o.W('barrel[facing=up]',l,u-1,1,1)
+    o.nichos(boca)
+@casa_('masmorra_gelida')
+def _(o):
+    o.__class__=Sala;F='glacial';o.casco(F,'packed_ice','blue_ice','sea_lantern','lampiao_cristal','entalhado_glacial')
+    # chão: um floco de neve de gelo azul sobre placas claras
+    o.B('placa_glacial',-15,0,-15,15,0,15);o.beirada_('packed_ice',14);o.piso(lambda a,b,d:'entalhado_glacial' if d<1.1 else 'blue_ice' if d<11.8 and (b==0 or a==b or 5<a<9 and b==a-5 or 8<a<12 and b==a-8) else 'packed_ice' if 12.4<=d<13.4 else 'tijolos_glacial' if d<4.5 and d>=3.5 else None)
+    o.colunas(F,'blue_ice',None);o.canto(F,'estatua_lamina','azul','braseiro_alma')
+    # nichos de gelo com alguém preso dentro, e cascatas congeladas
+    def gelo(l,u,i):
+        o.W('blue_ice',l,u-1,1,0,u+1,7)
+        if i%2==0:
+            o.W('light_blue_stained_glass',l,u-1,2,1,u+1,6);o.W('placa_glacial',l,u-1,1,1,u+1,1);o.W('placa_glacial',l,u-1,7,1,u+1,7);o.W('sea_lantern',l,u,3,0,u,5)
+        else:
+            for k,h in((-1,3),(0,5),(1,2)):o.W('packed_ice',l,u+k,8-h,1,u+k,7)
+            o.W('snow_block',l,u-1,1,1,u+1,1);o.W('snow[layers=5]',l,u-1,2,1,u+1,2);o.W('snow[layers=3]',l,u-1,1,2,u+1,1)
+    o.nichos(gelo)
+    # estalactites, só onde não há luta embaixo
+    for x,z,h in((-13,-5,2),(-12,6,3),(13,3,3),(12,-7,2),(5,13,3),(-6,12,2),(7,-13,2),(-4,-13,3),(-14,0,2),(14,-1,2)):
+        o.B('packed_ice',x,11-h+1,z,x,11,z);o.B('blue_ice',x,11,z)
+        for a,b in((1,0),(0,1)):o.B('packed_ice',x+a,11,z+b)
+@casa_('masmorra_vazia')
+def _(o):
+    o.__class__=Sala;F='umbra';o.casco(F,'obsidian','crying_obsidian','pearlescent_froglight','lampiao_cristal','entalhado_umbra')
+    # chão: um olho aberto no meio do nada
+    o.B('tijolos_umbra',-15,0,-15,15,0,15);o.beirada_('obsidian',14);o.piso(lambda a,b,d:'placa_umbra' if d<13 else None)
+    for x in range(-13,14):
+        c=round(7*math.cos(x/13*math.pi/2))
+        for z in range(-c+1,c):o.B('polished_blackstone',x,0,z)
+        for q in(-1,1):
+            o.B('amethyst_block',x,0,q*c)
+            for k in(1,2,3):o.B('crying_obsidian',x,0,q*(c+k+1)) if x%4==0 and abs(x)<11 and k<3 else None # os cílios
+    o.piso(lambda a,b,d:'pearlescent_froglight' if d<1.6 else 'obsidian' if d<3.4 else 'crying_obsidian' if d<4.5 else 'amethyst_block' if d<5.5 else None,6)
+    o.colunas(F,'pearlescent_froglight',None);o.canto(F,'estatua_sombria','roxo','braseiro_alma')
+    # janelas para o vazio: vitral com luz por trás, e fendas com pedras que flutuam
+    def fenda(l,u,i):
+        if i%2==0:
+            o.W('pearlescent_froglight',l,u-1,2,0,u+1,7);o.W('vitral_roxo',l,u-1,2,1,u+1,7);o.W('placa_umbra',l,u-1,1,1,u+1,1);o.W('crying_obsidian',l,u,4,1,u,5)
+        else:
+            o.W('black_concrete',l,u-1,1,0,u+1,7);o.W('amethyst_block',l,u,1,1);o.W('amethyst_cluster[facing=up]',l,u,2,1);o.W('end_stone_bricks',l,u-1,5,1);o.W('end_stone',l,u+1,3,1);o.W('end_rod[facing=down]',l,u-1,4,1);o.W('end_rod[facing=up]',l,u+1,4,1)
+    o.nichos(fenda)
 # ---------- vilas ----------
 VE=dict(planicie=('telha_rubra','white_terracotta','ambar','azul','aco'),neve=('telha_azul','white_terracotta','azul','azul','glacial'),deserto=('telha_dourada','smooth_sandstone','ambar','azul','farao'),savana=('telha_rubra','white_terracotta','ambar','verde','aco'),taiga=('telha_escura','stripped_spruce_wood','azul','verde','aco'),pantano=('telha_verde','packed_mud','ambar','verde','jade'),selva=('telha_verde','stripped_jungle_wood','ambar','verde','jade'),cerejeira=('telha_roxa','white_concrete','roxo','roxo','carmim'))
 _TV={'lantern':'lampiao_ouro','soul_lantern':'lampiao_cristal','purpur_block':'telhas_{T}','purpur_stairs':'escada_telha_{T}','purpur_pillar':'tijolos_{F}','purple_stained_glass_pane':'vitral_roxo','light_blue_stained_glass_pane':'vitral_azul','yellow_stained_glass_pane':'vitral_ambar'}

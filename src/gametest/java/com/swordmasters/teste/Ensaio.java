@@ -731,13 +731,14 @@ public class Ensaio implements ClientModInitializer {
 				for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) w.getChunk((o.getX() >> 4) + x, z);
 				if (q == 0) com.swordmasters.mundo.AjudaMundo.planta(w, "masmorra_" + tema, o);
 				Vec3d c = Vec3d.ofBottomCenter(o);
-				camera(p, w, c.add(q == 0 ? 0 : q == 1 ? 13 : -12, q == 1 ? 8 : 2.7, q == 0 ? -1 : q == 1 ? 13 : -9), c.add(q == 0 ? 0 : q == 1 ? -4 : 6, q == 1 ? 1 : 4, q == 0 ? 16 : q == 1 ? -4 : 8));
+				camera(p, w, c.add(q == 0 ? 0 : q == 1 ? 14 : -5, q == 1 ? 8.6 : 2.7, q == 0 ? -12 : q == 1 ? 11 : -4), c.add(q == 0 ? 0 : q == 1 ? -5 : 6, q == 1 ? 0 : 5, q == 0 ? 16 : q == 1 ? -6 : 16));
 			});
 		}
 		for (int k = 0; k < 3; k++) {
 			int q = k;
 			cena("portal-" + k, olho, false, p -> {
 				if (q == 2) {
+					p.teleport(p.getServer().getOverworld(), 0, 300, 0, 0, 0);
 					var d = com.swordmasters.mundo.PortalReino.bloco.createTeleportTarget(p.getServer().getOverworld(), p, new BlockPos(40, 64, 40));
 					p.teleportTo(d);
 					Vec3d c = p.getPos();
