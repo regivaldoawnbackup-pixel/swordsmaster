@@ -1,0 +1,1 @@
+{"feature":"swordmasters:geodo_mundo","placement":[{"type":"swordmasters:quantidade"},{"type":"minecraft:rarity_filter","chance":24},{"type":"minecraft:in_square"},{"type":"minecraft:height_range","height":{"type":"minecraft:uniform","min_inclusive":{"absolute":-52},"max_inclusive":{"absolute":36}}},{"type":"minecraft:biome"}]}

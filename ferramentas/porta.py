@@ -160,6 +160,7 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/rpg.py',encoding='utf-8')
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/reino.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/construcao.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/casas.py',encoding='utf-8').read())
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/minerios.py',encoding='utf-8').read())
 # armas, ferramentas e armas de classe remodeladas na 3.3 (arquivo do dono do mod)
 import zipfile
 for _n in(_z:=zipfile.ZipFile(os.path.dirname(os.path.abspath(__file__))+'/../arte/armas_3_3.zip')).namelist():

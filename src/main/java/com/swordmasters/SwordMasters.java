@@ -37,7 +37,6 @@ import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayConnectionEvents;
 import net.minecraft.block.AbstractBlock;
 import net.minecraft.block.Block;
-import net.minecraft.block.ExperienceDroppingBlock;
 import net.minecraft.block.MapColor;
 import net.minecraft.entity.ItemEntity;
 import net.minecraft.entity.LivingEntity;
@@ -128,6 +127,8 @@ public class SwordMasters implements ModInitializer {
 		MATERIAIS.addAll(com.swordmasters.raridade.Raridade.ITENS);
 		com.swordmasters.mundo.Reino.registrar();
 		com.swordmasters.mundo.Construcao.registrar();
+		com.swordmasters.mundo.Minerios.registrar();
+		MATERIAIS.addAll(com.swordmasters.mundo.Minerios.ITENS);
 		MATERIAIS.addAll(com.swordmasters.mundo.Reino.ITENS);
 		Lugares.registrar();
 		Masmorra.registrar();
@@ -151,6 +152,7 @@ public class SwordMasters implements ModInitializer {
 		com.swordmasters.vila.Pedidos.registrar();
 		abas();
 		geracao();
+		com.swordmasters.mundo.Minerios.geracao();
 		eventos();
 	}
 
@@ -172,8 +174,8 @@ public class SwordMasters implements ModInitializer {
 			var xp = UniformIntProvider.create(nivel, nivel * 2 + 1);
 			AbstractBlock.Settings s = AbstractBlock.Settings.create().mapColor(MapColor.STONE_GRAY).strength(3, 1200).requiresTool();
 			if (longe) s.luminance(x -> 6);
-			bloco("minerio_" + tipo, new ExperienceDroppingBlock(xp, s));
-			if (!longe) bloco("minerio_" + tipo + "_profundo", new ExperienceDroppingBlock(xp, AbstractBlock.Settings.create()
+			bloco("minerio_" + tipo, new com.swordmasters.mundo.Minerios.Veio(tipo, xp, s));
+			if (!longe) bloco("minerio_" + tipo + "_profundo", new com.swordmasters.mundo.Minerios.Veio(tipo, xp, AbstractBlock.Settings.create()
 					.mapColor(MapColor.DEEPSLATE_GRAY).strength(4.5f, 1200).requiresTool().sounds(BlockSoundGroup.DEEPSLATE)));
 		});
 	}
@@ -265,6 +267,9 @@ public class SwordMasters implements ModInitializer {
 		reino.addAll(com.swordmasters.mundo.TrofeuBlock.TODOS);
 		aba("reino", "ancora_fenda", reino);
 		aba("construcao", "entalhado_aco", com.swordmasters.mundo.Construcao.ITENS);
+		List<ItemConvertible> minas = new ArrayList<>(Registries.BLOCK.stream().filter(b -> Registries.BLOCK.getId(b).getNamespace().equals(MOD_ID) && Registries.BLOCK.getId(b).getPath().startsWith("minerio_")).toList());
+		minas.addAll(com.swordmasters.mundo.Minerios.ITENS);
+		aba("minerios", "cristal_fogo", minas);
 	}
 
 	private static void aba(String nome, String icone, List<? extends ItemConvertible> itens) {

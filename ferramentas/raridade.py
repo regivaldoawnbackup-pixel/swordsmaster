@@ -28,6 +28,7 @@ def _troca(a,ruim):
 _fa,_fv=_le('astral'),_le('vazio');_dif=np.abs(_fa-_fv).sum(-1)>0
 _fim=np.where((np.abs(_fa-np.array([222,224,166])).sum(-1)<=np.abs(_fv-np.array([222,224,166])).sum(-1))[...,None],_fa,_fv);_fim=_troca(_fim,np.abs(_fim-np.median(_fim.reshape(-1,3),0)).sum(-1)>90)
 _ca=_le('caos');_inf=_troca(_ca,(_ca[...,2]>_ca[...,0]*.75)|(_ca.sum(-1)>330)|(_ca[...,0]<_ca[...,2]+25)|(_ca.sum(-1)<70))
+PEDRA_LIMPA=dict(pedra=_ped,ardosia=_ard,nether=_inf,fim=_fim) # usado também por minerios.py
 # pepitas de cada metal: k contorno, d escuro, m meio, l claro, w brilho
 PEP=([['.kk.','kmlk','kdmk','.kk.'],['kkk.','kmlk','.kk.']],[['..k..','.klk.','kmlmk','.kdk.','..k..'],['.k.','klk','kmk','kdk','.k.']],[['.kkk','kwlk','klmk','kdk.','k...'],['.kk','klk','kdk','kk.']],[['..k.','.kwk','kldk','kmdk','.kk.'],['.k..','kwk.','kmdk','.kk.']],[['.k.k.','klklk','kmwmk','.kmk.','..k..'],['.kk.','kwlk','kmdk','.kk.']],[['k...k','kl.lk','kwmwk','.kmk.','..k..'],['.k.','kwk','kmk','kdk','.k.']])
 LUG=((1,1),(9,0),(5,6),(11,7),(1,10),(8,11))

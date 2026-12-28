@@ -29,6 +29,8 @@ tema('reino','O Reino Partido','The Sundered Realm','Um reino que uma única esp
  'A realm that a single sword cut into islands. To get there, craft the Rift Anchor with Rift Splinters, place it in the Overworld and use it. Go from level 80 on.\nYou arrive next to another anchor: it takes you back to where you left.\nFalling into the void does not kill: you return to the last firm ground with 35% less health.\nBlade Fields: silver grass, giant swords and Hollow Armors.\nCrimson Grove: red trees and the Blade Stag.\nCrystal Wastes: crystal needles and packs of Crawlers.\nDead Forge: basalt, embers and the Forgeborn.\nReinite: an ore found only here, needs a diamond pickaxe.\nKing\'s Pages: five, in the chests. They tell what happened.\nSundered King: gather one material from each monster to craft the seal and call him at the Sundered Throne. He is the strongest boss of the mod.')
 tema('construir','Blocos de construção','Building blocks','O mod tem 110 blocos para construir, com aba própria no criativo.\nPedras: Aço, Mármore, Umbra, Faraó, Fornalha, Glacial, Jade e Carmim. Cada uma tem tijolos, placa, bloco entalhado, escada, laje, muro e pilar. No cortador de pedra saem todas as formas.\nPilar: empilhe e ele se monta sozinho, com base embaixo e capitel em cima.\nMadeiras do Reino Partido, Prata e Rubra: escada, laje, cerca, portão, porta e alçapão. O machado descasca os troncos.\nTelhas em seis cores e vitrais em quatro.\nEnfeites: braseiros, lampiões, estátuas, urnas e estandartes. Pendure vários estandartes um embaixo do outro e viram um só, comprido.\nCuidado: pisar no braseiro queima.',
  'The mod has 110 blocks for building, with their own creative tab.\nStones: Steel, Marble, Umbra, Pharaoh, Furnace, Glacial, Jade and Crimson. Each has bricks, a tile, a carved block, stairs, slab, wall and pillar. The stonecutter makes every shape.\nPillar: stack it and it builds itself, with a base below and a capital on top.\nWoods of the Sundered Realm, Silver and Crimson: stairs, slab, fence, gate, door and trapdoor. An axe strips the logs.\nRoof tiles in six colors and stained glass in four.\nDecorations: braziers, lanterns, statues, urns and banners. Hang several banners below each other and they become a single long one.\nCareful: stepping on a brazier burns.')
+tema('minerios','Minérios e geodos','Ores and geodes','Cada elemento tem um minério com desenho próprio, em relevo, e o miolo dele brilha no escuro das cavernas.\nOs filões seguem um caminho torto pela pedra e abrem galhos: ao achar um, cave em volta.\nCada minério tem uma camada em que aparece mais. É a do meio da faixa dele.\nBiomas ricos: fogo no deserto, gelo na neve, água nos rios e oceanos, raio na savana, vento nas montanhas, terra nas planícies, veneno no pântano e na selva, luz no prado e na cerejeira, sombra na floresta escura e sangue na taiga.\nCristais: crescem nos filões que dão para uma caverna. Quebrar um dá, às vezes, a pedra do elemento. Com Toque Suave, você leva o cristal para enfeitar.\nGeodos: bolhas de pedra escura, ocas, cheias de minério e cristais de um elemento só. Uma fresta deixa ver o brilho de fora.',
+ 'Each element has an ore with its own design, in relief, and its core glows in the dark of the caves.\nVeins follow a winding path through the stone and branch out: when you find one, dig around.\nEach ore has a layer where it shows up more. It is the middle of its range.\nRich biomes: fire in deserts, ice in the snow, water in rivers and oceans, lightning in savannas, wind in mountains, earth in plains, poison in swamps and jungles, light in meadows and cherry groves, shadow in dark forests and blood in taigas.\nCrystals: they grow on veins that open into a cave. Breaking one sometimes gives the gem of the element. With Silk Touch you take the crystal for decoration.\nGeodes: hollow bubbles of dark stone, full of ore and crystals of a single element. A crack lets the glow out.')
 def depois(k,a,b):
     for o,x in((pt,a),(en,b)):o[f'{M}.guia.{k}.texto']+='\n'+x
 depois('classes','A classe é para sempre: depois de escolher, não dá para trocar. A segunda também. Na dúvida, o botão Classe aleatória deixa o destino escolher.\nAsas de lâminas: só de carregar o Orbe das Lâminas, na mão ou no inventário, elas flutuam nas suas costas. Dois pulos e você voa.\nO voo gasta 6 de mana por segundo no nível I, 4 no II e 2 no III. No IV é de graça.',
@@ -96,12 +98,12 @@ def unidades(a,b):
     return U
 nvs(('livro.indice','Voltar ao índice','Back to index'),('livro.ir','Abrir o índice','Open the index'),('livro.teclas','Teclas','Keys'),('livro.elementos','Os 15 elementos','The 15 elements'),('livro.lugares','Onde fica cada lugar','Where each place is'))
 folha('§4§lSwordMasters§r\n§8Guia do espadachim§r\n\nEspadas elementais, classes, chefes e masmorras.\n\nClique nos títulos roxos para ir direto à página.\n','§4§lSwordMasters§r\n§8The swordsman\'s guide§r\n\nElemental swords, classes, bosses and dungeons.\n\nClick the purple titles to jump to the page.\n',vai=[['livro.ir',2],['livro.teclas',4]])
-folha('§4§lÍndice§r','§4§lIndex§r');folha('§4§lÍndice§r','§4§lIndex§r')
+folha('§4§lÍndice§r','§4§lIndex§r');folha('§4§lÍndice§r','§4§lIndex§r');folha('§4§lÍndice§r','§4§lIndex§r')
 TEC=[('livro.t.painel','painel'),('livro.t.missoes','missoes'),('livro.t.poder','poder'),('livro.t.super','super'),('livro.t.habilidade','habilidade'),('livro.t.trocar','trocar'),('livro.t.mochila','mochila')]
 nvs(('livro.t.painel','Painel','Panel'),('livro.t.missoes','Missões','Quests'),('livro.t.poder','Poder','Power'),('livro.t.super','Superpoder','Super power'),('livro.t.habilidade','Habilidade','Ability'),('livro.t.trocar','Trocar','Switch'),('livro.t.mochila','Mochila','Backpack'))
 folha('§4§lTeclas§r\nMude em Opções > Controles.\n','§4§lKeys§r\nChange them in Options > Controls.\n',teclas=[[a,f'key.{M}.{b}'] for a,b in TEC],vai=[['livro.indice',2]])
-IND=[('livro.teclas',4)]
-for k in 'classes armas lendas duplo bancada raridade oficina armaduras aliados mochila nivel duelo bestiario elites masmorra lua vila construir clas reino'.split():
+IND=[('livro.teclas',5)]
+for k in 'classes armas lendas duplo bancada minerios raridade oficina armaduras aliados mochila nivel duelo bestiario elites masmorra lua vila construir clas reino'.split():
     IND.append((f'guia.{k}',capitulo(pt[f'{M}.guia.{k}'],en[f'{M}.guia.{k}'],unidades(pt[f'{M}.guia.{k}.texto'],en[f'{M}.guia.{k}.texto']))))
 _i=len(LV)+1;EL_='fogo raio gelo agua vento terra veneno luz sombra sangue astral vazio wither dragao caos'.split()
 IND.append(('livro.elementos',_i));folha('§4§lElementos§r','§4§lElements§r');folha('§4§lElementos§r','§4§lElements§r');VE=[]
@@ -122,16 +124,17 @@ _ok=[k for k,_ in _pl if f'{M}.lugar.{k}.monstro' in pt and f'{M}.lugar.{k}.onde
 print('lugares no livro:',len(_ok))
 IND.append(('livro.lugares',capitulo(pt[f'{M}.livro.lugares'],en[f'{M}.livro.lugares'],_ar+[lugar(k) for k in _ok])))
 # o índice em duas páginas, com nomes curtos
-CURTO=dict(construir=('Construção','Building'),oficina=('Oficina','Workshop'),bestiario=('Bestiário','Bestiary'),elites=('Elites, Fendas','Elites, Rifts'),reino=('Reino Partido','Sundered Realm'),duelo=('Vencer chefes','Beat bosses'),artefatos=('Artefatos','Artifacts'),classes=('Classes e magia','Classes, magic'),armas=('Armas e poderes','Weapons'),lendas=('Lendárias','Legendaries'),duplo=('Duas lâminas','Two blades'),bancada=('Fusões','Fusions'),raridade=('Raridades','Rarities'),armaduras=('Armaduras','Armor'),aliados=('Aliados','Allies'),mochila=('Mochilas','Backpacks'),nivel=('Vida e nível','Life, level'),masmorra=('Masmorra','Dungeon'),lua=('Lua de Sangue','Blood Moon'),vila=('Vilas','Villages'),clas=('Clãs','Clans'),mundo=('Estruturas','Structures'))
+CURTO=dict(minerios=('Minérios','Ores'),construir=('Construção','Building'),oficina=('Oficina','Workshop'),bestiario=('Bestiário','Bestiary'),elites=('Elites, Fendas','Elites, Rifts'),reino=('Reino Partido','Sundered Realm'),duelo=('Vencer chefes','Beat bosses'),artefatos=('Artefatos','Artifacts'),classes=('Classes e magia','Classes, magic'),armas=('Armas e poderes','Weapons'),lendas=('Lendárias','Legendaries'),duplo=('Duas lâminas','Two blades'),bancada=('Fusões','Fusions'),raridade=('Raridades','Rarities'),armaduras=('Armaduras','Armor'),aliados=('Aliados','Allies'),mochila=('Mochilas','Backpacks'),nivel=('Vida e nível','Life, level'),masmorra=('Masmorra','Dungeon'),lua=('Lua de Sangue','Blood Moon'),vila=('Vilas','Villages'),clas=('Clãs','Clans'),mundo=('Estruturas','Structures'))
 for k,(a,b) in CURTO.items():nv('livro.i.'+k,a,b)
 nvs(('livro.elementos','Elementos','Elements'),('livro.lugares','Lugares','Places'))
 IND=[(k.replace('guia.','livro.i.'),p) for k,p in IND]
-_a=[];_n=1
+_a=[[]];_n=1
 for k,p in IND:
     q=max(linhas('» '+o[f'{M}.{k}']) for o in(pt,en))
-    if _n+q>13:break
-    _n+=q;_a.append([k,p])
-LV[1]['vai']=_a;LV[2]['vai']=[list(x) for x in IND[len(_a):]]
+    if _n+q>11:_a.append([]);_n=1
+    _n+=q;_a[-1].append([k,p])
+assert len(_a)==3,len(_a)
+for _i in range(3):LV[1+_i]['vai']=_a[_i]
 json.dump({'paginas':LV},open(R+'livro.json','w'),ensure_ascii=False,separators=(',',':'))
 _mx=[(max(linhas(o[f'{M}.livro.{i}'].replace('%%','%')) for o in(pt,en))+sum(max(linhas('» '+o[f'{M}.{a}']) for o in(pt,en)) for a,_ in f.get('vai',[]))+len(f.get('teclas',[])),i+1) for i,f in enumerate(LV)]
 print('livro:',len(LV),'páginas; cheias demais:',[x for x in _mx if x[0]>14])

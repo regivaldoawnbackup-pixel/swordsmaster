@@ -116,6 +116,68 @@ public class Ensaio implements ClientModInitializer {
 		camera(p, w, c.add(r * 0.75, r * 0.55, -r), c);
 	}
 
+	private static final String[] MINAS = {"fogo", "gelo", "raio", "agua", "vento", "terra", "veneno", "luz", "sombra", "sangue", "cinzanio", "verdanio", "azuranio", "astral", "vazio", "douranio", "rubranio", "caos", "violanio", "reinita"};
+
+	private static BlockState min(String n) {
+		return Registries.BLOCK.get(SwordMasters.id(n)).getDefaultState();
+	}
+
+	private static void caixa(ServerWorld w, BlockPos a, BlockPos b, BlockState s) {
+		for (BlockPos q : BlockPos.iterate(a, b)) w.setBlockState(q, s, 2 | 16);
+	}
+
+	/** Todos os minérios numa parede: à luz do dia ou dentro de uma sala escura. */
+	private static void parede(ServerPlayerEntity p, boolean escuro, boolean cristais) {
+		ServerWorld w = p.getServer().getOverworld();
+		BlockPos o = new BlockPos(4000 + (escuro ? 64 : 0) + (cristais ? 128 : 0), 180, 4000);
+		caixa(w, o.add(-10, -2, -10), o.add(10, 9, 6), escuro ? Blocks.STONE.getDefaultState() : Blocks.AIR.getDefaultState());
+		if (escuro) caixa(w, o.add(-8, 0, -8), o.add(8, 6, 3), Blocks.AIR.getDefaultState());
+		caixa(w, o.add(-9, -1, 4), o.add(9, 7, 5), Blocks.STONE.getDefaultState());
+		caixa(w, o.add(-9, -1, -9), o.add(9, -1, 4), Blocks.STONE.getDefaultState());
+		for (int i = 0; i < MINAS.length; i++) {
+			BlockPos q = o.add(8 - i % 7 * 2 - i % 7 / 2, 5 - i / 7 * 2, 3);
+			String n = MINAS[i];
+			if (cristais) {
+				if (i < com.swordmasters.mundo.Minerios.ELEMENTOS.length) {
+					String e = com.swordmasters.mundo.Minerios.ELEMENTOS[i];
+					BlockPos c = o.add(7 - i % 7 * 2, 0, i / 7 * 2 - 1);
+					w.setBlockState(c, min("cristal_" + e));
+					w.setBlockState(o.add(7 - i % 7 * 2, 2 + i / 7 * 2, 3), min("cristal_" + e).with(net.minecraft.block.AmethystClusterBlock.FACING, net.minecraft.util.math.Direction.NORTH));
+				}
+			} else {
+				w.setBlockState(q, min("minerio_" + n));
+				if (i < 13) w.setBlockState(q.west(), min("minerio_" + n + "_profundo"));
+			}
+		}
+		hora(p, escuro ? 18000 : 5000);
+		camera(p, w, Vec3d.ofCenter(o).add(0, 2.4, escuro ? -6.5 : -7), Vec3d.ofCenter(o).add(0, cristais ? 1.5 : 2.6, 3));
+	}
+
+	/** Filões de verdade nas paredes de uma caverna, ou um geodo cortado ao meio. */
+	private static void mina(ServerPlayerEntity p, String e, boolean geodo) {
+		ServerWorld w = p.getServer().getOverworld();
+		int qual = java.util.Arrays.asList(MINAS).indexOf(e);
+		BlockPos o = new BlockPos(4600 + qual * 48, geodo ? 180 : 230, 4000);
+		var r = net.minecraft.util.math.random.Random.create(11 + qual);
+		var g = w.getChunkManager().getChunkGenerator();
+		BlockState pedra = (List.of("astral", "vazio").contains(e) ? Blocks.END_STONE : e.equals("caos") ? Blocks.NETHERRACK : qual % 2 == 0 ? Blocks.STONE : Blocks.DEEPSLATE).getDefaultState();
+		caixa(w, o.add(-13, -9, -13), o.add(13, 9, 13), pedra);
+		if (geodo) {
+			new net.minecraft.world.gen.feature.ConfiguredFeature<>((com.swordmasters.mundo.Minerios.Geodo) Registries.FEATURE.get(SwordMasters.id("geodo")), new com.swordmasters.mundo.Minerios.ConfigGeodo(List.of(e))).generate(w, g, r, o);
+			caixa(w, o.add(-13, -9, -13), o.add(13, 9, -1), Blocks.AIR.getDefaultState());
+			camera(p, w, Vec3d.ofCenter(o).add(2.5, 2.5, -8), Vec3d.ofCenter(o).add(0, 0, 1));
+		} else {
+			for (BlockPos q : BlockPos.iterate(o.add(-10, -5, -10), o.add(10, 6, 10))) {
+				double x = q.getX() - o.getX(), y = q.getY() - o.getY(), z = q.getZ() - o.getZ();
+				if (x * x / 70 + y * y / 18 + z * z / 80 + Math.sin(x) * 0.1 + Math.cos(z * 0.9 + y) * 0.1 < 1) w.setBlockState(q, Blocks.AIR.getDefaultState(), 2 | 16);
+			}
+			var f = w.getRegistryManager().get(RegistryKeys.CONFIGURED_FEATURE).get(SwordMasters.id("veio_" + e + "_rico"));
+			for (int[] l : new int[][]{{-5, -1, 7}, {5, 1, 6}, {0, -4, 4}, {0, 4, 3}}) f.generate(w, g, r, o.add(l[0], l[1], l[2]));
+			camera(p, w, Vec3d.ofCenter(o).add(0, 0, -5.5), Vec3d.ofCenter(o).add(0, -0.6, 5));
+		}
+		hora(p, geodo ? 5000 : 18000);
+	}
+
 	/** Uma família de blocos por coluna, num tablado de grama no céu. */
 	private static void mostruario(ServerPlayerEntity p, int qual) {
 		ServerWorld w = p.getServer().getOverworld();
@@ -760,6 +822,13 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.mundo.Fenda.limpar();
 				com.swordmasters.mundo.Fenda.abrirEm(w, Vec3d.ofBottomCenter(new BlockPos(q.getX(), y, q.getZ())), luta ? com.swordmasters.Elemento.FOGO : com.swordmasters.Elemento.SOMBRA, 60);
 			});
+		}
+		cena("mina-dia", olho, false, p -> parede(p, false, false));
+		cena("mina-escuro", olho, false, p -> parede(p, true, false));
+		cena("mina-cristais", olho, false, p -> parede(p, true, true));
+		for (String e : com.swordmasters.mundo.Minerios.ELEMENTOS) {
+			cena("mina-filao-" + e, olho, false, p -> mina(p, e, false));
+			cena("mina-geodo-" + e, olho, false, p -> mina(p, e, true));
 		}
 		for (int k = 0; k < 3; k++) {
 			int q = k;

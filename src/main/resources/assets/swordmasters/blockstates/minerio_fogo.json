@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"swordmasters:block/minerio_fogo"}}}
+{"variants":{"":[{"model":"swordmasters:block/minerio_fogo_a"},{"model":"swordmasters:block/minerio_fogo_a","y":90},{"model":"swordmasters:block/minerio_fogo_a","y":180},{"model":"swordmasters:block/minerio_fogo_a","y":270},{"model":"swordmasters:block/minerio_fogo_b"},{"model":"swordmasters:block/minerio_fogo_b","y":90},{"model":"swordmasters:block/minerio_fogo_b","y":180},{"model":"swordmasters:block/minerio_fogo_b","y":270}]}}

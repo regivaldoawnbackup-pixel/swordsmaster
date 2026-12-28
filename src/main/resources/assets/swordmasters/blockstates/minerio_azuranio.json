@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"swordmasters:block/minerio_azuranio"}}}
+{"variants":{"":[{"model":"swordmasters:block/minerio_azuranio_a"},{"model":"swordmasters:block/minerio_azuranio_a","y":90},{"model":"swordmasters:block/minerio_azuranio_a","y":180},{"model":"swordmasters:block/minerio_azuranio_a","y":270},{"model":"swordmasters:block/minerio_azuranio_b"},{"model":"swordmasters:block/minerio_azuranio_b","y":90},{"model":"swordmasters:block/minerio_azuranio_b","y":180},{"model":"swordmasters:block/minerio_azuranio_b","y":270}]}}

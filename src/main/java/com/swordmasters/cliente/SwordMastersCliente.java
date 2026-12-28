@@ -63,6 +63,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 					e == null || e.getActiveItem() != s ? 0 : (s.getMaxUseTime(e) - e.getItemUseTimeLeft()) / 20f);
 			net.minecraft.client.item.ModelPredicateProviderRegistry.register(a, net.minecraft.util.Identifier.ofVanilla("pulling"), (s, m, e, n) -> e != null && e.isUsingItem() && e.getActiveItem() == s ? 1 : 0);
 		}
+		Brilho.registrar();
 		HandledScreens.register(Fusao.TELA, FusaoScreen::new);
 		HandledScreens.register(com.swordmasters.raridade.MesaScreenHandler.CRIACAO, MesaScreen::new);
 		HandledScreens.register(com.swordmasters.raridade.MesaScreenHandler.INFUSAO, MesaScreen::new);

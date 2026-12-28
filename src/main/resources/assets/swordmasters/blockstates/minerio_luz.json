@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"swordmasters:block/minerio_luz"}}}
+{"variants":{"":[{"model":"swordmasters:block/minerio_luz_a"},{"model":"swordmasters:block/minerio_luz_a","y":90},{"model":"swordmasters:block/minerio_luz_a","y":180},{"model":"swordmasters:block/minerio_luz_a","y":270},{"model":"swordmasters:block/minerio_luz_b"},{"model":"swordmasters:block/minerio_luz_b","y":90},{"model":"swordmasters:block/minerio_luz_b","y":180},{"model":"swordmasters:block/minerio_luz_b","y":270}]}}
