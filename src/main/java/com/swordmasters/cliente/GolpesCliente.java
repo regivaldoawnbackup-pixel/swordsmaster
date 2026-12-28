@@ -1359,10 +1359,10 @@ public final class GolpesCliente {
 		caixa(g, 0, 3.4f, 0, 1.0f, 0.16f, 0.2f, 0xFFFFFFFF);
 		caixa(g, -1.02f, 3.52f, 0, 0.16f, 0.26f, 0.22f, 0xFFFFFFFF);
 		caixa(g, 1.02f, 3.52f, 0, 0.16f, 0.26f, 0.22f, 0xFFFFFFFF);
-		caixa(duro(tex("m_terra")), 0, 4.05f, 0, 0.12f, 0.52f, 0.12f, 0xFFFFFFFF);
 		caixa(g, 0, 4.7f, 0, 0.22f, 0.2f, 0.22f, 0xFFFFFFFF);
-		VertexConsumer x = luz(tex("cupula"));
-		caixa(x, 0, 1.9f, 0, 0.13f, 1.35f, 0.13f, argb(0xFFFFFF, 210));
+		// uma camada por vez: pedir outra fecha a anterior
+		caixa(duro(tex("m_terra")), 0, 4.05f, 0, 0.12f, 0.52f, 0.12f, 0xFFFFFFFF);
+		caixa(luz(tex("cupula")), 0, 1.9f, 0, 0.13f, 1.35f, 0.13f, argb(0xFFFFFF, 210));
 		caixa(luz(tex("cupula")), 0, 1.9f, 0, 0.44f, 1.5f, 0.17f, argb(cor, 110));
 		p.pop();
 	}
