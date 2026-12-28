@@ -735,6 +735,7 @@ public class Ensaio implements ClientModInitializer {
 		for (int k = 0; k < 7; k++) {
 			int nivel = k < 4 ? k : k == 4 ? 1 : 3, aba = k < 4 ? 0 : k == 4 ? 1 : k - 4;
 			cena("tela-mochila-" + k, olho, false, p -> {
+				p.changeGameMode(GameMode.SURVIVAL); // o espectador não abre mochila
 				p.getInventory().clear();
 				var s = new ItemStack(com.swordmasters.mochila.Mochilas.ITENS.get(nivel));
 				List<ItemStack> l = new ArrayList<>();
