@@ -3,8 +3,8 @@
 **Elemental swords, dual blades, bosses that grow with you, an endless dungeon and a realm of its own.** Fabric, Minecraft 1.21.1. Every text is in English and Portuguese.
 
 ## Weapons
-- 15 elemental swords in 5 levels, each with a power (right-click) and a super power (sneak + right-click)
-- 572 fusion swords, made at the Fusion Table by joining two elements
+- 15 elemental swords in 5 levels, sculpted pixel by pixel in 3D, from the katanas of Fire, Lightning, Water, Wind and Blood to the Void Scythe, each with a power (right-click) and a super power (sneak + right-click)
+- 572 fusion swords, made at the Fusion Table: the blade mixes both elements
 - 160 more elemental weapons with 3D models: daggers, hammers, bows, staffs and shields
 - Every hit does what the name says: fire burns, lightning calls a bolt, ice freezes
 - Arrows take the color, the trail and the power of the elemental bow, even when they hit the ground
@@ -43,7 +43,8 @@
 - 26 original particles, one for each element, coming from monsters, weapons, armor and every hit
 - Bosses scale with your level, your health and the size of your group. Nightmare mode adds new attacks and exclusive loot
 - An endless dungeon in its own dimension, opened with a key, with treasure chests, cursed floors and a special boss every 10 floors
-- 48 structures and 9 boss arenas
+- 48 structures and 9 boss arenas, all rebuilt with the blocks of the mod
+- 110 building blocks with their own creative tab: eight stones with stairs, slabs, walls and pillars that shape themselves, two woods with doors, trapdoors and fences, roof tiles in six colors, stained glass, braziers, lanterns, banners, statues and urns
 - A config file for spawns, health, damage, ores, chests, XP, elites and rifts
 - Every Minecraft chest can hold items from the mod, rolled per chest: village chests give simple things, Ancient Cities, Bastion treasures and End Cities give the best
 - Every village in the game becomes a bigger Village of Blades, in 8 styles, with a tavern, temple, library, market, windmill, watchtowers, guards, raids and 20 story quests
@@ -65,7 +66,8 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional: wi
 
 **Espadas elementais, duas lâminas, bosses que crescem com você, uma masmorra sem fim e um reino só do mod.** Fabric, Minecraft 1.21.1. Todos os textos em português e inglês.
 
-- 15 espadas elementais em 5 níveis, 572 espadas de fusão e mais 160 armas em 3D
+- 15 espadas elementais em 5 níveis, esculpidas em 3D pixel por pixel, com katanas de Fogo, Raio, Água, Vento e Sangue, 572 espadas de fusão e mais 160 armas em 3D
+- 110 blocos de construção com aba própria: oito pedras com escada, laje, muro e pilar que se monta sozinho, duas madeiras com porta, alçapão e cerca, telhas em seis cores, vitrais, braseiros, lampiões, estandartes, estátuas e urnas
 - 6 classes para sempre (dá para deixar no sorteio), 6 monarcas, 12 combos e luta com duas lâminas
 - Golpes que fazem o que o nome diz, flechas com o poder do arco, tridente que volta para a mão e orbe com lâminas que viram asas
 - Nível 200, 13 habilidades, 69 artefatos e 324 peças de armadura
@@ -82,7 +84,7 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional: wi
 - Maestria: cada arma aprende com o uso, até o nível X
 - Cinco músicas originais nas lutas, que aceleram quando o chefe se enfurece
 - Chefes com armaduras em 3D, correntes, cristais e runas que brilham no escuro, e 26 partículas próprias
-- Masmorra sem fim, aberta com chave e cheia de baús, 48 estruturas e 9 arenas de chefes
+- Masmorra sem fim, aberta com chave e cheia de baús, 48 estruturas e 9 arenas de chefes, todas refeitas com os blocos do mod
 - Chefes e monstros com ataques em 3D: o chão mostra onde o golpe vai cair, e depois vêm espinhos, meteoros, feixes, relâmpagos, buraco negro e eclipse
 - Chefes que acompanham a sua força: a luta dura minutos em qualquer nível, e todo golpe deles conta
 - Quebre a postura do chefe para deixá-lo tonto, interrompa a cura dele e levante o escudo contra os golpes que atordoam

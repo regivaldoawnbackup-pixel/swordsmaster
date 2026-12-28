@@ -9,7 +9,7 @@ COMO PUBLICAR NO CURSEFORGE
 6. Categorias: principal "Armor, Tools, and Weapons"; extras "Adventure and RPG", "Magic", "Mobs", "Structures".
 7. Licenca: "All Rights Reserved" se nao quiser que copiem, ou "MIT" se quiser liberar.
 8. Em Images, envie as fotos da pasta "galeria".
-9. Em Files, envie o arquivo SwordMasters-fabric-mc1.21.1-4.0.0.jar com:
+9. Em Files, envie o arquivo SwordMasters-fabric-mc1.21.1-4.2.0.jar com:
    - Release type: Beta (troque para Release quando voce tiver jogado bastante)
    - Game version: 1.21.1, Fabric, Client e Server, Java 21
    - Related projects: Fabric API, como "Required Dependency"; Just Enough Items (JEI), como "Optional Dependency"
