@@ -285,6 +285,67 @@ public class TesteClasses implements FabricGameTest {
 		c.assertTrue(e.isDead(), chefe + " não morreu");
 	}
 
+	/** As doze vocações: só no 100, só da própria classe, uma vez; a habilidade funciona, fere e tem ícone. */
+	private void vocacoes(TestContext c, int de) {
+		PlayerEntity p = jogador(c);
+		VillagerEntity a = aldeao(c);
+		for (int k = 0; k < 4; k++) {
+			int n = de + k;
+			var t = com.swordmasters.classe.Vocacao.LISTA.get(n);
+			LivingEntity[] e = {null};
+			c.runAtTick(2 + k * 260, () -> {
+				arrumar(c, p);
+				Ficha f = Niveis.de(p);
+				f.classe = t.classe();
+				f.vocacao = "";
+				f.nivel = 99;
+				com.swordmasters.classe.Vocacao.escolher(p, t.qual());
+				c.assertTrue(f.vocacao.isEmpty(), "escolheu antes do nível 100");
+				f.nivel = 100;
+				float antes = Classes.crescimento(f).values().stream().reduce(0f, Float::sum);
+				com.swordmasters.classe.Vocacao.escolher(p, t.qual());
+				c.assertTrue(f.vocacao.equals(t.id()), "vocação " + f.vocacao);
+				com.swordmasters.classe.Vocacao.escolher(p, 1 - t.qual());
+				c.assertTrue(f.vocacao.equals(t.id()), "trocou de vocação");
+				c.assertTrue(Classes.crescimento(f).values().stream().reduce(0f, Float::sum) > antes, "sem bônus: " + t.id());
+				c.assertTrue(Ficha.ler(f.gravar()).vocacao.equals(t.id()), "não gravou");
+				String h = t.classe() + (6 + t.qual());
+				for (String i : new String[]{"habilidade/voc_" + t.id(), "habilidade/hc_" + t.classe() + "_" + (6 + t.qual()), "brasao/" + t.id()})
+					c.assertTrue(SwordMasters.class.getResource("/assets/swordmasters/textures/" + i + ".png") != null, "sem desenho: " + i);
+				c.assertTrue(Classes.ativas(f, 0).size() == 7, "habilidades: " + Classes.ativas(f, 0).size());
+				p.setHealth(p.getMaxHealth());
+				Mana.somar(p, 9999);
+				e[0] = alvo(c);
+				// a tecla direta dela é a última
+				Habilidades.usarNa(p, Classes.TECLA[3]);
+				c.assertTrue(Estados.falta(p, "r:" + h) > 0, "não funcionou: " + t.id());
+			});
+			c.runAtTick(240 + k * 260, () -> {
+				c.assertTrue(e[0].getHealth() < 1000, t.id() + " não feriu");
+				poupou(c, a, t.id());
+				System.out.println("LIMITE vocacao " + t.id() + " dano " + Math.round((1000 - e[0].getHealth()) / Classes.dano(Niveis.de(p)) * 10) / 10.0 + "x");
+				e[0].discard();
+				Monarcas.esquecer(p.getUuid());
+				if (n == de + 3) c.complete();
+			});
+		}
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 1100)
+	public void vocacoes0(TestContext c) {
+		vocacoes(c, 0);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 1100)
+	public void vocacoes1(TestContext c) {
+		vocacoes(c, 4);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 1100)
+	public void vocacoes2(TestContext c) {
+		vocacoes(c, 8);
+	}
+
 	/** Cada classe com a sua tecla: as duas atacam na mesma luta, e o que ainda não existe não responde. */
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "duas_classes", tickLimit = 200)
 	public void duasClasses(TestContext c) {

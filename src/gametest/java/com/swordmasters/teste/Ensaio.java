@@ -276,6 +276,15 @@ public class Ensaio implements ClientModInitializer {
 		}
 	}
 
+	private static void vocacionar(ServerPlayerEntity p, com.swordmasters.classe.Vocacao.Tipo v) {
+		var f = Niveis.de(p);
+		f.nivel = 100;
+		f.classe = v.classe();
+		f.vocacao = v.id();
+		Niveis.salvar(p);
+		com.swordmasters.classe.Vocacao.mostrar(p);
+	}
+
 	private static void camera(ServerPlayerEntity p, ServerWorld w, Vec3d olho, Vec3d alvo) {
 		p.changeGameMode(GameMode.SPECTATOR);
 		Vec3d v = alvo.subtract(olho);
@@ -719,6 +728,44 @@ public class Ensaio implements ClientModInitializer {
 			cena("tela-raro-jei-" + k, olho, false, p -> {
 				bancadas(p, inf ? 2 : 0);
 				com.swordmasters.Agenda.depois(16, () -> MinecraftClient.getInstance().execute(() -> System.out.println("CENA jei " + com.swordmasters.cliente.jei.Jei.abrirBancada(inf))));
+			});
+		}
+		for (int k = 0; k < 12; k++) {
+			var v = com.swordmasters.classe.Vocacao.LISTA.get(k);
+			cena("voc-costas-" + v.id(), Perspective.THIRD_PERSON_BACK, false, p -> {
+				heroi(p, "planicie", new int[]{9, 9}, v.classe(), com.swordmasters.classe.Magia.arma(v.classe()), null);
+				vocacionar(p, v);
+			});
+			ataque("voc-" + v.id(), 0, p -> {
+				ServerWorld w = p.getServer().getOverworld();
+				BlockPos o = new BlockPos(4000, 180, 4400);
+				caixa(w, o.add(-14, -1, -14), o.add(14, -1, 14), Blocks.SMOOTH_STONE.getDefaultState());
+				for (int i = 0; i < 6; i++) {
+					var m = net.minecraft.entity.EntityType.HUSK.create(w);
+					m.setAiDisabled(true);
+					m.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(1000);
+					m.setHealth(1000);
+					m.refreshPositionAndAngles(4000 + (i % 3 - 1) * 2.5, 180, 4404 + i / 3 * 2.5, 180, 0);
+					w.spawnEntity(m);
+				}
+				p.teleport(w, 4000.5, 180, 4398, 0, 12);
+				vocacionar(p, v);
+				com.swordmasters.Mana.somar(p, 9999);
+				p.changeGameMode(GameMode.CREATIVE);
+			}, p -> com.swordmasters.classe.Habilidades.usarNa(p, com.swordmasters.classe.Classes.TECLA[3]), 6, 16, 44);
+		}
+		for (int k = 0; k < 3; k++) {
+			int q = k;
+			cena("tela-voc-" + k, olho, false, p -> {
+				var f = Niveis.de(p);
+				f.nivel = q == 1 ? 60 : 100;
+				f.classe = q == 1 ? "sanguinario" : "guerreiro";
+				f.vocacao = q == 2 ? "berserker" : "";
+				Niveis.salvar(p);
+				com.swordmasters.Agenda.depois(8, () -> MinecraftClient.getInstance().execute(() -> {
+					com.swordmasters.cliente.PainelScreen.irPara(com.swordmasters.cliente.PainelScreen.Aba.CLASSE, null);
+					MinecraftClient.getInstance().setScreen(new com.swordmasters.cliente.PainelScreen());
+				}));
 			});
 		}
 		// as salas da masmorra, na dimensão delas, de três pontos de vista
