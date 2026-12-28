@@ -77,7 +77,7 @@ public final class Classes {
 	}
 
 	public static Gasto gasto(String grupo, int i) {
-		return i >= Vocacao.HABILIDADE ? Vocacao.da(grupo).get(i - Vocacao.HABILIDADE).gasto() : GASTOS.get(grupo).get(i);
+		return i >= Vocacao.HABILIDADE && LISTA.contains(grupo) ? Vocacao.da(grupo).get(i - Vocacao.HABILIDADE).gasto() : GASTOS.get(grupo).get(i);
 	}
 
 	public static boolean ehMonarca(String g) {
