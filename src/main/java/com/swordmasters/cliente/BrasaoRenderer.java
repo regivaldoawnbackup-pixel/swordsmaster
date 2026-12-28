@@ -37,16 +37,16 @@ class BrasaoRenderer extends FeatureRenderer<AbstractClientPlayerEntity, PlayerE
 		p.translate(0, 0.16f + Math.sin(idade * 0.07f) * 0.025f, asa ? 0.5f : 0.36f);
 		p.push();
 		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(idade * 0.9f % 360));
-		placa(v, p.peek(), 0.82f, 0, 0xD8);
+		placa(v, p.peek(), 0.74f, 0, 0xD8);
 		p.pop();
 		p.translate(0, 0, 0.03f);
-		placa(v, p.peek(), 0.82f, 0.5f, 0xFF);
+		placa(v, p.peek(), 0.74f, 0.5f, 0xFF);
 		p.pop();
 	}
 
-	/** O aro fica na metade esquerda da imagem, e o emblema na direita. */
+	/** A luz vem sempre de cima, para o brasão não escurecer conforme a pessoa vira. O aro fica na metade esquerda da imagem, e o emblema na direita. */
 	private static void placa(VertexConsumer v, MatrixStack.Entry m, float r, float u, int a) {
 		float[][] q = {{-r, -r, u, 0}, {-r, r, u, 1}, {r, r, u + 0.5f, 1}, {r, -r, u + 0.5f, 0}};
-		for (float[] k : q) v.vertex(m, k[0], k[1], 0).color(255, 255, 255, a).texture(k[2], k[3]).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(m, 0, 0, 1);
+		for (float[] k : q) v.vertex(m, k[0], k[1], 0).color(255, 255, 255, a).texture(k[2], k[3]).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(m, 0, -1, 0);
 	}
 }

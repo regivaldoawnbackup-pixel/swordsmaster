@@ -331,17 +331,17 @@ public class TesteClasses implements FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 1100)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vocacoes0", tickLimit = 1100)
 	public void vocacoes0(TestContext c) {
 		vocacoes(c, 0);
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 1100)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vocacoes1", tickLimit = 1100)
 	public void vocacoes1(TestContext c) {
 		vocacoes(c, 4);
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 1100)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vocacoes2", tickLimit = 1100)
 	public void vocacoes2(TestContext c) {
 		vocacoes(c, 8);
 	}

@@ -734,6 +734,9 @@ public class Ensaio implements ClientModInitializer {
 			var v = com.swordmasters.classe.Vocacao.LISTA.get(k);
 			cena("voc-costas-" + v.id(), Perspective.THIRD_PERSON_BACK, false, p -> {
 				heroi(p, "planicie", new int[]{9, 9}, v.classe(), com.swordmasters.classe.Magia.arma(v.classe()), null);
+				ServerWorld w = p.getServer().getOverworld();
+				caixa(w, new BlockPos(3986, 179, 4386), new BlockPos(4014, 179, 4414), Blocks.SMOOTH_STONE.getDefaultState());
+				p.teleport(w, 4000.5, 180, 4400, 0, 0);
 				vocacionar(p, v);
 			});
 			ataque("voc-" + v.id(), 0, p -> {
