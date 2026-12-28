@@ -148,10 +148,6 @@ public final class Rede {
 				com.swordmasters.vila.Pedidos.agir(p, a.alvo, a.n);
 				return;
 			}
-			case "mochila" -> {
-				com.swordmasters.mochila.Mochilas.abrirPrimeira(p);
-				return;
-			}
 			case "guia" -> f.semGuia = !f.semGuia;
 			case "dif" -> f.dif = (f.dif + 1) % com.swordmasters.nivel.Dificuldade.MODOS;
 			case "lua" -> {

@@ -175,7 +175,7 @@ public final class Jei implements IModPlugin {
 		var busca = jogo.getJeiHelpers().getFocusFactory();
 		for (Item i : Registries.ITEM) {
 			Identifier id = Registries.ITEM.getId(i);
-			if (!id.getNamespace().equals(SwordMasters.MOD_ID)) continue;
+			if (!id.getNamespace().equals(SwordMasters.MOD_ID) || i instanceof com.swordmasters.mochila.MochilaItem) continue;
 			var c = jogo.getRecipeManager().createRecipeCategoryLookup().limitFocus(List.of(busca.createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, new ItemStack(i)))).get()
 					.map(x -> x.getRecipeType().getUid().getPath()).toList();
 			if (!c.contains("information")) l.add(id.getPath() + ": sem explicação");
@@ -219,12 +219,6 @@ public final class Jei implements IModPlugin {
 			public List<Rect2i> getGuiExtraAreas(InventoryScreen t) {
 				int[] c = AbaArtefatos.canto();
 				return ArtefatoSlot.escondido || c == null ? List.of() : List.of(new Rect2i(c[0], c[1], ArtefatoSlot.LARGURA, ArtefatoSlot.ALTURA));
-			}
-		});
-		r.addGuiContainerHandler(com.swordmasters.cliente.MochilaScreen.class, new IGuiContainerHandler<>() {
-			@Override
-			public List<Rect2i> getGuiExtraAreas(com.swordmasters.cliente.MochilaScreen t) {
-				return List.of(t.cantoDasAbas());
 			}
 		});
 		// a seta de cada bancada abre as receitas dela

@@ -103,11 +103,7 @@ def berrante():
 def vitoria():return sala(soma((0,nota(523.3,.2)),(.14,nota(523.3,.16)),(.26,nota(523.3,.16)),(.38,(nota(698.5,.5)+nota(440,.5)*.7)),(.72,(nota(784,.3)+nota(493.9,.3)*.7)),(.98,nota(1046.5,1.3)+nota(659.3,1.3)*.8+nota(392,1.3)*.7+nota(261.6,1.3)*.6),(1.0,luz()*.45)),1.8,.35)
 def masmorra():
     s=1.5;return sala(soma((0,passa(serra(curva(s,(0,34),(1,27))*(1+.3*grave(R.standard_normal(int(T*s)),20)*6)),60,900)*np.hanning(int(T*s))*1.2),(0,passa(ruido(s),200,900)*np.hanning(int(T*s))*.5),(1.3,terra()*1.6),(1.32,sino(196,1.2)*.4)),2.2,.5,1800)
-def mochila_abre():
-    return sala(soma((0,passa(ruido(.16),700,3800)*env(.16,.02,2.5)),*[(.1+i*.013,passa(ruido(.01),2500,8000)*env(.01,.001,4)*.8) for i in range(12)],(.27,sino(2300,.12,cai=8)*.25)),.25,.08)
-def mochila_fecha():
-    return sala(soma(*[(i*.011,passa(ruido(.01),2200,7000)*env(.01,.001,4)*.8) for i in range(10)],(.12,passa(ruido(.14),250,1800)*env(.14,.004,5)*1.4),(.17,sino(1900,.1,cai=8)*.3)),.25,.08)
 SONS={**{'poder_'+f.__name__:f for f in(fogo,gelo,raio,agua,vento,terra,veneno,sangue,luz,sombra,astral,vazio,wither,dragao,caos,supremo)},'poder_trindade':laminas,
- **{f.__name__:f for f in(laminas,combo,missao,nivel,chefe_surge,chefe_furia,chefe_cai,lua,berrante,vitoria,masmorra,mochila_abre,mochila_fecha)}}
+ **{f.__name__:f for f in(laminas,combo,missao,nivel,chefe_surge,chefe_furia,chefe_cai,lua,berrante,vitoria,masmorra)}}
 if __name__=='__main__':
-    for n,f in SONS.items():salva(n,f(),.62 if n.startswith(('mochila','poder')) else .8)
+    for n,f in SONS.items():salva(n,f(),.62 if n.startswith('poder') else .8)

@@ -27,7 +27,6 @@ public class SwordMastersCliente implements ClientModInitializer {
 	public static final KeyBinding PAINEL = new KeyBinding("key.swordmasters.painel", GLFW.GLFW_KEY_K, "key.categories.swordmasters");
 
 	public static final KeyBinding HABILIDADE = new KeyBinding("key.swordmasters.habilidade", GLFW.GLFW_KEY_R, "key.categories.swordmasters");
-	public static final KeyBinding MOCHILA = new KeyBinding("key.swordmasters.mochila", GLFW.GLFW_KEY_B, "key.categories.swordmasters");
 	/** Missões: no JEI, se ele existir, ou na aba do painel. */
 	public static final KeyBinding MISSOES = new KeyBinding("key.swordmasters.missoes", GLFW.GLFW_KEY_J, "key.categories.swordmasters");
 	public static final KeyBinding TROCAR = new KeyBinding("key.swordmasters.trocar", GLFW.GLFW_KEY_G, "key.categories.swordmasters");
@@ -82,7 +81,6 @@ public class SwordMastersCliente implements ClientModInitializer {
 		HandledScreens.register(com.swordmasters.raridade.MesaScreenHandler.INFUSAO, MesaScreen::new);
 		HandledScreens.register(com.swordmasters.oficina.DesmonteScreenHandler.TIPO, DesmonteScreen::new);
 		HandledScreens.register(com.swordmasters.oficina.AparenciaScreenHandler.TIPO, AparenciaScreen::new);
-		for (var t : com.swordmasters.mochila.Mochilas.TELAS) HandledScreens.register(t, MochilaScreen::new);
 		ArmorRenderer.register(new ArmaduraRenderer(), Equipamentos.ARMADURAS.toArray(new net.minecraft.item.Item[0]));
 		var recorte = net.minecraft.client.render.RenderLayer.getCutout();
 		for (String n : java.util.List.of("capim_prata", "flor_lamina", "broto_brasa", "dente_cristal")) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.swordmasters.mundo.Reino.BLOCOS.get(n), recorte);
@@ -111,7 +109,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 				Animacao.limpar();
 			}
 		});
-		for (KeyBinding k : new KeyBinding[]{PAINEL, HABILIDADE, SEGUNDA, MONARCA, TROCAR, PODER, SUPER, MOCHILA, MISSOES}) KeyBindingHelper.registerKeyBinding(k);
+		for (KeyBinding k : new KeyBinding[]{PAINEL, HABILIDADE, SEGUNDA, MONARCA, TROCAR, PODER, SUPER, MISSOES}) KeyBindingHelper.registerKeyBinding(k);
 		for (KeyBinding k : DIRETAS) KeyBindingHelper.registerKeyBinding(k);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (PAINEL.wasPressed()) if (mc.player != null && mc.currentScreen == null) abrirPainel(mc);
@@ -120,7 +118,6 @@ public class SwordMastersCliente implements ClientModInitializer {
 			while (PODER.wasPressed()) if (mc.player != null) pedir("poder", 0, 0);
 			while (SUPER.wasPressed()) if (mc.player != null) pedir("poder", 1, 0);
 			for (int i = 0; i < DIRETAS.length; i++) while (DIRETAS[i].wasPressed()) if (mc.player != null) pedir("usar_n", i, 0);
-			while (MOCHILA.wasPressed()) if (mc.player != null && mc.currentScreen == null) pedir("mochila", 0, 0);
 			while (TROCAR.wasPressed()) if (mc.player != null) pedir("trocar", net.minecraft.client.gui.screen.Screen.hasControlDown() ? 2 : net.minecraft.client.gui.screen.Screen.hasShiftDown() ? 1 : 0, 0);
 		});
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(Magico::desenhar);
@@ -160,11 +157,6 @@ public class SwordMastersCliente implements ClientModInitializer {
 			net.minecraft.client.MinecraftClient.getInstance().setScreen(new PainelScreen());
 		};
 		botaoDoCriativo();
-		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mochila.Mochilas.Costas.ID, (o, x) -> x.client().execute(() -> CostasRenderer.NIVEIS.put(o.quem(), o.nivel())));
-		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((r, mc) -> CostasRenderer.NIVEIS.clear());
-		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((t, r, h, c) -> {
-			if (r instanceof net.minecraft.client.render.entity.PlayerEntityRenderer q) h.register(new CostasRenderer(q));
-		});
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.vila.Loja.Abrir.ID, (o, x) -> x.client().execute(() -> LojaScreen.abrir(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.vila.Pedidos.Conversa.ID, (o, x) -> x.client().execute(() -> ConversaScreen.abrir(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mundo.LuaDeSangue.Ceu.ID, (o, x) -> x.client().execute(() -> Estado.lua = o.vermelho()));

@@ -108,10 +108,6 @@ _SV=[
  (r'berrante_guerra',('Toque dentro de uma vila para chamar um ataque e ganhar a recompensa.','Blow it inside a village to call an attack and earn the reward.')),
  (r'runa_saque_\d',('Use para levar a Pilhagem da arma além do III.','Use it to take the Looting of the weapon beyond III.')),
  (r'chave_masmorra',('Use para abrir a Masmorra das Almas. Vencer um andar pela primeira vez devolve a chave.','Use it to open the Dungeon of Souls. Clearing a floor for the first time gives the key back.')),
- (r'mochila_1',('Guarda 2 baús de itens, e o conteúdo fica nela. Tecla B abre. Com 8 barras de ouro em volta, vira a de Ouro.','Holds 2 chests of items, and they stay inside. The B key opens it. With 8 gold ingots around it, becomes the Golden one.')),
- (r'mochila_2',('Guarda 3 baús de itens. Com 8 diamantes em volta, vira a de Diamante. O que estava dentro continua.','Holds 3 chests of items. With 8 diamonds around it, becomes the Diamond one. The contents stay.')),
- (r'mochila_3',('Guarda 4 baús de itens. Na bancada de ferraria, com molde e barra de netherite, vira a de Netherite.','Holds 4 chests of items. In the smithing table, with a netherite template and ingot, becomes the Netherite one.')),
- (r'mochila_4',('Guarda 6 baús de itens, em 3 abas, e não queima na lava.','Holds 6 chests of items, in 3 tabs, and does not burn in lava.')),
  (r'mesa_arcana',('Cada lápis-lazúli usado nela vira 40 de mana. Perto de um aldeão sem trabalho, cria um Arcanista.','Each lapis lazuli used on it becomes 40 mana. Near a jobless villager, makes an Arcanist.')),
  (r'lapidadora',('Troca 3 pedras elementais iguais por outra ao acaso. Perto de um aldeão sem trabalho, cria um Joalheiro.','Trades 3 equal elemental stones for a random other one. Near a jobless villager, makes a Jeweler.')),
  (r'quadro_caca',('Uma caçada por dia, com moedas e XP. Perto de um aldeão sem trabalho, cria um Caçador.','One hunt per day, with coins and XP. Near a jobless villager, makes a Hunter.')),
@@ -152,7 +148,7 @@ _SV=[
 _SV=[(re.compile(l[0]+r'\Z'),l[1],l[2] if len(l)>2 else None) for l in _SV]
 _gr={};_falta=[]
 for _i in _todos:
-    if _i.startswith('art_'):continue # os artefatos já têm os textos deles
+    if _i.startswith(('art_','mochila_')):continue # os artefatos têm os textos deles; as mochilas saíram do mod
     _r=next((x for x in _SV if x[0].match(_i)),None)
     if not _r:_falta.append(_i);continue
     _o=_r[2];_x=_i.split('_')[1] if '_' in _i else _i

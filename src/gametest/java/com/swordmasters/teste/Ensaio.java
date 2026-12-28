@@ -721,9 +721,25 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.Agenda.depois(16, () -> MinecraftClient.getInstance().execute(() -> System.out.println("CENA jei " + com.swordmasters.cliente.jei.Jei.abrirBancada(inf))));
 			});
 		}
-		String[][] jei = {{"espada_fogo_5_gelo", "r", "caminho"}, {"elmo_dragao_5", "r", "caminho"}, {"adaga_raio_2", "r", "caminho"}, {"mochila_4", "r", "caminho"}, {"espada_supremo_5_trindade", "r", "caminho"},
+		// todos os círculos mágicos lado a lado, e alguns com o símbolo da habilidade por cima
+		Consumer<ServerPlayerEntity> chao = p -> {
+			ServerWorld w = p.getServer().getOverworld();
+			BlockPos o = new BlockPos(4000, 180, 4300);
+			caixa(w, o.add(-17, -1, -9), o.add(17, -1, 9), Blocks.SMOOTH_STONE.getDefaultState());
+			camera(p, w, Vec3d.ofCenter(o).add(0, 15, -15), Vec3d.ofCenter(o).add(0, 0, -1));
+		};
+		ataque("circulos", 0, chao, p -> {
+			var l = com.swordmasters.Elemento.values();
+			for (int k = 0; k < l.length; k++) com.swordmasters.rede.Simbolos.mostrar(p.getServerWorld(), new Vec3d(4013 - k % 6 * 5, 180, 4305.5 - k / 6 * 5), l[k], "", 2.2);
+		}, 4, 14, 28);
+		ataque("circulos-icones", 0, chao, p -> {
+			String[] n = {"hc_guerreiro_3", "hc_arcano_0", "hc_assassino_1", "hc_sanguinario_0", "hc_inverno_0", "hc_tempestade_0"};
+			String[] e = {"fogo", "astral", "sombra", "sangue", "gelo", "raio"};
+			for (int k = 0; k < 6; k++) com.swordmasters.rede.Simbolos.mostrar(p.getServerWorld(), new Vec3d(4013 - k * 5, 180, 4300), com.swordmasters.Elemento.de(e[k]), n[k], 2.2);
+		}, 14);
+		String[][] jei = {{"espada_fogo_5_gelo", "r", "caminho"}, {"elmo_dragao_5", "r", "caminho"}, {"adaga_raio_2", "r", "caminho"}, {"espada_supremo_5_trindade", "r", "caminho"},
 				{"gema_fogo", "u", ""}, {"gema_fogo", "r", ""}, {"gema_veneno", "r", "quedas"}, {"coracao_forja", "r", "quedas"}, {"cristal_mana", "r", "trocas"}, {"art_iris_vazio", "r", "trocas"},
-				{"espada_gelo_3", "u", "desmonte"}, {"selo_hidra", "u", "uso"}, {"gema_agua", "u", "uso"}, {"espada_raio", "r", "information"}, {"minerio_reinita", "r", "information"}, {"mochila_2", "r", "crafting"}, {"espada_fogo", "r", ""}, {"espada_fogo_4", "u", ""}};
+				{"espada_gelo_3", "u", "desmonte"}, {"selo_hidra", "u", "uso"}, {"gema_agua", "u", "uso"}, {"espada_raio", "r", "information"}, {"minerio_reinita", "r", "information"}, {"espada_fogo", "r", ""}, {"espada_fogo_4", "u", ""}};
 		for (int k = 0; k < jei.length; k++) {
 			String[] q = jei[k];
 			cena("tela-jei-" + k, olho, false, p -> com.swordmasters.Agenda.depois(4, () -> MinecraftClient.getInstance().execute(() -> {
@@ -732,25 +748,6 @@ public class Ensaio implements ClientModInitializer {
 				System.out.println("CENA jei " + String.join(" ", q) + " " + com.swordmasters.cliente.jei.Jei.abrirItem(q[0], q[1].equals("u"), q[2]));
 			})));
 		}
-		for (int k = 0; k < 7; k++) {
-			int nivel = k < 4 ? k : k == 4 ? 1 : 3, aba = k < 4 ? 0 : k == 4 ? 1 : k - 4;
-			cena("tela-mochila-" + k, olho, false, p -> {
-				p.changeGameMode(GameMode.SURVIVAL); // o espectador não abre mochila
-				p.getInventory().clear();
-				var s = new ItemStack(com.swordmasters.mochila.Mochilas.ITENS.get(nivel));
-				List<ItemStack> l = new ArrayList<>();
-				int n = com.swordmasters.mochila.Mochilas.TAMANHO[nivel];
-				var tudo = Registries.ITEM.stream().filter(i -> Registries.ITEM.getId(i).getNamespace().equals("swordmasters")).toList();
-				for (int i = 0; i < n; i++) l.add(i % 5 == 4 || i > n - 20 ? ItemStack.EMPTY : new ItemStack(tudo.get(i * 11 % tudo.size()), tudo.get(i * 11 % tudo.size()).getMaxCount() > 1 ? 1 + i * 7 % 64 : 1));
-				s.set(net.minecraft.component.DataComponentTypes.CONTAINER, net.minecraft.component.type.ContainerComponent.fromStacks(l));
-				p.getInventory().setStack(0, s);
-				com.swordmasters.Agenda.depois(4, () -> com.swordmasters.mochila.Mochilas.abrir(p, 0));
-				com.swordmasters.Agenda.depois(12, () -> MinecraftClient.getInstance().execute(() -> {
-					if (MinecraftClient.getInstance().currentScreen instanceof com.swordmasters.cliente.MochilaScreen t) t.getScreenHandler().aba = aba;
-				}));
-			});
-		}
-		System.out.println("CENAS do JEI prontas");
 		for (String x : List.of("village/village_weaponsmith", "simple_dungeon", "desert_pyramid", "bastion_treasure", "end_city_treasure", "ancient_city")) for (int k = 0; k < 2; k++) {
 			int q = k;
 			cena("tela-bau-" + x.replaceAll(".*/", "") + "-" + k, olho, false, p -> {

@@ -101,7 +101,6 @@ public class SwordMasters implements ModInitializer {
 		raridades();
 		oficina();
 		com.swordmasters.mochila.Mochilas.registrar();
-		MATERIAIS.addAll(com.swordmasters.mochila.Mochilas.ITENS);
 		for (String nome : Dados.linhas("materiais.txt")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new Item(new Item.Settings())));
 		for (String nome : List.of("elixir_vida", "elixir_mana", "pergaminho_xp", "coracao_vida", "cristal_mana"))
 			MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new ConsumivelItem(nome)));
@@ -354,7 +353,6 @@ public class SwordMasters implements ModInitializer {
 			Niveis.esquecer(quem);
 			Bonus.esquecer(quem);
 			Estados.esquecer(quem);
-			com.swordmasters.mochila.Mochilas.esquecer(quem);
 			com.swordmasters.classe.Combos.esquecer(quem);
 			Passivas.esquecer(quem);
 			com.swordmasters.classe.Duplo.esquecer(quem);
@@ -397,7 +395,6 @@ public class SwordMasters implements ModInitializer {
 			for (int i = 0; i < a.size(); i++) com.swordmasters.equipamento.ArtefatosInventory.de(novo).setStack(i, a.getStack(i));
 		});
 		ServerPlayerEvents.AFTER_RESPAWN.register((velho, novo, vivo) -> {
-			com.swordmasters.mochila.Mochilas.esquecer(novo.getUuid());
 			Niveis.aplicarCorpo(novo);
 			if (!vivo) novo.setHealth(novo.getMaxHealth());
 			Niveis.salvar(novo);

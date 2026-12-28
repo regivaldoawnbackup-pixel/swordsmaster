@@ -7,8 +7,6 @@ laminas
 lua
 masmorra
 missao
-mochila_abre
-mochila_fecha
 nivel
 poder_agua
 poder_astral

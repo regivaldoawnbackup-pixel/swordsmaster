@@ -78,4 +78,4 @@ for k in PL:
     w(f'assets/{M}/blockstates/pedestal_{k}.json',{'variants':{'':{'model':f'{M}:block/pedestal_{k}'}}});w(f'assets/{M}/models/item/pedestal_{k}.json',{'parent':f'{M}:block/pedestal_{k}'})
     for D,Lg in((pt,LP),(en,LE)):D[f'block.{M}.pedestal_{k}']=Lg.get(f'tile.elementais:pedestal_{k}.name','Pedestal')
 print(len(TODOS),'plantas')
-subprocess.run([sys.executable,LOC+'simbolos.py'],check=True)
+subprocess.run([sys.executable,LOC+'selos.py'],check=True)

@@ -1091,7 +1091,6 @@ public class PainelScreen extends Screen {
 			y = tecla(y, "tecla_troca", SwordMastersCliente.TROCAR);
 			y = tecla(y, "tecla_poder", SwordMastersCliente.PODER);
 			y = tecla(y, "tecla_super", SwordMastersCliente.SUPER);
-			y = tecla(y, "tecla_mochila", SwordMastersCliente.MOCHILA);
 			y = tecla(y, "tecla_missoes", SwordMastersCliente.MISSOES);
 			y = opcao(y, "controles", tr("op.abrir"), OURO, () -> {
 				if (client != null) client.setScreen(new net.minecraft.client.gui.screen.option.KeybindsScreen(this, client.options));

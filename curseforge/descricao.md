@@ -52,7 +52,7 @@
 - Every Minecraft chest can hold items from the mod, rolled per chest: village chests give simple things, Ancient Cities, Bastion treasures and End Cities give the best
 - Every village in the game becomes a bigger Village of Blades, in 8 styles, with a tavern, temple, library, market, windmill, watchtowers, guards, raids and 20 story quests
 - Blood Moon, the Souls Merchant, clans, companions that level up and a dragon you can ride
-- 4 backpacks, from 2 to 6 chests of room, with their own screens and 30 original sounds
+- 30 original sounds
 
 ## How to start
 1. Mine an elemental gem (Earth and Wind are the most common).
@@ -97,7 +97,7 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional but
 - Todos os baús do Minecraft podem trazer itens do mod, sorteados em cada um: nas vilas, coisas simples; nas Cidades Ancestrais, tesouros de Bastião e Cidades do End, o melhor
 - Lua de Sangue, mercador, clãs, companheiros e um dragão para montar
 - 15 espaços de artefato ao lado da armadura e teclas próprias, que você troca nos Controles
-- 4 mochilas, de 2 a 6 baús de espaço, com telas próprias e 30 sons próprios
+- 30 sons próprios
 
 **Como começar:** siga o cartão Primeiros Passos no canto da tela. Ele leva você da primeira pedra elemental ao primeiro chefe, uma coisa de cada vez. A tecla **K** abre o painel, e o livro que você ganha ao entrar explica o resto.
 

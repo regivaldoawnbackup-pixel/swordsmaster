@@ -17,9 +17,8 @@ import net.minecraft.world.World;
 
 import java.util.List;
 
-/** Mochila: o botão direito abre os espaços. */
+/** Mochila antiga: já não se fabrica, e devolve o que guardava. */
 public class MochilaItem extends Item {
-	private static final int MOSTRA = 5;
 	public final int nivel;
 
 	MochilaItem(int nivel) {
@@ -32,10 +31,6 @@ public class MochilaItem extends Item {
 		return n == 4 ? s.fireproof() : s; // a de netherite não queima
 	}
 
-	public int tamanho() {
-		return Mochilas.TAMANHO[nivel - 1];
-	}
-
 	public static ContainerComponent dentro(ItemStack s) {
 		return s.getOrDefault(DataComponentTypes.CONTAINER, ContainerComponent.DEFAULT);
 	}
@@ -43,7 +38,7 @@ public class MochilaItem extends Item {
 	@Override
 	public TypedActionResult<ItemStack> use(World m, PlayerEntity p, Hand h) {
 		ItemStack s = p.getStackInHand(h);
-		if (!m.isClient) Mochilas.abrir(p, h == Hand.MAIN_HAND ? p.getInventory().selectedSlot : 40);
+		if (!m.isClient) Mochilas.soltar(p, s);
 		return TypedActionResult.success(s, m.isClient);
 	}
 
@@ -64,10 +59,6 @@ public class MochilaItem extends Item {
 
 	@Override
 	public void appendTooltip(ItemStack s, TooltipContext c, List<Text> l, TooltipType t) {
-		List<ItemStack> tem = dentro(s).streamNonEmpty().toList();
-		l.add(Text.translatable("swordmasters.mochila.espacos", tem.size(), tamanho()).formatted(Formatting.GRAY));
-		for (int i = 0; i < Math.min(MOSTRA, tem.size()); i++) l.add(tem.get(i).getName().copy().append(" x" + tem.get(i).getCount()).formatted(Formatting.DARK_GRAY));
-		if (tem.size() > MOSTRA) l.add(Text.translatable("swordmasters.mochila.mais", tem.size() - MOSTRA).formatted(Formatting.DARK_GRAY));
-		if (nivel < 4) l.add(Text.translatable("swordmasters.mochila.melhora." + nivel).formatted(Formatting.DARK_AQUA));
+		l.add(Text.translatable("swordmasters.mochila.velha").formatted(Formatting.GRAY));
 	}
 }

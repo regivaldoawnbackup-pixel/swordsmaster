@@ -88,76 +88,72 @@
 87 0 graveto_divino
 88 1 ovo_guarda_vila
 89 0 berrante_guerra
-90 0 mochila_1
-91 0 mochila_2
-92 0 mochila_3
-93 0 mochila_4
-94 1 poeira_alma
-95 1 fragmento_chave
-96 1 elo_carcereiro
-97 1 elixir_furia
-98 1 elixir_pedra
-99 1 bomba_almas
-100 1 pedra_retorno
-101 1 presa_runica
-102 1 pelo_yeti
-103 1 palha_maldita
-104 1 esporo_luz
-105 1 po_lunar
-106 1 escama_magma
-107 1 ferro_carrasco
-108 1 gel_brasa
-109 1 lasca_purpur
-110 1 membrana_estelar
-111 1 poeira_estelar
-112 1 coracao_hidra
-113 1 nucleo_areia
-114 1 coroa_quebrada
-115 1 olho_devorador
-116 1 coracao_forja
-117 1 carne_javali
-118 0 carne_javali_assada
-119 0 ensopado_fungo
-120 0 frasco_estrelas
-121 1 presa_hidra punho_tita lamina_brasas foice_estelar lamina_primordial lamina_partida
-122 1 minerio_cinzanio minerio_cinzanio_profundo
-123 1 minerio_verdanio minerio_verdanio_profundo
-124 1 minerio_azuranio minerio_azuranio_profundo
-125 1 minerio_violanio
-126 1 minerio_douranio
-127 1 minerio_rubranio
-128 1 bruto_cinzanio
-129 0 barra_cinzanio barra_verdanio barra_azuranio barra_violanio barra_douranio barra_rubranio
-130 1 joia_1 joia_2 joia_3 joia_4 joia_5 joia_6
-131 1 bruto_verdanio
-132 1 bruto_azuranio
-133 1 bruto_violanio
-134 1 bruto_douranio
-135 1 bruto_rubranio
-136 1 pedra_terra_2 pedra_terra_3 pedra_terra_4 pedra_terra_5 pedra_terra_6 pedra_vento_2 pedra_vento_3 pedra_vento_4 pedra_vento_5 pedra_vento_6 pedra_agua_2 pedra_agua_3 pedra_agua_4 pedra_agua_5 pedra_agua_6 pedra_veneno_2 pedra_veneno_3 pedra_veneno_4 pedra_veneno_5 pedra_veneno_6 pedra_gelo_2 pedra_gelo_3 pedra_gelo_4 pedra_gelo_5 pedra_gelo_6 pedra_fogo_2 pedra_fogo_3 pedra_fogo_4 pedra_fogo_5 pedra_fogo_6 pedra_raio_2 pedra_raio_3 pedra_raio_4 pedra_raio_5 pedra_raio_6 pedra_sangue_2 pedra_sangue_3 pedra_sangue_4 pedra_sangue_5 pedra_sangue_6 pedra_luz_2 pedra_luz_3 pedra_luz_4 pedra_luz_5 pedra_luz_6 pedra_sombra_2 pedra_sombra_3 pedra_sombra_4 pedra_sombra_5 pedra_sombra_6 pedra_astral_2 pedra_astral_3 pedra_astral_4 pedra_astral_5 pedra_astral_6 pedra_vazio_2 pedra_vazio_3 pedra_vazio_4 pedra_vazio_5 pedra_vazio_6 pedra_caos_2 pedra_caos_3 pedra_caos_4 pedra_caos_5 pedra_caos_6
-137 0 bancada_criacao
-138 0 bancada_infusao
-139 0 bancada_desmonte
-140 0 espelho_aparencias
-141 1 estilhaco_fenda
-142 1 trofeu_arauto trofeu_carcereiro trofeu_colosso trofeu_conde trofeu_guarda_cinzas trofeu_guarda_crepusculo trofeu_guarda_inverno trofeu_guarda_lua trofeu_guarda_podridao trofeu_guarda_tempestade trofeu_mestre trofeu_soberano trofeu_hidra trofeu_tita_areia trofeu_senhor_brasas trofeu_devorador trofeu_forjador trofeu_rei_partido
-143 1 trofeu_arauto_pesadelo trofeu_carcereiro_pesadelo trofeu_colosso_pesadelo trofeu_conde_pesadelo trofeu_guarda_cinzas_pesadelo trofeu_guarda_crepusculo_pesadelo trofeu_guarda_inverno_pesadelo trofeu_guarda_lua_pesadelo trofeu_guarda_podridao_pesadelo trofeu_guarda_tempestade_pesadelo trofeu_mestre_pesadelo trofeu_soberano_pesadelo trofeu_hidra_pesadelo trofeu_tita_areia_pesadelo trofeu_senhor_brasas_pesadelo trofeu_devorador_pesadelo trofeu_forjador_pesadelo trofeu_rei_partido_pesadelo
-144 1 rocha_partida terra_partida grama_prata grama_rubra cinza_viva chao_cristal brasa_viva cristal_partido tronco_prata folhas_prata tronco_rubro folhas_rubro capim_prata flor_lamina broto_brasa dente_cristal
-145 0 tijolos_partidos rocha_entalhada tabuas_prata tabuas_rubro tijolos_aco entalhado_aco placa_aco escada_aco laje_aco muro_aco tijolos_marmore entalhado_marmore placa_marmore escada_marmore laje_marmore muro_marmore tijolos_umbra entalhado_umbra placa_umbra escada_umbra laje_umbra muro_umbra tijolos_farao entalhado_farao placa_farao escada_farao laje_farao muro_farao tijolos_fornalha entalhado_fornalha placa_fornalha escada_fornalha laje_fornalha muro_fornalha tijolos_glacial entalhado_glacial placa_glacial escada_glacial laje_glacial muro_glacial tijolos_jade entalhado_jade placa_jade escada_jade laje_jade muro_jade tijolos_carmim entalhado_carmim placa_carmim escada_carmim laje_carmim muro_carmim escada_partido laje_partido muro_partido placa_partido escada_prata laje_prata cerca_prata portao_prata porta_prata alcapao_prata escada_rubro laje_rubro cerca_rubro portao_rubro porta_rubro alcapao_rubro telhas_azul escada_telha_azul laje_telha_azul telhas_rubra escada_telha_rubra laje_telha_rubra telhas_verde escada_telha_verde laje_telha_verde telhas_roxa escada_telha_roxa laje_telha_roxa telhas_escura escada_telha_escura laje_telha_escura telhas_dourada escada_telha_dourada laje_telha_dourada vitral_azul vitral_rubro vitral_ambar vitral_roxo
-146 1 minerio_reinita
-147 1 reinita
-148 1 placa_oca
-149 1 galhada_lamina
-150 1 quelicera_cristal
-151 1 nucleo_forjado
-152 1 fio_vivo
-153 1 fragmento_coroa
-154 1 pagina_rei_1 pagina_rei_2 pagina_rei_3 pagina_rei_4 pagina_rei_5
-155 0 ancora_fenda
-156 0 pilar_aco pilar_marmore pilar_umbra pilar_farao pilar_fornalha pilar_glacial pilar_jade pilar_carmim pilar_partido
-157 1 tronco_descascado_prata tronco_descascado_rubro
-158 0 braseiro braseiro_alma
-159 0 lampiao_cristal lampiao_ouro lampiao_rubro
-160 0 estandarte_azul estandarte_rubro estandarte_roxo estandarte_verde
-161 0 estatua_lamina estatua_sombria urna_farao urna_jade
-162 1 cristal_fogo cristal_gelo cristal_raio cristal_agua cristal_vento cristal_terra cristal_veneno cristal_luz cristal_sombra cristal_sangue cristal_astral cristal_vazio cristal_caos
+90 1 poeira_alma
+91 1 fragmento_chave
+92 1 elo_carcereiro
+93 1 elixir_furia
+94 1 elixir_pedra
+95 1 bomba_almas
+96 1 pedra_retorno
+97 1 presa_runica
+98 1 pelo_yeti
+99 1 palha_maldita
+100 1 esporo_luz
+101 1 po_lunar
+102 1 escama_magma
+103 1 ferro_carrasco
+104 1 gel_brasa
+105 1 lasca_purpur
+106 1 membrana_estelar
+107 1 poeira_estelar
+108 1 coracao_hidra
+109 1 nucleo_areia
+110 1 coroa_quebrada
+111 1 olho_devorador
+112 1 coracao_forja
+113 1 carne_javali
+114 0 carne_javali_assada
+115 0 ensopado_fungo
+116 0 frasco_estrelas
+117 1 presa_hidra punho_tita lamina_brasas foice_estelar lamina_primordial lamina_partida
+118 1 minerio_cinzanio minerio_cinzanio_profundo
+119 1 minerio_verdanio minerio_verdanio_profundo
+120 1 minerio_azuranio minerio_azuranio_profundo
+121 1 minerio_violanio
+122 1 minerio_douranio
+123 1 minerio_rubranio
+124 1 bruto_cinzanio
+125 0 barra_cinzanio barra_verdanio barra_azuranio barra_violanio barra_douranio barra_rubranio
+126 1 joia_1 joia_2 joia_3 joia_4 joia_5 joia_6
+127 1 bruto_verdanio
+128 1 bruto_azuranio
+129 1 bruto_violanio
+130 1 bruto_douranio
+131 1 bruto_rubranio
+132 1 pedra_terra_2 pedra_terra_3 pedra_terra_4 pedra_terra_5 pedra_terra_6 pedra_vento_2 pedra_vento_3 pedra_vento_4 pedra_vento_5 pedra_vento_6 pedra_agua_2 pedra_agua_3 pedra_agua_4 pedra_agua_5 pedra_agua_6 pedra_veneno_2 pedra_veneno_3 pedra_veneno_4 pedra_veneno_5 pedra_veneno_6 pedra_gelo_2 pedra_gelo_3 pedra_gelo_4 pedra_gelo_5 pedra_gelo_6 pedra_fogo_2 pedra_fogo_3 pedra_fogo_4 pedra_fogo_5 pedra_fogo_6 pedra_raio_2 pedra_raio_3 pedra_raio_4 pedra_raio_5 pedra_raio_6 pedra_sangue_2 pedra_sangue_3 pedra_sangue_4 pedra_sangue_5 pedra_sangue_6 pedra_luz_2 pedra_luz_3 pedra_luz_4 pedra_luz_5 pedra_luz_6 pedra_sombra_2 pedra_sombra_3 pedra_sombra_4 pedra_sombra_5 pedra_sombra_6 pedra_astral_2 pedra_astral_3 pedra_astral_4 pedra_astral_5 pedra_astral_6 pedra_vazio_2 pedra_vazio_3 pedra_vazio_4 pedra_vazio_5 pedra_vazio_6 pedra_caos_2 pedra_caos_3 pedra_caos_4 pedra_caos_5 pedra_caos_6
+133 0 bancada_criacao
+134 0 bancada_infusao
+135 0 bancada_desmonte
+136 0 espelho_aparencias
+137 1 estilhaco_fenda
+138 1 trofeu_arauto trofeu_carcereiro trofeu_colosso trofeu_conde trofeu_guarda_cinzas trofeu_guarda_crepusculo trofeu_guarda_inverno trofeu_guarda_lua trofeu_guarda_podridao trofeu_guarda_tempestade trofeu_mestre trofeu_soberano trofeu_hidra trofeu_tita_areia trofeu_senhor_brasas trofeu_devorador trofeu_forjador trofeu_rei_partido
+139 1 trofeu_arauto_pesadelo trofeu_carcereiro_pesadelo trofeu_colosso_pesadelo trofeu_conde_pesadelo trofeu_guarda_cinzas_pesadelo trofeu_guarda_crepusculo_pesadelo trofeu_guarda_inverno_pesadelo trofeu_guarda_lua_pesadelo trofeu_guarda_podridao_pesadelo trofeu_guarda_tempestade_pesadelo trofeu_mestre_pesadelo trofeu_soberano_pesadelo trofeu_hidra_pesadelo trofeu_tita_areia_pesadelo trofeu_senhor_brasas_pesadelo trofeu_devorador_pesadelo trofeu_forjador_pesadelo trofeu_rei_partido_pesadelo
+140 1 rocha_partida terra_partida grama_prata grama_rubra cinza_viva chao_cristal brasa_viva cristal_partido tronco_prata folhas_prata tronco_rubro folhas_rubro capim_prata flor_lamina broto_brasa dente_cristal
+141 0 tijolos_partidos rocha_entalhada tabuas_prata tabuas_rubro tijolos_aco entalhado_aco placa_aco escada_aco laje_aco muro_aco tijolos_marmore entalhado_marmore placa_marmore escada_marmore laje_marmore muro_marmore tijolos_umbra entalhado_umbra placa_umbra escada_umbra laje_umbra muro_umbra tijolos_farao entalhado_farao placa_farao escada_farao laje_farao muro_farao tijolos_fornalha entalhado_fornalha placa_fornalha escada_fornalha laje_fornalha muro_fornalha tijolos_glacial entalhado_glacial placa_glacial escada_glacial laje_glacial muro_glacial tijolos_jade entalhado_jade placa_jade escada_jade laje_jade muro_jade tijolos_carmim entalhado_carmim placa_carmim escada_carmim laje_carmim muro_carmim escada_partido laje_partido muro_partido placa_partido escada_prata laje_prata cerca_prata portao_prata porta_prata alcapao_prata escada_rubro laje_rubro cerca_rubro portao_rubro porta_rubro alcapao_rubro telhas_azul escada_telha_azul laje_telha_azul telhas_rubra escada_telha_rubra laje_telha_rubra telhas_verde escada_telha_verde laje_telha_verde telhas_roxa escada_telha_roxa laje_telha_roxa telhas_escura escada_telha_escura laje_telha_escura telhas_dourada escada_telha_dourada laje_telha_dourada vitral_azul vitral_rubro vitral_ambar vitral_roxo
+142 1 minerio_reinita
+143 1 reinita
+144 1 placa_oca
+145 1 galhada_lamina
+146 1 quelicera_cristal
+147 1 nucleo_forjado
+148 1 fio_vivo
+149 1 fragmento_coroa
+150 1 pagina_rei_1 pagina_rei_2 pagina_rei_3 pagina_rei_4 pagina_rei_5
+151 0 ancora_fenda
+152 0 pilar_aco pilar_marmore pilar_umbra pilar_farao pilar_fornalha pilar_glacial pilar_jade pilar_carmim pilar_partido
+153 1 tronco_descascado_prata tronco_descascado_rubro
+154 0 braseiro braseiro_alma
+155 0 lampiao_cristal lampiao_ouro lampiao_rubro
+156 0 estandarte_azul estandarte_rubro estandarte_roxo estandarte_verde
+157 0 estatua_lamina estatua_sombria urna_farao urna_jade
+158 1 cristal_fogo cristal_gelo cristal_raio cristal_agua cristal_vento cristal_terra cristal_veneno cristal_luz cristal_sombra cristal_sangue cristal_astral cristal_vazio cristal_caos

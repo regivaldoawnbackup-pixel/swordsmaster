@@ -772,21 +772,8 @@ public class Capturas implements ClientModInitializer {
 			servidor(mc, p -> {
 				limpar(p.getServerWorld());
 				p.getInventory().clear();
-				var s = new ItemStack(com.swordmasters.mochila.Mochilas.ITENS.get(2));
-				var l = new java.util.ArrayList<ItemStack>();
-				for (String i : new String[]{"gema_fogo", "gema_gelo", "gema_raio", "espada_fogo_5", "laminita", "essencia", "coracao_vida", "arco_vento", "martelo_agua"}) l.add(item(i));
-				s.set(net.minecraft.component.DataComponentTypes.CONTAINER, net.minecraft.component.type.ContainerComponent.fromStacks(l));
-				p.getInventory().setStack(1, s);
 			});
 		}
-		if (k == 3110) mc.player.setYaw(20);
-		if (k == 3118) foto(mc, "P0-costas");
-		if (k == 3120) ClientPlayNetworking.send(new Rede.AcaoPayload("mochila", 0, 0));
-		if (k == 3140) {
-			exige(mc.currentScreen instanceof com.swordmasters.cliente.MochilaScreen, "a mochila abriu: " + mc.currentScreen);
-			foto(mc, "P1-mochila");
-		}
-		if (k == 3142) mc.player.closeHandledScreen();
 		if (k == 3150) servidor(mc, p -> {
 			p.getInventory().clear();
 			for (String i : new String[]{"presa_conde", "capa_rubra", "pena_fenix", "grimorio", "coroa_pesadelo", "anel_vibora", "olho_basilisco", "ankh_esquecido", "coracao_ferro", "lagrima_palida"}) com.swordmasters.equipamento.ArtefatosInventory.de(p).guardar(item("art_" + i));
@@ -907,27 +894,8 @@ public class Capturas implements ClientModInitializer {
 			mc.options.setPerspective(olhos);
 			servidor(mc, p -> {
 				p.getInventory().clear();
-				for (int n = 0; n < 4; n++) {
-					var s = new ItemStack(com.swordmasters.mochila.Mochilas.ITENS.get(n));
-					var l = new java.util.ArrayList<ItemStack>();
-					for (int i = 0; i < com.swordmasters.mundo.Tesouro.ITENS.size(); i++) l.add(new ItemStack(com.swordmasters.mundo.Tesouro.ITENS.get(i), i + 1));
-					l.add(item("orbe_laminas"));
-					l.add(item("espada_wither_3"));
-					s.set(net.minecraft.component.DataComponentTypes.CONTAINER, net.minecraft.component.type.ContainerComponent.fromStacks(l));
-					p.getInventory().setStack(n, s);
-				}
-				com.swordmasters.mochila.Mochilas.abrir(p, 3);
 			});
 		}
-		if (q == 305) foto(mc, "R8-netherite");
-		if (q == 306) {
-			var t = (com.swordmasters.cliente.MochilaScreen) mc.currentScreen;
-			t.getScreenHandler().aba = 2;
-		}
-		if (q == 307) mc.player.closeHandledScreen();
-		if (q == 308) servidor(mc, p -> com.swordmasters.mochila.Mochilas.abrir(p, 1));
-		if (q == 325) foto(mc, "R9-ouro");
-		if (q == 326) mc.player.closeHandledScreen();
 		if (q == 330) com.swordmasters.cliente.SwordMastersCliente.missoes(mc);
 		if (q == 345) {
 			exige(mc.currentScreen != null && mc.currentScreen.getClass().getName().contains("jei"), "missões no JEI: " + mc.currentScreen);
