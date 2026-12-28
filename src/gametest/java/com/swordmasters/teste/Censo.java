@@ -35,6 +35,10 @@ final class Censo {
 	static final Map<String, int[]> MINERIOS = new TreeMap<>();
 	static final Map<String, Integer> PEDACOS = new TreeMap<>();
 
+	/** Quantos de cada espécie nossa nasceram no censo inteiro. */
+	static final Map<String, Integer> TODOS = new TreeMap<>();
+	private static final Map<String, int[]> GERAL = new TreeMap<>();
+
 	private Censo() {}
 
 	private static void mais(Map<String, Integer> m, String k) {
@@ -51,6 +55,25 @@ final class Censo {
 			return;
 		}
 		BlockPos c = achou.getFirst();
+		// o ponto achado costuma ser a beira do bioma, muitas vezes dentro da água: procura terra firme no meio dele
+		if (onde == World.OVERWORLD) {
+			int melhor = -1;
+			BlockPos b0 = c;
+			for (int x = -10; x <= 10; x++) for (int z = -10; z <= 10; z++) {
+				BlockPos q = b0.add(x * 32, 0, z * 32);
+				int n = 0;
+				for (int a = -2; a <= 2; a++) for (int b = -2; b <= 2; b++) {
+					int qx = q.getX() + a * 24, qz = q.getZ() + b * 24;
+					if (w.getChunkManager().getChunkGenerator().getBiomeSource().getBiome(qx >> 2, 18, qz >> 2, w.getChunkManager().getNoiseConfig().getMultiNoiseSampler()).matchesKey(chave)) n++;
+				}
+				if (n > melhor) {
+					int t = w.getChunkManager().getChunkGenerator().getHeightInGround(q.getX(), q.getZ(), Heightmap.Type.OCEAN_FLOOR_WG, w, w.getChunkManager().getNoiseConfig());
+					if (t < 63) continue;
+					melhor = n;
+					c = q;
+				}
+			}
+		}
 		ChunkPos meio = new ChunkPos(c);
 		List<WorldChunk> l = new ArrayList<>();
 		for (int x = -R; x <= R; x++) for (int z = -R; z <= R; z++) l.add(w.getChunk(meio.x + x, meio.z + z));
@@ -92,11 +115,14 @@ final class Censo {
 
 	private static void contar(ServerWorld w, List<WorldChunk> l, String bioma, String hora, RegistryKey<Biome> chave) {
 		Map<String, Integer> fora = new TreeMap<>(), baixo = new TreeMap<>();
-		for (int v = 0; v < 150; v++) for (WorldChunk k : l) SpawnHelper.spawnEntitiesInChunk(SpawnGroup.MONSTER, w, k, (t, pos, ch) -> true, (MobEntity e, net.minecraft.world.chunk.Chunk ch) -> {
+		for (int v = 0; v < 600; v++) for (WorldChunk k : l) SpawnHelper.spawnEntitiesInChunk(SpawnGroup.MONSTER, w, k, (t, pos, ch) -> true, (MobEntity e, net.minecraft.world.chunk.Chunk ch) -> {
 			var id = Registries.ENTITY_TYPE.getId(e.getType());
 			boolean nosso = id.getNamespace().equals(SwordMasters.MOD_ID);
 			boolean aberto = w.getRegistryKey() != World.OVERWORLD || w.getLightLevel(LightType.SKY, e.getBlockPos()) > 4;
 			mais(aberto ? fora : baixo, (nosso ? "*" : "") + id.getPath());
+			if (nosso) mais(TODOS, id.getPath());
+			int[] g = GERAL.computeIfAbsent(w.getRegistryKey().getValue().getPath() + (aberto ? " superficie " : " caverna ") + hora, z -> new int[2]);
+			g[nosso ? 1 : 0]++;
 			e.getPassengerList().forEach(Entity::discard);
 			e.discard();
 		});
@@ -117,6 +143,7 @@ final class Censo {
 			com.swordmasters.mundo.Dia.tentar(w, p);
 			for (Monstro e : w.getEntitiesByClass(Monstro.class, p.getBoundingBox().expand(128), x -> !x.especie.chefe())) {
 				mais(m, e.especie.id());
+				mais(TODOS, e.especie.id());
 				e.discard();
 			}
 		}
@@ -124,6 +151,13 @@ final class Censo {
 	}
 
 	static void minerios() {
+		GERAL.forEach((k, v) -> System.out.println("CENA CENSO geral " + k + ": " + (v[0] + v[1]) + " nascidos, " + 100 * v[1] / (v[0] + v[1]) + "% nossos"));
+		List<String> nunca = new ArrayList<>();
+		com.swordmasters.monstro.Monstros.ESPECIES.forEach((id, e) -> {
+			if (!e.chefe() && !id.startsWith("pet_") && !List.of("soldado", "mercador", "guarda_vila").contains(id) && !TODOS.containsKey(id)) nunca.add(id);
+		});
+		System.out.println("CENA CENSO especies " + TODOS);
+		System.out.println("CENA CENSO nunca nasceram " + nunca);
 		MINERIOS.forEach((k, v) -> System.out.printf(java.util.Locale.ROOT, "CENA CENSO minerio %s: %.2f por pedaço, altura %d a %d%n", k, v[0] / (double) PEDACOS.get(k.split(" ")[0]), v[1], v[2]));
 		System.out.println("CENA CENSO pedaços " + PEDACOS);
 	}

@@ -122,9 +122,14 @@ public final class Monstros {
 		};
 	}
 
-	/** No mundo normal os pesos da addon valem o triplo: aqui eles dividem a vez com muito mais monstros do jogo. */
+	private static final java.util.Set<String> DE_CAVERNA = java.util.Set.of("basilisco", "golem", "golem_cristal", "viuva", "mimico");
+
+	/**
+	 * No mundo normal os pesos da addon são multiplicados: aqui eles dividem a vez com os bandos de quatro do próprio jogo,
+	 * e os de caverna ainda perdem as tentativas em lugar baixo demais para o tamanho deles. Os números saíram do censo dos testes.
+	 */
 	private static void nasce(String id, int peso, int max, Predicate<BiomeSelectionContext> onde) {
-		BiomeModifications.addSpawn(onde.and(BiomeSelectors.foundInOverworld()), SpawnGroup.MONSTER, TIPOS.get(id), peso * 3, 1, max);
+		BiomeModifications.addSpawn(onde.and(BiomeSelectors.foundInOverworld()), SpawnGroup.MONSTER, TIPOS.get(id), peso * (DE_CAVERNA.contains(id) ? 8 : 5), 1, max);
 		BiomeModifications.addSpawn(onde.and(BiomeSelectors.foundInOverworld().negate()), SpawnGroup.MONSTER, TIPOS.get(id), peso, 1, max);
 	}
 
@@ -156,9 +161,9 @@ public final class Monstros {
 		for (String id : TIPOS.keySet()) {
 			if (ESPECIES.get(id).chefe() || aliado(id)) continue;
 			switch (id) {
-				case "basilisco" -> regra(id, (m, q, ceu) -> q.getY() <= 30 && ceu < 5);
-				case "golem" -> regra(id, (m, q, ceu) -> q.getY() <= 20 && ceu < 5);
-				case "golem_cristal" -> regra(id, (m, q, ceu) -> q.getY() <= 10 && ceu < 5);
+				case "basilisco" -> regra(id, (m, q, ceu) -> q.getY() <= 45 && ceu < 5);
+				case "golem" -> regra(id, (m, q, ceu) -> q.getY() <= 40 && ceu < 5);
+				case "golem_cristal" -> regra(id, (m, q, ceu) -> q.getY() <= 25 && ceu < 5);
 				case "mimico" -> regra(id, (m, q, ceu) -> ceu > 4 || q.getY() <= 50);
 				case "viuva" -> regra(id, (m, q, ceu) -> ceu > 4 ? m.getBiome(q).isIn(BiomeTags.IS_FOREST) : q.getY() <= 55);
 				default -> regra(id, (m, q, ceu) -> ceu > 4); // só a céu aberto

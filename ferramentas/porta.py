@@ -73,7 +73,7 @@ for b in blocos:
 w('data/minecraft/tags/block/mineable/pickaxe.json',{'values':[f'{M}:{b}' for b in blocos if b!='barril_xp']+[f'{M}:lapidadora']})
 for n,t in ((1,'needs_stone_tool'),(2,'needs_iron_tool'),(3,'needs_diamond_tool')):w(f'data/minecraft/tags/block/{t}.json',{'values':tool[n]})
 # geracao: veios, tamanho, y
-G=dict(terra=(8,9,-20,56),vento=(6,8,0,56),agua=(5,7,-40,56),veneno=(4,6,-60,16),gelo=(2.5,6,-60,30),fogo=(2,6,-60,10),raio=(1.3,5,-60,0),sangue=(1,4,-60,-10),luz=(.7,3,-60,-10),sombra=(.5,3,-60,-35),astral=(1.6,4,10,60),vazio=(.8,4,10,60),caos=(.8,4,8,30))
+G=dict(terra=(8,9,-20,56),vento=(6,8,0,56),agua=(5,7,-40,56),veneno=(4,6,-60,16),gelo=(2.5,6,-60,30),fogo=(2,6,-60,10),raio=(1.3,5,-60,0),sangue=(1,4,-60,-10),luz=(.9,4,-60,-10),sombra=(.8,4,-60,-30),astral=(1.6,4,10,60),vazio=(.8,4,10,60),caos=(.8,4,8,30))
 for e,(v,t,a,b) in G.items():
     st=lambda n:{'Name':f'{M}:{n}'}
     if e in('astral','vazio'):tg=[{'target':{'predicate_type':'minecraft:block_match','block':'minecraft:end_stone'},'state':st('minerio_'+e)}]
