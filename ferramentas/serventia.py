@@ -23,12 +23,13 @@ def _camada(e):
         h=p.get('height')
         if h:
             a,b=h['min_inclusive']['absolute'],h['max_inclusive']['absolute'];l=_LUG.get(e,('mundo normal','the Overworld'));r=_RICO.get(e)
-            return (f'Minério de {l[0]}, da camada {a} à {b}; o melhor é perto da {(a+b)//2}.'+(f' Tem mais {r[0]}.' if r else ''),f'Ore in {l[1]}, from layer {a} to {b}; best near {(a+b)//2}.'+(f' More common in {r[1]}.' if r else ''))
+            return (f'Minério do {l[0]}, da camada {a} à {b}; o melhor é perto da {(a+b)//2}.'+(f' Tem mais {r[0]}.' if r else ''),f'Ore in {l[1]}, from layer {a} to {b}; best near {(a+b)//2}.'+(f' More common in {r[1]}.' if r else ''))
 _EL='terra agua vento veneno gelo fogo raio sangue luz sombra astral vazio caos'.split();_e='('+'|'.join(_EL)+')';_m='(cinzanio|verdanio|azuranio|violanio|douranio|rubranio)'
 _cam=('A aba "Caminho da peça" mostra todos os níveis e o que cada um pede.','The "Gear path" tab shows every level and what it takes.')
 _pod=('Botão direito solta o poder (20 de mana); agachado, o superpoder (50). ','Right-click uses the power (20 mana); sneaking, the super power (50). ')
 _br=('Em baús: quanto mais perigoso o lugar, melhor.','In chests: the more dangerous the place, the better.')
 _bn=('Só no modo criativo ou por comando.','Only in creative mode or by command.')
+_dois=('Para o nível II: a pedra do elemento + ela + 1 barra de netherite, na bancada de ferraria.','For level II: the stone of the element + this + 1 netherite ingot, in the smithing table.')
 _const=('Bloco de construção.','Building block.')
 # regra, para que serve (pt, en), como conseguir (pt, en); a primeira que servir vale
 _SV=[
@@ -73,15 +74,15 @@ _SV=[
  (r'barril_xp',('Ponha no chão e abra: 5 níveis de habilidade e 5 níveis de XP.','Place it and open it: 5 skill levels and 5 XP levels.')),
  (r'graveto_divino',('Substitui o graveto em todo equipamento do mod.','Replaces the stick in all the gear of the mod.')),
  (r'fragmento_pesadelo',('Faz a Coroa do Pesadelo e a Essência Primordial.','Makes the Nightmare Crown and Primordial Essence.'),('Vença chefes na dificuldade Pesadelo, revanches do V em diante e andares altos da masmorra.','Beat bosses in Nightmare difficulty, rematches from V up and high dungeon floors.')),
- (r'adaga_[a-z]+(_2)?',('Rápida: 70% a mais de dano pelas costas. Botão direito avança cortando (10 de mana). '+_cam[0],'Fast: 70% more damage from behind. Right-click dashes and cuts (10 mana). '+_cam[1])),
+ (r'adaga_[a-z]+(_2)?',('Rápida: 70% a mais de dano pelas costas. Botão direito avança cortando (10 de mana). '+_dois[0],'Fast: 70% more damage from behind. Right-click dashes and cuts (10 mana). '+_dois[1])),
  (r'martelo_guerra(_\d)?',('Arma da classe Guerreiro. Botão direito e agachado soltam os golpes dela. '+_cam[0],'Weapon of the Warrior class. Right-click and sneaking use its strikes. '+_cam[1]),('Vem de graça ao escolher a classe; também dá para fabricar.','Free when you choose the class; it can also be crafted.')),
  (r'(kunai_sombria|maca_sagrada|ceifa_rubra)(_\d)?',('Arma de classe: Kunai do Assassino, Maça do Guardião, Ceifa do Sanguinário. Botão direito e agachado soltam os golpes dela. '+_cam[0],'Class weapon: Kunai for the Assassin, Mace for the Guardian, Scythe for the Bloodletter. Right-click and sneaking use its strikes. '+_cam[1]),('Vem de graça ao escolher a classe; também dá para fabricar.','Free when you choose the class; it can also be crafted.')),
  (r'orbe_laminas(_\d)?',('Arma do Invocador. No inventário, põe lâminas nas suas costas e dois pulos fazem voar, gastando mana; a última evolução voa de graça.','Weapon of the Summoner. In the inventory, it puts blades on your back and a double jump lets you fly, using mana; the last evolution flies for free.'),('Vem de graça ao escolher a classe; também dá para fabricar.','Free when you choose the class; it can also be crafted.')),
  (r'livro_magia_\d',('Dá mana só de estar no inventário. O Arcano lê as magias dele: botão direito lança, agachado troca.','Gives mana just by being in the inventory. The Arcane Mage reads its spells: right-click casts, sneaking switches.')),
- (r'martelo_[a-z]+(_2)?',('Lento e pesado: acerta quem estiver em volta. Botão direito bate no chão e levanta os inimigos (18 de mana). '+_cam[0],'Slow and heavy: hits everyone around. Right-click slams the ground and lifts enemies (18 mana). '+_cam[1])),
- (r'arco_[a-z]+(_2)?',('Cada flecha leva o poder do elemento. Agachado, solta 3 de uma vez (15 de mana). '+_cam[0],'Every arrow carries the power of the element. Sneaking shoots 3 at once (15 mana). '+_cam[1])),
- (r'cajado_[a-z]+(_2)?',('Botão direito lança a magia do elemento; agachado, a magia maior. '+_cam[0],'Right-click casts the spell of the element; sneaking, the greater spell. '+_cam[1])),
- (r'escudo_[a-z]+(_2)?',('Agache para defender, com ele em qualquer mão. Agachar na hora do golpe bloqueia tudo e devolve mana. '+_cam[0],'Sneak to defend, with it in either hand. Sneaking right as you are hit blocks everything and gives mana back. '+_cam[1])),
+ (r'martelo_[a-z]+(_2)?',('Lento e pesado: acerta quem estiver em volta. Botão direito bate no chão e levanta os inimigos (18 de mana). '+_dois[0],'Slow and heavy: hits everyone around. Right-click slams the ground and lifts enemies (18 mana). '+_dois[1])),
+ (r'arco_[a-z]+(_2)?',('Cada flecha leva o poder do elemento. Agachado, solta 3 de uma vez (15 de mana). '+_dois[0],'Every arrow carries the power of the element. Sneaking shoots 3 at once (15 mana). '+_dois[1])),
+ (r'cajado_[a-z]+(_2)?',('Botão direito lança a magia do elemento; agachado, a magia maior. '+_dois[0],'Right-click casts the spell of the element; sneaking, the greater spell. '+_dois[1])),
+ (r'escudo_[a-z]+(_2)?',('Agache para defender, com ele em qualquer mão. Agachar na hora do golpe bloqueia tudo e devolve mana. '+_dois[0],'Sneak to defend, with it in either hand. Sneaking right as you are hit blocks everything and gives mana back. '+_dois[1])),
  (r'traje_.*',('Traje de classe: cada peça dá um bônus, e as 4 juntas dão outro.','Class outfit: each piece gives a bonus, and the 4 together give another.')),
  (r'(elmo|peitoral|calcas|botas)_[a-z]+(_\d)?',('Armadura elemental, do nível I ao V. As 4 peças do mesmo elemento dão o bônus do conjunto. '+_cam[0],'Elemental armor, from level I to V. The 4 pieces of the same element give the set bonus. '+_cam[1])),
  (r'(picareta|machado|pa|enxada)_[a-z]+',('Ferramenta com o poder do elemento, escrito na descrição dela: quebrar 3x3, derrubar árvores, derreter minério e outros.','Tool with the power of its element, written in its description: breaking 3x3, felling trees, smelting ore and more.')),
@@ -169,7 +170,7 @@ with open(R+'serventia.txt','w',encoding='utf-8') as _f:
 nvs(('serve.titulo','Para que serve','What it is for'),('onde.titulo','Como conseguir','How to get it'),
  ('jei.caminho','Caminho da peça','Gear path'),('jei.quedas','O que cada criatura solta','Creature drops'),('jei.trocas','Compra e venda','Trading'),('jei.uso','Use no bloco','Use on the block'),
  ('jei.vida','Vida: %s','Health: %s'),('jei.quantos','De %s a %s','%s to %s'),('jei.as_vezes','Nem sempre cai','Does not always drop'),('jei.um_destes','Um destes elementos por vez','One of these elements at a time'),
- ('jei.nivel','%s, nível %s','%s, level %s'),('jei.mercador','Mercador das Almas','Soul Merchant'),('jei.vende_sempre','Sempre à venda, até %s por dia','Always on sale, up to %s per day'),('jei.vende_dia','Na loja em alguns dias, até %s','On sale on some days, up to %s'),('jei.compra','Ele compra as suas pedras','Buys your stones'),
+ ('jei.nivel','%s, nível %s','%s, level %s'),('jei.mercador','Mercador das Almas','Soul Merchant'),('jei.vende_sempre','Sempre à venda, até %s por dia','Always on sale, up to %s per day'),('jei.vende_dia','Na loja em alguns dias, até %s por dia','On sale on some days, up to %s per day'),('jei.compra','Ele compra as suas pedras','Buys your stones'),
  ('jei.uso.lapidadora','3 pedras iguais viram outra, ao acaso','3 equal stones become a random other one'),('jei.uso.mesa_arcana','Cada lápis-lazúli enche 40 de mana','Each lapis lazuli fills 40 mana'),('jei.uso.pedestal','Chama o chefe na arena dele','Calls the boss in its arena'),
  ('jei.passo','Nível %s','Level %s'),('jei.desmonte','As pedras infundidas também voltam','Infused stones also come back'))
 print(len(_gr),'grupos de serventia,',sum(map(len,_gr.values())),'itens')

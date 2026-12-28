@@ -1096,6 +1096,7 @@ public class Ensaio implements ClientModInitializer {
 		t = 0;
 		Cena c = cenas.get(i);
 		mc.options.setPerspective(c.olhar);
+		mc.setScreen(null); // a tela do JEI para o mundo
 		servidor(mc, p -> {
 			limpar(p);
 			try {
