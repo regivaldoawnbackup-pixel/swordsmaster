@@ -4,6 +4,7 @@ import com.swordmasters.SwordMasters;
 import com.swordmasters.monstro.AjudaChefe;
 import com.swordmasters.monstro.Monstro;
 import com.swordmasters.monstro.Monstros;
+import com.swordmasters.nivel.Ficha;
 import com.swordmasters.nivel.Niveis;
 import com.swordmasters.vila.Ataque;
 import net.fabricmc.api.ClientModInitializer;
