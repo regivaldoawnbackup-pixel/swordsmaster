@@ -158,6 +158,10 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/tres.py',encoding='utf-8'
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/raridade.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/rpg.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/reino.py',encoding='utf-8').read())
+# armas, ferramentas e armas de classe remodeladas na 3.3 (arquivo do dono do mod)
+import zipfile
+for _n in(_z:=zipfile.ZipFile(os.path.dirname(os.path.abspath(__file__))+'/../arte/armas_3_3.zip')).namelist():
+    _p=R+'assets/swordmasters/'+_n;os.makedirs(os.path.dirname(_p),exist_ok=True);open(_p,'wb').write(_z.read(_n))
 # o graveto comum não serve mais: todo equipamento leva o Graveto Divino
 _gr=0
 for _p in glob.glob(f'{R}data/{M}/recipe/*.json'):

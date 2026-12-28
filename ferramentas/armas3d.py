@@ -1,7 +1,6 @@
 # Espadas, fusões e armas em cubos: malha, textura e ícone; usado por porta3d.py
 import gzip,random
-VX=N3+'../armas_voxel/'
-MODE=json.load(gzip.open(N3+'modelos.json.gz','rt'))
+VX=P+'arte/armas_voxel/'
 def compacta(nome,Q,vistos={}):
     """Um osso só, em números inteiros: posição em 1/800 de pixel e textura em 1/8192."""
     p=AS+'malhas/'+nome+'.bin';os.makedirs(os.path.dirname(p),exist_ok=True)
@@ -44,17 +43,24 @@ def girado(im,tam=64,brilhos=0,semente=0,ang=45):
         for i,j in((0,0),(1,0),(-1,0),(0,1),(0,-1)):q[x+i,y+j]=(255,250,215,255) if i==j==0 else (255,226,140,255)
     return o
 # ---------- espadas ----------
-arte=lambda n:Image.open(N3+f'textures/item/{n}.png').convert('RGBA')
+# esculpidas em ferramentas/forja/modelos.py: um modelo por nível e um por fusão
+import sys
+sys.path.insert(0,LOC+'forja');sys.dont_write_bytecode=True
+import modelos as FORJA
 usou={}
+def leve(e,feitas={}):
+    """versão com metade das faces, para os monstros que seguram espadas"""
+    if e not in feitas:feitas[e]=FORJA.em_escala(.6,lambda:FORJA.no_jogo(FORJA.faz(e,5,None,False),e in('vazio','wither','astral')))
+    return feitas[e]
+def frente_espada(e):return FORJA.desenho(e,5)
 for i in esp:
-    s=i.split('_');e=NOVO[s[1]];k=int(s[2]) if len(s)>2 else 1;par=s[3] if len(s)>3 else None
+    s=i.split('_');e=s[1];k=int(s[2]) if len(s)>2 else 1;par=s[3] if len(s)>3 else None
     if par=='trindade':par='fogo'
-    alvo=f'{s[1]}_{k}' if par is None else f'f_{s[1]}_{par}'
-    n=f'{e}_{k}' if par is None else f'fusao/{e}_{NOVO[par]}'
-    if n not in usou:
-        usou[n]=1;compacta('espada/'+alvo,quads(MODE[n]));png(arte(n),f'textures/arma/{alvo}.png')
-    ic=Image.open(N3+f'textures/item/icon/{n}.png').convert('RGBA') if par is None else girado(arte(n),64,{4:3,5:6}.get(k,0),n)
-    png(ic,f'textures/item/{i}.png')
+    alvo=f'{e}_{k}' if par is None else f'f_{e}_{par}'
+    if alvo not in usou:
+        n=k if par is None else 5;q,pal=FORJA.no_jogo(FORJA.faz(e,n,par),e in('vazio','wither','astral'))
+        compacta('espada/'+alvo,q);png(pal,f'textures/arma/{alvo}.png');usou[alvo]=FORJA.desenho(e,n,par)
+    png(FORJA.icone(usou[alvo],64,{4:2,5:4}.get(k,0),i),f'textures/item/{i}.png')
 print(len(usou),'modelos de espada')
 # ---------- armas reconstruídas em cubos ----------
 def malha_voxel(t,esc,cx,cy,back=0):

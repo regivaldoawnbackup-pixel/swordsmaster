@@ -2,7 +2,6 @@
 import struct,math
 from PIL import Image
 import numpy as np
-N3=P+'arte/espadas/'
 NOVO=dict(agua='agua',caos='cosmo',dragao='dragao',fogo='fogo',vazio='foice',gelo='gelo',luz='luz',supremo='oceano',wither='osso',raio='raio',sangue='sangue',terra='terra',astral='unicornio',sombra='vazio',veneno='veneno',vento='vento')
 AS=R+'assets/swordmasters/'
 def malha(nome,partes):
@@ -128,7 +127,7 @@ def monstro3d(n,tex,g):
                 b['cubes'].remove(c);A.append((b['name'],LAMINA2.get(b['name'],LAMINA[n]),c))
     L=geo(g);im=Image.open(tex).convert('RGBA')
     if not A:cp(tex,f'entity/{n}.png');malha('monstro/'+n,L);return
-    T={e:Image.open(AS+f'textures/arma/{e}_5.png').convert('RGBA') for _,e,_ in A}
+    T={e:leve(e)[1] for _,e,_ in A}
     W=max(im.width,sum(t.width for t in T.values()));H=im.height+max(t.height for t in T.values())
     o=Image.new('RGBA',(W,H));o.paste(im);px={};x=0
     for e,t in T.items():o.paste(t,(x,im.height));px[e]=x;x+=t.width
@@ -137,7 +136,7 @@ def monstro3d(n,tex,g):
             for k in range(0,20,5):q[k+3]*=im.width/W;q[k+4]*=im.height/H
     r=math.sqrt(.5)
     for osso,e,c in A:
-        z=open(AS+f'malhas/espada/{e}_5.bin','rb').read();N=struct.unpack('>i',z[4:8])[0];V=[struct.unpack('>20h3b',z[8+i*43:51+i*43]) for i in range(N)]
+        V=[[round(v*(800 if k%5<3 else 8192)) if k<20 else round(v*127) for k,v in enumerate(q)] for q in leve(e)[0]]
         d=[(q[k]+q[k+1])/800*r for q in V for k in range(0,20,5)];d0,d1=min(d),max(d)
         # o cabo fica na mão, a lâmina sobe e a parte curva olha para trás, como na addon
         esc=c['size'][1]/(d1-d0);ox,oy,oz=c['origin'][0],c['origin'][1],c['origin'][2]+c['size'][2]/2;Q=[]
