@@ -69,6 +69,32 @@ public class TesteReino implements FabricGameTest {
 		c.complete();
 	}
 
+	/** O portal acende só em moldura fechada, some inteiro quando ela quebra, e não acende com buraco. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+	public void portal(TestContext c) {
+		ServerWorld m = c.getWorld();
+		BlockPos q = c.getAbsolutePos(new BlockPos(3, 2, 3));
+		var aco = com.swordmasters.raridade.Raridade.item("tijolos_aco");
+		Block b = Block.getBlockFromItem(aco);
+		for (boolean deitado : new boolean[]{false, true}) {
+			for (int x = -1; x <= 2; x++) for (int y = -1; y <= 3; y++) if (x < 0 || x == 2 || y < 0 || y == 3) m.setBlockState(deitado ? q.add(0, y, x) : q.add(x, y, 0), b.getDefaultState());
+			BlockPos furo = q.up(3);
+			m.setBlockState(furo, Blocks.STONE.getDefaultState());
+			c.assertTrue(!com.swordmasters.mundo.PortalReino.acender(m, q), "acendeu com pedra na moldura");
+			m.setBlockState(furo, b.getDefaultState());
+			c.assertTrue(com.swordmasters.mundo.PortalReino.acender(m, q.up()), "não acendeu");
+			int n = 0;
+			for (BlockPos k : BlockPos.iterate(q.add(-2, -2, -2), q.add(3, 4, 3))) if (m.getBlockState(k).isOf(com.swordmasters.mundo.PortalReino.bloco)) n++;
+			c.assertTrue(n == 6, "blocos do portal: " + n);
+			m.setBlockState(furo, Blocks.AIR.getDefaultState());
+			for (BlockPos k : BlockPos.iterate(q.add(-2, -2, -2), q.add(3, 4, 3))) {
+				c.assertTrue(!m.getBlockState(k).isOf(com.swordmasters.mundo.PortalReino.bloco), "sobrou portal em " + k);
+				m.setBlockState(k, Blocks.AIR.getDefaultState());
+			}
+		}
+		c.complete();
+	}
+
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
 	public void blocosELugares(TestContext c) {
 		ServerWorld m = c.getWorld();

@@ -411,6 +411,7 @@ final class Mais {
 		}
 		for (String g : OficioBlock.GEMAS) l.add(new Uso(List.of(item("gema_" + g).copyWithCount(OficioBlock.TROCA)), item("lapidadora"),
 				OficioBlock.GEMAS.stream().filter(x -> !x.equals(g)).map(x -> item("gema_" + x)).toList(), tr("jei.uso.lapidadora")));
+		l.add(new Uso(List.of(item("estilhaco_fenda")), item("tijolos_aco"), List.of(), tr("jei.uso.portal")));
 		l.add(new Uso(List.of(new ItemStack(Items.LAPIS_LAZULI)), item("mesa_arcana"), List.of(), tr("jei.uso.mesa_arcana")));
 		return l;
 	}

@@ -89,6 +89,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 			if (c.equals("vidraca")) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(b, net.minecraft.client.render.RenderLayer.getTranslucent());
 			else if (java.util.List.of("porta", "alcapao", "lampiao", "estandarte", "braseiro").contains(c)) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(b, recorte);
 		});
+		net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.swordmasters.mundo.PortalReino.bloco, net.minecraft.client.render.RenderLayer.getTranslucent());
 		for (String n : java.util.List.of("folhas_prata", "folhas_rubro")) net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.swordmasters.mundo.Reino.BLOCOS.get(n), net.minecraft.client.render.RenderLayer.getCutoutMipped());
 		net.fabricmc.fabric.api.blockrenderlayer.v1.BlockRenderLayerMap.INSTANCE.putBlock(com.swordmasters.mundo.Reino.BLOCOS.get("cristal_partido"), net.minecraft.client.render.RenderLayer.getTranslucent());
 		var trofeu = new TrofeuRenderer();

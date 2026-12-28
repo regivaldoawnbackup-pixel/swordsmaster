@@ -108,6 +108,24 @@ m.c((4,4.200,7.400),(8,9.500,1.200),('brilho','f0d8ff','6a2ad0'),None,1);m.c((5.
 pt[f'block.{M}.ancora_fenda'],en[f'block.{M}.ancora_fenda']='Âncora da Fenda','Rift Anchor';nv('item.ancora_fenda.onde','Leva ao Reino Partido e traz de volta','Leads to the Sundered Realm and back')
 rf('ancora_fenda',['SJS','EOE','SOS'],S='*estilhaco_fenda',J='*joia_4',E='*essencia',O='obsidian')
 nvs(('reino.entrou','O Reino Partido','The Sundered Realm'),('reino.entrou.sub','Cuidado com as beiradas','Mind the edges'),('reino.voltou','Você voltou','You are back'),('reino.vazio','A queda custou caro. O reino devolveu você ao chão.','The fall was costly. The realm put you back on the ground.'),('reino.fraco','Recomendado do nível 80 em diante. Clique de novo para ir assim mesmo.','Recommended from level 80 on. Click again to go anyway.'),('reino.outro','A âncora só funciona no mundo normal e no Reino Partido','The anchor only works in the Overworld and the Sundered Realm'))
+# ---------- portal: o rasgo no céu, com a luz do outro lado escorrendo ----------
+def _portal():
+    n,q=16,32;y,x=np.mgrid[0:n,0:n].astype(float);o=np.zeros((n*q,n,4),np.uint8);R_=np.random.default_rng(46);fio=[(R_.integers(0,16),R_.integers(0,16),R_.choice((-1,1)),R_.integers(1,3)) for _ in range(7)]
+    pal=[tuple(int(k[i:i+2],16) for i in(0,2,4)) for k in('1a0c38','2e1666','4a22a0','6a38d8','8f62f4','b79aff','e2dcff')]
+    for f in range(q):
+        a=2*np.pi*f/q;v=np.sin((x+y)*np.pi/8+a)+np.sin((x-2*y)*np.pi/8-a)*.8+np.sin(y*np.pi/4+2*a+np.sin(x*np.pi/8+a)*1.2)*.7
+        k=np.clip(((v+2.5)/5*4.6).round().astype(int),0,4)
+        for px,py,d,vel in fio: # cortes claros que sobem na diagonal
+            for i in range(4):k[(py-f*vel//2-i)%16,(px+d*i)%16]=6 if i in(1,2) else 5
+        for j in range(n):
+            for i in range(n):o[f*n+j,i]=pal[k[j,i]]+((150,165,180,190,200,225,240)[k[j,i]],)
+    return Image.fromarray(o)
+png(_portal(),'textures/block/portal_reino.png');w(f'assets/{M}/textures/block/portal_reino.png.mcmeta',{'animation':{'frametime':2,'interpolate':True}})
+for _s,_a,_b,_f in(('x',[0,0,6],[16,16,10],('north','south')),('z',[6,0,0],[10,16,16],('east','west'))):w(f'assets/{M}/models/block/portal_reino_{_s}.json',{'textures':{'particle':f'{M}:block/portal_reino','p':f'{M}:block/portal_reino'},'elements':[{'from':_a,'to':_b,'faces':{k:{'uv':[0,0,16,16],'texture':'#p'} for k in _f}}]})
+w(f'assets/{M}/blockstates/portal_reino.json',{'variants':{f'axis={k}':{'model':f'{M}:block/portal_reino_{k}'} for k in 'xz'}})
+pt[f'block.{M}.portal_reino'],en[f'block.{M}.portal_reino']='Portal do Reino Partido','Sundered Realm Portal'
+w(f'data/{M}/tags/block/moldura_portal.json',{'values':[f'{M}:{k}' for k in('tijolos_aco','entalhado_aco','placa_aco','pilar_aco','tijolos_partidos','rocha_entalhada','rocha_partida','placa_partido','pilar_partido')]})
+nvs(('reino.moldura','A moldura não fechou: faça em pé, de 4 de largura por 5 de altura, com Tijolos de Aço Rúnico','The frame is not closed: build it standing, 4 wide and 5 tall, with Runic Steel Bricks'),('reino.fraco.portal','Recomendado do nível 80 em diante. Saia do portal para não ir.','Recommended from level 80 on. Step out of the portal to stay.'),('jei.uso.portal','Moldura em pé de 4 por 5; use o estilhaço por dentro','Standing 4 by 5 frame; use the splinter inside it'))
 # ---------- terreno ----------
 _n=lambda q,h=1,v=0:{'type':'minecraft:noise','noise':'minecraft:'+q,'xz_scale':h,'y_scale':v}
 _ad=lambda a,b,*c:_ad({'type':'minecraft:add','argument1':a,'argument2':b},*c) if c else {'type':'minecraft:add','argument1':a,'argument2':b}
@@ -249,6 +267,6 @@ lamina_viva corpo:faisca#d8b0ff:.25 manto:vento:.12
 rei_partido halo:faisca#ffffff:.35:1.2 corpo:runa#c89aff:.3:1.4 braco_direito:supremo:.12 braco_esquerdo:fumaca#7a7c8c:.18:1.5 cabeca:brasa#ffe27a:.2 arma:faisca#e8c8ff:.4 ~arma:supremo:1.6:1.3 ~braco_direito:vazio:.6
 ''')
 nv('capitulo.6','O Reino Partido','The Sundered Realm')
-nvs(('missao.reino','Do Outro Lado do Corte','Across the Cut'),('missao.reino.como','Feche Fendas, faça a Âncora da Fenda e entre no Reino Partido.','Close Rifts, craft the Rift Anchor and enter the Sundered Realm.'),('missao.reinita','Pedaço de Coroa','Piece of a Crown'),('missao.reinita.como','Minere Reinita no Reino Partido.','Mine Reinite in the Sundered Realm.'),('missao.criaturas','Quem Ficou para Trás','Those Left Behind'),('missao.criaturas.como','Derrote os cinco monstros do Reino Partido.','Defeat the five monsters of the Sundered Realm.'),('missao.paginas','A História do Rei','The King\'s Story'),('missao.paginas.como','Leia as cinco Páginas do Rei. Elas ficam nos baús do Reino Partido.','Read the five King\'s Pages. They are in the chests of the Sundered Realm.'),('missao.rei_partido','Rei Partido','Sundered King'),('missao.rei_partido.como','Faça o Selo do Rei Partido, ache o Trono Partido e vença.','Craft the Sundered King Seal, find the Sundered Throne and win.'))
+nvs(('missao.reino','Do Outro Lado do Corte','Across the Cut'),('missao.reino.como','Feche uma Fenda, monte o portal com Tijolos de Aço Rúnico e entre no Reino Partido.','Close a Rift, build the portal with Runic Steel Bricks and enter the Sundered Realm.'),('missao.reinita','Pedaço de Coroa','Piece of a Crown'),('missao.reinita.como','Minere Reinita no Reino Partido.','Mine Reinite in the Sundered Realm.'),('missao.criaturas','Quem Ficou para Trás','Those Left Behind'),('missao.criaturas.como','Derrote os cinco monstros do Reino Partido.','Defeat the five monsters of the Sundered Realm.'),('missao.paginas','A História do Rei','The King\'s Story'),('missao.paginas.como','Leia as cinco Páginas do Rei. Elas ficam nos baús do Reino Partido.','Read the five King\'s Pages. They are in the chests of the Sundered Realm.'),('missao.rei_partido','Rei Partido','Sundered King'),('missao.rei_partido.como','Faça o Selo do Rei Partido, ache o Trono Partido e vença.','Craft the Sundered King Seal, find the Sundered Throne and win.'))
 _l=[l for l in open(R+'missoes.txt').read().split('\n') if l]+['6 reino 1 joia_4*2 moeda_alma*15','6 reinita 1 joia_4*1 elixir_vida*4','6 criaturas 1 joia_5*1 moeda_alma*25','6 paginas 1 essencia*6 joia_5*1','6 rei_partido 1 essencia*12 coracao_vida*4 cristal_mana*4'];open(R+'missoes.txt','w').write('\n'.join(_l)+'\n')
 nv('aba.reino','SwordMasters: Reino Partido e troféus','SwordMasters: Sundered Realm and trophies')

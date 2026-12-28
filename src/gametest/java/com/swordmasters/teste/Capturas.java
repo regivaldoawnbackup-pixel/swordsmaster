@@ -1246,7 +1246,35 @@ public class Capturas implements ClientModInitializer {
 				break;
 			}
 			exige(p.getServerWorld() == p.getServer().getOverworld() && p.getPos().distanceTo(casa) < 2, "a âncora trouxe de volta: " + p.getPos());
+			// agora pelo portal: entra andando nele, chega ao Reino e volta
+			p.changeGameMode(GameMode.CREATIVE);
+			p.getAbilities().flying = false;
+			p.sendAbilitiesUpdate();
+			p.setPortalCooldown(0);
+			com.swordmasters.mundo.AjudaMundo.portal(w.getServer().getOverworld(), p.getBlockPos());
 		});
-		if (r == 3340) mc.scheduleStop();
+		if (r == 3380) {
+			servidor(mc, p -> {
+				exige(p.getServerWorld().getRegistryKey() == com.swordmasters.mundo.Reino.MUNDO, "o portal levou ao Reino: " + p.getServerWorld().getRegistryKey().getValue() + " " + p.getPos());
+				p.teleport(p.getServerWorld(), p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 4, 180, 5);
+				p.getAbilities().flying = true;
+				p.sendAbilitiesUpdate();
+			});
+		}
+		if (r == 3410) {
+			foto(mc, "P1-portal");
+			servidor(mc, p -> {
+				p.setPortalCooldown(0);
+				for (var q : net.minecraft.util.math.BlockPos.iterate(p.getBlockPos().add(-8, -4, -8), p.getBlockPos().add(8, 4, 8))) if (p.getServerWorld().getBlockState(q).isOf(com.swordmasters.mundo.PortalReino.bloco)) {
+					p.teleport(p.getServerWorld(), q.getX() + 0.5, q.getY(), q.getZ() + 0.5, 0, 0);
+					return;
+				}
+				exige(false, "sem portal de volta no Reino");
+			});
+		}
+		if (r == 3460) {
+			servidor(mc, p -> exige(p.getServerWorld() == p.getServer().getOverworld() && p.getPos().distanceTo(casa) < 3, "o portal trouxe de volta: " + p.getPos()));
+			mc.scheduleStop();
+		}
 	}
 }

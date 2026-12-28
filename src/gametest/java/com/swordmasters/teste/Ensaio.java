@@ -721,6 +721,37 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.Agenda.depois(16, () -> MinecraftClient.getInstance().execute(() -> System.out.println("CENA jei " + com.swordmasters.cliente.jei.Jei.abrirBancada(inf))));
 			});
 		}
+		// as salas da masmorra, na dimensão delas, de três pontos de vista
+		for (int k = 0; k < com.swordmasters.mundo.Masmorra.TEMAS.size(); k++) for (int v = 0; v < 3; v++) {
+			String tema = com.swordmasters.mundo.Masmorra.TEMAS.get(k);
+			int q = v, onde = 6000 + k * 200;
+			cena("sala-" + tema + "-" + v, olho, false, p -> {
+				ServerWorld w = p.getServer().getWorld(com.swordmasters.mundo.Masmorra.MUNDO);
+				BlockPos o = new BlockPos(onde, 40, 0);
+				for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) w.getChunk((o.getX() >> 4) + x, z);
+				if (q == 0) com.swordmasters.mundo.AjudaMundo.planta(w, "masmorra_" + tema, o);
+				Vec3d c = Vec3d.ofBottomCenter(o);
+				camera(p, w, c.add(q == 0 ? 0 : q == 1 ? 13 : -12, q == 1 ? 8 : 2.7, q == 0 ? -1 : q == 1 ? 13 : -9), c.add(q == 0 ? 0 : q == 1 ? -4 : 6, q == 1 ? 1 : 4, q == 0 ? 16 : q == 1 ? -4 : 8));
+			});
+		}
+		for (int k = 0; k < 3; k++) {
+			int q = k;
+			cena("portal-" + k, olho, false, p -> {
+				if (q == 2) {
+					var d = com.swordmasters.mundo.PortalReino.bloco.createTeleportTarget(p.getServer().getOverworld(), p, new BlockPos(40, 64, 40));
+					p.teleportTo(d);
+					Vec3d c = p.getPos();
+					camera(p, p.getServerWorld(), c.add(4, 3, 6), c.add(0.5, 1.5, -2));
+					return;
+				}
+				hora(p, 5000);
+				BlockPos o = praca(p, "planicie").add(9, 1, 9);
+				ServerWorld w = p.getServerWorld();
+				com.swordmasters.mundo.AjudaMundo.portal(w, o.up());
+				Vec3d c = Vec3d.ofBottomCenter(o.up());
+				camera(p, w, q == 0 ? c.add(0.5, 1.6, -6) : c.add(5, 3, -4), c.add(0.5, 1.6, 0));
+			});
+		}
 		// todos os círculos mágicos lado a lado, e alguns com o símbolo da habilidade por cima
 		Consumer<ServerPlayerEntity> chao = p -> {
 			ServerWorld w = p.getServer().getOverworld();

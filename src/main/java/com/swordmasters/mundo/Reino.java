@@ -153,6 +153,7 @@ public final class Reino {
 		por("broto_brasa", new Planta(mato(MapColor.ORANGE, 8)));
 		por("dente_cristal", new Planta(mato(MapColor.LIGHT_BLUE, 6).sounds(BlockSoundGroup.AMETHYST_CLUSTER)));
 		ancora = por("ancora_fenda", new Ancora());
+		PortalReino.registrar();
 		for (int i = 1; i <= PAGINAS; i++) ITENS.add(Registry.register(Registries.ITEM, SwordMasters.id("pagina_rei_" + i), new Pagina(i)));
 		Registry.register(Registries.FEATURE, SwordMasters.id("espigao_cristal"), new Espigao());
 		Registry.register(Registries.FEATURE, SwordMasters.id("espada_petrea"), new EspadaPetrea());
@@ -323,20 +324,22 @@ public final class Reino {
 		return true;
 	}
 
-	private static void voltar(ServerPlayerEntity p) {
-		ServerWorld m = p.getServer().getOverworld();
-		Vec3d q = Vec3d.ofBottomCenter(m.getSpawnPos());
-		float giro = p.getYaw();
+	/** O lugar de onde a pessoa saiu: x, y, z e para onde olhava. */
+	private static double[] volta(ServerPlayerEntity p, ServerWorld m) {
 		try {
 			String[] c = Niveis.de(p).ancora.split(" ");
-			if (c.length == 4) {
-				q = new Vec3d(Double.parseDouble(c[0]), Double.parseDouble(c[1]), Double.parseDouble(c[2]));
-				giro = Float.parseFloat(c[3]);
-			} else q = Vec3d.ofBottomCenter(m.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, m.getSpawnPos()));
+			if (c.length == 4) return new double[]{Double.parseDouble(c[0]), Double.parseDouble(c[1]), Double.parseDouble(c[2]), Float.parseFloat(c[3])};
 		} catch (NumberFormatException e) {
-			q = Vec3d.ofBottomCenter(m.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, m.getSpawnPos()));
+			// anotação estragada: vale o ponto inicial do mundo
 		}
-		pular(p, m, q, giro);
+		Vec3d q = Vec3d.ofBottomCenter(m.getTopPosition(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, m.getSpawnPos()));
+		return new double[]{q.x, q.y, q.z, p.getYaw()};
+	}
+
+	private static void voltar(ServerPlayerEntity p) {
+		ServerWorld m = p.getServer().getOverworld();
+		double[] v = volta(p, m);
+		pular(p, m, new Vec3d(v[0], v[1], v[2]), (float) v[3]);
 		Titulo.mostrar(p, Text.literal(" "), Text.translatable("swordmasters.reino.voltou").formatted(Formatting.GREEN), 1.5);
 	}
 
@@ -351,8 +354,67 @@ public final class Reino {
 		Util.onda(m, com.swordmasters.Elemento.VAZIO, q, 5);
 	}
 
+	/** Para onde o portal leva: do mundo normal para o Reino, e do Reino para onde se entrou. */
+	static net.minecraft.world.TeleportTarget destino(ServerPlayerEntity p, BlockPos portal) {
+		ServerWorld m = p.getServerWorld(), r = p.getServer().getWorld(MUNDO);
+		if (r == null) return null;
+		if (m.getRegistryKey() == MUNDO) {
+			ServerWorld w = p.getServer().getOverworld();
+			double[] v = volta(p, w);
+			return new net.minecraft.world.TeleportTarget(w, new Vec3d(v[0], v[1] + 0.05, v[2]), Vec3d.ZERO, (float) v[3], 0, e -> {
+				p.fallDistance = 0;
+				Util.som(w, "entity.enderman.teleport", p.getPos(), 0.7, 1);
+				Titulo.mostrar(p, Text.literal(" "), Text.translatable("swordmasters.reino.voltou").formatted(Formatting.GREEN), 1.5);
+			});
+		}
+		if (m.getRegistryKey() != World.OVERWORLD) return null;
+		Niveis.de(p).ancora = p.getX() + " " + p.getY() + " " + p.getZ() + " " + p.getYaw();
+		Vec3d q = Vec3d.ofBottomCenter(chegadaPortal(r, portal));
+		return new net.minecraft.world.TeleportTarget(r, q.add(0, 0.05, 0), Vec3d.ZERO, 0, 0, e -> {
+			p.fallDistance = 0;
+			FIRME.put(p.getUuid(), q);
+			Util.som(r, "entity.enderman.teleport", q, 0.7, 1);
+			Missoes.anotar(p, "reino");
+			Niveis.salvar(p);
+			Titulo.mostrar(p, Text.translatable("swordmasters.reino.entrou").formatted(Formatting.LIGHT_PURPLE), Text.translatable("swordmasters.reino.entrou.sub").formatted(Formatting.GRAY), 3);
+		});
+	}
+
+	/** Na frente de um portal que já exista por perto, ou de um novo. */
+	private static BlockPos chegadaPortal(ServerWorld r, BlockPos de) {
+		BlockPos c = terraFirme(r, de);
+		for (BlockPos q : BlockPos.iterate(c.add(-24, -24, -24), c.add(24, 24, 24))) {
+			if (!r.isChunkLoaded(q.getX() >> 4, q.getZ() >> 4) || !r.getBlockState(q).isOf(PortalReino.bloco)) continue;
+			boolean x = r.getBlockState(q).get(PortalReino.EIXO) == Direction.Axis.X;
+			for (int lado : new int[]{2, -2}) {
+				BlockPos f = x ? q.add(0, 0, lado) : q.add(lado, 0, 0);
+				if (r.isAir(f) && r.isAir(f.up()) && r.getBlockState(f.down()).isSideSolidFullSquare(r, f.down(), Direction.UP)) return f.toImmutable();
+			}
+			return q.toImmutable();
+		}
+		for (int x = -3; x <= 3; x++) for (int z = -4; z <= 2; z++) {
+			r.setBlockState(c.add(x, -1, z), b(Math.abs(x) == 3 || z == -4 || z == 2 ? "tijolos_partidos" : "rocha_entalhada"));
+			for (int y = 0; y < 6; y++) if (!r.isAir(c.add(x, y, z))) r.setBlockState(c.add(x, y, z), Blocks.AIR.getDefaultState());
+		}
+		PortalReino.erguer(r, c.add(0, 0, -2));
+		return c;
+	}
+
 	/** Onde o jogador aparece: ao lado de uma âncora já posta por perto ou de uma nova. */
 	static BlockPos chegada(ServerWorld r, BlockPos de) {
+		BlockPos melhor = terraFirme(r, de);
+		for (BlockPos q : BlockPos.iterate(melhor.add(-24, -24, -24), melhor.add(24, 24, 24)))
+			if (r.isChunkLoaded(q.getX() >> 4, q.getZ() >> 4) && r.getBlockState(q).isOf(ancora) && r.isAir(q.add(0, 0, 2)) && r.isAir(q.add(0, 1, 2)) && !r.isAir(q.add(0, -1, 2))) return q.add(0, 0, 2).toImmutable();
+		for (int x = -2; x <= 2; x++) for (int z = -3; z <= 2; z++) {
+			r.setBlockState(melhor.add(x, -1, z), b(Math.abs(x) == 2 || z == -3 || z == 2 ? "tijolos_partidos" : "rocha_entalhada"));
+			for (int y = 0; y < 4; y++) if (!r.isAir(melhor.add(x, y, z))) r.setBlockState(melhor.add(x, y, z), Blocks.AIR.getDefaultState());
+		}
+		r.setBlockState(melhor.add(0, 0, -2), ancora.getDefaultState());
+		return melhor;
+	}
+
+	/** O chão firme mais perto deste ponto do mundo normal. */
+	private static BlockPos terraFirme(ServerWorld r, BlockPos de) {
 		BlockPos melhor = null;
 		for (int volta = 0; volta <= 10 && melhor == null; volta++) for (int k = 0; k < Math.max(1, volta * 6) && melhor == null; k++) {
 			double a = Math.PI * 2 * k / Math.max(1, volta * 6);
@@ -362,15 +424,7 @@ public final class Reino {
 			BlockPos q = new BlockPos(x, y, z);
 			if (y > 40 && y < 150 && r.getBlockState(q.down()).isSideSolidFullSquare(r, q.down(), Direction.UP) && r.getFluidState(q).isEmpty()) melhor = q;
 		}
-		if (melhor == null) melhor = new BlockPos(de.getX(), 100, de.getZ());
-		for (BlockPos q : BlockPos.iterate(melhor.add(-24, -24, -24), melhor.add(24, 24, 24)))
-			if (r.isChunkLoaded(q.getX() >> 4, q.getZ() >> 4) && r.getBlockState(q).isOf(ancora) && r.isAir(q.add(0, 0, 2)) && r.isAir(q.add(0, 1, 2)) && !r.isAir(q.add(0, -1, 2))) return q.add(0, 0, 2).toImmutable();
-		for (int x = -2; x <= 2; x++) for (int z = -3; z <= 2; z++) {
-			r.setBlockState(melhor.add(x, -1, z), b(Math.abs(x) == 2 || z == -3 || z == 2 ? "tijolos_partidos" : "rocha_entalhada"));
-			for (int y = 0; y < 4; y++) if (!r.isAir(melhor.add(x, y, z))) r.setBlockState(melhor.add(x, y, z), Blocks.AIR.getDefaultState());
-		}
-		r.setBlockState(melhor.add(0, 0, -2), ancora.getDefaultState());
-		return melhor;
+		return melhor == null ? new BlockPos(de.getX(), 100, de.getZ()) : melhor;
 	}
 
 	/** A cada 5 ticks: guarda o chão firme e devolve quem caiu no vazio, por um preço. */
@@ -406,6 +460,7 @@ public final class Reino {
 	}
 
 	public static void limpar() {
+		PortalReino.limpar();
 		FIRME.clear();
 		AVISADO.clear();
 	}
