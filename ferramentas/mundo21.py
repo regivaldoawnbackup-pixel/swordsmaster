@@ -26,7 +26,7 @@ for l in open(R+'monstros.txt').read().split('\n'):
     _l.append(' '.join(c))
 open(R+'monstros.txt','w').write('\n'.join(_l))
 # ---------- monstros ----------
-LAMINA['cavaleiro_estelar']='astral';LAMINA['senhor_brasas']='fogo'
+LAMINA['cavaleiro_estelar']='astral';LAMINA['senhor_brasas']='dragao+fogo';LAMINA['espantalho']='rustica';LAMINA['carrasco']='carrasco'
 H4='olhar,humano_parado,humano_andar,atacar';GO='olhar,golem_parado,golem_andar,golem_atacar';AV='olhar,ave_voar,ave_atacar'
 for n,num,c1,c2,an,sq,a,b in(
  ('javali_runico','90 10 0.31 1.3 1.5 0.95 0 0 0 0.3 25 40','#6b4a34','#4fe8d8',H4,'presa_runica*0*2,carne_javali*1*3','Javali Rúnico','Runic Boar'),

@@ -298,6 +298,7 @@ public class Ensaio implements ClientModInitializer {
 	/** O jogador, vestido, de costas para a espada da praça. */
 	private static void heroi(ServerPlayerEntity p, String estilo, int[] onde, String traje, String mao, String outra) {
 		ServerWorld w = p.getServer().getOverworld();
+		hora(p, 5000);
 		BlockPos c = praca(p, estilo);
 		p.changeGameMode(GameMode.CREATIVE);
 		String[] peca = {"botas", "calcas", "peitoral", "elmo"};
@@ -329,6 +330,7 @@ public class Ensaio implements ClientModInitializer {
 	/** Armas soltas no céu, em fileiras. */
 	private static void vitrine(ServerPlayerEntity p, String[] nomes, int porLinha, double esc) {
 		ServerWorld w = p.getServer().getOverworld();
+		hora(p, 5000);
 		BlockPos c = praca(p, "cerejeira");
 		var s = p.getServer();
 		double x0 = c.getX() + 0.5, y0 = c.getY() + 34, z0 = c.getZ() - 40;
@@ -716,7 +718,7 @@ public class Ensaio implements ClientModInitializer {
 				vitrine(p, l.toArray(String[]::new), 5, 2.7);
 			});
 		}
-		cena("nova-fusoes", olho, false, p -> vitrine(p, new String[]{"espada_fogo_5_gelo", "espada_gelo_5_fogo", "espada_raio_5_agua", "espada_sombra_5_luz", "espada_terra_5_raio", "espada_vazio_5_sangue", "espada_astral_5_fogo", "espada_veneno_5_vento", "espada_luz_5_vazio", "espada_supremo_5_trindade"}, 5, 2.7));
+		cena("nova-fusoes", olho, false, p -> vitrine(p, new String[]{"espada_fogo_5_gelo", "espada_gelo_5_fogo", "espada_raio_5_agua", "espada_luz_5_sangue", "espada_terra_5_raio", "espada_vazio_5_sangue", "espada_astral_5_fogo", "espada_veneno_5_vento", "espada_luz_5_vazio", "espada_supremo_5_trindade"}, 5, 2.7));
 		cena("nova-outras", olho, false, p -> vitrine(p, new String[]{"adaga_fogo_2", "martelo_raio_2", "cajado_vento_2", "escudo_dragao_2", "livro_magia_4", "kunai_sombria_4", "maca_sagrada_4", "ceifa_rubra_4", "picareta_fogo", "machado_gelo", "pa_raio", "enxada_agua"}, 6, 2.4));
 		String[] maos = {"espada_fogo_5", "espada_gelo_5", "espada_dragao_5", "espada_sombra", "espada_vazio_5", "espada_wither_5", "espada_astral_5", "espada_supremo_5", "espada_fogo_5_gelo", "picareta_fogo", "livro_magia_4"};
 		for (String n : maos) {

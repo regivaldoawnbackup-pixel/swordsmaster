@@ -117,7 +117,7 @@ for i in mats:
         if t.startswith('elementais:'):tags.setdefault(t[11:],[]).append(f'{M}:{i}')
 # ---------- monstros ----------
 # As armas planas da addon viram as espadas 3D do mod, dentro da malha e da textura do próprio monstro
-LAMINA=dict(arauto='luz',cavaleiro_fogo='fogo',cavaleiro_gelo='gelo',cavaleiro_veneno='veneno',conde='sangue',espectro='vazio',farao='luz',gargula='terra',guarda_crepusculo='vazio',guarda_inverno='gelo',guarda_podridao='vazio',guarda_tempestade='raio',mestre='caos',necromante='vazio',samurai='sangue',soberano='vazio',soberano_2='supremo',soldado='sombra')
+LAMINA=dict(arauto='luz+astral',cavaleiro_fogo='fogo',cavaleiro_gelo='gelo',cavaleiro_veneno='veneno',conde='sangue',espectro='vazio',farao='luz+agua',gargula='terra+fogo',guarda_crepusculo='vazio+sombra',guarda_inverno='gelo',guarda_podridao='vazio+terra',guarda_tempestade='raio',mestre='caos',necromante='vazio+veneno',samurai='sangue',soberano='vazio',soberano_2='supremo',soldado='sombra')
 LAMINA2={'lamina0':'fogo','lamina1':'vento','lamina2':'sangue','arma_e':'vazio'}
 def monstro3d(n,tex,g):
     g=json.loads(json.dumps(g));A=[]
@@ -139,12 +139,12 @@ def monstro3d(n,tex,g):
         V=[[round(v*(800 if k%5<3 else 8192)) if k<20 else round(v*127) for k,v in enumerate(q)] for q in leve(e)[0]]
         d=[(q[k]+q[k+1])/800*r for q in V for k in range(0,20,5)];d0,d1=min(d),max(d)
         # o cabo fica na mão, a lâmina sobe e a parte curva olha para trás, como na addon
-        esc=c['size'][1]/(d1-d0);ox,oy,oz=c['origin'][0],c['origin'][1],c['origin'][2]+c['size'][2]/2;Q=[]
+        olha=-1 if e.startswith(('vazio','carrasco','rustica')) else 1;esc=c['size'][1]/(d1-d0);ox,oy,oz=c['origin'][0],c['origin'][1],c['origin'][2]+c['size'][2]/2;Q=[]
         for q in V:
             f=[]
             for k in range(0,20,5):
-                X,Y,Z=(v/800 for v in q[k:k+3]);f+=[ox+(Z-8)*esc,24-(oy+((X+Y)*r-d0)*esc),oz-(X-Y)*r*esc*(-1 if e=='vazio' else 1),(q[k+3]/8192*T[e].width+px[e])/W,(q[k+4]/8192*T[e].height+im.height)/H]
-            a,b2,c2=(v/127 for v in q[20:]);Q.append(f+[c2,-(a+b2)*r,-(a-b2)*r*(-1 if e=='vazio' else 1)])
+                X,Y,Z=(v/800 for v in q[k:k+3]);f+=[ox+(Z-8)*esc,24-(oy+((X+Y)*r-d0)*esc),oz-(X-Y)*r*esc*olha,(q[k+3]/8192*T[e].width+px[e])/W,(q[k+4]/8192*T[e].height+im.height)/H]
+            a,b2,c2=(v/127 for v in q[20:]);Q.append(f+[c2,-(a+b2)*r,-(a-b2)*r*olha])
         next(l for l in L if l[0]==osso)[4].extend(Q)
     png(o,f'textures/entity/{n}.png');malha('monstro/'+n,L)
 FORA=('mochila','fenda','orbita');Lm=[]

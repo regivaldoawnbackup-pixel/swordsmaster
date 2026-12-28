@@ -87,7 +87,7 @@ for y in range(_t.height):
         elif s>.4:q=colorsys.hsv_to_rgb(.62,.68,v*.78)
         else:q=colorsys.hsv_to_rgb(.6,.09,v*.9)
         _px[x,y]=tuple(round(k*255) for k in q)+(a,)
-_t.save('/tmp/guarda.png');LAMINA['guarda_vila']='luz';monstro3d('guarda_vila','/tmp/guarda.png',GE[_d['geometry']['default'].split('.')[-1]])
+_t.save('/tmp/guarda.png');LAMINA['guarda_vila']='agua+luz';monstro3d('guarda_vila','/tmp/guarda.png',GE[_d['geometry']['default'].split('.')[-1]])
 acresc('monstros.txt','guarda_vila 160 16 0.32 0.8 2.1 1 0 0 0 0.4 0 0 #8c96a8 #e0b040 olhar,humano_parado,humano_andar,atacar -')
 pt[f'entity.{M}.guarda_vila'],en[f'entity.{M}.guarda_vila']='Guarda da Vila','Village Guard'
 pt[f'item.{M}.ovo_guarda_vila'],en[f'item.{M}.ovo_guarda_vila']='Contrato de Guarda','Guard Contract';w(f'assets/{M}/models/item/ovo_guarda_vila.json',{'parent':'minecraft:item/template_spawn_egg'})

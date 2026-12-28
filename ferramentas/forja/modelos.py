@@ -140,7 +140,7 @@ def ext_sombra(p,n):
 el('sombra',R=['0c0816','1c1230','32204e','543680','8a5cc8'],V=('e83cff','ffa8ff'),M=NOITE,G=['6a1290','b020d8','e83cff','ff90ff','ffc8ff'],C=(['120c1e','221836','38285a'],['3a3254','645a8c','a49cd4']),lam=lam_sombra,gua=gua_sombra,pom=lambda p,n,M,G:esculpe(p,forma([(-3.5,9),(-5,4),(-3,0),(-2.4,4),(0,5),(2.4,4),(3,0),(5,4),(3.5,9)]),(1,2,3),M),ext=ext_sombra)
 # ---------- dragão ----------
 def lam_dragao(p,n):
-    m=[(-4,36),(-5,50),(-6,64),(-5.5,76),(-2,88),(3,92),(3.5,84),(6,84),(4.8,76),(8,74.5),(5.8,67),(9,64.5),(6.2,58),(9,55),(6,49),(8,46),(5,41),(4.6,36)]
+    m=[(-4,33),(-5,50),(-6,64),(-5.5,76),(-2,88),(3,92),(3.5,84),(6,84),(4.8,76),(8,74.5),(5.8,67),(9,64.5),(6.2,58),(9,55),(6,49),(8,46),(5,41),(4.6,33)]
     if n<3:m=[(-4,34),(-5,50),(-6,64),(-5.5,76),(-2,88),(3,92),(4.4,80),(6.6,72),(5.4,62),(6.8,54),(5.2,46),(4.6,34)]
     m=forma(Bl(m,n));d=esculpe(p,m,(1,1,2,2,3),EL['dragao']['R'],textura=lambda x,y,d:(.9 if (y+(x//2)*2)%6<2 and d>2 else 0) if n>1 else 0)
     f=forma(Bl([(-4.2,34),(-5.4,50),(-6.4,64),(-5.9,76),(-2.2,88.2),(3,92),(-.2,85),(-3.2,75),(-3.6,64),(-2.6,50),(-1.8,34)],n))&m;pinta(p,f,'ffe0c0',0);pinta(p,f&~(d<=1.01),'e8a890',0)
@@ -448,6 +448,39 @@ def ext_supremo(p,n):
             X,Z=12.4*np.cos(t),6.6*np.sin(t);p._por(CX+int(round(X*F.K)),int((60+X*.34)*F.K),CZ+int(round(Z*F.K)),'ffd860' if int(t*7)%2 else 'fff4c0')
     for x,y,r in((-13,74,2.6),(13,84,2.4),(-13.4,50,2),(14,48,1.8))[:n-1]:estrela(p,x,y,r,'ffd860','ffffff')
 el('supremo',R=['08060e','16121f','2a2438','4c4464','8a80ac'],V=('e8e0ff','ffffff'),M=OURO,G=['5a10a0','9a30e8','d880ff','f4d0ff','ffffff'],C=(['0c0814','1c1430','302450'],['8a5418','e8bc3c','fff0a0']),lam=lam_supremo,gua=gua_supremo,pom=lambda p,n,M,G:pomoliso(p,n,M,G,[(-3,9),(-6,6),(-3.4,3.4),(0,-.4),(3.4,3.4),(6,6),(3,9)]),ext=ext_supremo)
+# ---------- armas de chefes e monstros ----------
+def lam_partida(p,n):
+    # duas metades que não se encostam: a do rei vivo e a do rei morto
+    m=forma([(-1.4,34),(-6.4,34),(-7.6,44),(-6.8,58),(-9.6,62),(-7.4,68),(-6.4,82),(-1,97),(-1.8,80),(-1,64),(-2.2,50)]);d=esculpe(p,m,(1,1,2,3),['8a90a8','b8c0d4','dfe5f0','ffffff','ffffff']);pinta(p,m&(d<=1.01),'ffd060',0)
+    for y in(42,52,72):pinta(p,forma([(-5.4,y),(-3.4,y+3.4),(-5,y+6),(-6.2,y+3)]),'ffd060',1)
+    m=forma([(1.6,30),(6.6,31),(7.6,40),(6.8,52),(10,57),(7.4,62),(8.2,70),(5,76),(5.6,82),(2,90),(2,74),(1.2,60),(2.4,46)]);esculpe(p,m,(0,1,2,3),['0e0a1a','1e1636','382a60','5c44a0','8a6cd8'],textura=lambda x,y,d:.9 if (y+x*2)%11<1 and d>1.5 else 0)
+    r=forma([(-.8,34),(.6,34),(1.6,46),(-.8,54),(1,64),(-.8,76),(1,88),(.2,93),(-1.4,76),(.2,64),(-1.6,54),(.6,46)])
+    for x,y in nas(p,r):
+        for k in(-1,0,1):p._por(x,y,CZ+k,'ffffff' if y%5<2 else 'd890ff',True)
+    for q in([(9.6,66),(12.4,70),(11.6,64)],[(8,80),(10.6,85),(10,79)],[(6,90),(8,95),(7.6,89)],[(12,50),(14.4,54),(13.6,48)]):caco(p,q,['1e1636','382a60','5c44a0'])
+def gua_partida(p,n,M,G):
+    a=[(-1,24),(-7,24.6),(-13,28),(-18,35),(-19,44),(-14.6,38),(-11,37),(-10,42.6),(-6.6,36.4),(-1,35.6)];esculpe(p,forma(a),(2,3,3,4),OURO)
+    a=[(1.4,22),(6,22.6),(11,20.4),(12.6,24.6),(18,24),(16,29),(12.4,28.6),(10,33),(5.6,31.6),(1.4,33)];esculpe(p,forma(a),(2,3,3,4),['14121c','2a2636','464056','6a627e','948cac'])
+    joia(p,n,G,29,alt=1.35)
+el('partida',R=['8a90a8','b8c0d4','dfe5f0','ffffff','ffffff'],V=('d890ff','ffffff'),M=OURO,G=['4a1a8a','8a3ae0','c080ff','f0d8ff','ffffff'],C=(['1a1430','2e2450','4a3a7c'],['8a5418','e8bc3c','fff0a0']),lam=lam_partida,gua=gua_partida,pom=lambda p,n,M,G:pomoliso(p,n,M,G),ext=lambda p,n:estrela(p,-12.6,74,2.4,'ffd060','ffffff'))
+def lam_carrasco(p,n):
+    # meia-lua de ferro com o fio em brasa
+    m=forma([(2,72),(-6,71),(-13,64),(-21,54),(-24.6,66),(-25.6,78),(-22,91),(-16,97.6),(-12,90),(-6,86.4),(2,86)]);d=esculpe(p,m,(0,1,2,3,3,4),['120e14','241e28','3c3440','5c5262','8a7e90'],luz=(-.4,.8))
+    f=forma([(-21,54),(-24.6,66),(-25.6,78),(-22,91),(-16,97.6),(-17.4,90),(-20.6,82),(-21,72),(-19.4,63)])&m;pinta(p,f,'ff7a1c',0);pinta(p,f&(d<=2),'ffd070',0)
+    for q in([(-17,70),(-11,75),(-5,74),(-10,77.4),(-17,75)],[(-16,86),(-11,81.6),(-5,81.4),(-10,79.4),(-17,81)]):pinta(p,forma(q)&m,'e8501a',0)
+    esculpe(p,forma([(2,73),(9,75),(17,79),(9,83),(2,85)]),(1,2,3),['120e14','241e28','3c3440','5c5262','8a7e90'])
+def junta_carrasco(p,n,M,G):esculpe(p,forma([(-4,69),(-4.6,79),(-3.4,89.6),(0,95),(3.4,89.6),(4.6,79),(4,69),(0,66)]),(3,4,5),M);joia(p,n,G,79,alt=1.4,z=5)
+el('carrasco',R=['120e14','241e28','3c3440','5c5262','8a7e90'],V=('ff7a1c','ffd070'),M=BRONZE,G=['8a1808','d83c10','ff8a20','ffd050','fffbd8'],C=(['1c0e0c','341a14','4e2a1e'],['74301a','a8502a','e08a48']),lam=lam_carrasco,junta=junta_carrasco,pom=pomoliso,ext=lambda p,n:None,haste=70)
+def lam_rustica(p,n):
+    m=forma([(2,85),(-6,89),(-15,88),(-23,81),(-29,69),(-31,58),(-25.6,67),(-18.6,74.6),(-10,78.6),(2,79.6)]);d=esculpe(p,m,(0,1,1,2),['3a4048','5a626c','848e98','b4bcc4','e4eaee'],luz=(-.3,.9))
+    for x,y in nas(p,m): # ferrugem
+        if (np.sin(x*2.1+y*3.7)*43.7)%1<.13:pinta1(p,x,y,'a0562c')
+def pinta1(p,x,y,c):
+    z=np.nonzero(p.v[x,y])[0];p.v[x,y,z.min()]=p.v[x,y,z.max()]=p.tinta(c)
+def junta_rustica(p,n,M,G):
+    for y in range(78,88,2):anel(p,y,3,['6a4a20','a07a3c','d0a860','f0d090'])
+    for x,y in((3,76),(4,73),(5,71),(-3,75),(-4,72)):caco(p,[(x-.6,y+3),(x+.8,y+3),(x+.4,y-3)],['a07a3c','d0a860','f0d090'],(1,1))
+el('rustica',R=['3a4048','5a626c','848e98','b4bcc4','e4eaee'],V=('e4eaee','ffffff'),M=COBRE,G=OURO,C=(['2e1c0e','503218','785028'],['503218','785028','a0744a']),lam=lam_rustica,junta=junta_rustica,pom=lambda p,n,M,G:None,ext=lambda p,n:None,haste=88)
 # ---------- montagem ----------
 def metal(e,n):return EL[e]['M'] if n>3 else (FERRO,COBRE,PRATA if e!='gelo' else ACO)[n-1]
 def cabos(p,e,n,C,M):

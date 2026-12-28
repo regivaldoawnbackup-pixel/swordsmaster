@@ -166,7 +166,7 @@ def espantalho(b):
     for n,s in(('braco_direito',-1),('braco_esquerdo',1)):
         b.osso(n,'corpo',(s*6,22,0));x=lambda a,w:a if s>0 else -a-w
         b.c(n,(x(5,4),14,-2),(4,9.500,4),CA);b.c(n,(x(5.200,3.600),10,-1.800),(3.600,4.500,3.600),PA);b.c(n,(x(4.700,4.600),13.200,-2.300),(4.600,1.600,4.600),PN)
-    b.osso('arma','braco_direito',(-7,11,0),(64,0,0));b.c('arma',(-7.700,2,-.7),(1.400,30,1.400),MA);b.c('arma',(-7.500,29,-12),(1,3,13),FE);b.c('arma',(-7.500,26.500,-16),(1,3,6),FE,rot=(-24,0,0))
+    b.osso('arma','braco_direito',(-7,11,0),(64,0,0));b.ix['arma']['cubes'].append({'origin':[-7,0,-6],'size':[0,34,12],'uv':{}})
     for n,s in(('perna_direita',-1),('perna_esquerda',1)):
         b.osso(n,'raiz',(s*2.300,12,0));x=lambda a,w:a if s>0 else -a-w
         b.c(n,(x(.3,4),4,-2),(4,8.500,4),('pano','4a3728','2f2219'));b.c(n,(x(.6,3.400),0,-1.700),(3.400,4.500,3.400),PA)
@@ -222,7 +222,7 @@ def carrasco(b):
     for n,s in(('braco_direito',-1),('braco_esquerdo',1)):
         b.osso(n,'corpo',(s*8.500,25,0));x=lambda a,w:a if s>0 else -a-w
         b.c(n,(x(7,5.500),17,-2.800),(5.500,9.500,5.600),CO);b.c(n,(x(7.300,4.900),11,-2.500),(4.900,6.500,5),FE);b.c(n,(x(6.600,6.500),24,-3.400),(6.500,3.500,6.800),BR);b.c(n,(x(8,2),27,-1),(2,3.500,2),('chifre','8f8478'))
-    b.osso('arma','braco_direito',(-9.700,12.500,0),(62,0,0));b.c('arma',(-10.500,-2,-.8),(1.600,36,1.600),MA);b.c('arma',(-10.400,22,-10),(1.400,11,9),FE);b.c('arma',(-10.500,20.500,-12.500),(1.600,14,2.600),CR);b.c('arma',(-10.400,25,.6),(1.400,5,5),FE);b.c('arma',(-10.700,33.500,-1),(2,3,2),OU)
+    b.osso('arma','braco_direito',(-9.700,12.500,0),(62,0,0));b.ix['arma']['cubes'].append({'origin':[-9.7,-3,-8],'size':[0,43,16],'uv':{}})
     for n,s in(('perna_direita',-1),('perna_esquerda',1)):
         b.osso(n,'raiz',(s*3.500,13,0));x=lambda a,w:a if s>0 else -a-w
         b.c(n,(x(.8,5.600),5,-2.800),(5.600,8.500,5.600),('pano','2a2026','4a3428'));b.c(n,(x(.5,6.200),0,-4),(6.200,5.500,7.600),FE)

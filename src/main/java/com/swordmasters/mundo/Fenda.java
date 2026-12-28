@@ -181,7 +181,10 @@ public final class Fenda {
 			for (LivingEntity e : s.vivos) if (e instanceof Monstro x && x.getTarget() == null && !l.isEmpty() && t % 40 < 10) x.setTarget(l.get(s.m.random.nextInt(l.size())));
 			return;
 		}
-		if (s.onda >= s.total) vencer(s);
+		if (s.onda >= s.total) {
+			// quem caiu junto com o último monstro ainda tem uns segundos para voltar e receber
+			if (!l.isEmpty()) vencer(s);
+		}
 		else {
 			s.fase = PAUSA;
 			s.prazo = t + ENTRE;

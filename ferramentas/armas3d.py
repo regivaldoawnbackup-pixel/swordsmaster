@@ -50,7 +50,7 @@ import modelos as FORJA
 usou={}
 def leve(e,feitas={}):
     """versão com metade das faces, para os monstros que seguram espadas"""
-    if e not in feitas:feitas[e]=FORJA.em_escala(.6,lambda:FORJA.no_jogo(FORJA.faz(e,5,None,False),e in('vazio','wither','astral')))
+    if e not in feitas:a,_,b=e.partition('+');feitas[e]=FORJA.em_escala(.6,lambda:FORJA.no_jogo(FORJA.faz(a,5,b or None,False),'haste' in FORJA.EL[a]))
     return feitas[e]
 def frente_espada(e):return FORJA.desenho(e,5)
 for i in esp:

@@ -98,12 +98,11 @@ def rei_partido(b):
         for k,h in enumerate((9,7,5)):b.c(n,(x(13+k*3,2),53+dy,-1+k),(2,h,2),(BR if s<0 else PDE),rot=(0,0,-s*(10+k*12)))
     # o espadão partido ao meio: metade aço, metade luz
     b.osso('arma','braco_direito',(-15.500,25,0),(100,0,0))
-    b.c('arma',(-16.500,12,-1.200),(2,17,2.400),RX);b.c('arma',(-17.200,10,-2),(3.400,3.400,4),CO);b.c('arma',(-17.500,28,-8),(4,3.600,16),CO);b.c('arma',(-17,27,-10),(3,6,3),CO,rot=(20,0,0));b.c('arma',(-17,27,7),(3,6,3),CO,rot=(-20,0,0))
-    b.c('arma',(-16.300,31,-5),(1.600,40,4.300),('metal','e4eaf6'));b.c('arma',(-16.300,33,1),(1.600,35,4.300),MB);b.c('arma',(-15.900,31,-.8),(.8,38,1.900),BR);b.c('arma',(-16.200,71,-4),(1.400,5,3),('metal','e4eaf6'));b.c('arma',(-16.200,68,1.400),(1.400,4,3),MB)
+    b.ix['arma']['cubes'].append({'origin':[-15.5,10,-13],'size':[0,68,26],'uv':{}})
     for n,s in(('perna_direita',-1),('perna_esquerda',1)):
         A,B_=(PZ,PY) if s>0 else (MA,MB);b.osso(n,'raiz',(s*5.500,28,0));x=lambda a,w:L(a,w,s)
         b.c(n,(x(1.500,7.500),14,-4),(7.500,15,8),B_);b.c(n,(x(1,8.500),0,-5.500),(8.500,15,10.500),A);b.c(n,(x(.6,9.400),12,-6),(9.400,3,11),CO);b.c(n,(x(1.400,7.700),0,-8),(7.700,5,3),A);b.c(n,(x(3.800,2.600),13.500,-7),(2.600,4,2),BR if s<0 else PDE)
-LAMINA['armadura_vazia']='sombra'
+LAMINA['armadura_vazia']='sombra+luz';LAMINA['rei_partido']='partida'
 _FL='olhar,flutuar,atacar'
 for n,num,c1,c2,an,sq,a,b in(
  ('armadura_vazia','280 19 0.29 0.9 2.3 1.05 0 1 0 0.4 70 160','#a8b0c4','#8a5cff',H4,'placa_oca*1*2,gema_sombra*0*2','Armadura Vazia','Hollow Armor'),
