@@ -83,7 +83,7 @@ public class FlechaElemental extends PersistentProjectileEntity {
 			case GELO -> ParticleTypes.SNOWFLAKE;
 			case RAIO -> ParticleTypes.ELECTRIC_SPARK;
 			case AGUA -> ParticleTypes.SPLASH;
-			case VENTO -> ParticleTypes.CLOUD;
+			case VENTO -> Util.po(e, 0.6f);
 			case VENENO -> ParticleTypes.ITEM_SLIME;
 			case TERRA -> new BlockStateParticleEffect(ParticleTypes.BLOCK, net.minecraft.block.Blocks.DIRT.getDefaultState());
 			case SOMBRA -> ParticleTypes.LARGE_SMOKE;
@@ -106,6 +106,7 @@ public class FlechaElemental extends PersistentProjectileEntity {
 		if (!getWorld().isClient || inGround) return;
 		Elemento e = elemento();
 		var v = getVelocity();
+		if (age < 2) return; // não tapa a visão de quem atirou
 		for (int i = 0; i < 3; i++) {
 			double f = i / 3.0;
 			getWorld().addParticle(i == 0 ? Util.po(e, 1.1f) : rastro(e), getX() - v.x * f, getY() - v.y * f, getZ() - v.z * f, v.x * 0.05, v.y * 0.05, v.z * 0.05);

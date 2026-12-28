@@ -770,6 +770,7 @@ public class Ensaio implements ClientModInitializer {
 		for (int k = 0; k < 3; k++) {
 			int q = k;
 			cena("tela-arq-" + k, olho, false, p -> {
+				p.changeGameMode(GameMode.CREATIVE);
 				var fi = Niveis.de(p);
 				fi.nivel = q == 2 ? 100 : 60;
 				fi.classe = q == 0 ? "" : "arqueira";

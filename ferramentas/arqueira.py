@@ -119,7 +119,7 @@ def _icone_traje(g,im,giro,incl):
     o=np.zeros((32,32,4),np.uint8);a=np.asarray(f);y,x=(32-a.shape[0])//2,(32-a.shape[1])//2;m=a[...,3]>120;o[y:y+a.shape[0],x:x+a.shape[1]][m]=np.concatenate([a[m][:,:3],np.full((m.sum(),1),255,np.uint8)],1)
     c=o[...,3]>0;P=np.pad(c,1);b=(P[2:,1:-1]|P[:-2,1:-1]|P[1:-1,2:]|P[1:-1,:-2])&~c;o[b]=(26,20,14,255);return Image.fromarray(o).resize((64,64),0)
 for _q,_f in dict(elmo=t_elmo,peitoral=t_peitoral,calcas=t_calcas,botas=t_botas).items():
-    _g,_im=_f().fecha();_i=f'traje_{_q}_arqueira';_t='sm_'+_i;malha(f'armadura/armadura_{_q}_arqueira',geo(_g));png(_im,f'armadura/{_t}.png');globals().get('TRAJE_',{}).__setitem__(_q,(_g,_im))
+    _g,_im=_f().fecha();_i=f'traje_{_q}_arqueira';_t='sm_'+_i;malha(f'armadura/armadura_{_q}_arqueira',geo(_g));png(_im,f'textures/armadura/{_t}.png');globals().get('TRAJE_',{}).__setitem__(_q,(_g,_im))
     png(_icone_traje(_g,_im,*dict(elmo=(-34,22),peitoral=(-28,14),calcas=(-28,14),botas=(-36,24))[_q]),f'textures/item/{_i}.png')
     acresc('armaduras.txt',f"{_i} {_q} arqueira 1 1 {_AR[_q][0]} {_AR[_q][1]} rare gema_veneno armadura_{_q}_arqueira {_t}")
     item_novo(_i,*_NO[_q]);receita(_i,_AR[_q][2],{'M':IV('leather'),'G':IM('gema_veneno')})
