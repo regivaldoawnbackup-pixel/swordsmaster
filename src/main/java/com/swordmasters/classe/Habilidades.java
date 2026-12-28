@@ -385,7 +385,7 @@ public final class Habilidades {
 				});
 			}
 			default -> {
-				return false;
+				return qual.startsWith("arqueira") && Arqueira.usar(qual.charAt(8) - '0', p, m, d);
 			}
 		}
 		return true;

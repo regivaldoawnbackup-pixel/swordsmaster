@@ -29,7 +29,7 @@ public class TesteArmas implements FabricGameTest {
 			if (!id.getNamespace().equals(SwordMasters.MOD_ID)) continue;
 			String n = id.getPath(), m;
 			if (i instanceof EspadaItem e) m = "espada/" + (n.matches("espada_[a-z]+_[1-5]_[a-z]+") ? "f_" + e.tipo.id() + "_" + (n.endsWith("trindade") ? "fogo" : e.par.id()) : e.tipo.id() + "_" + (e.nivel + 1));
-			else if (n.matches("(arco|escudo|cajado|adaga|martelo)_(?!guerra)[a-z]+(_2)?|(martelo_guerra|kunai_sombria|maca_sagrada|ceifa_rubra)(_[234])?|livro_magia_[1-4]|(machado|picareta|pa|enxada)_[a-z]+")) m = "arma/" + n;
+			else if (n.matches("(arco|escudo|cajado|adaga|martelo)_(?!guerra)[a-z]+(_2)?|(martelo_guerra|kunai_sombria|maca_sagrada|ceifa_rubra|vendaval)(_[234])?|livro_magia_[1-4]|(machado|picareta|pa|enxada)_[a-z]+")) m = "arma/" + n;
 			else continue;
 			armas++;
 			modelos.add(m);

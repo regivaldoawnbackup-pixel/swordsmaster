@@ -202,7 +202,7 @@ public final class Niveis {
 		if (!(fonte.getAttacker() instanceof PlayerEntity p) || p == alvo || !(alvo.getWorld() instanceof ServerWorld m)) return dano;
 		Ficha f = de(p);
 		dano = Arsenal.flecha(p, fonte.getSource(), alvo, dano);
-		dano = Passivas.danoCausado(p, alvo, fonte, Bonus.danoCausado(p, alvo, dano)) * (1 + 0.06f * f.hab(Hab.FORCA));
+		dano = (com.swordmasters.classe.Arqueira.seco ? dano : Passivas.danoCausado(p, alvo, fonte, Bonus.danoCausado(p, alvo, dano))) * (1 + 0.06f * f.hab(Hab.FORCA));
 		if (alvo.getHealth() < alvo.getMaxHealth() * 0.3f) dano *= 1 + 0.1f * f.hab(Hab.EXECUCAO);
 		dano *= com.swordmasters.classe.Maestria.dano(p) * Bestiario.dano(f, alvo);
 		if (p.getRandom().nextFloat() < 0.04f * f.hab(Hab.CRITICO) || com.swordmasters.classe.Maestria.afiou(p)) {

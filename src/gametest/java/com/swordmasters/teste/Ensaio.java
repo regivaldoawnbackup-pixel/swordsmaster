@@ -730,7 +730,58 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.Agenda.depois(16, () -> MinecraftClient.getInstance().execute(() -> System.out.println("CENA jei " + com.swordmasters.cliente.jei.Jei.abrirBancada(inf))));
 			});
 		}
-		for (int k = 0; k < 12; k++) {
+		for (int k = 0; k < 6; k++) {
+			int q = k;
+			ataque("arq-" + k, 0, p -> {
+				ServerWorld w = p.getServer().getOverworld();
+				BlockPos o = new BlockPos(4000, 180, 4400);
+				caixa(w, o.add(-14, -1, -14), o.add(14, -1, 20), Blocks.MOSS_BLOCK.getDefaultState());
+				for (int i = 0; i < 6; i++) {
+					var m = net.minecraft.entity.EntityType.HUSK.create(w);
+					m.setAiDisabled(true);
+					m.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(1000);
+					m.setHealth(1000);
+					m.refreshPositionAndAngles(4000 + (i % 3 - 1) * 2.5, 180, 4407 + i / 3 * 2.5, 180, 0);
+					w.spawnEntity(m);
+				}
+				p.teleport(w, 4000.5, 180, 4398, 0, 12);
+				var fi = Niveis.de(p);
+				fi.classe = "arqueira";
+				fi.segunda = fi.monarca = "";
+				fi.nivel = 90;
+				Niveis.salvar(p);
+				com.swordmasters.Mana.somar(p, 9999);
+				p.changeGameMode(GameMode.CREATIVE);
+				p.equipStack(EquipmentSlot.MAINHAND, item("vendaval_4"));
+			}, p -> com.swordmasters.classe.Habilidades.usarNa(p, List.of(0, 1, 2, 5, 3, 4).get(q)), 4, 12, 40);
+		}
+		for (int k = 0; k < 4; k++) {
+			int q = k;
+			cena("arq-puxa-" + k, List.of(Perspective.THIRD_PERSON_FRONT, Perspective.THIRD_PERSON_BACK, Perspective.FIRST_PERSON, Perspective.THIRD_PERSON_FRONT).get(k), false, p -> {
+				heroi(p, "planicie", new int[]{9, 9}, "arqueira", "vendaval" + List.of("_4", "_3", "_2", "").get(q), null);
+				ServerWorld w = p.getServer().getOverworld();
+				caixa(w, new BlockPos(3986, 179, 4386), new BlockPos(4014, 179, 4414), Blocks.MOSS_BLOCK.getDefaultState());
+				p.teleport(w, 4000.5, 180, 4400, 20, 0);
+				if (q < 3) com.swordmasters.Agenda.depois(14, () -> MinecraftClient.getInstance().execute(() -> MinecraftClient.getInstance().options.useKey.setPressed(true)));
+				com.swordmasters.Agenda.depois(100, () -> MinecraftClient.getInstance().execute(() -> MinecraftClient.getInstance().options.useKey.setPressed(false)));
+			});
+		}
+		cena("arq-itens", olho, false, p -> vitrine(p, new String[]{"vendaval", "vendaval_2", "vendaval_3", "vendaval_4", "traje_elmo_arqueira", "traje_peitoral_arqueira", "traje_calcas_arqueira", "traje_botas_arqueira"}, 4, 2.6));
+		for (int k = 0; k < 3; k++) {
+			int q = k;
+			cena("tela-arq-" + k, olho, false, p -> {
+				var fi = Niveis.de(p);
+				fi.nivel = q == 2 ? 100 : 60;
+				fi.classe = q == 0 ? "" : "arqueira";
+				fi.segunda = fi.monarca = fi.vocacao = "";
+				Niveis.salvar(p);
+				com.swordmasters.Agenda.depois(8, () -> MinecraftClient.getInstance().execute(() -> {
+					com.swordmasters.cliente.PainelScreen.irPara(com.swordmasters.cliente.PainelScreen.Aba.CLASSE, null);
+					MinecraftClient.getInstance().setScreen(new com.swordmasters.cliente.PainelScreen());
+				}));
+			});
+		}
+		for (int k = 0; k < com.swordmasters.classe.Vocacao.LISTA.size(); k++) {
 			var v = com.swordmasters.classe.Vocacao.LISTA.get(k);
 			cena("voc-costas-" + v.id(), Perspective.THIRD_PERSON_BACK, false, p -> {
 				heroi(p, "planicie", new int[]{9, 9}, v.classe(), com.swordmasters.classe.Magia.arma(v.classe()), null);

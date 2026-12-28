@@ -285,11 +285,12 @@ public class TesteClasses implements FabricGameTest {
 		c.assertTrue(e.isDead(), chefe + " não morreu");
 	}
 
-	/** As doze vocações: só no 100, só da própria classe, uma vez; a habilidade funciona, fere e tem ícone. */
+	/** As vocações: só no 100, só da própria classe, uma vez; a habilidade funciona, fere e tem ícone. */
 	private void vocacoes(TestContext c, int de) {
 		PlayerEntity p = jogador(c);
 		VillagerEntity a = aldeao(c);
-		for (int k = 0; k < 4; k++) {
+		int quantas = Math.min(4, com.swordmasters.classe.Vocacao.LISTA.size() - de);
+		for (int k = 0; k < quantas; k++) {
 			int n = de + k;
 			var t = com.swordmasters.classe.Vocacao.LISTA.get(n);
 			LivingEntity[] e = {null};
@@ -326,7 +327,7 @@ public class TesteClasses implements FabricGameTest {
 				System.out.println("LIMITE vocacao " + t.id() + " dano " + Math.round((1000 - e[0].getHealth()) / Classes.dano(Niveis.de(p)) * 10) / 10.0 + "x");
 				e[0].discard();
 				Monarcas.esquecer(p.getUuid());
-				if (n == de + 3) c.complete();
+				if (n == de + quantas - 1) c.complete();
 			});
 		}
 	}
@@ -344,6 +345,62 @@ public class TesteClasses implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vocacoes2", tickLimit = 1100)
 	public void vocacoes2(TestContext c) {
 		vocacoes(c, 8);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vocacoes3", tickLimit = 1100)
+	public void vocacoes3(TestContext c) {
+		vocacoes(c, 12);
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "harqueira", tickLimit = 1100)
+	public void habilidades_arqueira(TestContext c) {
+		habilidades(c, "arqueira");
+	}
+
+	/** O arco da classe: puxa, solta sem gastar flecha, fere; agachado, solta a rajada; e as passivas valem. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wvendaval", tickLimit = 300)
+	public void arma_vendaval(TestContext c) {
+		PlayerEntity p = jogador(c);
+		VillagerEntity a = aldeao(c);
+		LivingEntity e = alvo(c);
+		Ficha f = Niveis.de(p);
+		f.nivel = 100;
+		f.classe = "arqueira";
+		com.swordmasters.equipamento.Bonus.contar(p);
+		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("vendaval_3")));
+		com.swordmasters.equipamento.Bonus.contar(p);
+		c.assertTrue(f.bonus("flecha") >= 13 + 29, "bônus de flecha: " + f.bonus("flecha"));
+		arrumar(c, p);
+		p.setPitch(0);
+		int mana = Mana.de(p);
+		ItemStack s = p.getMainHandStack();
+		c.assertTrue(s.use(c.getWorld(), p, Hand.MAIN_HAND).getResult().isAccepted() && p.isUsingItem(), "não puxou");
+		s.getItem().onStoppedUsing(s, c.getWorld(), p, 72000 - 30);
+		p.clearActiveItem();
+		c.assertTrue(Mana.de(p) < mana, "o tiro não gastou mana");
+		float[] v = {0};
+		com.swordmasters.teste.Passo.em(c, 30, () -> {
+			v[0] = e.getHealth();
+			c.assertTrue(v[0] < 1000, "a flecha do arco não feriu");
+			System.out.println("LIMITE vendaval III nivel 100 tirou " + (1000 - v[0]));
+			arrumar(c, p);
+			p.setSneaking(true);
+			s.use(c.getWorld(), p, Hand.MAIN_HAND);
+			p.setSneaking(false);
+			c.assertTrue(com.swordmasters.classe.Magia.falta(p, (MagicoItem) item("vendaval_3"), true) > 0, "rajada não funcionou");
+		});
+		com.swordmasters.teste.Passo.em(c, 120, () -> {
+			c.assertTrue(e.getHealth() < v[0], "a rajada não feriu");
+			poupou(c, a, "vendaval");
+			var tiro = c.getWorld().getDamageSources().arrow(new net.minecraft.entity.projectile.ArrowEntity(EntityType.ARROW, c.getWorld()), p);
+			f.bonus = new java.util.HashMap<>();
+			float mao = Passivas.danoCausado(p, e, p.getDamageSources().playerAttack(p), 100), flecha = Passivas.danoCausado(p, e, tiro, 100);
+			c.assertTrue(Math.abs(mao - 100) < 0.01f && Math.abs(flecha - 130) < 0.01f, "Mão Firme no auge: " + mao + " " + flecha);
+			c.assertTrue(Passivas.danoRecebido(p, p.getDamageSources().fall(), 10) == 5, "Pés Leves");
+			// as flechas de enfeite somem
+			c.assertTrue(c.getWorld().getEntitiesByClass(com.swordmasters.classe.FlechaElemental.class, p.getBoundingBox().expand(40), x -> x.isSilent()).isEmpty(), "sobrou flecha de enfeite");
+			c.complete();
+		});
 	}
 
 	/** Cada classe com a sua tecla: as duas atacam na mesma luta, e o que ainda não existe não responde. */

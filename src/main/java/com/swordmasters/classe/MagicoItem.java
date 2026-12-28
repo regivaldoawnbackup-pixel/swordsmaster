@@ -54,10 +54,38 @@ public class MagicoItem extends Item {
 		return p.getMainHandStack().getItem() instanceof MagicoItem x && x.tipo.ordinal() <= Tipo.ARMA.ordinal() ? x : null;
 	}
 
+	/** O Arco do Vendaval puxa a corda como um arco de verdade. */
+	public boolean arco() {
+		return nome.equals("vendaval");
+	}
+
+	@Override
+	public net.minecraft.util.UseAction getUseAction(ItemStack s) {
+		return arco() ? net.minecraft.util.UseAction.BOW : super.getUseAction(s);
+	}
+
+	@Override
+	public int getMaxUseTime(ItemStack s, LivingEntity quem) {
+		return arco() ? 72000 : super.getMaxUseTime(s, quem);
+	}
+
+	@Override
+	public void onStoppedUsing(ItemStack s, World m, LivingEntity quem, int sobrou) {
+		if (!arco() || !(quem instanceof PlayerEntity p)) return;
+		float puxou = Arqueira.puxada(getMaxUseTime(s, quem) - sobrou);
+		if (puxou < 0.2f) return;
+		if (m instanceof ServerWorld w) Arqueira.atirar(p, w, s, this, puxou);
+		p.incrementStat(net.minecraft.stat.Stats.USED.getOrCreateStat(this));
+	}
+
 	@Override
 	public TypedActionResult<ItemStack> use(World m, PlayerEntity p, Hand h) {
 		ItemStack s = p.getStackInHand(h);
 		if (h != Hand.MAIN_HAND) return TypedActionResult.pass(s);
+		if (arco() && !p.isSneaking()) {
+			p.setCurrentHand(h);
+			return TypedActionResult.consume(s);
+		}
 		if (m instanceof ServerWorld w && !Magia.usar(p, w, s, this)) return TypedActionResult.fail(s);
 		return TypedActionResult.success(s, m.isClient());
 	}

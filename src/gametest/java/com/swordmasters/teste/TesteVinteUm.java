@@ -72,7 +72,7 @@ public class TesteVinteUm implements FabricGameTest {
 		c.assertTrue(Classes.provou(f), "provação");
 		// a segunda sorteada nunca repete a primeira, e também não troca
 		Set<String> vistas = new HashSet<>();
-		for (int i = 0; i < 60; i++) {
+		for (int i = 0; i < 140; i++) {
 			f.segunda = "";
 			Rede.agir(p, new Rede.AcaoPayload("classe", -1, 1));
 			vistas.add(f.segunda);
@@ -88,7 +88,7 @@ public class TesteVinteUm implements FabricGameTest {
 			Rede.agir(p, new Rede.AcaoPayload("classe", -1, 0));
 			vistas.add(f.classe);
 		}
-		c.assertTrue(vistas.size() == 6 && !vistas.contains(""), "sorteio: " + vistas);
+		c.assertTrue(vistas.size() == 7 && !vistas.contains(""), "sorteio: " + vistas);
 		c.complete();
 	}
 

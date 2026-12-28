@@ -68,7 +68,9 @@ public final class Vocacao {
 			new Tipo("vampiro", "sanguinario", SANGUE, new Classes.Gasto(50, 45), Map.of("roubo", 2f, "vida", 6f, "danoNoite", 8f)),
 			new Tipo("hemomante", "sanguinario", CAOS, new Classes.Gasto(30, 40), Map.of("magia", 10f, "dano", 8f)),
 			new Tipo("comandante", "invocador", VAZIO, new Classes.Gasto(70, 70), Map.of("vida", 6f, "defesa", 5f, "recarga", 5f)),
-			new Tipo("armeiro", "invocador", ASTRAL, new Classes.Gasto(65, 45), Map.of("dano", 6f, "magia", 10f)));
+			new Tipo("armeiro", "invocador", ASTRAL, new Classes.Gasto(65, 45), Map.of("dano", 6f, "magia", 10f)),
+			new Tipo("atiradora", "arqueira", LUZ, new Classes.Gasto(60, 40), Map.of("critico", 10f, "flecha", 15f, "dano", 4f)),
+			new Tipo("cacadora", "arqueira", TERRA, new Classes.Gasto(60, 50), Map.of("desvio", 6f, "vida", 4f, "flecha", 8f, "dano", 5f)));
 
 	/** Servidor -> quem está vendo: o brasão que aparece nas costas; vazio tira. */
 	public record Brasao(int quem, String qual) implements CustomPayload {
@@ -216,6 +218,7 @@ public final class Vocacao {
 	}
 
 	static void aoDerrotar(PlayerEntity p, Ficha f) {
+		Arqueira.aoDerrotar(p, f);
 		if (e(f, "ceifador")) adiantar(p, 60);
 		if (e(f, "vampiro")) efeito(p, StatusEffects.ABSORPTION, 12, 1);
 		if (e(f, "berserker")) p.heal(p.getMaxHealth() * 0.08f);
@@ -247,6 +250,12 @@ public final class Vocacao {
 	static boolean usar(Tipo t, PlayerEntity p, ServerWorld m, double d) {
 		Vec3d pos = p.getPos(), f = plana(p);
 		switch (t.id) {
+			case "atiradora" -> {
+				return Arqueira.celeste(p, m, d);
+			}
+			case "cacadora" -> {
+				return Arqueira.revoada(p, m, d);
+			}
 			// oito segundos de fúria: bate mais e queima quem chegar perto
 			case "berserker" -> {
 				ligar(p, "titan", 8);
@@ -484,5 +493,6 @@ public final class Vocacao {
 	public static void limpar() {
 		VISTO.clear();
 		SEGUIDAS.clear();
+		Arqueira.limpar();
 	}
 }

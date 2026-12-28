@@ -151,3 +151,15 @@ item_chave_monarca 0 0 0
 forca_supremo 0 0 4.0
 item_cajado_supremo 20 9000 0
 item_cajado_supremo_2 26 18000 0
+arqueira 0 15 6
+arqueira 1 25 13
+arqueira 2 30 30
+arqueira 3 75 90
+arqueira 4 25 11
+arqueira 5 45 24
+vendaval 0 3 0.6
+vendaval 1 30 12
+item_vendaval 5 0 0
+item_vendaval_2 7 0 0
+item_vendaval_3 9 0 0
+item_vendaval_4 12 0 0

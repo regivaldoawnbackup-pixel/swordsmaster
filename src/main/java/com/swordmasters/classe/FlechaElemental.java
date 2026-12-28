@@ -30,6 +30,28 @@ public class FlechaElemental extends PersistentProjectileEntity {
 	private static final TrackedData<Byte> COR = DataTracker.registerData(FlechaElemental.class, TrackedDataHandlerRegistry.BYTE);
 	private static final Elemento[] TODOS = Elemento.values();
 	private boolean soltou;
+	/** Só para enfeitar: não fere, não acende nada e some em pouco tempo. */
+	private int vida = -1;
+
+	void enfeite(PlayerEntity p, Elemento e, int ticks) {
+		setOwner(p);
+		dataTracker.set(COR, (byte) e.ordinal());
+		pickupType = PickupPermission.DISALLOWED;
+		vida = ticks;
+		soltou = true;
+		setNoGravity(true);
+		setSilent(true);
+	}
+
+	@Override
+	protected boolean canHit(net.minecraft.entity.Entity e) {
+		return vida < 0 && super.canHit(e);
+	}
+
+	@Override
+	public boolean shouldSave() {
+		return vida < 0 && super.shouldSave();
+	}
 
 	public FlechaElemental(EntityType<? extends FlechaElemental> t, World m) {
 		super(t, m);
@@ -77,6 +99,10 @@ public class FlechaElemental extends PersistentProjectileEntity {
 	@Override
 	public void tick() {
 		super.tick();
+		if (vida >= 0 && !getWorld().isClient && age > vida + (inGround ? 12 : 0)) {
+			discard();
+			return;
+		}
 		if (!getWorld().isClient || inGround) return;
 		Elemento e = elemento();
 		var v = getVelocity();

@@ -37,7 +37,8 @@ public final class Combos {
 			new Combo("arcano", 1, 0, "estilhaco"), new Combo("arcano", 4, 2, "tempestade"),
 			new Combo("guardiao", 0, 1, "contra"), new Combo("guardiao", 1, 4, "julgamento"),
 			new Combo("sanguinario", 0, 4, "hemorragia"), new Combo("sanguinario", 4, 1, "banquete"),
-			new Combo("invocador", 0, 1, "tornado"), new Combo("invocador", 1, 4, "fim"));
+			new Combo("invocador", 0, 1, "tornado"), new Combo("invocador", 1, 4, "fim"),
+			new Combo("arqueira", 2, 0, "alvo_perfeito"), new Combo("arqueira", 1, 4, "ventania"));
 
 	private record Ultima(String grupo, int i, long quando) {}
 
@@ -156,6 +157,8 @@ public final class Combos {
 					if (aqui(p, m)) uma(p, m, VAZIO, 9, d * 2.2, 0.6);
 				});
 			}
+			case "alvo_perfeito" -> Arqueira.combo(true, p, m, d);
+			case "ventania" -> Arqueira.combo(false, p, m, d);
 			// duas classes juntas: as duas cores numa onda só
 			default -> {
 				uma(p, m, a, 8, d, 0.3);

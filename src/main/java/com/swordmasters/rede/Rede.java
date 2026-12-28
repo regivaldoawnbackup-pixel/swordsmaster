@@ -190,6 +190,11 @@ public final class Rede {
 			p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
 			return;
 		}
+		if (!forte && i instanceof MagicoItem x && x.arco()) {
+			if (p.getWorld() instanceof net.minecraft.server.world.ServerWorld w) com.swordmasters.classe.Arqueira.rapido(p, w, s, x);
+			p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
+			return;
+		}
 		boolean antes = p.isSneaking();
 		p.setSneaking(forte);
 		try {

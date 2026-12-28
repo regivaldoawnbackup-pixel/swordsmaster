@@ -53,7 +53,8 @@ public final class Magia {
 			"kunai_sombria", List.of(Map.of("critico", 2f, "desvio", 1f), Map.of("critico", 4f, "desvio", 2f), Map.of("critico", 6f, "desvio", 3f), Map.of("critico", 9f, "desvio", 4f)),
 			"maca_sagrada", List.of(Map.of("defesa", 2f, "espinhos", 4f), Map.of("defesa", 3f, "espinhos", 6f), Map.of("defesa", 5f, "espinhos", 9f), Map.of("defesa", 7f, "espinhos", 12f)),
 			"ceifa_rubra", List.of(Map.of("dano", 2f, "roubo", 0.5f), Map.of("dano", 3f, "roubo", 0.5f), Map.of("dano", 4f, "roubo", 1f), Map.of("dano", 6f, "roubo", 1f)),
-			"orbe_laminas", List.of(Map.of("recarga", 2f, "mana", 10f), Map.of("recarga", 4f, "mana", 20f), Map.of("recarga", 6f, "mana", 35f), Map.of("recarga", 9f, "mana", 50f)));
+			"orbe_laminas", List.of(Map.of("recarga", 2f, "mana", 10f), Map.of("recarga", 4f, "mana", 20f), Map.of("recarga", 6f, "mana", 35f), Map.of("recarga", 9f, "mana", 50f)),
+			"vendaval", List.of(Map.of("flecha", 4f, "critico", 1f), Map.of("flecha", 8f, "critico", 2f), Map.of("flecha", 13f, "critico", 3f), Map.of("flecha", 20f, "critico", 4f)));
 	private static final Elemento[] SORTEIO = {FOGO, TERRA, RAIO, VENTO, GELO, AGUA, VENENO, SANGUE, LUZ, SOMBRA, ASTRAL, VAZIO, DRAGAO, WITHER};
 	private static final Map<Elemento, Float> FORCA = new HashMap<>();
 	private static final Map<UUID, Marca> MARCADOS = new HashMap<>();
@@ -78,6 +79,7 @@ public final class Magia {
 			case "guardiao" -> "maca_sagrada";
 			case "sanguinario" -> "ceifa_rubra";
 			case "invocador" -> "orbe_laminas";
+			case "arqueira" -> "vendaval";
 			default -> "livro_magia_1";
 		};
 	}
@@ -165,12 +167,16 @@ public final class Magia {
 				return true;
 			}
 			default -> {
-				double d = Classes.dano(f) * (Classes.tem(f, classeDaArma(x.nome)) ? 1.3 : 0.7) * NIVEL_ARMA[x.nivel - 1];
+				double d = danoDaArma(f, x);
 				if (!soltar(p, f, x, forte, Classes.tr("hc." + x.nome + (forte ? ".1" : ".0")), () -> arma(x, forte, p, m, d))) return false;
 				Missoes.anotar(p, "arma_classe");
 				return true;
 			}
 		}
+	}
+
+	static double danoDaArma(Ficha f, MagicoItem x) {
+		return Classes.dano(f) * (Classes.tem(f, classeDaArma(x.nome)) ? 1.3 : 0.7) * NIVEL_ARMA[x.nivel - 1];
 	}
 
 	static int qual(Ficha f, MagicoItem x) {
@@ -601,6 +607,9 @@ public final class Magia {
 					}
 					p.heal(Math.min(10, l.size() * 2));
 				});
+			}
+			case "vendaval1" -> {
+				return Arqueira.rajada(p, m, d);
 			}
 			case "orbe_laminas0" -> {
 				List<LivingEntity> l = naFrente(p, 24, 0.4);

@@ -49,7 +49,7 @@ public final class Arma3D {
 				else n = e.tipo.id() + "_" + (e.nivel + 1);
 				return new Modelo("espada/" + n, SwordMasters.id("textures/arma/" + n + ".png"));
 			}
-			if (Registries.ITEM.getId(k).getNamespace().equals(SwordMasters.MOD_ID) && n.matches("(arco|escudo|cajado|adaga|martelo)_(?!guerra)[a-z]+(_2)?|(martelo_guerra|kunai_sombria|maca_sagrada|ceifa_rubra)(_[234])?|livro_magia_[1-4]|(machado|picareta|pa|enxada)_[a-z]+"))
+			if (Registries.ITEM.getId(k).getNamespace().equals(SwordMasters.MOD_ID) && n.matches("(arco|escudo|cajado|adaga|martelo)_(?!guerra)[a-z]+(_2)?|(martelo_guerra|kunai_sombria|maca_sagrada|ceifa_rubra|vendaval)(_[234])?|livro_magia_[1-4]|(machado|picareta|pa|enxada)_[a-z]+"))
 				return new Modelo("arma/" + n, SwordMasters.id("textures/arma/" + n + ".png"));
 			if (k instanceof com.swordmasters.classe.ReliquiaItem) return new Modelo("arma/" + n, SwordMasters.id("textures/arma/" + n + ".png"));
 			if (n.matches("orbe_laminas(_[234])?")) {
@@ -90,7 +90,7 @@ public final class Arma3D {
 	/** As mesmas posições do escudo do jogo, com o modelo de cada elemento. */
 	private static void escudo(Modelo m, ItemStack s, ModelTransformationMode modo, boolean l, MatrixStack p, VertexConsumerProvider vcp, int luz, int sobre) {
 		boolean d = quem != null && Arsenal.defendendo(quem);
-		if (modo.isFirstPerson() && quem != null && quem.getActiveItem().getItem() instanceof ArcoItem) return; // sai da frente da mira
+		if (modo.isFirstPerson() && quem != null && (quem.getActiveItem().getItem() instanceof ArcoItem || quem.getActiveItem().getItem() instanceof com.swordmasters.classe.MagicoItem b && b.arco())) return; // sai da frente da mira
 		p.push();
 		switch (modo) {
 			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> {
@@ -186,7 +186,7 @@ public final class Arma3D {
 			escudo(m, s, modo, esquerda, p, vcp, luz, sobre);
 			return true;
 		}
-		if (s.getItem() instanceof ArcoItem) {
+		if (s.getItem() instanceof ArcoItem || s.getItem() instanceof com.swordmasters.classe.MagicoItem x && x.arco()) {
 			arco(m, s, modo, esquerda, p, vcp, luz, sobre);
 			return true;
 		}

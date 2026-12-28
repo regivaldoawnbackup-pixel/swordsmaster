@@ -46,7 +46,7 @@ public final class Passivas {
 		Ficha f = Niveis.de(p);
 		if (f.classe.isEmpty() && f.monarca.isEmpty()) return grupo(p, n);
 		float parte = p.getHealth() / p.getMaxHealth();
-		n = Vocacao.danoCausado(p, f, alvo, grupo(p, n));
+		n = Arqueira.danoCausado(p, f, alvo, fonte, Vocacao.danoCausado(p, f, alvo, grupo(p, n)));
 		if (ligado(p, "lua")) n *= 1.3f;
 		Conta c = FURIA.get(p.getUuid());
 		if (c != null && c.ate > Agenda.agora() && passiva(f, "guerreiro", 0)) n *= 1 + 0.03f * c.n * auge(f, "guerreiro");
@@ -144,7 +144,7 @@ public final class Passivas {
 
 	public static float danoRecebido(PlayerEntity p, DamageSource fonte, float n) {
 		Ficha f = Niveis.de(p);
-		n = Vocacao.danoRecebido(p, f, n);
+		n = Arqueira.danoRecebido(f, fonte, Vocacao.danoRecebido(p, f, n));
 		if (ligado(p, "fortaleza")) n *= 0.2f;
 		if (ligado(p, "escudo")) n *= 0.4f;
 		if (ligado(p, "cheia")) n *= 0.6f;
@@ -215,6 +215,7 @@ public final class Passivas {
 		Ficha f = Niveis.de(p);
 		if (f.classe.isEmpty() && f.monarca.isEmpty() || !vale(p) || !(p.getWorld() instanceof ServerWorld m)) return;
 		Vocacao.cuidar(p, f, m, tick);
+		Arqueira.cuidar(p, f, tick);
 		if (tick % 60 == 0 && passiva(f, "invocador", 0) && !p.isSpectator())
 			for (LivingEntity e : primeiros(monstros(p, 8), passiva(f, "invocador", 2) ? Classes.graal(f) && f.classe.equals("invocador") ? 3 : 2 : 1))
 				Habilidades.lamina(p, m, e, Classes.dano(f) * 0.4 * auge(f, "invocador") * Vocacao.laminas(f), null);

@@ -579,7 +579,7 @@ public class PainelScreen extends Screen {
 	}
 
 	private static int corDe(String g) {
-		return 0xFF000000 | Classes.cor(g).cor;
+		return g.equals("arqueira") ? 0xFF9BE05A : 0xFF000000 | Classes.cor(g).cor;
 	}
 
 	private void classe(Ficha f) {
@@ -593,7 +593,7 @@ public class PainelScreen extends Screen {
 
 	/** O bloco do fundo e o do chão de cada classe. */
 	private static final Map<String, String[]> CENARIO = Map.of("guerreiro", new String[]{"polished_blackstone_bricks", "iron_block"}, "assassino", new String[]{"deepslate_tiles", "sculk"}, "arcano", new String[]{"amethyst_block", "bookshelf"},
-			"guardiao", new String[]{"stone_bricks", "gold_block"}, "sanguinario", new String[]{"red_nether_bricks", "nether_wart_block"}, "invocador", new String[]{"dark_prismarine", "crying_obsidian"});
+			"guardiao", new String[]{"stone_bricks", "gold_block"}, "sanguinario", new String[]{"red_nether_bricks", "nether_wart_block"}, "invocador", new String[]{"dark_prismarine", "crying_obsidian"}, "arqueira", new String[]{"mossy_stone_bricks", "moss_block"});
 	private static final Map<String, net.minecraft.client.network.OtherClientPlayerEntity> MODELOS = new HashMap<>();
 	private long sorteio;
 	private int sorteada = -1;
@@ -653,13 +653,13 @@ public class PainelScreen extends Screen {
 			d.centro(aviso, cx + cw / 2, y + 13, Math.min(0.75f, (cw - 100) / Desenho.largura(aviso, 1)), 0xFFFF7A6B);
 			if (!f.classe.isEmpty()) botao("volta2", cx, y, 40, 14, tr("cl.voltar"), CINZA, true, () -> quem = 0);
 			y += 23;
-			float bw = (cw - 12) / 3, bh = Math.max(66, (ch - 23 - 24) / 2);
+			float bw = (cw - 16) / 4, bh = Math.max(66, (ch - 23 - 8) / 2);
 			boolean rola = sorteio > 0;
 			int brilha = -1;
 			if (rola) {
 				// a luz corre pelas classes, cada vez mais devagar, até o destino decidir
 				float t = (Estado.agora() - sorteio) / 2200f;
-				brilha = (int) (24 * saida(Math.min(1, t))) % 6;
+				brilha = (int) (28 * saida(Math.min(1, t))) % Classes.LISTA.size();
 				if (brilha != sorteada) {
 					sorteada = brilha;
 					clique();
@@ -669,9 +669,9 @@ public class PainelScreen extends Screen {
 					SwordMastersCliente.pedir("classe", -1, segunda ? 1 : 0);
 				}
 			}
-			for (int i = 0; i < 6; i++) {
+			for (int i = 0; i < Classes.LISTA.size(); i++) {
 				String g = Classes.LISTA.get(i);
-				float x = cx + i % 3 * (bw + 4), by = y + i / 3 * (bh + 3);
+				float x = cx + i % 4 * (bw + 4), by = y + i / 4 * (bh + 3);
 				boolean pode = !g.equals(f.classe);
 				float a = suave("cl" + g, rola ? i == brilha ? 1 : 0 : pode && sobre(x, by, bw, bh) ? 1 : 0, rola ? 40 : 14);
 				vitrine(g, x, by, bw, bh, a, pode);
@@ -680,12 +680,25 @@ public class PainelScreen extends Screen {
 					if (sobre(x, by, bw, bh) && my > cy && my < cy + ch) explica = tr("classe." + g + ".resumo");
 				}
 			}
-			y += bh * 2 + 7;
-			botao("sorteia", cx + cw / 2 - 80, y, 160, 16, tr("cl.sortear"), OURO, !rola, () -> perguntar(tr("cl.sortear"), tr("cl.sortear.diz"), () -> {
-				sorteio = Estado.agora();
-				sorteada = -1;
-			}));
-			alturaLista = y + 17 + rolagem - cy;
+			// o oitavo lugar é do destino
+			float sx = cx + 3 * (bw + 4), sy = y + bh + 3;
+			boolean em = !rola && sobre(sx, sy, bw, bh);
+			d.caixa(sx, sy, bw, bh, 1, 0xFF000000);
+			d.caixa(sx + 1, sy + 1, bw - 2, bh - 2, 0, em ? 0xFFE8E0A0 : 0xFFC6C6C6);
+			d.relevo(sx + 1, sy + 1, bw - 2, bh - 2, 0xFFFFFFFF, 0xFF555555);
+			d.blocos("chiseled_bookshelf_side", sx + 4, sy + 4, bw - 8, bh - 8, em ? 0.55f : 0.35f);
+			d.relevo(sx + 4, sy + 4, bw - 8, bh - 8, 0xFF373737, 0xFFFFFFFF);
+			d.centro(Text.literal("?"), sx + bw / 2, sy + bh / 2 - 22, 4, em || rola ? 0xFFFFFFA0 : OURO);
+			d.caixa(sx + 4, sy + bh - 16, bw - 8, 12, 0, 0xD0000000);
+			d.centro(tr("cl.sortear"), sx + bw / 2, sy + bh - 14, Math.min(1, (bw - 14) / Desenho.largura(tr("cl.sortear"), 1)), em ? 0xFFFFFFA0 : OURO);
+			if (!rola) zona(sx, sy, bw, bh, () -> {
+				clique();
+				perguntar(tr("cl.sortear"), tr("cl.sortear.diz"), () -> {
+					sorteio = Estado.agora();
+					sorteada = -1;
+				});
+			});
+			alturaLista = y + bh * 2 + 7 + rolagem - cy;
 		});
 	}
 

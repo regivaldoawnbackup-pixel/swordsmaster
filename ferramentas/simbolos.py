@@ -365,8 +365,34 @@ hc_sanguinario_7=lambda i:([i.l(7.5+a*3,7.5+b*3,7.5+a*7.4,7.5+b*7.4,'sangue',3,c
 hc_invocador_6=lambda i:(i.s('bandeira',5,1,'vazio','ouro'),i.disco(2.5,10.5,1.8,'vazio'),i.l(1,13,4,13,'vazio',1),i.disco(12.5,10.5,1.8,'vazio'),i.l(11,13,14,13,'vazio',1)),
 hc_invocador_7=lambda i:([i.espv(x,y,h,'vazio' if x%2 else 'astral',cima=False) for x,y,h in((2,5,7),(6,1,8),(10,6,8),(13,2,7))],),
 )
+def _fle(i,x0,y0,x1,y1,pena='verde',haste='madeira',ponta='aco'):
+    """uma flecha: haste, ponta e penas"""
+    n=max(abs(x1-x0),abs(y1-y0));dx,dy=(x1-x0)/n,(y1-y0)/n;i.l(x0,y0,x1-dx,y1-dy,haste,3,cont=True);px,py=-dy,dx
+    i.pt(ponta,(round(x1),round(y1)),t=4)
+    if dx and dy:i.pt(ponta,(round(x1-dx),round(y1)),(round(x1),round(y1-dy)),t=3);i.pt(ponta,(round(x1-2*dx),round(y1)),(round(x1),round(y1-2*dy)),t=2);[i.pt(pena,(round(x0+k*dx-dx),round(y0+k*dy)),(round(x0+k*dx),round(y0+k*dy-dy)),t=3-k%2) for k in(0,1,2)]
+    else:i.pt(ponta,(round(x1-dx+px),round(y1-dy+py)),(round(x1-dx-px),round(y1-dy-py)),t=3);[i.pt(pena,(round(x0+k*dx+px),round(y0+k*dy+py)),(round(x0+k*dx-px),round(y0+k*dy-py)),t=3-k%2) for k in(0,1,2)]
+def _arc(i,x,y,r,cor='madeira'):
+    """um arco de pé, com a corda à esquerda"""
+    i.disco(x,y,r,cor,True,r-1.6,(290,70));i.l(x+r*.34,y-r*.94,x+r*.34,y+r*.94,'osso',3)
+cada(
+hc_arqueira_0=lambda i:(i.s('escudo',6,2,'aco'),_fle(i,0,15,15,0) if 0 else _fle(i,1,14,14,1)),
+hc_arqueira_1=lambda i:(i.s('bota',1,6,'couro','ouro'),_fle(i,7,5,15,5),_fle(i,9,9,15,9),i.l(0,3,3,3,'lua',4),i.l(0,1,5,1,'lua',3)),
+hc_arqueira_2=lambda i:(i.disco(7.5,7.5,7,'sangue',True,5.8),i.s('olho',3,5,'verde') if 0 else i.s('olho',3,5,'osso'),i.l(7,0,7,2,'sangue',4),i.l(7,13,7,15,'sangue',4),i.l(0,7,1,7,'sangue',4),i.l(14,7,15,7,'sangue',4)),
+hc_arqueira_3=lambda i:(i.s('nuvem',2,0,'noite'),[_fle(i,x,y,x,y+7) for x,y in((3,6),(8,8),(13,6))]),
+hc_arqueira_4=lambda i:[_fle(i,x,y,x+9,y) for x,y in((1,3),(5,8),(1,13))],
+hc_arqueira_5=lambda i:(i.s('presa',3,3,'aco'),i.s('presa',3,8,'aco',fy=True),i.l(5,14,10,14,'pedra',2),i.pt('sangue',(7,7),(8,7),t=3)),
+hc_arqueira_6=lambda i:([i.l(7.5+a*3,7.5+b*3,7.5+a*7,7.5+b*7,'luz',3) for a,b in((1,0),(-1,0),(0,1),(0,-1),(.7,.7),(-.7,-.7))],_fle(i,2,13,13,2,'luz','ouro','luz')),
+hc_arqueira_7=lambda i:(i.s('asa',5,0,'gelo') if 0 else i.s('asa',4,0,'lua'),i.s('asa',-2,6,'verde')),
+pa_arqueira_0=lambda i:(i.disco(6,9,6,'sangue'),i.disco(6,9,4,'lua',False),i.disco(6,9,2,'sangue',False),_fle(i,15,0,7,8)),
+pa_arqueira_1=lambda i:(i.s('bota',7,6,'couro','ouro'),i.s('asa',-1,2,'lua')),
+pa_arqueira_2=lambda i:(_fle(i,1,11,11,1),_fle(i,5,15,15,5)),
+hc_vendaval_0=lambda i:(_arc(i,5,7.5,7),_fle(i,1,7,14,7)),
+hc_vendaval_1=lambda i:(i.s('tornado',0,2,'gelo'),_fle(i,7,3,15,3),_fle(i,7,8,15,8),_fle(i,7,13,15,13)),
+voc_atiradora=lambda i:(i.disco(7.5,7.5,7,'aco',True,5.4),i.l(7,1,7,14,'luz',3),i.l(1,7,14,7,'luz',3),i.disco(7.5,7.5,1.6,'sangue')),
+voc_cacadora=lambda i:(i.s('fenix',3,3,'madeira','raio'),i.pt('verde',(1,3),(14,12),(13,2),t=3)),
+)
 _AROS=dict(berserker=('fogo',12,'espinho'),cavaleiro=('luz',8,'losango'),ceifador=('sombra',6,'foice'),duelista=('raio',4,'espada'),elementalista=('gelo',4,'gema'),cronomante=('astral',12,'traco'),
- paladino=('luz',16,'raio'),bastiao=('pedra',8,'ameia'),vampiro=('sangue',5,'foice'),hemomante=('sangue',9,'gota'),comandante=('vazio',6,'losango'),armeiro=('astral',10,'espada'))
+ paladino=('luz',16,'raio'),bastiao=('pedra',8,'ameia'),vampiro=('sangue',5,'foice'),hemomante=('sangue',9,'gota'),comandante=('vazio',6,'losango'),armeiro=('astral',10,'espada'),atiradora=('luz',4,'traco'),cacadora=('verde',8,'espinho'))
 def brasao(n):
     """128x64: o aro que gira à esquerda e o emblema com asas à direita, em pixel art"""
     c,q,f=_AROS[n];P=RP[c];o=_n.zeros((64,128,4),_n.uint8);y,x=_n.mgrid[0:64,0:64]+.5;dx,dy=x-32,y-32;r=_n.hypot(dx,dy);g=(_n.degrees(_n.arctan2(dy,dx))+360)%360;v=360/q;k=(g+v/2)%v-v/2 # ângulo até o enfeite mais perto

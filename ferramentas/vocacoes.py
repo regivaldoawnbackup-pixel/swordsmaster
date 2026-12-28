@@ -1,5 +1,5 @@
 # As doze vocações do nível 100: nome, resumo, bônus, passiva e habilidade; usado por porta.py
-_CL='guerreiro assassino arcano guardiao sanguinario invocador'.split()
+_CL='guerreiro assassino arcano guardiao sanguinario invocador arqueira'.split()
 _VOC=[
  ('berserker','Berserker','Berserker','Quanto mais ferido, mais perigoso.','The more wounded, the more dangerous.','+12% de dano, +1% de roubo de vida, +2 corações','+12% damage, +1% life steal, +2 hearts',
   'Sangue Quente','Hot Blood','Abaixo de metade da vida, causa 35% a mais de dano. Cada inimigo derrotado cura 8%.','Below half health, deals 35% more damage. Each enemy defeated heals 8%.',
@@ -36,7 +36,13 @@ _VOC=[
   'Estandarte de Guerra','War Banner','Finca um estandarte por 12 segundos: soldados aparecem, os aliados perto dele batem 40% mais forte e os inimigos se ferem.','Plants a banner for 12 seconds: soldiers appear, allies near it hit 40% harder and enemies are hurt.'),
  ('armeiro','Armeiro','Armorer','Cem lâminas, uma vontade só.','A hundred blades, a single will.','+6% de dano, +10% de dano mágico','+6% damage, +10% magic damage',
   'Arsenal Vivo','Living Arsenal','As lâminas que atacam sozinhas causam 80% a mais de dano.','The blades that attack on their own deal 80% more damage.',
-  'Chuva de Lâminas','Rain of Blades','Trinta lâminas caem sobre a área que você mira, por 3 segundos.','Thirty blades fall on the area you aim at, for 3 seconds.')]
+  'Chuva de Lâminas','Rain of Blades','Trinta lâminas caem sobre a área que você mira, por 3 segundos.','Thirty blades fall on the area you aim at, for 3 seconds.'),
+ ('atiradora','Atiradora','Sharpshooter','Quanto mais longe, melhor.','The farther, the better.','+10% de crítico, +15% de dano de flecha, +4% de dano','+10% critical, +15% arrow damage, +4% damage',
+  'Olho de Águia','Eagle Eye','A partir de 8 blocos, cada bloco de distância aumenta o dano, até 50% a mais.','Beyond 8 blocks, each block of distance adds damage, up to 50% more.',
+  'Tiro Celeste','Sky Shot','Mira por um segundo e solta um feixe de luz que atravessa tudo em até 70 blocos.','Aims for a second and releases a beam of light that pierces everything up to 70 blocks.'),
+ ('cacadora','Caçadora','Huntress','A presa nunca está sozinha com ela.','The prey is never alone with her.','+6% de desvio, +2 corações, +8% de dano de flecha, +5% de dano','+6% dodge, +2 hearts, +8% arrow damage, +5% damage',
+  'Instinto','Instinct','Causa 25% a mais em quem está marcado ou lento. Cada morte dá velocidade e adianta as habilidades em 2 segundos.','Deals 25% more to marked or slowed enemies. Each kill gives speed and speeds up abilities by 2 seconds.',
+  'Revoada','Falcon Flock','Falcões de vento giram por 6 segundos, mergulham em três inimigos por vez e os marcam.','Wind falcons circle for 6 seconds, dive on three enemies at a time and mark them.')]
 _pc=lambda s:s.replace('%','%%')
 for _i,(_k,_a,_b,_c,_d,_e,_f,_g,_h,_j,_l,_m,_n,_o,_p) in enumerate(_VOC):
     nvs((f'voc.{_k}',_a,_b),(f'voc.{_k}.resumo',_c,_d),(f'voc.{_k}.soma',_pc(_e),_pc(_f)),(f'voc.{_k}.p',_g,_h),(f'voc.{_k}.p.diz',_pc(_j),_pc(_l)))
@@ -45,4 +51,4 @@ nvs(('voc.escolha','Escolha a sua vocação','Choose your vocation'),('voc.depoi
  ('voc.confirma','Seguir o caminho: %s','Follow the path: %s'),('voc.confirma.diz','Essa escolha é para sempre. O outro caminho se fecha.','This choice is forever. The other path closes.'),('aviso.aparou','Aparou!','Parried!'),
  ('op.brasao','Brasão da vocação','Vocation crest'),('op.brasao.diz','O emblema que flutua nas suas costas. Todos veem.','The emblem floating on your back. Everyone sees it.'))
 pt[f'key.{M}.hab16'],en[f'key.{M}.hab16']='Classe principal: habilidade da vocação','Main class: vocation ability'
-for _o,_a in((pt,'\nVocação: no nível 100, a classe principal escolhe um de dois caminhos, na aba Classe. Cada um dá atributos, uma passiva, uma habilidade a mais e um brasão nas costas, que dá para esconder em Opções. São 12 ao todo, e a escolha é para sempre.'),(en,'\nVocation: at level 100, the main class chooses one of two paths, in the Class tab. Each gives attributes, a passive, one more ability and a crest on your back, which you can hide in Options. There are 12 in all, and the choice is forever.')):_o[f'{M}.guia.classes.texto']+=_a
+for _o,_a in((pt,'\nVocação: no nível 100, a classe principal escolhe um de dois caminhos, na aba Classe. Cada um dá atributos, uma passiva, uma habilidade a mais e um brasão nas costas, que dá para esconder em Opções. São 14 ao todo, e a escolha é para sempre.'),(en,'\nVocation: at level 100, the main class chooses one of two paths, in the Class tab. Each gives attributes, a passive, one more ability and a crest on your back, which you can hide in Options. There are 14 in all, and the choice is forever.')):_o[f'{M}.guia.classes.texto']+=_a

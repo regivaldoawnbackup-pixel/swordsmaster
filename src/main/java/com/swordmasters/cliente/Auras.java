@@ -185,6 +185,7 @@ final class Auras {
 			case "martelo_guerra" -> Elemento.FOGO;
 			case "kunai_sombria" -> Elemento.SOMBRA;
 			case "maca_sagrada" -> Elemento.LUZ;
+			case "vendaval" -> Elemento.VENTO;
 			case "ceifa_rubra" -> Elemento.SANGUE;
 			case "orbe_laminas" -> Elemento.VAZIO;
 			default -> null;
@@ -231,7 +232,7 @@ final class Auras {
 			if (bate && !Boolean.TRUE.equals(BATENDO.put(p, true))) {
 				Item i = p.getStackInHand(p.preferredHand == null ? Hand.MAIN_HAND : p.preferredHand).getItem();
 				Elemento e = elemento(i);
-				if (e != null && !(i instanceof ArcoItem) && !(i instanceof EscudoItem) && !(i instanceof MagicoItem g && g.tipo == MagicoItem.Tipo.CAJADO)) {
+				if (e != null && !(i instanceof ArcoItem) && !(i instanceof EscudoItem) && !(i instanceof MagicoItem g && (g.tipo == MagicoItem.Tipo.CAJADO || g.arco()))) {
 					Vec3d d = p.getRotationVec(1), q = p.getEyePos().add(d.multiply(0.55)).add(0, -0.38, 0);
 					float a = arco(i);
 					mc.world.addParticle(Po.de("corte", claro(e), a), q.x, q.y, q.z, p.getYaw(), p.getPitch(), (r.nextBoolean() ? 1 : -1) * (22 + r.nextInt(34)));

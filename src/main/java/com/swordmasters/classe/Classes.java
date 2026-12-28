@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Tabelas das 6 classes e dos 6 monarcas. O painel e o servidor usam as mesmas contas. */
+/** Tabelas das 7 classes e dos 6 monarcas. O painel e o servidor usam as mesmas contas. */
 public final class Classes {
 	public record Gasto(int mana, float seg) {}
 
@@ -34,7 +34,7 @@ public final class Classes {
 		}
 	}
 
-	public static final List<String> LISTA = List.of("guerreiro", "assassino", "arcano", "guardiao", "sanguinario", "invocador");
+	public static final List<String> LISTA = List.of("guerreiro", "assassino", "arcano", "guardiao", "sanguinario", "invocador", "arqueira");
 	public static final List<String> MONARCAS = List.of("crepusculo", "inverno", "cinzas", "tempestade", "podridao", "lua");
 	public static final int[] PASSIVA = {1, 10, 25, 1}, ATIVA = {1, 15, 35, 40, 5, 30}, PASSIVA_M = {50, 60, 75}, ATIVA_M = {50, 65, 80, 100};
 	public static final int PROVA = 25, CHAVE = 35, GRAAL = 40, MONARCA = 50, PONTOS_DOM = 10;
@@ -48,6 +48,7 @@ public final class Classes {
 			Map.entry("guardiao", Map.of("hab", 1.9f, "defesa", .2f, "vida", .08f, "espinhos", .15f)),
 			Map.entry("sanguinario", Map.of("hab", 2.1f, "dano", .15f, "roubo", .02f, "vida", .05f)),
 			Map.entry("invocador", Map.of("hab", 2.3f, "recarga", .12f, "mana", .6f, "magia", .2f)),
+			Map.entry("arqueira", Map.of("hab", 2.3f, "flecha", .3f, "critico", .15f, "desvio", .06f)),
 			Map.entry("crepusculo", Map.of("hab", .4f, "dano", .08f, "danoNoite", .1f, "mana", .4f)),
 			Map.entry("inverno", Map.of("hab", .3f, "defesa", .1f, "mana", .5f, "vida", .04f)),
 			Map.entry("cinzas", Map.of("hab", .5f, "dano", .12f, "explosao", .2f, "mana", .3f)),
@@ -95,6 +96,7 @@ public final class Classes {
 			case "arcano", "lua" -> Elemento.ASTRAL;
 			case "guardiao" -> Elemento.LUZ;
 			case "sanguinario" -> Elemento.SANGUE;
+			case "arqueira" -> Elemento.VENTO;
 			case "inverno" -> Elemento.GELO;
 			case "tempestade" -> Elemento.RAIO;
 			case "podridao" -> Elemento.VENENO;
