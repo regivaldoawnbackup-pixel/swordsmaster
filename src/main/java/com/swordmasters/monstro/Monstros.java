@@ -128,7 +128,10 @@ public final class Monstros {
 	 * No mundo normal os pesos da addon são multiplicados: aqui eles dividem a vez com os bandos de quatro do próprio jogo,
 	 * e os de caverna ainda perdem as tentativas em lugar baixo demais para o tamanho deles. Os números saíram do censo dos testes.
 	 */
-	private static void nasce(String id, int peso, int max, Predicate<BiomeSelectionContext> onde) {
+	private static void nasce(String id, int base, int max, Predicate<BiomeSelectionContext> onde) {
+		float q = com.swordmasters.Config.de("monstros");
+		if (q == 0) return;
+		int peso = Math.max(1, Math.round(base * q));
 		BiomeModifications.addSpawn(onde.and(BiomeSelectors.foundInOverworld()), SpawnGroup.MONSTER, TIPOS.get(id), peso * (DE_CAVERNA.contains(id) ? 8 : 5), 1, max);
 		BiomeModifications.addSpawn(onde.and(BiomeSelectors.foundInOverworld().negate()), SpawnGroup.MONSTER, TIPOS.get(id), peso, 1, max);
 	}

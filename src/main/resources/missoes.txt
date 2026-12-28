@@ -23,6 +23,8 @@
 2 colecao 1 cristal_mana*1 moeda_alma*5
 2 quinze 1 coracao_vida*1 cristal_mana*1 moeda_alma*10
 2 infusao 1 joia_2*2 moeda_alma*4
+2 desmonte 1 barra_verdanio*3 moeda_alma*3
+2 aparencia 1 joia_2*2 moeda_alma*4
 3 wither 1 elixir_vida*4 moeda_alma*6
 3 dragao 1 elixir_mana*4 moeda_alma*6
 3 lua 1 moeda_alma*21

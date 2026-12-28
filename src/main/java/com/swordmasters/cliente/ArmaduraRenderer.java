@@ -18,7 +18,8 @@ import net.minecraft.item.ItemStack;
 class ArmaduraRenderer implements ArmorRenderer {
 	@Override
 	public void render(MatrixStack p, VertexConsumerProvider vcp, ItemStack s, LivingEntity quem, EquipmentSlot lugar, int luz, BipedEntityModel<LivingEntity> corpo) {
-		if (!(s.getItem() instanceof ArmaduraItem a)) return;
+		ArmaduraItem a = com.swordmasters.oficina.Aparencia.de(s);
+		if (a == null) return;
 		VertexConsumer v = ItemRenderer.getArmorGlintConsumer(vcp, RenderLayer.getArmorCutoutNoCull(SwordMasters.id("textures/armadura/" + a.textura + ".png")), s.hasGlint());
 		for (Malha.Osso o : Malha.de("armadura/" + a.malha).ossos) {
 			ModelPart parte = switch (o.nome) {

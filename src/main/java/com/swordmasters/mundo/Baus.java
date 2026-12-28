@@ -97,7 +97,7 @@ public final class Baus {
 		LootTableEvents.MODIFY.register((chave, tabela, fonte, registros) -> {
 			// um pacote de dados que refaz o baú manda nele
 			Bau b = fonte.isBuiltin() ? de(chave.getValue()) : null;
-			if (b == null) return;
+			if (b == null || com.swordmasters.Config.de("baus") == 0) return;
 			int f = b.forca - 1;
 			if (chave.getValue().getNamespace().equals(Identifier.DEFAULT_NAMESPACE))
 				tabela.pool(sorteio(MATERIAL[f], CHANCE[f], MIN[f], MAX[f], r -> materiais(b, r)));
@@ -106,7 +106,7 @@ public final class Baus {
 	}
 
 	private static LootPool.Builder sorteio(int[] pesos, float chance, int min, int max, java.util.function.IntFunction<LootTable> de) {
-		LootPool.Builder p = LootPool.builder().rolls(UniformLootNumberProvider.create(min, max)).conditionally(RandomChanceLootCondition.builder(chance));
+		LootPool.Builder p = LootPool.builder().rolls(UniformLootNumberProvider.create(min, max)).conditionally(RandomChanceLootCondition.builder(Math.min(1, chance * com.swordmasters.Config.de("baus"))));
 		for (int r = 1; r <= 6; r++) {
 			if (pesos[r - 1] == 0) continue;
 			LootTable t = de.apply(r);

@@ -89,12 +89,21 @@ public final class Dificuldade {
 			case HARD -> 1.2;
 			default -> 1;
 		};
-		return Math.max(passou, p.getMaxHealth() * (float) Math.min(0.45, parte));
+		return Math.max(passou, p.getMaxHealth() * (float) Math.min(0.45, parte * com.swordmasters.Config.de("chefes_dano")));
 	}
 
 	/** Quanto o monstro aguenta a mais contra este jogador. */
 	public static float vida(PlayerEntity p, LivingEntity e) {
 		if (!monstro(e)) return 1;
+		return vidaBase(p, e) * opcao(e, "vida");
+	}
+
+	/** O que o dono do mundo escolheu no arquivo de configuração. */
+	private static float opcao(Entity e, String qual) {
+		return e instanceof Monstro c ? com.swordmasters.Config.de((c.especie.chefe() ? "chefes_" : "monstros_") + qual) : 1;
+	}
+
+	private static float vidaBase(PlayerEntity p, LivingEntity e) {
 		Ficha f = Niveis.de(p);
 		if (e instanceof Monstro c && c.especie.chefe()) return (float) ((1 + quanto(f) * ESCALA[f.dif] * 1.5f) * VIDA[f.dif] * VIDA[f.dif] * LuaDeSangue.vida(e) * (1 + 0.7f * grupo(e)) * couraca(p, c));
 		return (1 + quanto(f) * ESCALA[f.dif] * (Bonus.chefe(e) ? 1.5f : 1)) * VIDA[f.dif] * LuaDeSangue.vida(e) * (Bonus.chefe(e) ? 1 + 0.7f * grupo(e) : 1);
@@ -104,7 +113,7 @@ public final class Dificuldade {
 	public static float dano(PlayerEntity p, Entity e) {
 		if (!monstro(e)) return 1;
 		Ficha f = Niveis.de(p);
-		float n = (1 + quanto(f) * ESCALA[f.dif] * 0.6f) * DANO[f.dif] * LuaDeSangue.dano(e);
+		float n = (1 + quanto(f) * ESCALA[f.dif] * 0.6f) * DANO[f.dif] * LuaDeSangue.dano(e) * opcao(e, "dano");
 		if (e instanceof Monstro c) n *= com.swordmasters.mundo.Revanche.dano(c.revanche);
 		return e instanceof LivingEntity v && Bonus.chefe(v) ? n * corpo(p, f) * Math.min(1.5f, 1 + 0.1f * grupo(e)) : n;
 	}

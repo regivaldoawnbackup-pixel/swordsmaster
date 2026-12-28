@@ -66,6 +66,8 @@ public class SwordMastersCliente implements ClientModInitializer {
 		HandledScreens.register(Fusao.TELA, FusaoScreen::new);
 		HandledScreens.register(com.swordmasters.raridade.MesaScreenHandler.CRIACAO, MesaScreen::new);
 		HandledScreens.register(com.swordmasters.raridade.MesaScreenHandler.INFUSAO, MesaScreen::new);
+		HandledScreens.register(com.swordmasters.oficina.DesmonteScreenHandler.TIPO, DesmonteScreen::new);
+		HandledScreens.register(com.swordmasters.oficina.AparenciaScreenHandler.TIPO, AparenciaScreen::new);
 		for (var t : com.swordmasters.mochila.Mochilas.TELAS) HandledScreens.register(t, MochilaScreen::new);
 		ArmorRenderer.register(new ArmaduraRenderer(), Equipamentos.ARMADURAS.toArray(new net.minecraft.item.Item[0]));
 		Monstros.TIPOS.forEach((id, t) -> EntityRendererRegistry.register(t, c -> new MonstroRenderer(c, Monstros.ESPECIES.get(id))));

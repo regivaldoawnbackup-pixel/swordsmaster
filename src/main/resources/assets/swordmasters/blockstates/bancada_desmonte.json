@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"swordmasters:block/bancada_desmonte"},"facing=east":{"model":"swordmasters:block/bancada_desmonte","y":90},"facing=south":{"model":"swordmasters:block/bancada_desmonte","y":180},"facing=west":{"model":"swordmasters:block/bancada_desmonte","y":270}}}

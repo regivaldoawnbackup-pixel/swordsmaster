@@ -259,7 +259,7 @@ public final class Bonus {
 		String id = Registries.ENTITY_TYPE.getId(morto.getType()).toString();
 		int saque = pilhagem(p);
 		for (Artefato a : ARTEFATOS.values()) {
-			if (!a.mobs.contains(id) || p.getRandom().nextFloat() * 100 >= a.chance * (1 + 0.25f * saque)) continue;
+			if (!a.mobs.contains(id) || p.getRandom().nextFloat() * 100 >= a.chance * (1 + 0.25f * saque) * com.swordmasters.Config.de("artefatos")) continue;
 			ItemStack s = new ItemStack(Registries.ITEM.get(SwordMasters.id("art_" + a.id)));
 			p.sendMessage(Text.translatable("swordmasters.aviso.artefato", s.getName().copy().formatted(Formatting.WHITE), Text.translatable("swordmasters.art." + a.id)).formatted(Formatting.LIGHT_PURPLE), false);
 			morto.dropStack(s, 0.6f);

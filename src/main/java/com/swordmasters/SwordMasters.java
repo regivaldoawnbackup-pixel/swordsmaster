@@ -90,6 +90,8 @@ public class SwordMasters implements ModInitializer {
 
 	@Override
 	public void onInitialize() {
+		Config.ler();
+		Config.registrar();
 		Po.registrar();
 		if (net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH.value() instanceof com.swordmasters.mixin.LimiteAccessor vida) vida.swordmasters$maximo(1e9);
 		// o jogo corta a armadura em 30 e a resistência em 20
@@ -98,6 +100,7 @@ public class SwordMasters implements ModInitializer {
 		Sons.registrar();
 		blocos();
 		raridades();
+		oficina();
 		com.swordmasters.mochila.Mochilas.registrar();
 		MATERIAIS.addAll(com.swordmasters.mochila.Mochilas.ITENS);
 		for (String nome : Dados.linhas("materiais.txt")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new Item(new Item.Settings())));
@@ -121,6 +124,7 @@ public class SwordMasters implements ModInitializer {
 		MATERIAIS.add(com.swordmasters.vila.Ataque.berrante);
 		com.swordmasters.raridade.Raridade.registrar();
 		com.swordmasters.raridade.MesaScreenHandler.registrar();
+		com.swordmasters.oficina.AparenciaScreenHandler.registrar();
 		MATERIAIS.addAll(com.swordmasters.raridade.Raridade.ITENS);
 		Lugares.registrar();
 		Masmorra.registrar();
@@ -182,6 +186,12 @@ public class SwordMasters implements ModInitializer {
 		}
 		RARIDADES.add(bloco("bancada_criacao", new com.swordmasters.raridade.MesaBlock(false, AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).strength(2.5f, 1200).requiresTool().sounds(BlockSoundGroup.STONE).nonOpaque().luminance(x -> 8))));
 		RARIDADES.add(bloco("bancada_infusao", new com.swordmasters.raridade.MesaBlock(true, AbstractBlock.Settings.create().mapColor(MapColor.PURPLE).strength(2.5f, 1200).requiresTool().sounds(BlockSoundGroup.STONE).nonOpaque().luminance(x -> 10))));
+	}
+
+	/** Desmonte e aparência, da 3.3. */
+	private static void oficina() {
+		RARIDADES.add(bloco("bancada_desmonte", new com.swordmasters.oficina.OficinaBlock(false, AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).strength(2.5f, 1200).requiresTool().sounds(BlockSoundGroup.STONE).luminance(s -> 6).nonOpaque())));
+		RARIDADES.add(bloco("espelho_aparencias", new com.swordmasters.oficina.OficinaBlock(true, AbstractBlock.Settings.create().mapColor(MapColor.PURPLE).strength(2f, 6).sounds(BlockSoundGroup.GLASS).luminance(s -> 8).nonOpaque())));
 	}
 
 	private static Item bloco(String nome, Block b) {

@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["BSB","PTP","PPP"],"key":{"B":{"item":"swordmasters:barra_cinzanio"},"S":{"item":"minecraft:stonecutter"},"T":{"item":"minecraft:crafting_table"},"P":{"item":"minecraft:cobblestone"}},"result":{"id":"swordmasters:bancada_desmonte","count":1}}

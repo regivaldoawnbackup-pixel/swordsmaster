@@ -1,0 +1,1 @@
+{"variants":{"facing=north":{"model":"swordmasters:block/espelho_aparencias"},"facing=east":{"model":"swordmasters:block/espelho_aparencias","y":90},"facing=south":{"model":"swordmasters:block/espelho_aparencias","y":180},"facing=west":{"model":"swordmasters:block/espelho_aparencias","y":270}}}

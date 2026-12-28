@@ -40,7 +40,7 @@ public final class Dia {
 		for (ServerPlayerEntity p : m.getPlayers()) {
 			Ficha f = Niveis.de(p);
 			// quem está começando ainda tem o dia em paz
-			if (p.isCreative() || p.isSpectator() || !p.isAlive() || f.nivel < NIVEL || m.random.nextFloat() >= CHANCE) continue;
+			if (p.isCreative() || p.isSpectator() || !p.isAlive() || f.nivel < NIVEL || m.random.nextFloat() >= CHANCE * com.swordmasters.Config.de("monstros")) continue;
 			if (p.getY() < m.getTopY(Heightmap.Type.MOTION_BLOCKING_NO_LEAVES, p.getBlockX(), p.getBlockZ()) - 4) continue; // só para quem está na superfície
 			tentar(m, p);
 		}

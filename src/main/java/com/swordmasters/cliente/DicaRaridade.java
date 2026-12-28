@@ -36,6 +36,7 @@ final class DicaRaridade {
 			novo.add(Text.translatable("swordmasters.inf.arma", Infusao.texto(p, false)).formatted(Formatting.AQUA));
 			novo.add(Text.translatable("swordmasters.inf.armadura", Infusao.texto(p, true)).formatted(Formatting.AQUA));
 		}
+		if (com.swordmasters.oficina.Aparencia.mudou(s)) novo.add(Text.translatable("swordmasters.ap.linha", Text.literal(Formatting.strip(com.swordmasters.oficina.Aparencia.de(s).getName().getString()))).formatted(Formatting.LIGHT_PURPLE));
 		if (Infusao.serve(s)) {
 			List<Infusao.Pedra> tem = Infusao.de(s);
 			if (!tem.isEmpty()) {

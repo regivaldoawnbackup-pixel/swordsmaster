@@ -103,7 +103,7 @@ public final class Niveis {
 	public static void darXp(PlayerEntity p, double base) {
 		Ficha f = de(p);
 		if (f.nivel >= Ficha.NIVEL_MAX) return;
-		f.xp += (int) Math.round(base * (1 + 0.1 * f.hab(Hab.CACADOR) + f.bonus("xp") / 100) * (f.minutosTurbo() > 0 ? 2 : 1) * Dificuldade.xp(p));
+		f.xp += (int) Math.round(base * (1 + 0.1 * f.hab(Hab.CACADOR) + f.bonus("xp") / 100) * (f.minutosTurbo() > 0 ? 2 : 1) * Dificuldade.xp(p) * com.swordmasters.Config.de("xp"));
 		int antes = f.nivel;
 		while (f.nivel < Ficha.NIVEL_MAX && f.xp >= Ficha.custo(f.nivel)) f.xp -= Ficha.custo(f.nivel++);
 		if (f.nivel >= Ficha.NIVEL_MAX) f.xp = 0;
