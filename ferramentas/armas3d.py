@@ -47,17 +47,22 @@ def girado(im,tam=64,brilhos=0,semente=0,ang=45):
 import sys
 sys.path.insert(0,LOC+'forja');sys.dont_write_bytecode=True
 import modelos as FORJA
+exec(open(LOC+'katanas.py',encoding='utf-8').read())
 usou={}
 def leve(e,feitas={}):
     """versão com metade das faces, para os monstros que seguram espadas"""
+    k='f_'+e.replace('+','_') if '+' in e else e+'_5'
+    if k in KATANA:return katana(k)[:2]
     if e not in feitas:a,_,b=e.partition('+');feitas[e]=FORJA.em_escala(.6,lambda:FORJA.no_jogo(FORJA.faz(a,5,b or None,False),'haste' in FORJA.EL[a]))
     return feitas[e]
-def frente_espada(e):return FORJA.desenho(e,5)
+def frente_espada(e):return katana_frente(e+'_5') if e+'_5' in KATANA else FORJA.desenho(e,5)
 for i in esp:
     s=i.split('_');e=s[1];k=int(s[2]) if len(s)>2 else 1;par=s[3] if len(s)>3 else None
     if par=='trindade':par='fogo'
     alvo=f'{e}_{k}' if par is None else f'f_{e}_{par}'
     if alvo not in usou:
+        if alvo in KATANA:
+            q,pal,_=katana(alvo);compacta('espada/'+alvo,q);png(pal,f'textures/arma/{alvo}.png');usou[alvo]=katana_frente(alvo);png(FORJA.icone(usou[alvo],64,{4:2,5:4}.get(k,0),i),f'textures/item/{i}.png');continue
         n=k if par is None else 5;q,pal=FORJA.no_jogo(FORJA.faz(e,n,par),e in('vazio','wither','astral'))
         compacta('espada/'+alvo,q);png(pal,f'textures/arma/{alvo}.png');usou[alvo]=FORJA.desenho(e,n,par)
     png(FORJA.icone(usou[alvo],64,{4:2,5:4}.get(k,0),i),f'textures/item/{i}.png')

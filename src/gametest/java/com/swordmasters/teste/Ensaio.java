@@ -777,7 +777,7 @@ public class Ensaio implements ClientModInitializer {
 		String[] ordem = {"fogo", "gelo", "raio", "luz", "sombra", "dragao", "agua", "vento", "terra", "veneno", "sangue", "caos", "astral", "wither", "vazio", "supremo"};
 		cena("nova-todas", olho, false, p -> vitrine(p, java.util.Arrays.stream(ordem).map(e -> "espada_" + e + "_5").toArray(String[]::new), 8, 2.6));
 		for (int k = 0; k < 2; k++) {
-			String e = k == 0 ? "dragao" : "luz", f = k == 0 ? "sombra" : "agua";
+			String e = k == 0 ? "fogo" : "raio", f = k == 0 ? "sangue" : "agua";
 			cena("nova-niveis-" + k, olho, false, p -> {
 				var l = new ArrayList<String>();
 				for (String q : new String[]{e, f}) for (int n = 1; n <= 5; n++) l.add("espada_" + q + (n > 1 ? "_" + n : ""));
@@ -786,7 +786,7 @@ public class Ensaio implements ClientModInitializer {
 		}
 		cena("nova-fusoes", olho, false, p -> vitrine(p, new String[]{"espada_fogo_5_gelo", "espada_gelo_5_fogo", "espada_raio_5_agua", "espada_luz_5_sangue", "espada_terra_5_raio", "espada_vazio_5_sangue", "espada_astral_5_fogo", "espada_veneno_5_vento", "espada_luz_5_vazio", "espada_supremo_5_trindade"}, 5, 2.7));
 		cena("nova-outras", olho, false, p -> vitrine(p, new String[]{"adaga_fogo_2", "martelo_raio_2", "cajado_vento_2", "escudo_dragao_2", "livro_magia_4", "kunai_sombria_4", "maca_sagrada_4", "ceifa_rubra_4", "picareta_fogo", "machado_gelo", "pa_raio", "enxada_agua"}, 6, 2.4));
-		String[] maos = {"espada_fogo_5", "espada_gelo_5", "espada_dragao_5", "espada_sombra", "espada_vazio_5", "espada_wither_5", "espada_astral_5", "espada_supremo_5", "espada_fogo_5_gelo", "picareta_fogo", "livro_magia_4"};
+		String[] maos = {"espada_fogo_5", "espada_raio_5", "espada_agua_5", "espada_sangue_5", "espada_gelo_5", "espada_dragao_5", "espada_sombra", "espada_vazio_5", "espada_wither_5", "espada_astral_5", "espada_supremo_5", "espada_fogo_5_gelo", "picareta_fogo", "livro_magia_4"};
 		for (String n : maos) {
 			cena("ataque-hud-" + n, olho, false, p -> heroi(p, "planicie", new int[]{12, 12}, "guerreiro", n, null));
 			cena("heroi-com-" + n, Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, null));

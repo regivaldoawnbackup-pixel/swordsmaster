@@ -172,5 +172,7 @@ for _p in glob.glob(f'{R}data/{M}/recipe/*.json'):
 print(_gr,'receitas com graveto divino')
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/golpes.py',encoding='utf-8').read(),dict(globals())) # à parte, para não misturar os nomes curtos
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/livro.py',encoding='utf-8').read())
+for _k in pt: # as espadas de Água e de Raio também são katanas
+    if re.match(rf'item\.{M}\.espada_(agua|raio)(_|$)',_k):pt[_k]=pt[_k].replace('Espada de','Katana de');en[_k]=re.sub(r'(Water|Lightning) Sword',r'\1 Katana',en[_k])
 for l,o in (('pt_br',pt),('pt_pt',pt),('en_us',en)):w(f'assets/{M}/lang/{l}.json',o)
 shutil.copy(RP+'pack_icon.png',R+f'assets/{M}/icon.png')

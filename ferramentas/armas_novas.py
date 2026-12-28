@@ -58,7 +58,7 @@ for e in('fogo','vento','sangue'):
     for n,q in enumerate(ordem):
         s=FORJA.icone(frente_espada(q))
         if n==0:s=s.transpose(Image.FLIP_LEFT_RIGHT)
-        if n==1:s=girado(FORJA.em_escala(.64,lambda:FORJA.frente(FORJA.faz(q,5,None,False))),64,0,q,0)
+        if n==1:s=girado(katana_frente(q+'_5',altura=62),64,0,q,0)
         o.alpha_composite(s)
     png(o,f'textures/item/{i}.png')
 tags['trindade']=[f'{M}:trindade_{e}' for e in('fogo','vento','sangue')]
