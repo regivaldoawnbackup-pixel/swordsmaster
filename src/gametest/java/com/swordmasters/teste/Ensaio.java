@@ -728,15 +728,19 @@ public class Ensaio implements ClientModInitializer {
 			caixa(w, o.add(-17, -1, -9), o.add(17, -1, 9), Blocks.SMOOTH_STONE.getDefaultState());
 			camera(p, w, Vec3d.ofCenter(o).add(0, 15, -15), Vec3d.ofCenter(o).add(0, 0, -1));
 		};
+		Consumer<ServerPlayerEntity> perto = p -> {
+			chao.accept(p);
+			camera(p, p.getServerWorld(), new Vec3d(4000.5, 186, 4290), new Vec3d(4000.5, 181, 4300));
+		};
 		ataque("circulos", 0, chao, p -> {
 			var l = com.swordmasters.Elemento.values();
 			for (int k = 0; k < l.length; k++) com.swordmasters.rede.Simbolos.mostrar(p.getServerWorld(), new Vec3d(4013 - k % 6 * 5, 180, 4305.5 - k / 6 * 5), l[k], "", 2.2);
-		}, 4, 14, 28);
-		ataque("circulos-icones", 0, chao, p -> {
+		}, 3);
+		ataque("circulos-icones", 0, perto, p -> {
 			String[] n = {"hc_guerreiro_3", "hc_arcano_0", "hc_assassino_1", "hc_sanguinario_0", "hc_inverno_0", "hc_tempestade_0"};
 			String[] e = {"fogo", "astral", "sombra", "sangue", "gelo", "raio"};
 			for (int k = 0; k < 6; k++) com.swordmasters.rede.Simbolos.mostrar(p.getServerWorld(), new Vec3d(4013 - k * 5, 180, 4300), com.swordmasters.Elemento.de(e[k]), n[k], 2.2);
-		}, 14);
+		}, 3);
 		String[][] jei = {{"espada_fogo_5_gelo", "r", "caminho"}, {"elmo_dragao_5", "r", "caminho"}, {"adaga_raio_2", "r", "caminho"}, {"espada_supremo_5_trindade", "r", "caminho"},
 				{"gema_fogo", "u", ""}, {"gema_fogo", "r", ""}, {"gema_veneno", "r", "quedas"}, {"coracao_forja", "r", "quedas"}, {"cristal_mana", "r", "trocas"}, {"art_iris_vazio", "r", "trocas"},
 				{"espada_gelo_3", "u", "desmonte"}, {"selo_hidra", "u", "uso"}, {"gema_agua", "u", "uso"}, {"espada_raio", "r", "information"}, {"minerio_reinita", "r", "information"}, {"espada_fogo", "r", ""}, {"espada_fogo_4", "u", ""}};
