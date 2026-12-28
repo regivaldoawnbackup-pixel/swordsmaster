@@ -114,7 +114,7 @@ final class Censo {
 		Map<String, Integer> m = new TreeMap<>();
 		int vezes = 120;
 		for (int v = 0; v < vezes; v++) {
-			com.swordmasters.mundo.Dia.passar(w, 0);
+			com.swordmasters.mundo.Dia.tentar(w, p);
 			for (Monstro e : w.getEntitiesByClass(Monstro.class, p.getBoundingBox().expand(128), x -> !x.especie.chefe())) {
 				mais(m, e.especie.id());
 				e.discard();
