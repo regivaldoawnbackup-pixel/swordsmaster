@@ -1,1 +1,1 @@
-{"type":"minecraft:crafting_shaped","pattern":["TCT","CNC","TCT"],"key":{"T":{"item":"swordmasters:gema_terra"},"C":{"item":"swordmasters:gema_caos"},"N":{"item":"minecraft:netherite_ingot"}},"result":{"id":"swordmasters:selo_colosso","count":1},"category":"misc"}
+{"type":"minecraft:crafting_shaped","pattern":["TCT","CNC","TCT"],"key":{"T":{"item":"swordmasters:gema_terra"},"C":{"item":"swordmasters:gema_caos"},"N":{"item":"minecraft:diamond"}},"result":{"id":"swordmasters:selo_colosso","count":1},"category":"misc"}

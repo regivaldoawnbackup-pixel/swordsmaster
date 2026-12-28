@@ -823,6 +823,38 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.mundo.Fenda.abrirEm(w, Vec3d.ofBottomCenter(new BlockPos(q.getX(), y, q.getZ())), luta ? com.swordmasters.Elemento.FOGO : com.swordmasters.Elemento.SOMBRA, 60);
 			});
 		}
+		for (int k = 0; k < 3; k++) {
+			int q = k;
+			cena("ataque-hud-classes-" + k, olho, false, p -> {
+				heroi(p, "planicie", new int[]{12, 12}, "guerreiro", "espada_fogo_5", null);
+				Ficha f = Niveis.de(p);
+				f.nivel = 100;
+				f.classe = "guerreiro";
+				f.segunda = q > 0 ? "arcano" : "";
+				f.monarca = q > 1 ? "tempestade" : "";
+				f.fez.add("guarda_tempestade");
+				com.swordmasters.classe.Classes.apontar(f, "guerreiro5");
+				if (q > 0) com.swordmasters.classe.Classes.apontar(f, "arcano3");
+				Niveis.salvar(p);
+			});
+		}
+		for (int k = 0; k < 14; k++) {
+			int q = k;
+			cena("tela-icones-" + k, olho, false, p -> {
+				Ficha f = Niveis.de(p);
+				f.nivel = 100;
+				f.classe = q < 6 ? com.swordmasters.classe.Classes.LISTA.get(q) : "guerreiro";
+				f.segunda = q == 12 ? "" : q < 6 ? com.swordmasters.classe.Classes.LISTA.get((q + 1) % 6) : "arcano";
+				f.monarca = q >= 6 && q < 12 ? com.swordmasters.classe.Classes.MONARCAS.get(q - 6) : "";
+				f.fez.add("guarda_" + f.monarca);
+				Niveis.salvar(p);
+				MinecraftClient.getInstance().execute(() -> {
+					com.swordmasters.cliente.PainelScreen.irPara(q == 13 ? com.swordmasters.cliente.PainelScreen.Aba.HABILIDADES : com.swordmasters.cliente.PainelScreen.Aba.CLASSE, null);
+					com.swordmasters.cliente.PainelScreen.verDono(q >= 6 && q < 12 ? 2 : 0);
+					MinecraftClient.getInstance().setScreen(new com.swordmasters.cliente.PainelScreen());
+				});
+			});
+		}
 		cena("mina-dia", olho, false, p -> parede(p, false, false));
 		cena("mina-escuro", olho, false, p -> parede(p, true, false));
 		cena("mina-cristais", olho, false, p -> parede(p, true, true));

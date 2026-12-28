@@ -171,6 +171,18 @@ for _p in glob.glob(f'{R}data/{M}/recipe/*.json'):
     _t=open(_p,encoding='utf-8').read()
     if '"minecraft:stick"' in _t and (json.loads(_t).get('result') or {}).get('id','').split(':')[-1] not in _obra:open(_p,'w',encoding='utf-8').write(_t.replace('"minecraft:stick"',f'"{M}:graveto_divino"'));_gr+=1
 print(_gr,'receitas com graveto divino')
+# os selos dos chefes pedem diamante, não netherita
+for _p in glob.glob(f'{R}data/{M}/recipe/selo_*.json'):
+    _t=open(_p,encoding='utf-8').read();open(_p,'w',encoding='utf-8').write(_t.replace('minecraft:netherite_ingot','minecraft:diamond').replace('minecraft:netherite_block','minecraft:diamond_block'))
+_sb=dict(globals());exec(open(os.path.dirname(os.path.abspath(__file__))+'/simbolos.py',encoding='utf-8').read(),_sb);_sb['salvar_simbolos']();print(len(_sb['SB']),'ícones de habilidade')
+for _i in range(1,16):
+    _q,_e,_k=('Classe principal','Main class',_i) if _i<7 else ('Segunda classe','Second class',_i-6) if _i<12 else ('Monarca','Monarch',_i-11);pt[f'key.{M}.hab{_i}'],en[f'key.{M}.hab{_i}']=f'{_q}: habilidade {_k}',f'{_e}: ability {_k}'
+for _k,_a,_b in(('habilidade','Usar habilidade da classe','Use class ability'),('segunda','Usar habilidade da segunda classe','Use second class ability'),('monarca','Usar habilidade do monarca','Use monarch ability'),('trocar','Trocar habilidade (Shift: segunda classe, Ctrl: monarca)','Switch ability (Shift: second class, Ctrl: monarch)')):pt[f'key.{M}.{_k}'],en[f'key.{M}.{_k}']=_a,_b
+nvs(('cl.dica1','%s usa, Shift + %s troca','%s uses, Shift + %s switches'),('cl.dica2','%s usa, Ctrl + %s troca','%s uses, Ctrl + %s switches'),
+ ('op.tecla_segunda','Tecla da segunda classe','Second class key'),('op.tecla_segunda.diz','Usa a habilidade da sua segunda classe. Para trocar qual, segure Shift e aperte a tecla de trocar.','Uses the ability of your second class. To change which one, hold Shift and press the switch key.'),
+ ('op.tecla_monarca','Tecla do monarca','Monarch key'),('op.tecla_monarca.diz','Usa o poder do seu monarca. Para trocar qual, segure Ctrl e aperte a tecla de trocar.','Uses the power of your monarch. To change which one, hold Ctrl and press the switch key.'),
+ ('aviso.sem_segunda','Você ainda não tem segunda classe','You do not have a second class yet'),('aviso.sem_monarca','Você ainda não despertou um monarca','You have not awakened a monarch yet'))
+for _o,_a in((pt,'\nAs duas classes lutam juntas: R usa a habilidade da principal e Z a da segunda, cada uma com o seu ícone e a sua recarga. Y usa o poder do monarca.\nG troca a habilidade da principal, Shift + G a da segunda e Ctrl + G a do monarca.'),(en,'\nBoth classes fight together: R uses the ability of the main one and Z the one of the second, each with its own icon and cooldown. Y uses the power of the monarch.\nG switches the ability of the main class, Shift + G of the second and Ctrl + G of the monarch.')):_o[f'{M}.guia.classes.texto']+=_a
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/golpes.py',encoding='utf-8').read(),dict(globals())) # à parte, para não misturar os nomes curtos
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/livro.py',encoding='utf-8').read())
 for _k in pt: # as espadas de Água e de Raio também são katanas

@@ -35,10 +35,16 @@ public class SwordMastersCliente implements ClientModInitializer {
 	public static final KeyBinding PODER = new KeyBinding("key.swordmasters.poder", GLFW.GLFW_KEY_V, "key.categories.swordmasters");
 	public static final KeyBinding SUPER = new KeyBinding("key.swordmasters.super", GLFW.GLFW_KEY_H, "key.categories.swordmasters");
 	/** Uma tecla para cada habilidade, na ordem da aba Classe: teclado numérico, de 1 a 9. */
-	public static final KeyBinding[] DIRETAS = new KeyBinding[9];
+	public static final KeyBinding[] DIRETAS = new KeyBinding[15];
+	private static final int[] TECLAS = {GLFW.GLFW_KEY_KP_1, GLFW.GLFW_KEY_KP_2, GLFW.GLFW_KEY_KP_3, GLFW.GLFW_KEY_KP_4, GLFW.GLFW_KEY_KP_5, GLFW.GLFW_KEY_KP_6, GLFW.GLFW_KEY_KP_7, GLFW.GLFW_KEY_KP_8, GLFW.GLFW_KEY_KP_9,
+			GLFW.GLFW_KEY_KP_0, GLFW.GLFW_KEY_KP_DECIMAL, GLFW.GLFW_KEY_KP_DIVIDE, GLFW.GLFW_KEY_KP_MULTIPLY, GLFW.GLFW_KEY_KP_SUBTRACT, GLFW.GLFW_KEY_KP_ADD};
+	/** Cada dono tem a sua tecla: classe principal, segunda classe e monarca. */
+	public static final KeyBinding SEGUNDA = new KeyBinding("key.swordmasters.segunda", GLFW.GLFW_KEY_Z, "key.categories.swordmasters");
+	public static final KeyBinding MONARCA = new KeyBinding("key.swordmasters.monarca", GLFW.GLFW_KEY_Y, "key.categories.swordmasters");
+	public static final KeyBinding[] DONOS = {HABILIDADE, SEGUNDA, MONARCA};
 
 	static {
-		for (int i = 0; i < DIRETAS.length; i++) DIRETAS[i] = new KeyBinding("key.swordmasters.hab" + (i + 1), GLFW.GLFW_KEY_KP_1 + i, "key.categories.swordmasters");
+		for (int i = 0; i < DIRETAS.length; i++) DIRETAS[i] = new KeyBinding("key.swordmasters.hab" + (i + 1), TECLAS[i], "key.categories.swordmasters");
 	}
 
 	/** O jogo mostra o 1 do teclado numérico como "1", igual ao de cima; aqui ele diz qual é. */
@@ -51,7 +57,14 @@ public class SwordMastersCliente implements ClientModInitializer {
 	static String curta(KeyBinding k) {
 		if (k.isUnbound()) return "";
 		String s = k.getBoundKeyLocalizedText().getString(), id = k.getBoundKeyTranslationKey();
-		if (id.startsWith("key.keyboard.keypad.")) return "N" + id.substring(20, 21);
+		if (id.startsWith("key.keyboard.keypad.")) return "N" + switch (id.substring(20)) {
+			case "decimal" -> ".";
+			case "divide" -> "/";
+			case "multiply" -> "*";
+			case "subtract" -> "-";
+			case "add" -> "+";
+			default -> id.substring(20, 21);
+		};
 		if (id.startsWith("key.mouse.")) return "M" + s.replaceAll("\\D", "");
 		return s.length() <= 3 ? s : s.substring(0, 3);
 	}
@@ -94,20 +107,21 @@ public class SwordMastersCliente implements ClientModInitializer {
 			@Override
 			public void reload(net.minecraft.resource.ResourceManager m) {
 				Malha.limpar();
+				Icones.limpar();
 				Animacao.limpar();
 			}
 		});
-		for (KeyBinding k : new KeyBinding[]{PAINEL, HABILIDADE, TROCAR, PODER, SUPER, MOCHILA, MISSOES}) KeyBindingHelper.registerKeyBinding(k);
+		for (KeyBinding k : new KeyBinding[]{PAINEL, HABILIDADE, SEGUNDA, MONARCA, TROCAR, PODER, SUPER, MOCHILA, MISSOES}) KeyBindingHelper.registerKeyBinding(k);
 		for (KeyBinding k : DIRETAS) KeyBindingHelper.registerKeyBinding(k);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (PAINEL.wasPressed()) if (mc.player != null && mc.currentScreen == null) abrirPainel(mc);
 			while (MISSOES.wasPressed()) if (mc.player != null && mc.currentScreen == null) missoes(mc);
-			while (HABILIDADE.wasPressed()) if (mc.player != null) pedir("usar", 0, 0);
+			for (int i = 0; i < 3; i++) while (DONOS[i].wasPressed()) if (mc.player != null) pedir("usar", i, 0);
 			while (PODER.wasPressed()) if (mc.player != null) pedir("poder", 0, 0);
 			while (SUPER.wasPressed()) if (mc.player != null) pedir("poder", 1, 0);
 			for (int i = 0; i < DIRETAS.length; i++) while (DIRETAS[i].wasPressed()) if (mc.player != null) pedir("usar_n", i, 0);
 			while (MOCHILA.wasPressed()) if (mc.player != null && mc.currentScreen == null) pedir("mochila", 0, 0);
-			while (TROCAR.wasPressed()) if (mc.player != null) pedir("trocar", 0, 0);
+			while (TROCAR.wasPressed()) if (mc.player != null) pedir("trocar", net.minecraft.client.gui.screen.Screen.hasControlDown() ? 2 : net.minecraft.client.gui.screen.Screen.hasShiftDown() ? 1 : 0, 0);
 		});
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(Magico::desenhar);
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(GolpesCliente::desenhar);

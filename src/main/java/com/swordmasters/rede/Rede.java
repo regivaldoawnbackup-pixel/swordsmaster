@@ -47,11 +47,12 @@ public final class Rede {
 	}
 
 	/** Servidor -> tela do jogo: mana e recargas, em ticks. */
-	public record BarraPayload(int mana, int poder, int poderTotal, int superp, int superTotal, int hab, int habTotal) implements CustomPayload {
+	public record BarraPayload(int mana, int poder, int poderTotal, int superp, int superTotal, java.util.List<Integer> hab) implements CustomPayload {
 		public static final Id<BarraPayload> ID = new Id<>(SwordMasters.id("barra"));
 		public static final PacketCodec<RegistryByteBuf, BarraPayload> CODEC = PacketCodec.ofStatic((b, v) -> {
-			for (int n : new int[]{v.mana, v.poder, v.poderTotal, v.superp, v.superTotal, v.hab, v.habTotal}) b.writeVarInt(n);
-		}, b -> new BarraPayload(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt()));
+			for (int n : new int[]{v.mana, v.poder, v.poderTotal, v.superp, v.superTotal}) b.writeVarInt(n);
+			for (int i = 0; i < 6; i++) b.writeVarInt(v.hab.get(i));
+		}, b -> new BarraPayload(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), java.util.List.of(b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt())));
 
 		@Override
 		public Id<? extends CustomPayload> getId() {
@@ -107,7 +108,7 @@ public final class Rede {
 				p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.6f, 1.4f);
 			}
 			case "usar" -> {
-				Habilidades.usar(p);
+				Habilidades.usar(p, a.alvo);
 				return;
 			}
 			case "usar_n" -> {
@@ -118,7 +119,7 @@ public final class Rede {
 				poder(p, a.alvo == 1);
 				return;
 			}
-			case "trocar" -> Habilidades.proxima(p);
+			case "trocar" -> Habilidades.proxima(p, a.alvo);
 			case "escolher" -> Habilidades.escolher(p, a.alvo);
 			case "classe" -> Monarcas.escolherClasse(p, a.alvo, a.n == 1);
 			case "item" -> {
@@ -234,8 +235,14 @@ public final class Rede {
 			v[0] = chefe.falta(p);
 			v[1] = (int) (com.swordmasters.classe.ReliquiaItem.ESPERA * 20 * f.fatorRecarga());
 		}
-		Classes.Ativa a = Classes.escolhida(f);
-		BarraPayload b = new BarraPayload(Mana.de(p), v[0], v[1], v[2], v[3], a == null ? 0 : Estados.falta(p, "r:" + a.chave()), a == null ? 0 : Habilidades.espera(f, a));
+		// recarga e espera da habilidade de cada dono: classe principal, segunda e monarca
+		var h = new java.util.ArrayList<Integer>();
+		for (int d = 0; d < 3; d++) {
+			Classes.Ativa a = Classes.escolhida(f, d);
+			h.add(a == null ? 0 : Estados.falta(p, "r:" + a.chave()));
+			h.add(a == null ? 0 : Habilidades.espera(f, a));
+		}
+		BarraPayload b = new BarraPayload(Mana.de(p), v[0], v[1], v[2], v[3], java.util.List.copyOf(h));
 		if (b.equals(ULTIMA.get(p.getUuid())) || !ServerPlayNetworking.canSend(p, BarraPayload.ID)) return;
 		ULTIMA.put(p.getUuid(), b);
 		ServerPlayNetworking.send(p, b);

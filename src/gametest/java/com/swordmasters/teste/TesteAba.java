@@ -109,12 +109,12 @@ public class TesteAba implements FabricGameTest {
 		Ficha f = Niveis.de(p);
 		f.nivel = 20;
 		f.classe = "guerreiro";
-		f.ativa = 0;
+		f.ativa[0] = 0;
 		com.swordmasters.Mana.somar(p, 999);
 		Rede.agir(p, new Rede.AcaoPayload("usar_n", 1, 0));
-		c.assertTrue(f.ativa == 1 && com.swordmasters.classe.Estados.falta(p, "r:guerreiro1") > 0, "a tecla 2 não usou a habilidade 2");
+		c.assertTrue(f.ativa[0] == 1 && com.swordmasters.classe.Estados.falta(p, "r:guerreiro1") > 0, "a tecla 2 não usou a habilidade 2");
 		Rede.agir(p, new Rede.AcaoPayload("usar_n", 2, 0));
-		c.assertTrue(f.ativa == 1, "usou habilidade ainda fechada");
+		c.assertTrue(f.ativa[0] == 1, "usou habilidade ainda fechada");
 		Rede.agir(p, new Rede.AcaoPayload("usar_n", 40, 0));
 		c.runAtTick(60, () -> {
 			p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("espada_terra_3")));

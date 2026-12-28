@@ -27,8 +27,8 @@ public class Ficha {
 	public int efeitos;
 	/** Classe principal, segunda classe e monarca; vazio enquanto não houver. */
 	public String classe = "", segunda = "", monarca = "";
-	/** Habilidade escolhida, na ordem de Classes.ativas. */
-	public int ativa;
+	/** Habilidade escolhida de cada um: classe principal, segunda classe e monarca. */
+	public final int[] ativa = new int[3];
 	/** Magia escolhida no livro. */
 	public int magia;
 	/** Nasceu monarca: ganha atributos e 10 pontos. */
@@ -191,7 +191,7 @@ public class Ficha {
 		n.putString("classe", classe);
 		n.putString("segunda", segunda);
 		n.putString("monarca", monarca);
-		n.putInt("ativa", ativa);
+		n.putIntArray("ativas", ativa);
 		n.putInt("magia", magia);
 		n.putBoolean("dom", dom);
 		n.putInt("andar", andar);
@@ -250,7 +250,9 @@ public class Ficha {
 		f.classe = n.getString("classe");
 		f.segunda = n.getString("segunda");
 		f.monarca = n.getString("monarca");
-		f.ativa = n.getInt("ativa");
+		int[] at = n.getIntArray("ativas");
+		if (at.length == 3) System.arraycopy(at, 0, f.ativa, 0, 3);
+		else f.ativa[0] = n.getInt("ativa") < 6 ? n.getInt("ativa") : 0; // até a 4.3 era uma fila só
 		f.magia = n.getInt("magia");
 		f.dom = n.getBoolean("dom");
 		f.livro = n.getBoolean("livro");

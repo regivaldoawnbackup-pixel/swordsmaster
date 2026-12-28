@@ -95,10 +95,10 @@ public class TesteClasses implements FabricGameTest {
 			c.runAtTick(2 + i * 160, () -> {
 				arrumar(c, p);
 				e[0] = alvo(c);
-				f.ativa = Classes.ativas(f).stream().map(Classes.Ativa::chave).toList().indexOf(g + i);
-				Classes.Ativa x = Classes.escolhida(f);
+				int dono = Classes.apontar(f, g + i);
+				Classes.Ativa x = Classes.escolhida(f, dono);
 				c.assertTrue(x.chave().equals(g + i), "escolhida errada: " + x.chave());
-				Habilidades.usar(p);
+				Habilidades.usar(p, dono);
 				c.assertTrue(Estados.falta(p, "r:" + g + i) > 0, "não funcionou: " + g + i);
 				if (g.equals("crepusculo") && i == 0) c.assertTrue(Monarcas.soldados(p) == 3, "soldados: " + Monarcas.soldados(p));
 				if (g.equals("crepusculo") && i == 3) c.assertTrue(Monarcas.soldados(p) == 6, "exército: " + Monarcas.soldados(p));
@@ -283,6 +283,56 @@ public class TesteClasses implements FabricGameTest {
 		Monstro e = l.get(0);
 		e.damage(p.getDamageSources().playerAttack(p), 9_000_000);
 		c.assertTrue(e.isDead(), chefe + " não morreu");
+	}
+
+	/** Cada classe com a sua tecla: as duas atacam na mesma luta, e o que ainda não existe não responde. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "duas_classes", tickLimit = 200)
+	public void duasClasses(TestContext c) {
+		PlayerEntity p = jogador(c);
+		Ficha f = Niveis.de(p);
+		f.nivel = 60;
+		f.classe = "arcano";
+		arrumar(c, p);
+		LivingEntity e = alvo(c);
+		c.assertTrue(Classes.escolhida(f, 0) != null && Classes.escolhida(f, 1) == null && Classes.escolhida(f, 2) == null, "ícone antes da hora");
+		Rede.agir(p, new Rede.AcaoPayload("usar", 1, 0));
+		Rede.agir(p, new Rede.AcaoPayload("usar_n", 6, 0));
+		Rede.agir(p, new Rede.AcaoPayload("usar", 2, 0));
+		Rede.agir(p, new Rede.AcaoPayload("trocar", 1, 0));
+		f.segunda = "guerreiro";
+		f.monarca = "tempestade";
+		f.fez.add("guarda_tempestade");
+		com.swordmasters.Mana.somar(p, 999);
+		Rede.agir(p, new Rede.AcaoPayload("usar", 0, 0));
+		Rede.agir(p, new Rede.AcaoPayload("usar", 1, 0));
+		c.assertTrue(Estados.falta(p, "r:arcano0") > 0 && Estados.falta(p, "r:guerreiro0") > 0, "as duas classes não atacaram juntas");
+		Rede.agir(p, new Rede.AcaoPayload("trocar", 1, 0));
+		c.assertTrue(f.ativa[0] == 0 && f.ativa[1] == 1 && f.ativa[2] == 0, "trocou a classe errada");
+		com.swordmasters.Mana.somar(p, 999);
+		Rede.agir(p, new Rede.AcaoPayload("usar_n", 8, 0));
+		c.assertTrue(f.ativa[1] == 2 && Estados.falta(p, "r:guerreiro2") > 0, "tecla direta da segunda classe");
+		com.swordmasters.Mana.somar(p, 999);
+		Rede.agir(p, new Rede.AcaoPayload("usar_n", 11, 0));
+		c.assertTrue(Estados.falta(p, "r:tempestade0") > 0, "tecla direta do monarca");
+		Ficha g = Ficha.ler(f.gravar());
+		c.assertTrue(java.util.Arrays.equals(g.ativa, f.ativa), "não salvou as escolhas");
+		// todo ícone tem desenho próprio
+		java.util.List<String> sem = new java.util.ArrayList<>();
+		for (String k : new java.util.ArrayList<String>() {{ addAll(Classes.LISTA); addAll(Classes.MONARCAS); }}) {
+			for (Classes.Ativa a : Classes.doGrupo(k, true)) if (SwordMasters.class.getResource("/assets/swordmasters/textures/habilidade/hc_" + k + "_" + a.i() + ".png") == null) sem.add(a.chave());
+			for (int i = 0; i < Classes.passivas(k); i++) if (SwordMasters.class.getResource("/assets/swordmasters/textures/habilidade/pa_" + k + "_" + i + ".png") == null) sem.add(k + " p" + i);
+		}
+		for (var h : com.swordmasters.nivel.Hab.values()) if (SwordMasters.class.getResource("/assets/swordmasters/textures/habilidade/hab_" + h.name().toLowerCase(java.util.Locale.ROOT) + ".png") == null) sem.add(h.name());
+		c.assertTrue(sem.isEmpty(), "sem ícone: " + sem);
+		for (String r : new String[]{"mestre", "colosso", "forjador", "senhor_brasas"}) {
+			var ing = c.getWorld().getRecipeManager().get(SwordMasters.id("selo_" + r)).orElseThrow().value().getIngredients();
+			c.assertTrue(ing.stream().anyMatch(x -> x.test(new ItemStack(net.minecraft.item.Items.DIAMOND))) && ing.stream().noneMatch(x -> x.test(new ItemStack(net.minecraft.item.Items.NETHERITE_INGOT))), "selo sem diamante: " + r);
+		}
+		e.discard();
+		c.runAtTick(150, () -> {
+			Monarcas.esquecer(p.getUuid());
+			c.complete();
+		});
 	}
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "passivas", tickLimit = 200)

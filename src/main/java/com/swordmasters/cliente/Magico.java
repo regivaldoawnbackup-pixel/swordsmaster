@@ -95,13 +95,19 @@ final class Magico {
 		}
 	}
 
-	/** O item da habilidade flutua sobre quem a lançou. */
+	/** O ícone da habilidade flutua sobre quem a lançou. */
 	private static void icone(WorldRenderContext c, MatrixStack p, Vivo v, float alto, float t, float entra, int a) {
 		p.push();
 		p.translate(0, alto + 0.25f * entra, 0);
 		p.multiply(c.camera().getRotation());
 		float r = 0.62f * (0.4f + 0.6f * entra) * Math.min(1, a / 120f);
 		p.scale(r, r, 0.02f);
+		var textura = Icones.textura(v.s.icone());
+		if (textura != null) {
+			quad(c.consumers().getBuffer(RenderLayer.getEntityTranslucentEmissive(textura)), p.peek(), -0.5f, 0.5f, 0, -0.5f, -0.5f, 0, 0.5f, -0.5f, 0, 0.5f, 0.5f, 0, 0xFFFFFF, 255);
+			p.pop();
+			return;
+		}
 		var mc = MinecraftClient.getInstance();
 		mc.getItemRenderer().renderItem(Icones.de(v.s.icone()), net.minecraft.client.render.model.json.ModelTransformationMode.GUI, LightmapTextureManager.MAX_LIGHT_COORDINATE, OverlayTexture.DEFAULT_UV, p, c.consumers(), mc.world, 0);
 		p.pop();

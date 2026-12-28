@@ -95,6 +95,12 @@ public class PainelScreen extends Screen {
 		vendo = c;
 	}
 
+	/** Qual coluna da aba Classe abre: 0 principal, 1 segunda, 2 monarca. */
+	public static void verDono(int dono) {
+		quem = dono;
+		vendo = "";
+	}
+
 	public static void irPara(Aba a, Hab h) {
 		aba = a == Aba.MISSOES && semMissoes ? Aba.STATUS : a;
 		escolhida = h;
@@ -494,7 +500,7 @@ public class PainelScreen extends Screen {
 		d.jogo("advancements/" + (n >= h.limite() ? "challenge" : h.ordinal() % 4 == 3 ? "goal" : "task") + (n > 0 ? "_frame_obtained" : "_frame_unobtained"), x - q2 / 2, y - q2 / 2, q2, q2);
 		if (escolhida == h) d.contorno(x - q2 / 2 - 2, y - q2 / 2 - 2, q2 + 4, q2 + 4, OURO);
 		float t = q2 * 16 / 26;
-		d.item(item(h.icone), Math.round(x - q2 / 2) + (q2 - t) / 2, Math.round(y - q2 / 2) + (q2 - t) / 2, t);
+		d.habilidade("hab_" + h.name().toLowerCase(java.util.Locale.ROOT), Math.round(x - q2 / 2) + (q2 - t) / 2, Math.round(y - q2 / 2) + (q2 - t) / 2, t);
 		c().draw();
 		float e = Math.max(0.5f, 0.72f * base);
 		// perto da borda, o nome chega para dentro em vez de sair cortado
@@ -517,7 +523,7 @@ public class PainelScreen extends Screen {
 		}
 		int n = f.hab(e), cor = e.arvore.cor, tem = f.pontos();
 		d.jogo("advancements/" + (n >= e.limite() ? "challenge" : "task") + (n > 0 ? "_frame_obtained" : "_frame_unobtained"), x + w / 2 - 15, y + 7, 30, 30);
-		d.item(item(e.icone), x + w / 2 - 9, y + 13, 18);
+		d.habilidade("hab_" + e.name().toLowerCase(java.util.Locale.ROOT), x + w / 2 - 9, y + 13, 18);
 		c().draw();
 		d.centro(e.nome(), x + w / 2, y + 39, Math.min(1, (w - 10) / Desenho.largura(e.nome(), 1)), BRANCO);
 		d.centro(e.arvore.nome(), x + w / 2, y + 50, 0.7f, cor);
@@ -730,9 +736,10 @@ public class PainelScreen extends Screen {
 			d.texto(tr("cl.graal").append(": +50%"), cx + 8, ey + 2, 0.75f, OURO);
 			ey += 12;
 		}
+		int fila = 0;
 		for (Classes.Ativa a : Classes.doGrupo(g, suprema)) {
-			int i = a.i(), k = Classes.ativas(f).indexOf(a);
-			boolean abre = base >= 0 && f.nivel >= a.nivel() && (!m || Classes.venceu(f)), usa = base >= 0 && a.equals(Classes.escolhida(f));
+			int i = a.i(), k = base < 0 ? -1 : Classes.TECLA[base] + fila++;
+			boolean abre = base >= 0 && f.nivel >= a.nivel() && (!m || Classes.venceu(f)), usa = base >= 0 && a.equals(Classes.escolhida(f, base));
 			Text z = a.diz();
 			float bh = Math.max(34, 26 + Desenho.altura(z, rw - 42, 0.7f));
 			boolean em = abre && !usa && sobre(rx, Math.max(dy, cy), rw, bh) && my < cy + ch;
@@ -783,7 +790,7 @@ public class PainelScreen extends Screen {
 				int cor = tem ? corDe(g[i]) : CINZA;
 				cartao(x, y, bw, 34, suave("mc" + i, quem == i ? 1 : sobre(x, y, bw, 34) ? 0.5f : 0, 14), cor);
 				if (tem) icone(g[i], x + 5, y + 6, 22);
-				else d.item(item(i == 1 ? "calice_graal" : "chave_monarca"), x + 7, y + 8, 18);
+				else d.slot(x + 7, y + 8, 18); // vazio até conseguir
 				d.texto(tr(rot[i]), x + 32, y + 7, 0.65f, CINZA);
 				Text n = tem ? Classes.nome(g[i]) : Text.literal(i == 1 ? f.nivel < Classes.PROVA ? "25+" : "?" : "?");
 				d.texto(n, x + 32, y + 17, Math.min(1, (bw - 38) / Desenho.largura(n, 1)), tem ? cor : APAGADO);
@@ -795,10 +802,9 @@ public class PainelScreen extends Screen {
 			}
 			y += 40;
 			d.texto(tr("cl.dano", (int) Classes.dano(f)), cx + 2, y + 3, 0.8f, BRANCO);
-			Text dica = tr("cl.dica", SwordMastersCliente.HABILIDADE.getBoundKeyLocalizedText(), SwordMastersCliente.TROCAR.getBoundKeyLocalizedText());
-			d.direita(dica, cx + cw - 6, y + 3, 0.7f, OURO);
+			Text dica = tr("cl.dica" + (quem == 0 ? "" : quem), SwordMastersCliente.DONOS[quem].getBoundKeyLocalizedText(), SwordMastersCliente.TROCAR.getBoundKeyLocalizedText());
+			if (!Classes.ativas(f, quem).isEmpty()) d.direita(dica, cx + cw - 6, y + 3, 0.7f, OURO);
 			y += 17;
-			int primeira = quem == 0 ? 0 : quem == 1 ? 4 : f.segunda.isEmpty() ? 4 : 7;
 			if (quem == 1 && f.segunda.isEmpty()) {
 				y = recado(tr("cl.prova"), y);
 				if (f.nivel >= Classes.PROVA) botao("calice", cx, y, 130, 16, tr("cl.pedir_calice"), OURO, true, () -> SwordMastersCliente.pedir("item", 0, 0));
@@ -814,7 +820,7 @@ public class PainelScreen extends Screen {
 						y += 22;
 					}
 				}
-				y = habilidadesDe(f, g[quem], y, quem != 1, primeira);
+				y = habilidadesDe(f, g[quem], y, quem != 1, quem);
 			}
 			alturaLista = y + rolagem - cy;
 		});
@@ -1080,6 +1086,8 @@ public class PainelScreen extends Screen {
 			float y = cy - rolagem;
 			y = tecla(y, "tecla", SwordMastersCliente.PAINEL);
 			y = tecla(y, "tecla_hab", SwordMastersCliente.HABILIDADE);
+			if (!f.segunda.isEmpty()) y = tecla(y, "tecla_segunda", SwordMastersCliente.SEGUNDA);
+			if (Classes.venceu(f)) y = tecla(y, "tecla_monarca", SwordMastersCliente.MONARCA);
 			y = tecla(y, "tecla_troca", SwordMastersCliente.TROCAR);
 			y = tecla(y, "tecla_poder", SwordMastersCliente.PODER);
 			y = tecla(y, "tecla_super", SwordMastersCliente.SUPER);

@@ -1,178 +1,342 @@
-# Desenha os símbolos das magias, habilidades, passivas e elementos (tudo original, em vetor -> pixel art)
-import subprocess,os,io,sys,math
-from PIL import Image
-AQUI=os.path.dirname(os.path.abspath(__file__))+'/../'
-SAI=AQUI+'src/main/resources/assets/swordmasters/textures/'
-P=lambda d,f='c':f'<path d="{d}" fill="{{{f}}}"/>'
-L=lambda d,w=2.4,s='c':f'<path d="{d}" fill="none" stroke="{{{s}}}" stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round"/>'
-C=lambda x,y,r,f='c':f'<circle cx="{x}" cy="{y}" r="{r}" fill="{{{f}}}"/>'
-A=lambda x,y,r,w=2,s='c':f'<circle cx="{x}" cy="{y}" r="{r}" fill="none" stroke="{{{s}}}" stroke-width="{w}"/>'
-G=lambda t,*q:f'<g transform="{t}">'+''.join(q)+'</g>'
-em=lambda x,y,e,*q:G(f'translate({x} {y}) scale({e}) translate(-16 -16)',*q)
-gira=lambda g,*q:G(f'rotate({g} 16 16)',*q)
-espada=P('M16 2 L19 6 V19 H13 V6Z','l')+P('M16 2 L19 6 V19 H16Z')+P('M9 19 H23 V22 H9Z','d')+P('M14.5 22 H17.5 V28 H14.5Z','d')+C(16,29,2.2,'l')
-adaga=P('M16 4 L19.5 10 L18 19 H14 L12.5 10Z','l')+P('M16 4 L19.5 10 L18 19 H16Z')+P('M11 19 H21 V21.5 H11Z','d')+P('M14.7 21.5 H17.3 V28 H14.7Z','d')
-chama=P('M16 3 C19 9 25 12 25 20 A9 9 0 0 1 7 20 C7 15 11 14 11 9 C14 10 15 7 16 3Z')+P('M16 14 C18 18 21 19 21 23 A5 5 0 0 1 11 23 C11 20 15 19 16 14Z','l')+C(16,24,2.4,'w')
-gota=P('M16 3 C21 11 25 15 25 20 A9 9 0 0 1 7 20 C7 15 11 11 16 3Z')+P('M12 17 C10.5 20 11.5 23 14 24.5','n')+L('M11.5 19 C11.5 22 13 24 15 24.5',2,'w')
-floco=''.join(gira(60*i,L('M16 16 V4 M12.5 6.5 L16 10 L19.5 6.5',2.2,'l')) for i in range(6))+C(16,16,3,'w')
-raio=P('M19 2 L7 18 H14 L11 30 L25 12 H17Z')+P('M19 2 L10 15.5 H15 L17 12Z','l')
-estrela=P('M16 2 L19.5 12 L30 12.5 L21.7 19 L24.7 29 L16 23 L7.3 29 L10.3 19 L2 12.5 L12.5 12Z')+P('M16 2 L19.5 12 L16 23 L10.3 19 L2 12.5 L12.5 12Z','l')
-lua=P('M21 4 A13 13 0 1 0 28 21 A10.5 10.5 0 0 1 21 4Z')+P('M21 4 A13 13 0 0 0 7 22 A12 12 0 0 1 18 8Z','l')
-caveira=P('M16 4 C8 4 5 9 5 15 C5 19 8 20 9 22 V26 H23 V22 C24 20 27 19 27 15 C27 9 24 4 16 4Z','l')+C(11.5,15,3,'k')+C(20.5,15,3,'k')+P('M16 18 L18 22 H14Z','k')+L('M13 23 V26 M16 23 V26 M19 23 V26',1.2,'k')
-escudo=P('M16 3 L27 7 V15 C27 22 22 27 16 30 C10 27 5 22 5 15 V7Z')+P('M16 3 L5 7 V15 C5 22 10 27 16 30Z','l')+L('M16 8 V25 M10 14 H22',2,'d')
-coracao=P('M16 28 C4 19 3 13 5 9 C8 4 14 5 16 10 C18 5 24 4 27 9 C29 13 28 19 16 28Z')+L('M9 10 C7.5 12 8 14 9 16',2.2,'w')
-montanha=P('M2 27 L12 8 L17 16 L21 11 L30 27Z')+P('M12 8 L17 16 L13 15 L10 18 L7.5 16.5Z','l')+P('M21 11 L25 18 L21 17 L18.7 14Z','l')
-tornado=L('M5 6 H27',3.2,'l')+L('M8 11.5 H25',3,'c')+L('M10 17 H22',2.8,'l')+L('M13 22 H20',2.6,'c')+L('M15 27 H18',2.4,'l')
-frasco=P('M13 4 H19 V12 L26 24 A3.5 3.5 0 0 1 23 29 H9 A3.5 3.5 0 0 1 6 24 L13 12Z','l')+P('M10 18 H22 L25 24 A3 3 0 0 1 22.5 28 H9.5 A3 3 0 0 1 7 24Z')+C(13,23,1.6,'w')+C(18,25,1.3,'w')+C(18,20.5,1.1,'w')
-sol=C(16,16,6.5,'l')+C(16,16,4,'w')+''.join(gira(45*i,P('M14.2 7 L16 1.5 L17.8 7Z')) for i in range(8))
-buraco=C(16,16,12,'d')+L('M28 16 A12 12 0 0 1 16 28 A10 10 0 0 1 6 18 A8.5 8.5 0 0 1 14 9 A7 7 0 0 1 22 15 A5.5 5.5 0 0 1 17 21',2.4,'l')+C(16,16,3.6,'k')+A(16,16,12.4,1.6)
-coroa=P('M4 10 L10 16 L16 5 L22 16 L28 10 L25 25 H7Z')+P('M4 10 L10 16 L16 5 V25 H7Z','l')+P('M7 26 H25 V29 H7Z','d')+C(16,20,2.2,'w')
-olho=P('M2 16 C8 7 24 7 30 16 C24 25 8 25 2 16Z','l')+C(16,16,5.5)+P('M16 11 L17.8 16 L16 21 L14.2 16Z','k')
-rastro=L('M3 10 H12 M1.5 16 H9 M3 22 H12',2.2,'l')
-lagarto=P('M6 13 L3 4 L11 9 C14 8 18 8 21 9 L29 4 L26 13 C27 17 24 19 22 21 L19 28 H13 L10 21 C8 19 5 17 6 13Z')+P('M6 13 L3 4 L11 9 L13 14 L10 21 C8 19 5 17 6 13Z','l')+P('M9 15 L13.5 17 L10 18.5Z M23 15 L18.5 17 L22 18.5Z','w')+C(14.5,25,.9,'k')+C(17.5,25,.9,'k')
-caos=''.join(gira(45*i,L('M16 16 V5',2,'c' if i%2 else 'l')+P('M13 6.5 L16 1.5 L19 6.5Z','c' if i%2 else 'l')) for i in range(8))+C(16,16,3.5,'w')
-calice=P('M6 5 H26 C26 14 22 18 18 19 V24 H22 V28 H10 V24 H14 V19 C10 18 6 14 6 5Z')+P('M6 5 H16 V28 H10 V24 H14 V19 C10 18 6 14 6 5Z','l')+P('M8.5 7 H23.5 C23 10 22 11 21 12 H11 C10 11 9 10 8.5 7Z','r')
-lamina=P('M16 3 L19 9 L17.6 26 L16 29 L14.4 26 L13 9Z','l')+P('M16 3 L19 9 L17.6 26 L16 29Z')
-orbe=C(16,16,9)+C(14,14,6,'l')+C(12.5,12.5,2.6,'w')
-nuvem=P('M8 19 A5.5 5.5 0 0 1 8 8.5 A8 8 0 0 1 22 7 A6 6 0 0 1 24.5 19Z','l')+P('M8 19 A5.5 5.5 0 0 1 4 15 C12 17 22 17 28 14 A6 6 0 0 1 24.5 19Z')
-meteoro=P('M28 3 L21 20 L12 11Z','l')+P('M24 3 L18 22 L8 13Z')+C(12,20,8,'d')+C(11,19,5.5)+C(9.5,18,1.7,'l')+C(14,22,1.4,'l')
-punho=P('M7 13 C7 9 11 9 11.5 11 C12 8 16 8 16.5 10.5 C17 8 21 8.5 21.3 11 C22 9.5 25.5 10 25.5 13 V20 C25.5 25 22 27 18 27 H13 C9 27 7 24 7 20Z','l')+P('M7 16 H17 C19 16 19 20 17 20 H12 V23 H25 C24 26 21 27 18 27 H13 C9 27 7 24 7 20Z')+L('M11.5 11 V15 M16.5 10.5 V15 M21.3 11 V16',1.2,'d')
-martelo=gira(45,P('M7 4 H25 V13 H7Z')+P('M7 4 H25 V8 H7Z','l')+P('M14.4 13 H17.6 V30 H14.4Z','d'))
-soldado=C(16,9,5,'l')+P('M7 28 C7 19 11 15 16 15 C21 15 25 19 25 28Z')+P('M13 9 H19 V10.5 H13Z','k')+P('M11 5 L16 1.5 L21 5Z')
-asa=P('M3 8 C12 5 18 9 29 25 C22 22 20 26 16 21 C14 24 11 21 10 17 C7 18 4 13 3 8Z')+L('M4 8.5 C12 9 18 14 27 23 M8 11 L10.5 16.5 M13 13.5 L16 20.5',1.3,'l')
-pata=C(16,21,6)+C(8,14,3)+C(13,8.5,3)+C(19,8.5,3)+C(24,14,3)+C(16,21,3,'l')
-garras=L('M7 4 C11 12 10 20 5 28',3,'l')+L('M16 3 C20 12 19 20 14 29',3)+L('M25 4 C29 12 28 20 23 28',3,'l')
-lobo=P('M5 3 L11 9 H21 L27 3 L26 15 L20 25 L16 29 L12 25 L6 15Z')+P('M5 3 L11 9 H16 V29 L12 25 L6 15Z','l')+P('M9 14 L13.5 16 L10.5 17.5Z M23 14 L18.5 16 L21.5 17.5Z','w')+P('M14 24 H18 L16 27Z','k')
-ampulheta=P('M8 3 H24 V6 H8Z M8 26 H24 V29 H8Z','d')+P('M10 6 H22 C22 12 17.5 13 17.5 16 C17.5 19 22 20 22 26 H10 C10 20 14.5 19 14.5 16 C14.5 13 10 12 10 6Z','l')+P('M12 9 H20 C19 12 16.5 13 16 15 C15.5 13 13 12 12 9Z M11.5 25.5 C12 22 15 21 16 20 C17 21 20 22 20.5 25.5Z')
-cortes=''.join(L(d,2,s) for d,s in(('M3 9 L20 3','l'),('M11 15 L29 7','c'),('M3 22 L18 13','l'),('M12 25 L29 17','c'),('M8 30 L22 24','l')))
-folha=L('M16 30 V14 M16 22 L9 16 M16 19 L23 12 M16 26 L22 22',2.6)+P('M9 16 C3 15 3 9 5 7 C10 8 11 12 9 16Z M23 12 C22 6 25 3 29 3 C30 8 28 11 23 12Z M16 14 C12 10 13 5 16 2 C19 5 20 10 16 14Z','l')
-anel=A(16,16,12.5,2)
-ondas=A(16,16,6,2,'l')+A(16,16,10.5,2)+A(16,16,14.6,1.4,'d')
-cruz=P('M13 4 H19 V12 H27 V18 H19 V29 H13 V18 H5 V12 H13Z','l')+P('M16 4 H19 V12 H27 V18 H19 V29 H16Z')
-giro=L('M27 13 A11.5 11.5 0 1 0 27 20',2.2,'l')+P('M23 13.5 L30 14.5 L28 7Z','l')
-chao=L('M3 27 H29',2.4,'d')+L('M16 27 L13 23 L15 20 M9 27 L6 24 M23 27 L26 23',1.8,'l')
-S={
-'espada':espada,'chama':chama,'gota':gota,'floco':floco,'raio':raio,'estrela':estrela,'lua':lua,'caveira':caveira,'escudo':escudo,'coracao':coracao,'montanha':montanha,'tornado':tornado,'frasco':frasco,'sol':sol,'buraco':buraco,'coroa':coroa,'olho':olho,'dragao':lagarto,'caos':caos,'calice':calice,'orbe':orbe+anel,'punho':punho,'asa':asa,'pata':pata,'garras':garras,'lobo':lobo,'ampulheta':ampulheta,'cortes':cortes,'raizes':folha,'meteoro':meteoro,'martelo':martelo,
-'espada_giro':em(16,16,.72,gira(45,espada))+giro,
-'impacto':P('M16 2 V13 H22 L16 21 L10 13 H13 V2Z','l')+P('M16 2 H19 V13 H22 L16 21Z')+chao,
-'grito':P('M4 12 H10 L20 5 V27 L10 20 H4Z')+P('M4 12 H10 L20 5 V16 H4Z','l')+L('M23.5 11 C25.5 14 25.5 18 23.5 21 M27 8 C30.5 13 30.5 19 27 24',2,'w'),
-'excalibur':''.join(gira(g,P('M15 1 L16 15 L17 1Z','d')) for g in range(0,360,45))+em(16,17,.95,espada),
-'passo':rastro+em(20,16,.85,gira(90,adaga)),
-'capuz':P('M16 3 C7 6 6 15 6 28 H26 C26 15 25 6 16 3Z')+P('M16 3 C7 6 6 15 6 28 H11 C10 18 11 10 16 7Z','l')+P('M16 9 C11 12 11 19 13 24 H19 C21 19 21 12 16 9Z','k')+C(14,16,1.2,'w')+C(18,16,1.2,'w'),
-'adagas':gira(45,adaga)+gira(-45,adaga),
-'estrelas':em(9,11,.42,estrela)+em(22,9,.35,estrela)+em(18,23,.5,estrela)+L('M13 4 L10.5 7 M26 2 L23.5 5 M23 14 L20 18',1.5,'l'),
-'supernova':''.join(gira(30*i,P('M14.6 12 L16 1 L17.4 12Z','l' if i%2 else 'c')) for i in range(12))+C(16,16,7,'l')+C(16,16,4,'w'),
-'carga':rastro+em(20,16,.8,escudo),
-'cupula':P('M4 24 A12 13 0 0 1 28 24Z','d')+L('M4 24 A12 13 0 0 1 28 24Z',2.2,'l')+L('M10 23 A6 10 0 0 1 16 11 A6 10 0 0 1 22 23 M16 11 V23',1.4)+L('M2 27 H30',2.2,'c'),
-'torre':P('M6 4 H11 V8 H13.5 V4 H18.5 V8 H21 V4 H26 V12 L24 14 V28 H8 V14 L6 12Z')+P('M6 4 H11 V8 H13.5 V4 H16 V28 H8 V14 L6 12Z','l')+P('M13 28 V22 A3 3 0 0 1 19 22 V28Z','k'),
-'escudo_sol':''.join(gira(g,P('M14.5 4 L16 0 L17.5 4Z','w')) for g in range(0,360,30))+em(16,16,.75,escudo),
-'corte_gota':P('M4 24 C14 24 24 16 28 4 C29 18 20 28 8 29Z')+P('M4 24 C14 24 24 16 28 4 C24 18 16 25 4 24Z','l')+em(8,9,.4,gota),
-'dreno':em(9,16,.55,gota)+L('M16 16 H27',2.8,'l')+P('M23 10.5 L30 16 L23 21.5Z','l')+L('M17 9 C20 6 24 6 26 7 M17 23 C20 26 24 26 26 25',1.6),
-'laminas3':em(7,18,.75,lamina)+em(16,14,.9,lamina)+em(25,18,.75,lamina),
-'circulo_laminas':''.join(gira(60*i,em(16,7,.42,lamina)) for i in range(6))+C(16,16,3,'w')+A(16,16,9,1.2,'d'),
-'exercito':em(6,20,.55,espada)+em(26,20,.55,espada)+em(11,16,.65,espada)+em(21,16,.65,espada)+em(16,14,.8,espada),
-'leque':''.join(G(f'rotate({g} 16 27)',em(16,14,.75,lamina)) for g in(-64,64,-32,32,0))+C(16,27,2.6,'w'),
-'soldado':soldado,'lanca':gira(45,P('M16 0 L20 8 L16 12 L12 8Z','l')+P('M15 11 H17 V32 H15Z','d')+L('M11 14 H21',2)),
-'noite':em(16,16,1,C(16,16,14,'d'))+em(16,16,.8,olho)+em(6,6,.25,estrela)+em(26,26,.25,estrela),
-'legiao':em(7,20,.6,soldado)+em(25,20,.6,soldado)+em(16,17,.8,soldado)+em(16,4,.35,coroa),
-'estacas':P('M2 28 L7 9 L12 28Z','l')+P('M10 28 L16 2 L22 28Z')+P('M10 28 L16 2 V28Z','l')+P('M20 28 L25 11 L30 28Z'),
-'prisao':P('M8 5 L24 5 L29 16 L24 28 H8 L3 16Z','d')+L('M8 5 L24 5 L29 16 L24 28 H8 L3 16Z M11 5 V28 M16 5 V28 M21 5 V28',2,'l')+C(16,17,3.5),
-'nevasca':nuvem+em(9,25,.32,floco)+em(17,27,.3,floco)+em(24,24,.32,floco),
-'era':A(16,16,14,1.8)+em(16,16,.9,floco)+''.join(gira(60*i+30,P('M14.8 6 L16 1 L17.2 6Z','w')) for i in range(6)),
-'sopro':P('M3 16 C10 10 18 4 29 5 C24 9 27 12 30 14 C25 15 27 20 30 22 C24 22 26 26 28 28 C18 28 10 22 3 16Z')+P('M4 16 C12 12 17 9 23 10 C20 13 22 15 24 16 C20 17 21 20 23 22 C16 22 11 20 4 16Z','l')+C(5,16,2.6,'w'),
-'vulcao':P('M2 29 L11 14 H21 L30 29Z','d')+P('M11 14 H21 L23 18 L19 17 L18 22 L15 17 L12 21 L9 17.5Z')+P('M16 1 C18 6 22 8 20 13 H12 C10 9 14 8 16 1Z','l')+C(8,7,1.6,'l')+C(24,6,1.6,'l'),
-'meteoros':em(8,10,.5,meteoro)+em(23,9,.42,meteoro)+em(18,23,.6,meteoro),
-'trovao':rastro+em(21,16,.85,raio),
-'campo':A(16,16,13,1.6)+''.join(gira(90*i,em(16,7,.42,raio)) for i in range(4))+C(16,16,2.6,'w'),
-'ira':nuvem+em(9,25,.42,raio)+em(17,26,.45,raio)+em(25,24,.42,raio),
-'toxica':nuvem+C(9,24,2.4)+C(16,27,2,'l')+C(23,24,2.4)+C(12,12.5,1.8,'k')+C(19,12.5,1.8,'k'),
-'mao':P('M9 29 L6 17 C5 14 8 13 9.5 16 L10 6 C10 3.5 13 3.5 13.2 6 L13.6 13 L14.2 4 C14.4 1.8 17.4 1.8 17.6 4 L17.8 13 L19 5.5 C19.5 3.3 22.3 3.8 22 6 L21.5 15 L23.5 10 C24.5 8 27 9 26.3 11.5 L23 22 L22 29Z','l')+P('M9 29 L7.5 22 C13 25 18 25 23 21 L22 29Z')+C(15.5,20,2.6,'k'),
-'praga':C(16,16,7)+C(14,14,3,'l')+''.join(gira(45*i,L('M16 9 V4',1.8)+C(16,3.5,1.9,'l')) for i in range(8))+C(18.5,18,1.6,'k')+C(13,18.5,1.2,'k'),
-'pandemia':em(16,16,.8,caveira)+''.join(gira(60*i,C(16,2.5,1.8)) for i in range(6))+A(16,16,13.4,1),
-'lua_cheia':C(16,16,12,'l')+C(16,16,12,'n')+P('M16 4 A12 12 0 0 1 16 28 A15 15 0 0 0 16 4Z')+C(11,12,2.4)+C(13,21,1.8)+C(17.5,15.5,1.3),
-'terremoto':ondas+em(16,16,.5,martelo),
-'kunai':gira(45,P('M16 1 L20 9 L17.5 19 H14.5 L12 9Z','l')+P('M16 1 L20 9 L17.5 19 H16Z')+P('M14.8 19 H17.2 V25 H14.8Z','d')+A(16,27.5,2.6,1.6,'l')),
-'execucao':A(16,16,11.5,2)+L('M16 1 V8 M16 24 V31 M1 16 H8 M24 16 H31',2)+em(16,16,.62,adaga),
-'maca':gira(45,C(16,9,6.5)+C(14.3,7.5,2.6,'l')+''.join(G(f'rotate({g} 16 9)',P('M14.4 3 L16 -.5 L17.6 3Z','l')) for g in range(0,360,45))+P('M14.6 15 H17.4 V30 H14.6Z','d')),
-'juramento':A(16,6,5,1.6,'w')+em(16,18,.85,cruz),
-'foice':P('M5 9 C12 1 24 1 29 12 C23 7 16 7 12 11Z','l')+P('M9 7 C15 3 24 3 29 12 C23 7 16 7 12 11Z')+gira(0,L('M11 8 L22 30',2.6,'d')),
-'colheita':L('M28 16 A12 12 0 0 1 8 25 M4 16 A12 12 0 0 1 24 7',2.4,'l')+P('M4 25 L11 20 L11.5 28Z M28 7 L21 12 L20.5 4Z','l')+em(16,16,.5,gota),
-'cacadoras':C(16,16,4,'w')+''.join(gira(120*i,em(16,7,.6,lamina)) for i in range(3))+A(16,16,6.5,1.4),
-'guarda':em(16,16,.55,escudo)+''.join(gira(60*i+30,em(16,4.5,.33,lamina)) for i in range(6)),
-'misseis':L('M3 24 C8 24 11 20 14 14 M5 30 C12 30 16 25 20 19 M2 17 C5 17 7 13 9 9',1.8,'d')+em(11,7,.36,estrela)+em(17,12,.42,estrela)+em(23,17,.48,estrela),
-'cura':coracao+em(16,16,.42,P('M13 4 H19 V13 H28 V19 H19 V28 H13 V19 H4 V13 H13Z','w')),
-'escudo_arcano':A(16,16,14,1.4,'l')+em(16,16,.78,escudo)+em(16,15,.3,estrela),
-'portal':f'<ellipse cx="16" cy="16" rx="9" ry="13" fill="{{d}}" stroke="{{l}}" stroke-width="2.2"/>'+'<ellipse cx="16" cy="16" rx="5" ry="8.5" fill="{c}"/>'+L('M12 16 H22',2.2,'w')+P('M19 12 L24 16 L19 20Z','w'),
-'corrente':C(6,7,3,'l')+C(25,11,3,'l')+C(8,22,3,'l')+C(25,27,3,'l')+L('M6 7 L14 11 L17 7 L25 11 L17 14 L18 18 L8 22 L16 23 L17 27 L25 27',1.8,'w'),
-'santuario':P('M3 12 L16 3 L29 12Z')+P('M3 12 L16 3 V12Z','l')+P('M6 13 H9 V25 H6Z M12 13 H15 V25 H12Z M17 13 H20 V25 H17Z M23 13 H26 V25 H23Z','l')+P('M3 26 H29 V29 H3Z'),
-'onda':P('M2 27 C2 13 9 5 18 5 C26 5 29 11 27 16 C25 12 20 11 18 14 C16 18 20 22 30 22 V28 H2Z')+P('M2 27 C2 13 9 5 18 5 C22 5 25 6.5 26.5 9 C20 7 14 10 13 16 C12 21 14 25 18 28 H2Z','l')+C(28,6,1.4,'w')+C(24,2.5,1.2,'w'),
-'feixe':P('M1 13 H31 V19 H1Z','c')+P('M1 14.7 H31 V17.3 H1Z','w')+em(8,16,.6,sol),
-'presa':P('M7 5 C16 4 25 8 26 28 C20 22 9 18 7 5Z','l')+P('M12 5 C19 6 25 12 26 28 C22 20 14 15 12 5Z'),
-'partido':coracao+L('M17 8 L13 14 L18 17 L14 22 L16 27',2,'k'),
-'mente':P('M16 4 C8 4 5 9 6 14 C4 17 6 20 8 20 V26 H18 V22 C24 22 27 17 26 12 C25 7 21 4 16 4Z')+em(16,13,.45,estrela),
-'costas':em(20,16,.75,soldado)+em(8,17,.62,gira(90,adaga)),
-'alvo':A(16,16,12,2)+A(16,16,6.5,2,'l')+C(16,16,2.6,'w'),
-'trindade':A(16,10,7,2.2)+A(10,20,7,2.2,'l')+A(22,20,7,2.2,'w'),
-'espinhos':em(16,16,.68,escudo)+''.join(gira(45*i,P('M14 5 L16 -.5 L18 5Z','l')) for i in range(8)),
-'esquiva':em(20,16,.8,soldado)+G('translate(-8 0)',L('M14 5 C10 8 10 22 13 27 M8.5 8 C6 12 6 20 8 24',2,'l')),
-'recarga':giro+em(16,16,.5,raio),
-'esporos':C(16,16,5,'l')+''.join(gira(60*i,C(16,5,2.6)+L('M16 11 V8',1.4)) for i in range(6))+C(16,16,2,'w'),
-}
-COR=dict(terra='#a87c4f',agua='#38a4f5',vento='#8fe0cf',veneno='#74cf2c',gelo='#7fd4ff',fogo='#ff7a1f',raio='#ffd92e',sangue='#ef3a48',luz='#ffdf7a',sombra='#9a56e0',astral='#c06cf0',vazio='#1fb8ae',wither='#7d8c99',dragao='#d04fd8',caos='#e04dff',supremo='#f2b632',trindade='#ff5468')
-def mis(a,b,t):
-    a,b=(tuple(int(x[i:i+2],16) for i in(1,3,5)) for x in(a,b));return '#%02x%02x%02x'%tuple(round(p+(q-p)*t) for p,q in zip(a,b))
-def tinta(s,c):
-    return s.replace('{c}',c).replace('{l}',mis(c,'#ffffff',.5)).replace('{d}',mis(c,'#000000',.45)).replace('{w}','#ffffff').replace('{k}',mis(c,'#08060c',.85)).replace('{r}','#c81e3a').replace('{n}','none')
-def svg(corpo,n,vb='0 0 32 32'):
-    r=subprocess.run(['rsvg-convert','-w',str(n),'-h',str(n)],input=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="{vb}">{corpo}</svg>'.encode(),capture_output=True)
-    if r.returncode:raise SystemExit(r.stderr.decode()+corpo)
-    return Image.open(io.BytesIO(r.stdout)).convert('RGBA')
-FUNDO=dict(
- ativa='<rect x="1" y="1" width="30" height="30" rx="6" fill="{q}"/><rect x="2.2" y="2.2" width="27.6" height="27.6" rx="5" fill="url(#g)" stroke="{l}" stroke-width="1.6"/>',
- suprema='<rect x="0.6" y="0.6" width="30.8" height="30.8" rx="6" fill="#4a2c05"/><rect x="2" y="2" width="28" height="28" rx="5" fill="url(#g)" stroke="#ffcf4a" stroke-width="2.4"/><path d="M2 8 V2 H8 M24 2 H30 V8 M30 24 V30 H24 M8 30 H2 V24" fill="none" stroke="#fff2b8" stroke-width="2.4"/>',
- passiva='<circle cx="16" cy="16" r="15.4" fill="{q}"/><circle cx="16" cy="16" r="14" fill="url(#g)" stroke="{c}" stroke-width="1.6"/>')
-def icone(nome,simb,el,tipo):
-    c=COR[el];g=f'<defs><radialGradient id="g" cx=".5" cy=".35" r=".8"><stop offset="0" stop-color="{mis(c,"#14101c",.55)}"/><stop offset="1" stop-color="{mis(c,"#0a0810",.88)}"/></radialGradient></defs>'
-    e=.72 if tipo=='passiva' else .78
-    fora=tinta(S[simb],c)
-    # contorno escuro para o desenho saltar do fundo
-    borda=''.join(f'<g transform="translate({x} {y})">{tinta(S[simb],mis(c,"#050308",.92)).replace("#ffffff",mis(c,"#050308",.92))}</g>' for x,y in((-1.1,0),(1.1,0),(0,-1.1),(0,1.4)))
-    im=svg(g+tinta(FUNDO[tipo].replace('{q}',mis(c,'#000000',.75)),c)+f'<g transform="translate(16 16) scale({e}) translate(-16 -16)">{borda}{fora}</g>',256).resize((32,32),Image.BOX)
-    a=im.getchannel('A').point(lambda v:255 if v>110 else 0);q=im.convert('RGB').quantize(28).convert('RGBA');q.putalpha(a)
-    os.makedirs(SAI+'simbolo',exist_ok=True);q.save(SAI+f'simbolo/{nome}.png')
-def solto(el,simb):
-    """Símbolo do elemento sem fundo, para a barra e os selos."""
-    im=svg(f'<g transform="translate(16 16) scale(.96) translate(-16 -16)">{tinta(S[simb],COR[el])}</g>',256);im.resize((32,32),Image.BOX).save(SAI+f'simbolo/el_{el}.png')
-def selo(el,simb):
-    """Círculo mágico em tons de branco: a cor entra no jogo."""
-    n=dict(fogo=6,agua=5,terra=4,vento=3,gelo=6,raio=8,luz=8,sombra=5,sangue=3,astral=7,vazio=9,veneno=5,wither=4,dragao=5,caos=8,supremo=12,trindade=3)[el]
-    b='<g fill="none" stroke="#fff" stroke-linejoin="round">'
-    b+='<circle cx="64" cy="64" r="61" stroke-width="2.4"/><circle cx="64" cy="64" r="56" stroke-width="1"/><circle cx="64" cy="64" r="45" stroke-width="1.6"/><circle cx="64" cy="64" r="24" stroke-width="2"/>'
-    pt=lambda k,r,t:(64+math.sin(2*math.pi*k/t)*r,64-math.cos(2*math.pi*k/t)*r)
-    pula=1 if n in(3,4,6) else 2 if n<8 else 3
-    for ini in range(math.gcd(n,pula)):
-        q=[pt(ini+i*pula,45,n) for i in range(n//math.gcd(n,pula))];b+='<path d="M'+' L'.join(f'{x:.1f} {y:.1f}' for x,y in q)+'Z" stroke-width="1.8"/>'
-    if n==3:b+='<path d="M64 41 A23 23 0 0 1 84 75 M44 75 A23 23 0 0 1 64 41" stroke-width="1.8"/><circle cx="64" cy="64" r="33" stroke-width="1.2"/>'
-    if n in(4,6):q=[pt(i+.5,45,n) for i in range(n)];b+='<path d="M'+' L'.join(f'{x:.1f} {y:.1f}' for x,y in q)+'Z" stroke-width="1.8"/>'
-    for i in range(n):x,y=pt(i,45,n);b+=f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.2" fill="#fff" stroke="none"/>'
-    # runas inventadas em volta, diferentes em cada elemento
-    import random;R=random.Random(el)
-    for i in range(20):
-        p=[(R.choice((-2.2,0,2.2)),R.choice((-3.4,0,3.4))) for _ in range(4)]
-        b+=f'<g transform="rotate({i*18} 64 64) translate(64 13.6)"><path d="M'+' L'.join(f'{x} {y}' for x,y in p)+'" stroke-width="1.5"/></g>'
-    b+='</g>'
-    b+=f'<g transform="translate(64 64) scale(1.05) translate(-16 -16)">{tinta(S[simb],"#d0d0d0")}</g>'
-    os.makedirs(SAI+'selo',exist_ok=True);im=svg(b,512,'0 0 128 128').resize((64,64),Image.BOX);im.putdata([(q[0],)*3+(255,) if q[3]>85 else (0,0,0,0) for q in im.getdata()]);im.save(SAI+f'selo/{el}.png')
-ELS=dict(terra='montanha',agua='gota',vento='tornado',veneno='frasco',gelo='floco',fogo='chama',raio='raio',sangue='corte_gota',luz='sol',sombra='lua',astral='estrela',vazio='buraco',wither='caveira',dragao='dragao',caos='caos',supremo='coroa',trindade='trindade')
-CEL=dict(guerreiro='fogo',assassino='sombra',arcano='astral',guardiao='luz',sanguinario='sangue',invocador='vazio',crepusculo='sombra',inverno='gelo',cinzas='fogo',tempestade='raio',podridao='veneno',lua='astral')
-HC=dict(guerreiro='espada_giro impacto grito excalibur',assassino='passo capuz adagas cortes',arcano='orbe floco estrelas supernova',guardiao='carga cupula torre escudo_sol',sanguinario='corte_gota dreno lua calice',invocador='laminas3 circulo_laminas exercito leque',crepusculo='soldado lanca noite legiao',inverno='estacas prisao nevasca era',cinzas='sopro meteoro vulcao meteoros',tempestade='raio trovao campo ira',podridao='toxica mao praga pandemia',lua='pata lobo garras lua_cheia')
-PA=dict(guerreiro='punho partido espada',assassino='costas esquiva alvo',arcano='mente escudo_arcano recarga',guardiao='escudo espinhos torre',sanguinario='gota partido coracao',invocador='guarda recarga laminas3',crepusculo='soldado lua legiao',inverno='mao coracao estacas',cinzas='punho escudo chama',tempestade='corrente raio recarga',podridao='adaga_podre frasco esporos',lua='lobo garras coracao')
-S['adaga_podre']=adaga+C(8,10,2)+C(24,14,1.7,'l')+C(9,22,1.4,'l')
-AR=dict(martelo_guerra='martelo terremoto fogo',kunai_sombria='kunai execucao sombra',maca_sagrada='maca juramento luz',ceifa_rubra='foice colheita sangue',orbe_laminas='cacadoras guarda vazio')
-MA='misseis:astral cura:luz escudo_arcano:astral portal:astral corrente:raio raizes:veneno santuario:luz meteoro:fogo ampulheta:vazio'.split()
-CA=dict(terra='montanha',agua='onda',vento='tornado',veneno='toxica',gelo='nevasca',fogo='meteoro',raio='ira',sangue='dreno',luz='feixe',sombra='noite',astral='estrelas',vazio='buraco',wither='pandemia',dragao='sopro',caos='caos')
-PE=dict(lobo=('gelo','presa lobo pata'),fenix=('fogo','chama cura meteoros'),golem=('astral','punho terremoto cupula'),dragao=('dragao','garras sopro impacto asa'))
-if __name__=='__main__':
-    # os ícones das habilidades agora são itens do jogo; aqui ficam só os círculos no chão
-    for e,q in ELS.items():selo(e,q)
-    print(len(ELS),'selos')
+# Ícones das habilidades: pixel art 16x16 no estilo dos itens do jogo, um desenho para cada nome. Usado por porta.py
+import numpy as _n
+from PIL import Image as _I
+#            contorno escuro  médio  claro  brilho
+RP=dict(fogo='3c0c04 b8300c f0701a ffb03a fff0a0',gelo='163c60 3a88c8 78c0f4 bce8ff ffffff',raio='4a2c04 c88410 f8c820 ffec78 fffde0',agua='0a2054 1c58c0 3090f4 84ccff eafaff',
+ sangue='2c0206 80101c cc2438 f45c64 ffc8c4',sombra='10061e 34185c 6434a4 a070ec e8d0ff',luz='5c3c08 c8901c f8cc48 ffee9c ffffff',veneno='12300a 2e7c18 5cc428 a4f050 f0ffc0',
+ aco='22262e 6c7484 a4aebc d8e0e8 ffffff',ouro='4c2c04 b07414 eaac28 ffdc5c fff6c0',madeira='24140a 5a3818 86582a b0804a dcb07c',osso='38322a 948a74 cfc6ac f0ead8 ffffff',pedra='24242a 5a5c64 84868e aeb0b8 dcdee4',
+ vazio='02201e 0c5c58 14988e 4ce0d0 d8fffa',astral='1c1450 4c40b8 8478f4 c0b8ff ffffff',carvao='0c0a0c 262228 423c44 645c66 98909a',couro='2a160c 6c3c1c 9c5c2c c88848 eabc84',lua='34343c 8c8c98 c4c4d0 ececf4 ffffff',
+ carne='341008 8c3820 c86440 ec9c70 ffd8b8',verde='0c3010 1e7430 38b050 80e88c e0ffe0',noite='04040c 10102a 201c4c 3a3480 7c74d0',rosa='44102c a03c70 e070a8 ffacd0 ffe8f4',roxo='1e0a34 5c2494 9844dc cc90ff f4e4ff')
+RP={k:[tuple(int(c[i:i+2],16) for i in(0,2,4)) for c in v.split()] for k,v in RP.items()}
+# letras: d escuro, m médio, l claro, w brilho; maiúsculas usam a segunda cor; k contorno
+DS=dict(
+chama=['...l...','..ll...','..lml..','.lmmll.','lmmwmml','lmwwwml','dmwwwmd','.dmwmd.','..ddd..'],
+gota=['..l..','..l..','.lml.','.lmm.','lwmmd','lmmmd','.ddd.'],
+caveira=['.lwwwl.','lwwwwwl','wwwwwwm','wkkwkkm','wkkwkkm','lwwkwwm','.lwwwm.','.wkwkm.','.m.m.m.'],
+coracao=['.lm.mm.','lwmmmmm','lmmmmmd','lmmmmmd','.mmmmd.','..mmd..','...d...'],
+escudo=['llllmmm','lwlmmmd','lwlmmmd','lwlmmmd','llmmmmd','lmmmmmd','.mmmmd.','..mmd..','...d...'],
+estrela=['...w...','...w...','..lwl..','wwwwwww','..lwl..','...l...','...l...'],
+estrelinha=['..l..','..w..','lwwwl','..w..','..l..'],
+floco=['....w....','.w..l..w.','..l.w.l..','...lwl...','wlwwwwwlw','...lwl...','..l.w.l..','.w..l..w.','....w....'],
+raio_=['...lww.','..lwl..','.lwl...','lwwwwm.','..lwm..','..lm...','.lm....','.m.....'],
+olho=['..mmmmm..','.mwwkwwm.','mwwkkkwwm','.mwwkwwm.','..mmmmm..'],
+bota=['.lmm...','.lmm...','.lmm...','.LLM...','.lmmm..','lmmmmm.','lmmmmmd','DDDDDDD'],
+asa=['.........lw','.......llwl','.....llwwlm','...llwwllm.','..lwwllwlm.','.lwllwwlm..','lwllwllm...','.mlwlmm....','..mlmm.....','...mm......'],cacto=['....lm....','l...wm..l.','lm..lm..lm','lm.wlmm.lm','lmmlmm..lm','.mmmlmmmmm','...wlmmm..','...lmm....','..wlmm....','...lmmw...','...lmm....'],nevoa=['..lwl...........','.l...lwl...lwl..','m.......lwl...l.','................','....lwwl........','..ll....lwwl..l.','.m..........ll..'],
+chifre=['.......wl','......lwm','.....lwm.','LM.llwm..','LMlwwm...','.LMmm....','..LM.....'],
+calice=['LlllllM','LwllllM','LLlllMM','.LLMMD.','..LMD..','...M...','...M...','..LMD..','.LLMMD.'],
+punho=['.lmlml.','lmlmlmd','lmlmlmd','lmmmmmd','llmmmmd','.mmmmd.','.LMMD..','.LMMD..'],
+mao=['..l.l...','l.l.l.l.','l.l.l.l.','lmlmlml.','lmmmmmm.','mmmmmmml','.mmmmmm.','..mmmd..','..LMD...'],
+elmo=['...lwwm...','..lwllmm..','.lwllmmmd.','.lwlmmmmd.','.lkkkkkkd.','.lkWkkWkd.','.lmmkkmmd.','.lmlkkmmd.','..mlkkmd..','...mkkd...'],
+lobo=['.l.....l.','.ll...ll.','.lmlllml.','lmmmmmmml','lkwmmmwkl','lmmmmmmmd','.mmlwlmd.','..mwkwm..','...mmm...'],
+uivo=['......ll.','.....lwm.','...llwmm.','..lwkmmd.','.llmmmm..','ll.mmmmm.','..lmmmmm.','..lmmmmmd','.lmmmmmmd'],
+pata=['..l..l..','.lm..lm.','l.....l.','lm.ll.lm','..lmmm..','.lmmmmd.','.mmmmmd.','..m..d..'],
+nuvem=['....lww....','..llwwwll..','.lwwwwwwwl.','lwwwwwwwwwl','mllllllllmm','.mmmmmmmmm.'],
+martelo=['lwwlllllmm', 'lwllllmmmd', 'lllllmmmmd', 'lmmmmmmmdd', '....LM....', '....LM....', '....LM....', '....LM....', '....LM....', '....DD....'],
+foice=['...lwwwl..','..lwllllw.','.lwm..LMlw','lwm..LM..l','lm..LM....','m..LM.....','..LM......','.LM.......','LM........'],
+relogio=['..LMMMD..','.LwwwwwD.','LwwwkwwwD','MwwwkwwwD','MwwwkkkwD','MwwwwwwwD','DwwwwwwwD','.DwwwwwD.','..DDDDD..'],
+ampulheta=['LMMMMMD','.lw.wl.','.lmmml.','..lml..','...m...','..lwl..','.lwmwl.','.lmmml.','LMMMMMD'],
+torre=['l.lm.md','llllmmd','.lmmmd.','.lkmmd.','.lmmmd.','.lmmkd.','.lmmmd.','llkkmmd','lmkkmmd'],
+tornado=['lwwwwwwwwl','.mllllllm.','..lwwwwl..','..mllllm..','...lwwl...','...mllm...','....wl....','....lm....','...lm.....','...m......'],
+cristal=['...w...','..lwl..','..lwm..','..lwm.w','w.lmm.l','lmlmmlm','lmlmmlm','dmdmddm'],
+espinho=['...w......','...l..w...','..lm..l.w.','w.lm.lm.l.','l.lmmlm.lm','lmlmmlmmlm','dmdmmdmmdm'],
+peito=['ll...md','lwl.mmd','llllmmd','.lwmmd.','.lmmmd.','.lmmmd.','.lmmmd.','.mmmdd.'],
+presa=['mmmmmmmmm','dwwdddwwd','dwwd.dwwd','.wl...wl.','.w.....w.'],
+livro=['.lllll.','lmmmmmW','lmLLmmW','lmLLmmW','lmmmmmW','lmmmmmW','dWWWWWW','.dddddd'],
+frasco=['..LLL..','...L...','..w.w..','.w...w.','wllmmmw','wlmmmmw','wmmmmdw','.wwwww.'],
+coroa=['l..l..l','lm.lm.l','lmlwlml','lwlllmm','LMmLmLM','ddddddd'],
+bandeira=['MD.......','Mlwwlmmm.','Mwwllmmmd','Mwlllmmmd','Mllmmmmd.','Mlmmm.md.','M........','M........','M........','D........'],
+corrente=['.lwl......','l..ml.....','l...lwl...','m..l..ml..','.ml...l.wl','...m..m..l','....ml...l','......m..m','.......ml.'],
+cerebro=['..lwl.lm..','.lmmdlwmm.','lwlmdmlmmd','lmmmdmmmmd','.mdmdmmdm.','.mmmdmmmd.','...ddddL..','......LM..'],
+inseto=['w.......w.', 'ww.kkk.ww.', 'lww.m.wwl.', '.lwkmkwl..', 'k.kmmmk.k.', '.kkwmwkk..', 'k.kmmmk.k.', '.kkmmmkk..', 'k..kmk..k.'],
+machado=['..LM.lm...', '..LMlwlmm.', '.lLMwwllmm', 'lwLMwlllmm', 'lwLMwlllmm', '.lLMwwllmm', '..LMlwlmm.', '..LM.lm...', '..LM......', '..LM......', '..LM......', '..DD......'],
+moeda=['..LLLM..','.LwLLLM.','LwLMMLMD','LLMwwMMD','LLMwwMMD','LLLMMMMD','.LMMMMD.','..MDDD..'],
+fenix=['..l.l......', '.lwlwl.....', '..lwwwl....', '.lwwwwwl...', 'LLwkwwwml..', 'LMMwwwmmm..', '.DMwwmmmm..', '..lwwmmmm..', '.lwwmmmmm..', 'lwwmmmmd...'],
+raiz=['l.......l','.l..l..l.','.lm.l.lm.','..lmlml..','...lmm...','..lmmm...','.lm.lml..','lm..l.lm.','m..lm..lm'],
+osso=['.ll......','lwwl.....','.lwwl....','..lwwl...','...lwwl..','....lwwl.','.....lwwl','......ll.'],
+vulcao=['....lwl....','...lwlwl...','....LML....','...lLWMm...','..llLMmmd..','.lllmLmmdd.','lllmmLMmddd','llmmmmmdddd'],
+templo=['.....w.....','...lllmm...','.lllllmmmm.','lwwwwwwwwwm','.lm.lm.lm..','.lm.lm.lm..','.lm.lm.lm..','lllllmmmmmd'],
+cubo=['..lwwwwl..','.lwwwwwll.','lllllllmmd','lw..m..mmd','l..mmm.mmd','l...m..mmd','l..mmm.mmd','ll.m.m.mdd','.mmmmmmdd.'],
+capuz=['...lmm...','..lmmmm..','.lmdddmm.','lmdkkkdmm','lmkWkWkmd','lmkkkkkmd','.lmkkkmd.','lmmmkmmmd','lmmmmmmmd'],
+montanha=['.....w.....','....www....','...wwlwm...','..lwlllmm..','.llwllmmmd.','.lllmlmmmd.','llllmmmmddd'],
+)
+class Ic:
+    def __init__(s):s.a=_n.zeros((16,16,4),_n.uint8);s.k=[]
+    def px(s,x,y,c):
+        x,y=int(round(x)),int(round(y))
+        if 0<=x<16 and 0<=y<16:s.a[y,x]=(*c,255)
+    def _cont(s,m,cor):
+        """contorno escuro em volta da peça, sem apagar o que ela mesma pinta"""
+        for y in range(16):
+            for x in range(16):
+                if m[y,x]:
+                    for i,j in((1,0),(-1,0),(0,1),(0,-1)):
+                        a,b=x+i,y+j
+                        if 0<=a<16 and 0<=b<16 and not m[b,a]:s.a[b,a]=(*cor,255)
+    def s(s,n,x,y,r,r2=None,fx=False,fy=False,cont=True,giro=0):
+        g=[list(l) for l in DS[n]];h=max(map(len,g));g=[l+['.']*(h-len(l)) for l in g]
+        if fx:g=[l[::-1] for l in g]
+        if fy:g=g[::-1]
+        for _ in range(giro):g=[list(l) for l in zip(*g[::-1])]
+        A,B=RP[r],RP[r2 or r];T={'k':A[0],'d':A[1],'m':A[2],'l':A[3],'w':A[4],'K':B[0],'D':B[1],'M':B[2],'L':B[3],'W':B[4]};m=_n.zeros((16,16),bool);P=[]
+        for j,l in enumerate(g):
+            for i,c in enumerate(l):
+                if c!='.' and 0<=x+i<16 and 0<=y+j<16:P.append((x+i,y+j,T[c]));m[y+j,x+i]=True
+        if cont:s._cont(m,A[0])
+        for a,b,c in P:s.a[b,a]=(*c,255)
+        return s
+    def l(s,x0,y0,x1,y1,r,t=3,cont=False,fim=None):
+        """risco de um pixel; t escolhe o tom, fim escurece até outro tom"""
+        n=int(max(abs(x1-x0),abs(y1-y0)))or 1;m=_n.zeros((16,16),bool);P=[]
+        for i in range(n+1):
+            x,y=int(round(x0+(x1-x0)*i/n)),int(round(y0+(y1-y0)*i/n));q=t if fim is None else round(t+(fim-t)*i/n)
+            if 0<=x<16 and 0<=y<16:P.append((x,y,RP[r][q]));m[y,x]=True
+        if cont:s._cont(m,RP[r][0])
+        for a,b,c in P:s.a[b,a]=(*c,255)
+        return s
+    def disco(s,cx,cy,ra,r,cont=True,furo=0,arco=None):
+        """bola com luz em cima à esquerda, ou anel; arco=(de, até) em graus"""
+        m=_n.zeros((16,16),bool);P=[]
+        for y in range(16):
+            for x in range(16):
+                dx,dy=x-cx,y-cy;d=(dx*dx+dy*dy)**.5
+                if d>ra+.25 or d<furo:continue
+                if arco:
+                    g=_n.degrees(_n.arctan2(-dy,dx))%360
+                    if not((arco[0]<=g<=arco[1]) if arco[0]<=arco[1] else (g>=arco[0] or g<=arco[1])):continue
+                b=(-dx-dy)/max(1,ra);t=4 if b>.95 and not furo else 3 if b>.3 else 2 if b>-.65 else 1;P.append((x,y,RP[r][t]));m[y,x]=True
+        if cont:s._cont(m,RP[r][0])
+        for a,b,c in P:s.a[b,a]=(*c,255)
+        return s
+    def esp(s,x,y,n,r,g='ouro',c='madeira',fx=1,fy=-1,cabo=2):
+        """espada na diagonal; x,y é o centro da guarda e a lâmina vai para fx,fy"""
+        A,G,C=RP[r],RP[g],RP[c];m=_n.zeros((16,16),bool);P=[]
+        def q(a,b,k):
+            a,b=x+a*fx,y+b*fy
+            if 0<=a<16 and 0<=b<16:P.append((a,b,k));m[b,a]=True
+        for i in range(1,cabo+1):q(-i,-i,C[3 if i%2 else 2])
+        q(-cabo-1,-cabo-1,G[2])
+        for i in range(1,n+1):
+            q(i,i,A[4 if i%3==1 else 3])
+            if i<n:q(i,i+1,A[3]);q(i+1,i,A[1 if i%3==2 else 2])
+        for j in(-2,-1,0,1,2):
+            q(j,-j,G[3 if j<0 else 2])
+        q(0,0,G[4]);s._cont(m,A[0])
+        for a,b,k in P:s.a[b,a]=(*k,255)
+        return s
+    def espv(s,x,y,n,r,g='ouro',cima=True,larga=False,cabo=2,cont=True):
+        """espada em pé: x é o meio, y a guarda"""
+        A,G,C=RP[r],RP[g],RP['madeira'];m=_n.zeros((16,16),bool);P=[];f=-1 if cima else 1
+        def q(a,b,k):
+            if 0<=a<16 and 0<=b<16:P.append((a,b,k));m[b,a]=True
+        for i in range(1,n+1):
+            q(x,y+f*i,A[4 if i<n else 3])
+            if i<n:q(x-1,y+f*i,A[3]) if larga else None;q(x+1,y+f*i,A[1 if larga else 2])
+        for i in range(1,cabo+1):q(x,y-f*i,C[3 if i<cabo else 2])
+        for j in range(-2 if larga else -1,4 if larga else 3):q(x+j,y,G[3 if j<1 else 2])
+        if cont:s._cont(m,A[0])
+        for a,b,k in P:s.a[b,a]=(*k,255)
+        return s
+    def pt(s,r,*l,t=4):
+        for x,y in l:s.px(x,y,RP[r][t])
+        return s
+SB={}
+def ic(*n):
+    def d(f):
+        for k in n:
+            i=Ic();f(i,k);SB[k]=i.a
+        return f
+    return d
+def cada(**k):
+    for n,f in k.items():i=Ic();f(i);SB[n]=i.a
+
+E3=lambda i,*p,r='aco',n=5:[i.esp(x,y,n,r,fx=fx,fy=fy,cabo=1) for x,y,fx,fy in p]
+def rasga(i,r,*c):
+    """cortes: riscos inclinados com ponta fina e miolo claro"""
+    for x0,y0,x1,y1 in c:
+        i.l(x0+1,y0,x1+1,y1,r,1);i.l(x0,y0+1,x1,y1+1,r,2);i.l(x0,y0,x1,y1,r,4,fim=3)
+def faisca_(i,r,*l):
+    for x,y in l:i.s('estrelinha',x-2,y-2,r,cont=False)
+def fissura(i,y=13,r='pedra'):
+    i.l(0,y,15,y,r,2);i.l(0,y+1,15,y+1,r,1);i.l(0,y+2,15,y+2,r,1) if y<14 else None
+    for x,a,b in((2,0,1),(3,1,0),(6,0,1),(7,1,1),(9,0,0),(10,1,1),(13,0,1),(12,1,0)):i.px(x,y+a,RP['carvao'][0]);i.px(x+b,y+1,RP['carvao'][0])
+def vento_(i,r,*l):
+    for x0,y,x1 in l:i.l(x0,y,x1,y,r,2,fim=4)
+def sobe(i,x,y,r):i.s('gota',x,y,r) if 0 else [i.l(x+2,y,x+2,y+5,r,3,cont=True),i.pt(r,(x+1,y+1),(x+3,y+1),(x,y+2),(x+4,y+2),(x+2,y))]
+def meteoro(i,cx,cy,ra,r='fogo'):
+    for a,b,t in((-2,0,1),(0,2,1),(-1,0,2),(0,1,2),(0,0,3),(1,1,3),(0,-1,3) if ra>2 else (0,0,3)):
+        n=int(ra*2.4)+3;i.l(cx+a+1,cy+b-1,cx+a+n-abs(a)-abs(b),cy+b-n+abs(a)+abs(b),r,t+1 if a==b==0 else t,fim=max(1,t-1))
+        i.l(cx+a+2,cy+b-1,cx+a+n-abs(a)-abs(b),cy+b-n+1+abs(a)+abs(b),r,t,fim=1)
+    i.disco(cx,cy,ra,'pedra');i.pt(r,(cx-1,cy+1),(cx,cy+ra-1),(cx+1,cy),t=3);i.pt(r,(cx-ra+1,cy),t=4)
+def corrente_(i,r,x=3,y=3):i.s('corrente',x,y,r)
+def seta(i,x,y,r):
+    i.l(x,y-3,x,y+2,r,3,cont=True);i.l(x-2,y-1,x,y-3,r,4,cont=True);i.l(x+2,y-1,x,y-3,r,3,cont=True);i.l(x,y-3,x,y+2,r,3)
+def paralela(i,x,y,n,r):
+    """lâmina solta apontando para a direita, com rastro"""
+    A=RP[r];i.l(x,y,x+n,y,r,4,cont=True);i.l(x,y+1,x+n-1,y+1,r,2,cont=True);i.l(x,y,x+n,y,r,4);i.px(x,y-1,RP['ouro'][3]);i.px(x,y+2,RP['ouro'][2]);i.l(x-4,y,x-2,y,r,1,fim=2)
+cada(
+# ---------- Guerreiro ----------
+hc_guerreiro_0=lambda i:(i.disco(7.5,7.5,7,'fogo',False,6,(20,200)),i.disco(7.5,7.5,7,'fogo',False,6,(230,330)),i.esp(5,10,7,'aco'),i.pt('fogo',(15,5),(0,9),t=3)),
+hc_guerreiro_1=lambda i:(fissura(i,12),i.s('bota',4,2,'aco','couro'),i.pt('fogo',(2,10),(13,10),(1,8),(14,8),t=3),i.pt('raio',(3,11),(12,11))),
+hc_guerreiro_2=lambda i:(i.s('chifre',1,6,'osso','ouro'),i.disco(8,8,4,'fogo',False,3.3,(10,80)),i.disco(8,8,6.4,'fogo',False,5.6,(10,80)),),
+hc_guerreiro_3=lambda i:([i.l(7+a,8+b,7+a*2.1,8+b*2.1,'luz',2,fim=1) for a,b in((4,-3),(-4,-3),(4,1),(-4,1),(3,3),(-3,3))],i.espv(7,11,10,'luz',larga=True)),
+hc_guerreiro_4=lambda i:(i.s('tornado',3,4,'lua'),i.disco(7.5,6,7.2,'fogo',False,6.4,(190,280)),i.disco(7.5,6,7.2,'fogo',False,6.4,(20,80)),i.l(0,12,4,8,'aco',4,cont=True),i.l(11,13,15,9,'aco',4,cont=True),i.l(1,4,3,2,'aco',4,cont=True),i.px(0,13,RP['ouro'][3]),i.px(11,14,RP['ouro'][3]),i.px(0,5,RP['ouro'][3])),
+hc_guerreiro_5=lambda i:(rasga(i,'gelo',(13,1,2,12)),i.l(1,1,13,13,'fogo',1),i.l(3,1,14,12,'fogo',2),i.l(2,1,14,13,'fogo',4,fim=3),i.pt('luz',(7,7),(8,7),(7,6),(8,6))),
+pa_guerreiro_0=lambda i:(i.s('chama',1,5,'fogo'),i.l(11,4,11,12,'sangue',3,cont=True),i.l(8,6,11,3,'sangue',4,cont=True),i.l(14,6,11,3,'sangue',3,cont=True),i.l(11,3,11,12,'sangue',4),i.l(12,5,12,12,'sangue',2)),
+pa_guerreiro_1=lambda i:(i.s('coracao',4,3,'carvao'),i.l(5,8,9,8,'sangue',2),i.l(6,9,8,9,'sangue',2),i.px(7,10,RP['sangue'][3]),i.l(7,3,6,6,'carvao',0),i.l(6,6,8,8,'carvao',0),i.pt('sangue',(2,13),(12,13),(2,1),(12,1),t=3)),
+pa_guerreiro_2=lambda i:(i.s('bandeira',4,1,'sangue','ouro'),i.l(1,14,14,14,'pedra',2,cont=True)),
+pa_guerreiro_3=lambda i:(i.esp(11,10,7,'fogo',fx=-1),i.esp(4,10,7,'aco')),
+# ---------- Assassino ----------
+hc_assassino_0=lambda i:(vento_(i,'sombra',(0,4,5),(1,8,5),(0,12,4)),i.s('bota',7,3,'sombra','roxo'),i.pt('sombra',(4,6),(5,10),t=3)),
+hc_assassino_1=lambda i:i.s('capuz',3,3,'noite','sangue'),
+hc_assassino_2=lambda i:(i.esp(3,12,4,'sombra',cabo=1),i.esp(12,12,4,'sombra',fx=-1,cabo=1),i.espv(7,8,6,'aco',cabo=1),i.pt('roxo',(1,5),(14,5),t=3)),
+hc_assassino_3=lambda i:rasga(i,'sangue',(12,0,1,11),(14,4,5,13),(2,2,13,13),(0,7,8,15)),
+hc_assassino_4=lambda i:(i.disco(7.5,7.5,7,'sombra',False,6.2,(30,150)),i.disco(7.5,7.5,7,'sombra',False,6.2,(210,330)),i.esp(4,10,4,'aco',cabo=1),i.esp(11,5,4,'aco',fx=-1,fy=1,cabo=1)),
+hc_assassino_5=lambda i:([i.l(7,13,x,y,'sombra',3,cont=True) for x,y in((1,7),(3,3),(7,1),(11,3),(14,7))],[i.l(7+(x-7)*.6,13+(y-13)*.6,x,y,'aco',4) for x,y in((1,7),(3,3),(7,1),(11,3),(14,7))],i.disco(7,13,1.2,'ouro')),
+pa_assassino_0=lambda i:(i.disco(6,4,2.6,'carvao'),i.l(2,9,10,9,'carvao',3,cont=True),[i.l(2,y,10,y,'carvao',2,cont=True) for y in range(10,16)],i.l(2,9,10,9,'carvao',3),i.esp(9,8,2,'aco',fx=-1,fy=1,cabo=3),i.pt('sangue',(6,12),(6,13),(7,11),t=2)),
+pa_assassino_1=lambda i:(i.s('asa',0,1,'lua'),i.s('bota',7,6,'couro','madeira')),
+pa_assassino_2=lambda i:(i.esp(11,4,6,'sangue',fx=-1,fy=1,cabo=2),i.s('gota',9,8,'sangue')),
+pa_assassino_3=lambda i:(i.esp(11,10,5,'sombra',fx=-1,cabo=2),i.esp(4,10,5,'aco',cabo=2)),
+# ---------- Arcano ----------
+hc_arcano_0=lambda i:(i.disco(7.5,7.5,4.6,'roxo'),i.pt('astral',(1,3),(14,4),(2,13),(13,12)),i.pt('roxo',(5,5),(6,5),(5,6)),i.disco(7.5,7.5,7.2,'roxo',False,6.7,(100,170)),i.disco(7.5,7.5,7.2,'roxo',False,6.7,(280,350))),
+hc_arcano_1=lambda i:(i.disco(7.5,7.5,7.3,'gelo',False,6.5),i.s('floco',3,3,'gelo')),
+hc_arcano_2=lambda i:([(i.l(x+3,y-3,x+7,y-7,'astral',3,fim=1),i.s('estrelinha',x,y-2,'astral')) for x,y in((1,6),(8,7),(3,13))],),
+hc_arcano_3=lambda i:([i.l(7.5,7.5,7.5+7.5*a,7.5+7.5*b,'roxo',3,fim=1) for a,b in((1,0),(-1,0),(0,1),(0,-1),(.7,.7),(-.7,.7),(.7,-.7),(-.7,-.7))],i.disco(7.5,7.5,4.6,'fogo'),i.disco(7.5,7.5,2,'luz',False),i.pt('luz',(7,7),(8,7),(7,8),(8,8))),
+hc_arcano_4=lambda i:(i.disco(2.5,12.5,2,'roxo'),i.disco(13,3,2,'roxo'),i.disco(12.5,13,1.6,'astral'),i.l(4,11,6,7,'astral',3,cont=True),i.l(6,7,9,9,'astral',4,cont=True),i.l(9,9,11,4,'astral',3,cont=True),i.l(4,11,6,7,'astral',3),i.l(9,9,11,12,'astral',3)),
+hc_arcano_5=lambda i:(i.l(0,9,5,8,'luz',4),i.l(9,7,15,3,'sangue',3),i.l(9,8,15,5,'fogo',3),i.l(9,8,15,7,'raio',3),i.l(9,9,15,9,'verde',3),i.l(9,9,15,11,'agua',3),i.l(9,10,15,13,'roxo',3),i.s('cristal',3,4,'astral')),
+pa_arcano_0=lambda i:(i.s('cerebro',2,4,'rosa'),faisca_(i,'astral',(13,2))),
+pa_arcano_1=lambda i:(i.s('escudo',4,3,'agua'),i.pt('agua',(7,5),(7,6),(6,7),(8,7),(6,8),(8,8),(7,9))),
+pa_arcano_2=lambda i:(i.s('foice',2,1,'astral','madeira'),i.s('estrelinha',10,9,'agua')),
+# ---------- Guardião ----------
+hc_guardiao_0=lambda i:(vento_(i,'luz',(0,4,4),(1,7,4),(0,10,4)),i.s('escudo',7,3,'aco'),i.l(10,4,10,10,'ouro',3),i.l(8,6,12,6,'ouro',3)),
+hc_guardiao_1=lambda i:([i.l(1,y,14,y,'pedra',2) for y in range(8,15)],[i.l(1,y,14,y,'pedra',0) for y in(8,11,14)],[i.px(x,y,RP['pedra'][0]) for x,y in((5,9),(5,10),(10,9),(10,10),(3,12),(3,13),(8,12),(8,13),(12,12),(12,13))],i.s('coracao',4,1,'ouro')),
+hc_guardiao_2=lambda i:(i.s('torre',4,5,'pedra'),i.l(7,0,7,4,'madeira',2),i.pt('sangue',(8,0),(9,0),(8,1),(9,1),(10,1),t=2),fissura(i,14,'verde') if 0 else i.l(2,14,13,14,'verde',2)),
+hc_guardiao_3=lambda i:([i.l(7+a*5,7+b*5,7+a*7.5,7+b*7.5,'luz',3,fim=2) for a,b in((1,0),(-1,0),(0,-1),(.75,.75),(-.75,.75),(.75,-.75),(-.75,-.75))],i.s('escudo',4,3,'ouro'),i.l(7,4,7,10,'luz',4),i.l(5,6,9,6,'luz',4)),
+hc_guardiao_4=lambda i:([i.l(x,1,x,14,'ouro',4 if x==7 else 2,cont=True) for x in(7,8)],[i.l(3,y,12,y,'ouro',4 if y==5 else 2,cont=True) for y in(5,6)],i.l(7,1,7,14,'ouro',4),i.l(8,2,8,14,'ouro',2),i.l(3,5,12,5,'ouro',4),i.l(3,6,12,6,'ouro',2),i.pt('luz',(2,2),(13,2),(3,10),(12,10),(2,13),(13,13))),
+hc_guardiao_5=lambda i:(i.disco(7.5,9,7.4,'luz',False,6.7,(0,180)),i.s('templo',2,6,'lua')),
+pa_guardiao_0=lambda i:i.s('peito',4,4,'aco'),
+pa_guardiao_1=lambda i:(i.s('cacto',3,2,'verde'),i.pt('osso',(1,4),(14,3),(5,1),(10,1),(2,8),(14,8),(10,11),(5,12)),i.l(4,14,11,14,'raio',2,cont=True)),
+pa_guardiao_2=lambda i:(i.s('escudo',4,2,'aco'),i.s('coracao',4,3,'ouro')),
+# ---------- Sanguinário ----------
+hc_sanguinario_0=lambda i:(i.esp(4,11,8,'sangue'),i.s('gota',10,8,'sangue')),
+hc_sanguinario_1=lambda i:(i.disco(7.5,7.5,7,'sangue',False,6.2,(20,130)),i.disco(7.5,7.5,7,'sangue',False,6.2,(200,310)),i.s('gota',5,4,'sangue'),i.pt('sangue',(12,11),(13,11),(12,12),(2,4),(1,4),(2,3))),
+hc_sanguinario_2=lambda i:(i.disco(7.5,7.5,6,'sangue'),i.pt('sangue',(5,9),(6,9),(9,5),(10,6),(9,10),(10,10),(5,5),t=1),i.pt('sangue',(4,4),(5,4),(4,5))),
+hc_sanguinario_3=lambda i:(i.s('calice',4,5,'ouro','ouro'),i.l(4,5,10,5,'sangue',3),i.l(5,6,9,6,'sangue',2),i.l(6,7,8,7,'sangue',1),i.pt('sangue',(4,7),(4,8),(4,9),(10,7),t=2),i.pt('sangue',(7,1),(5,2),(9,2),t=3),i.pt('sangue',(7,2),t=2)),
+hc_sanguinario_4=lambda i:(i.s('espinho',2,5,'sangue'),i.l(1,13,14,13,'sangue',1),i.pt('sangue',(2,3),(12,2),(7,1),t=3)),
+hc_sanguinario_5=lambda i:(i.s('nuvem',2,1,'sangue'),i.s('nevoa',0,8,'sangue',cont=False),i.pt('sangue',(3,15),(8,15),(12,14),t=2)),
+pa_sanguinario_0=lambda i:([i.l(2+abs(y-3)//1*0,y,13,y,'sangue',2 if y==3 else 1,cont=True) for y in(3,4)],[i.l(4,y,11,y,'sangue',0) for y in range(5,11)],[i.l(4,y,11,y,'sangue',2 if y==11 else 1,cont=True) for y in(11,12)],[i.l(x,5,x,8,'osso',4) for x in(4,10)],[i.l(x+1,5,x+1,7,'osso',2) for x in(4,10)],i.l(6,5,9,5,'osso',3),i.pt('sangue',(4,9),(4,10),(10,9),t=3),i.pt('osso',(6,10),(9,10),t=3)),
+pa_sanguinario_1=lambda i:(i.s('olho',3,6,'sangue'),i.l(2,4,6,2,'sangue',2,cont=True) if 0 else i.l(2,2,6,4,'sangue',3,cont=True),i.l(13,2,9,4,'sangue',3,cont=True),i.pt('sangue',(4,12),(4,13),(11,12),(11,13),(11,14),t=2)),
+pa_sanguinario_2=lambda i:(i.disco(6,6,4.6,'carne'),i.l(9,9,13,13,'osso',4,cont=True),i.l(10,9,13,12,'osso',2),i.pt('osso',(14,12),(12,14),(13,13)),i.pt('carne',(4,4),(5,4),(4,5))),
+# ---------- Invocador ----------
+hc_invocador_0=lambda i:(paralela(i,5,3,8,'vazio'),paralela(i,4,8,9,'vazio'),paralela(i,5,13,8,'vazio')),
+hc_invocador_1=lambda i:(i.disco(7.5,7.5,3.4,'vazio',False,2.6),[(i.l(7.5+a*4,7.5+b*4,7.5+a*7.5,7.5+b*7.5,'vazio',3,cont=True),i.pt('vazio',(7.5+a*7,7.5+b*7))) for a,b in((1,0),(-1,0),(0,1),(0,-1),(.75,.75),(-.75,.75),(.75,-.75),(-.75,-.75))]),
+hc_invocador_2=lambda i:(i.espv(2,5,7,'vazio',cima=False,cabo=2),i.espv(12,5,7,'vazio',cima=False,cabo=2),i.espv(7,6,8,'vazio',cima=False,cabo=3)),
+hc_invocador_3=lambda i:(i.disco(7.5,3,7,'vazio',False,5.9,(180,360)) if 0 else [i.l(1,2,14,2,'vazio',4,cont=True),i.l(3,1,12,1,'vazio',2),i.l(3,3,12,3,'vazio',2)],[(i.l(x,y,x,y+4,'vazio',4,cont=True),i.px(x,y,RP['ouro'][3]),i.px(x-1,y,RP['ouro'][2]),i.px(x+1,y,RP['ouro'][2])) for x,y in((2,6),(5,9),(8,6),(11,10),(13,5))]),
+hc_invocador_4=lambda i:([(i.l(7.5+a*3,13+b*3,7.5+a*10,13+b*10,'vazio',3,cont=True),i.pt('vazio',(7.5+a*9.6,13+b*9.6),(7.5+a*7,13+b*7))) for a,b in((-.72,-.35),(-.5,-.75),(0,-1.1),(.5,-.75),(.72,-.35))],i.disco(7.5,13,1.8,'ouro')),
+hc_invocador_5=lambda i:(i.esp(4,5,5,'vazio',fx=1,fy=1,cabo=2) if 0 else (i.esp(3,12,8,'vazio'),i.esp(12,12,8,'vazio',fx=-1)),i.s('elmo',3,3,'vazio','luz')),
+pa_invocador_0=lambda i:(i.disco(7.5,7.5,7.2,'luz',False,6.6,(30,150)),i.espv(7,11,8,'vazio',larga=True)),
+pa_invocador_1=lambda i:(i.disco(5,5,4.2,'vazio',furo=2.4),i.disco(10,10,4.2,'ouro',furo=2.4),i.disco(5,5,4.2,'vazio',False,2.4,(280,330))),
+pa_invocador_2=lambda i:(i.espv(4,11,9,'vazio'),i.espv(10,11,9,'vazio')),
+)
+cada(
+# ---------- Crepúsculo ----------
+hc_crepusculo_0=lambda i:(i.s('mao',3,2,'osso','osso'),i.disco(7.5,15,7.2,'couro',furo=0,arco=(0,180)) if 0 else [i.l(0,12,15,12,'couro',2),i.l(0,13,15,13,'couro',1),i.l(0,14,15,14,'couro',1),i.l(0,15,15,15,'couro',0)],i.pt('couro',(2,11),(3,11),(12,11),(13,11),(5,13),(10,14),t=3)),
+hc_crepusculo_1=lambda i:(i.l(1,14,9,6,'madeira',3,cont=True),i.l(2,14,9,7,'madeira',1),i.l(9,6,14,1,'sombra',4,cont=True),i.l(9,5,13,1,'sombra',3,cont=True),i.l(10,6,14,2,'sombra',2,cont=True),i.l(9,6,14,1,'sombra',4),i.l(6,7,8,9,'ouro',3),i.pt('sombra',(4,6),(9,12),(2,9),(12,9),t=3)),
+hc_crepusculo_2=lambda i:(i.disco(7.5,7.5,6.6,'sombra'),i.disco(7.5,8,4.6,'carvao',False),[i.l(x,4+abs(x-7)//3,x,5+abs(x-7)//3,'osso',4) for x in(4,6,8,10)],[i.l(x,10-abs(x-7)//4,x,11-abs(x-7)//4,'osso',4) for x in(5,7,9)]),
+hc_crepusculo_3=lambda i:(i.s('caveira',0,6,'osso'),i.s('caveira',9,6,'osso'),i.s('caveira',4,7,'osso'),i.s('coroa',4,1,'ouro','sangue')),
+pa_crepusculo_0=lambda i:(i.s('caveira',1,6,'osso'),seta(i,12,7,'sombra')),
+pa_crepusculo_1=lambda i:([i.l(0,y,15,y,'roxo',1) for y in range(10,12)],i.disco(7.5,10,5,'fogo',arco=(0,180)),[i.l(1,y,14,y,'noite',2) for y in(12,14)],i.l(1,11,14,11,'noite',4),i.l(3,13,12,13,'noite',4),i.pt('luz',(2,2),(12,1),(14,5),(1,6))),
+pa_crepusculo_2=lambda i:(i.s('bandeira',1,3,'sombra','madeira'),i.pt('osso',(4,5),(5,5),(4,6),(5,6),(6,5),(6,6),(5,7)),i.s('caveira',9,6,'osso')),
+# ---------- Inverno ----------
+hc_inverno_0=lambda i:(i.s('espinho',2,5,'gelo'),i.l(1,13,14,13,'gelo',1),i.pt('gelo',(2,2),(12,1),(8,1))),
+hc_inverno_1=lambda i:i.s('cubo',3,3,'gelo','carvao'),
+hc_inverno_2=lambda i:(i.s('nuvem',2,1,'lua'),i.s('estrelinha',1,9,'gelo'),i.s('estrelinha',9,8,'gelo'),i.pt('gelo',(7,9),(7,14),(14,14),(6,12),(13,13))),
+hc_inverno_3=lambda i:(i.s('montanha',2,5,'gelo'),i.l(1,13,14,13,'gelo',2),i.l(2,14,13,14,'gelo',1),i.s('estrelinha',11,0,'gelo',cont=False),i.pt('gelo',(2,3),(4,1))),
+pa_inverno_0=lambda i:(i.s('mao',4,4,'gelo'),i.s('estrelinha',0,0,'gelo')),
+pa_inverno_1=lambda i:(i.s('coracao',4,3,'gelo'),i.l(7,4,8,7,'gelo',4),i.l(8,7,6,9,'gelo',4),i.pt('gelo',(2,2),(12,3),(2,12),(12,12))),
+pa_inverno_2=lambda i:(i.disco(7.5,7.5,2.4,'gelo'),[(i.l(7.5+a*4,7.5+b*4,7.5+a*6.6,7.5+b*6.6,'gelo',3,cont=True),i.pt('gelo',(7.5+a*5.5,7.5+b*5.5))) for a,b in((1,.2),(-1,-.3),(.2,-1),(-.3,1),(.75,.8),(-.8,.7),(.8,-.75),(-.75,-.9))]),
+# ---------- Cinzas ----------
+hc_cinzas_0=lambda i:(i.s('chama',7,4,'fogo',giro=1),i.s('chama',2,5,'fogo',giro=1) if 0 else i.disco(3,7.5,2.6,'carvao'),i.pt('fogo',(4,7),(5,7),(4,8),(5,8)),i.l(5,5,9,2,'fogo',2),i.l(5,10,9,13,'fogo',2),i.pt('carvao',(12,2),(14,13),(11,14),t=3)),
+hc_cinzas_1=lambda i:meteoro(i,5,10,3.6),
+hc_cinzas_2=lambda i:(i.s('vulcao',2,6,'carvao','fogo'),i.s('chama',4,-1,'fogo'),i.pt('fogo',(2,4),(13,3),(1,2),(14,6),t=3)),
+hc_cinzas_3=lambda i:(meteoro(i,3,6,1.8),meteoro(i,10,7,1.8),meteoro(i,5,13,1.8)),
+pa_cinzas_0=lambda i:(i.s('chama',0,0,'fogo'),i.s('chama',8,0,'fogo'),i.s('punho',4,6,'carne','couro')),
+pa_cinzas_1=lambda i:(i.s('peito',4,4,'carvao'),i.pt('fogo',(6,6),(7,7),(7,8),(9,6),(6,10),(9,9),(8,10),t=3)),
+pa_cinzas_2=lambda i:([i.l(7.5+a*3,7.5+b*3,7.5+a*7,7.5+b*7,'fogo',3,cont=True,fim=2) for a,b in((1,0),(-1,0),(0,1),(0,-1),(.8,.8),(-.8,.8),(.8,-.8),(-.8,-.8))],i.disco(7.5,7.5,3.8,'fogo'),i.pt('luz',(7,7),(8,7),(7,8),(8,8),(6,6))),
+# ---------- Tempestade ----------
+hc_tempestade_0=lambda i:([i.s('raio_',4,1,'raio')],i.l(4,9,5,13,'raio',3),i.pt('raio',(2,13),(8,13),(5,14),(1,11))),
+hc_tempestade_1=lambda i:(i.s('bota',1,4,'aco','raio'),i.s('raio_',8,4,'raio')),
+hc_tempestade_2=lambda i:(i.disco(7.5,7.5,6.8,'raio',True,5.6),i.s('raio_',4,4,'raio'),i.pt('luz',(1,1),(14,1),(1,14),(14,14))),
+hc_tempestade_3=lambda i:(i.s('raio_',1,7,'raio'),i.s('raio_',8,7,'raio'),i.s('nuvem',2,1,'pedra')),
+pa_tempestade_0=lambda i:(corrente_(i,'aco',1,1),i.s('raio_',8,7,'raio') if 0 else i.s('raio_',8,1,'raio')),
+pa_tempestade_1=lambda i:(i.disco(7.5,3.5,2.4,'raio'),[i.l(5,y,10,y,'raio',2,cont=True) for y in(7,8,9,10)],i.l(5,7,10,7,'raio',4),i.l(3,7,3,10,'raio',3,cont=True),i.l(12,7,12,10,'raio',2,cont=True),i.l(6,11,6,14,'raio',3,cont=True),i.l(9,11,9,14,'raio',2,cont=True),i.pt('agua',(1,4),(2,3),(13,3),(14,4),(1,12),(14,12),(2,13))),
+pa_tempestade_2=lambda i:(i.s('relogio',1,5,'ouro','ouro'),i.s('raio_',8,0,'raio')),
+# ---------- Podridão ----------
+hc_podridao_0=lambda i:(i.s('nuvem',2,1,'veneno'),i.s('nuvem',2,9,'veneno'),i.s('caveira',4,4,'osso')),
+hc_podridao_1=lambda i:(i.s('mao',4,1,'veneno','carvao'),i.s('gota',5,9,'veneno') if 0 else i.pt('veneno',(5,11),(5,12),(9,11),(9,12),(9,13),(3,2),t=3),i.pt('veneno',(6,6),(8,7),(9,5),t=0)),
+hc_podridao_2=lambda i:(i.s('inseto',3,3,'veneno'),i.pt('veneno',(1,2),(14,3),(1,13),(14,13),(8,14),t=3)),
+hc_podridao_3=lambda i:(i.disco(7.5,7.5,7,'veneno',True,6),i.s('caveira',4,3,'veneno')),
+pa_podridao_0=lambda i:(i.esp(4,11,8,'veneno'),i.s('gota',10,8,'veneno')),
+pa_podridao_1=lambda i:(i.s('escudo',4,2,'veneno'),i.s('caveira',4,2,'osso') if 0 else [i.l(7,4,7,8,'luz',4),i.l(5,6,9,6,'luz',4)]),
+pa_podridao_2=lambda i:(i.disco(7.5,8,3,'veneno'),[(i.l(7.5+a*3,8+b*3,7.5+a*5,8+b*5,'veneno',2),i.disco(7.5+a*6.3,8+b*6,1,'veneno')) for a,b in((1,0),(-1,0),(0,-1),(.7,.8),(-.7,.8))]),
+# ---------- Lua ----------
+hc_lua_0=lambda i:(i.s('pata',3,4,'lua'),i.l(0,14,4,10,'astral',2) if 0 else vento_(i,'astral',(0,13,4),(9,14,14)),i.pt('sangue',(4,1),(7,0),(10,1),t=3)),
+hc_lua_1=lambda i:(i.disco(4,4,3.4,'luz'),i.s('uivo',5,5,'pedra')),
+hc_lua_2=lambda i:rasga(i,'sangue',(6,1,1,10),(10,2,5,13),(14,3,9,14)),
+hc_lua_3=lambda i:(i.disco(7.5,7.5,6.4,'lua'),i.pt('lua',(5,8),(6,8),(5,9),(9,4),(10,5),(10,9),(9,10),(10,10),(7,11),t=1),i.pt('luz',(0,1),(15,2),(1,14),(14,15))),
+pa_lua_0=lambda i:(i.s('lobo',3,3,'pedra','luz'),i.pt('raio',(5,7),(10,7))),
+pa_lua_1=lambda i:([i.l(x,2,x-2,11,'osso',4,cont=True) for x in(5,9,13)],[i.l(x+1,3,x-1,9,'osso',2) for x in(5,9,13)],i.pt('sangue',(3,12),(7,13),(11,12),t=3),[i.px(x,y,RP['couro'][2]) for x,y in((5,1),(6,1),(9,1),(10,1),(13,1),(14,1))]),
+pa_lua_2=lambda i:(i.s('coracao',4,2,'sangue'),i.s('pata',7,8,'lua')),
+# ---------- armas de classe ----------
+hc_martelo_guerra_0=lambda i:(i.s('martelo',3,1,'aco','madeira'),i.pt('fogo',(1,7),(14,7),(2,10),(13,10),t=3),i.pt('luz',(0,4),(15,4),(3,13),(12,13))),
+hc_martelo_guerra_1=lambda i:(i.s('martelo',3,0,'fogo','madeira'),fissura(i,12),i.pt('pedra',(1,8),(2,10),(13,10),(14,7),(0,10),t=3)),
+hc_kunai_sombria_0=lambda i:(i.esp(7,8,6,'sombra',g='carvao',cabo=1),i.disco(3.5,12,1.8,'carvao',furo=.8),vento_(i,'sombra',(0,5,4),(1,8,3))),
+hc_kunai_sombria_1=lambda i:(i.s('caveira',2,5,'osso'),i.esp(11,4,4,'sombra',g='carvao',fx=-1,fy=1,cabo=2)),
+hc_maca_sagrada_0=lambda i:(i.l(1,14,7,8,'madeira',3,cont=True),i.disco(10,5,3.4,'ouro'),[i.pt('luz',(x,y)) for x,y in((10,0),(15,5),(10,10),(6,2),(14,1),(14,9),(9,4),(10,4))]),
+hc_maca_sagrada_1=lambda i:(i.s('livro',4,3,'luz','ouro') if 0 else i.s('livro',4,4,'sangue','ouro'),[i.l(7+a*5,3+b*2,7+a*7,3+b*3.4,'luz',3) for a,b in((.7,-.6),(-.7,-.6),(0,-1))]),
+hc_ceifa_rubra_0=lambda i:(i.s('foice',4,3,'sangue','madeira'),i.disco(6,8,6.6,'sangue',False,5.9,(100,200))),
+hc_ceifa_rubra_1=lambda i:(i.s('foice',4,1,'aco','madeira'),i.s('coracao',0,7,'sangue')),
+hc_orbe_laminas_0=lambda i:(i.disco(10,5,4.6,'sangue',True,3.7),i.l(10,0,10,2,'sangue',3),i.l(13,5,15,5,'sangue',3),i.esp(4,11,4,'vazio',cabo=2)),
+hc_orbe_laminas_1=lambda i:(i.disco(7.5,7.5,2.8,'vazio'),i.espv(7,3,3,'aco',cabo=0),i.espv(7,11,3,'aco',cima=False,cabo=0),i.l(0,7,3,7,'aco',4,cont=True),i.l(12,7,15,7,'aco',4,cont=True),i.pt('ouro',(3,6),(3,8),(12,6),(12,8),t=3)),
+)
+cada(
+# ---------- livro de magias ----------
+hc_magia_0=lambda i:[(i.l(x-6,y+3,x-2,y+1,'roxo',1,fim=2),i.disco(x,y,1.6,'roxo')) for x,y in((12,2),(9,7),(12,11))],
+hc_magia_1=lambda i:(i.s('coracao',4,3,'sangue'),i.l(7,5,7,9,'luz',4),i.l(5,7,9,7,'luz',4),i.pt('verde',(2,2),(12,3),(2,11),(12,12),t=3)),
+hc_magia_2=lambda i:(i.s('escudo',4,3,'roxo'),i.s('estrelinha',5,4,'luz',cont=False)),
+hc_magia_3=lambda i:([i.disco(7.5,y,4.4,'roxo',False) for y in(5,7,9,10)],i.disco(7.5,7.5,3,'noite',False),i.disco(7.5,9,2.4,'noite',False),i.pt('roxo',(6,6),(8,8),(7,10),(9,6),t=3),i.pt('roxo',(1,3),(14,5),(2,12),(13,13),t=4)),
+hc_magia_4=lambda i:SB['hc_arcano_4'] is not None and setattr(i,'a',SB['hc_arcano_4'].copy()),
+hc_magia_5=lambda i:(i.s('raiz',3,2,'madeira'),i.pt('verde',(2,1),(12,2),(1,6),(13,7),(7,1),t=3),i.l(1,12,14,12,'couro',2),i.l(1,13,14,13,'couro',1)),
+hc_magia_6=lambda i:setattr(i,'a',SB['hc_guardiao_5'].copy()),
+hc_magia_7=lambda i:setattr(i,'a',SB['hc_cinzas_1'].copy()),
+hc_magia_8=lambda i:(i.s('relogio',3,3,'gelo','gelo'),i.s('estrelinha',11,0,'gelo',cont=False),i.pt('gelo',(1,13),(1,2),(14,13))),
+# ---------- companheiros ----------
+pet_lobo_0=lambda i:([i.l(2,3,13,3,'gelo',2,cont=True)],[i.l(x,4,x,4+h,'lua',4,cont=True) for x,h in((3,3),(6,2),(9,2),(12,3))],i.l(2,13,13,13,'gelo',1,cont=True),[i.l(x,12-h,x,12,'lua',4,cont=True) for x,h in((4,2),(7,1),(10,2))]),
+pet_lobo_1=lambda i:(i.s('uivo',1,6,'gelo'),i.s('floco',8,0,'gelo') if 0 else i.s('estrelinha',11,1,'gelo'),i.disco(8,6,4,'gelo',False,3.3,(20,80))),
+pet_lobo_2=lambda i:(i.s('pata',3,4,'gelo'),vento_(i,'gelo',(0,13,4),(9,14,14))),
+pet_fenix_0=lambda i:(i.s('fenix',3,3,'fogo','ouro'),i.pt('fogo',(1,5),(0,8),(1,11),t=3)),
+pet_fenix_1=lambda i:(i.s('gota',5,4,'fogo'),faisca_(i,'luz',(3,3),(12,4)),i.pt('verde',(3,12),(12,12),t=3)),
+pet_fenix_2=lambda i:([(i.s('chama',x,y,'fogo',fy=True)) for x,y in((0,0),(8,1),(4,7))],),
+pet_golem_0=lambda i:(i.s('punho',5,4,'pedra','pedra'),vento_(i,'pedra',(0,5,3),(0,8,3),(0,11,3)),i.pt('astral',(8,8),(10,6),t=3)),
+pet_golem_1=lambda i:(i.s('bota',2,1,'pedra','pedra'),i.s('cristal',9,6,'astral'),i.l(1,13,14,13,'pedra',2),i.l(0,14,15,14,'pedra',1),i.pt('astral',(2,11),(5,11),t=3)),
+pet_golem_2=lambda i:(i.s('escudo',4,3,'pedra'),i.s('cristal',4,2,'astral')),
+pet_dragao_0=lambda i:([i.l(x,2,x-2,12,'roxo',4,cont=True) for x in(5,9,13)],[i.l(x+1,3,x-1,10,'roxo',2) for x in(5,9,13)]),
+pet_dragao_1=lambda i:(i.s('chama',7,4,'roxo',giro=1),i.disco(3,7.5,2.6,'noite'),i.pt('roxo',(4,7),(5,7),(4,8),(5,8)),i.l(5,5,10,2,'roxo',2),i.l(5,10,10,13,'roxo',2)),
+pet_dragao_2=lambda i:(i.s('asa',7,1,'roxo'),i.s('asa',1,3,'roxo') if 0 else [i.l(3,13,9,7,'roxo',3,cont=True),i.l(4,13,9,8,'roxo',2)],i.pt('fogo',(2,14),(1,12),(4,15),(1,14),t=3)),
+pet_dragao_3=lambda i:(i.s('asa',8,4,'roxo'),i.s('asa',1,4,'roxo',fx=True),i.l(7,5,7,11,'noite',3,cont=True),i.l(8,5,8,11,'noite',2)),
+# ---------- atributos ----------
+hab_forca=lambda i:(i.s('punho',4,4,'carne','couro'),i.pt('luz',(2,4),(13,4),(2,9),(13,9),(8,1))),
+hab_critico=lambda i:([i.l(7.5+a*3,7.5+b*3,7.5+a*7,7.5+b*7,'raio',4,cont=True,fim=2) for a,b in((1,0),(-1,0),(0,1),(0,-1),(.75,.75),(-.75,.75),(.75,-.75),(-.75,-.75))],i.disco(7.5,7.5,3,'sangue')),
+hab_execucao=lambda i:(i.s('machado',3,2,'aco','madeira'),i.pt('sangue',(11,8),(11,10),(12,12),(10,8),t=2)),
+hab_roubo=lambda i:(i.s('coracao',1,1,'sangue'),i.s('gota',9,7,'sangue')),
+hab_velocidade=lambda i:(vento_(i,'aco',(0,4,5),(0,8,3),(1,12,3)),i.esp(6,10,7,'aco',cabo=2)),
+hab_mana=lambda i:(i.s('frasco',4,3,'agua','couro'),i.pt('agua',(2,4),(12,5),(13,11),t=3)),
+hab_regen=lambda i:(i.s('gota',2,5,'agua'),i.s('gota',8,1,'agua'),i.disco(9,11,3,'agua',False,2.2,(180,360))),
+hab_economia=lambda i:(i.s('moeda',4,6,'ouro','ouro'),i.s('gota',1,0,'agua')),
+hab_recarga=lambda i:(i.s('ampulheta',4,3,'ouro','madeira'),i.disco(7.5,7.5,7.2,'luz',False,6.6,(40,140)),i.disco(7.5,7.5,7.2,'luz',False,6.6,(220,320))),
+hab_vida=lambda i:(i.s('coracao',4,3,'sangue'),i.pt('sangue',(5,5),(5,6))),
+hab_defesa=lambda i:(i.s('escudo',4,3,'aco'),i.l(7,4,7,10,'ouro',3),i.l(5,6,9,6,'ouro',3)),
+hab_agil=lambda i:(i.s('asa',0,1,'luz'),i.s('bota',7,6,'couro','ouro')),
+hab_cacador=lambda i:(i.disco(7.5,7.5,6,'sangue',True,5),i.l(7,0,7,4,'sangue',3),i.l(7,11,7,15,'sangue',3),i.l(0,7,4,7,'sangue',3),i.l(11,7,15,7,'sangue',3),i.px(7,7,RP['raio'][4])),
+)
+def salvar_simbolos():
+    for k,a in SB.items():png(_I.fromarray(a),f'textures/habilidade/{k}.png')

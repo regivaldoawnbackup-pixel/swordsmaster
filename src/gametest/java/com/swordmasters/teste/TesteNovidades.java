@@ -505,8 +505,7 @@ public class TesteNovidades implements FabricGameTest {
 					p.setStackInHand(Hand.OFF_HAND, new ItemStack(item("adaga_veneno_2")));
 				}
 				f.classe = l[i].substring(0, l[i].length() - 1);
-				f.ativa = com.swordmasters.classe.Classes.ativas(f).stream().map(com.swordmasters.classe.Classes.Ativa::chave).toList().indexOf(l[i]);
-				com.swordmasters.classe.Habilidades.usar(p);
+				com.swordmasters.classe.Habilidades.usar(p, com.swordmasters.classe.Classes.apontar(f, l[i]));
 				c.assertTrue(com.swordmasters.classe.Estados.falta(p, "r:" + l[i]) > 0, "não funcionou: " + l[i]);
 			});
 			c.runAtTick(100 + k * 160 + 120, () -> {
@@ -515,7 +514,7 @@ public class TesteNovidades implements FabricGameTest {
 				if (i < 3) return;
 				p.setStackInHand(Hand.OFF_HAND, ItemStack.EMPTY);
 				com.swordmasters.classe.Estados.limpar();
-				com.swordmasters.classe.Habilidades.usar(p);
+				com.swordmasters.classe.Habilidades.usar(p, 0);
 				c.assertTrue(com.swordmasters.classe.Estados.falta(p, "r:" + l[i]) == 0, "funcionou com uma lâmina só");
 				p.discard();
 				c.complete();

@@ -7,8 +7,10 @@ import com.swordmasters.rede.Rede;
 public final class Estado {
 	public static Ficha ficha = new Ficha();
 	static int mana = 100;
-	private static long poderAte, superAte, habAte;
-	private static int poderTotal, superTotal, habTotal;
+	private static long poderAte, superAte;
+	private static int poderTotal, superTotal;
+	private static final long[] habAte = new long[3];
+	private static final int[] habTotal = new int[3];
 	/** Céu vermelho, e quanto dele já apareceu. */
 	public static boolean lua;
 	private static float luaSuave;
@@ -55,16 +57,18 @@ public final class Estado {
 		superAte = agora() + b.superp() * 50L;
 		poderTotal = b.poderTotal();
 		superTotal = b.superTotal();
-		habAte = agora() + b.hab() * 50L;
-		habTotal = b.habTotal();
+		for (int d = 0; d < 3; d++) {
+			habAte[d] = agora() + b.hab().get(d * 2) * 50L;
+			habTotal[d] = b.hab().get(d * 2 + 1);
+		}
 	}
 
-	static float faltaHab() {
-		return Math.max(0, habAte - agora()) / 1000f;
+	static float faltaHab(int dono) {
+		return Math.max(0, habAte[dono] - agora()) / 1000f;
 	}
 
-	static float totalHab() {
-		return Math.max(1, habTotal) / 20f;
+	static float totalHab(int dono) {
+		return Math.max(1, habTotal[dono]) / 20f;
 	}
 
 	/** Segundos que faltam para o poder ou o superpoder voltar. */
@@ -82,7 +86,8 @@ public final class Estado {
 		mana = 100;
 		lua = false;
 		luaSuave = 0;
-		poderAte = superAte = habAte = 0;
+		poderAte = superAte = 0;
+		java.util.Arrays.fill(habAte, 0);
 		xpQuando = 0;
 	}
 }

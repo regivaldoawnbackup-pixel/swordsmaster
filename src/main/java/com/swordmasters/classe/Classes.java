@@ -150,18 +150,40 @@ public final class Classes {
 	/** Todas as habilidades do jogador, na ordem da troca: principal, suprema, segunda classe e monarca. */
 	public static List<Ativa> ativas(Ficha f) {
 		List<Ativa> l = new ArrayList<>();
-		if (!f.classe.isEmpty()) {
-			l.addAll(doGrupo(f.classe, true));
-			if (!f.segunda.isEmpty()) l.addAll(doGrupo(f.segunda, false));
-		}
-		if (venceu(f)) l.addAll(doGrupo(f.monarca, true));
+		for (int d = 0; d < 3; d++) l.addAll(ativas(f, d));
 		return l;
 	}
 
-	/** A habilidade escolhida, ou null sem classe. */
-	public static Ativa escolhida(Ficha f) {
-		List<Ativa> l = ativas(f);
-		return l.isEmpty() ? null : l.get(f.ativa < l.size() && f.ativa >= 0 ? f.ativa : 0);
+	/** Primeira tecla direta de cada dono: 6 da classe principal, 5 da segunda e 4 do monarca. */
+	public static final int[] TECLA = {0, 6, 11, 15};
+
+	/** As habilidades de um dono só: 0 classe principal, 1 segunda classe, 2 monarca. Vazia enquanto não houver. */
+	public static List<Ativa> ativas(Ficha f, int dono) {
+		return switch (dono) {
+			case 0 -> f.classe.isEmpty() ? List.of() : doGrupo(f.classe, true);
+			case 1 -> f.classe.isEmpty() || f.segunda.isEmpty() ? List.of() : doGrupo(f.segunda, false);
+			case 2 -> venceu(f) ? doGrupo(f.monarca, true) : List.of();
+			default -> List.of();
+		};
+	}
+
+	/** De quem é a habilidade: 0, 1, 2 ou -1. */
+	public static int dono(Ficha f, String chave) {
+		for (int d = 0; d < 3; d++) if (ativas(f, d).stream().anyMatch(a -> a.chave().equals(chave))) return d;
+		return -1;
+	}
+
+	/** Deixa a habilidade pronta na tecla do dono dela, e diz quem é. */
+	public static int apontar(Ficha f, String chave) {
+		int d = dono(f, chave);
+		if (d >= 0) f.ativa[d] = ativas(f, d).stream().map(Ativa::chave).toList().indexOf(chave);
+		return d;
+	}
+
+	/** A habilidade na tecla daquele dono, ou null se ele ainda não existe. */
+	public static Ativa escolhida(Ficha f, int dono) {
+		List<Ativa> l = ativas(f, dono);
+		return l.isEmpty() ? null : l.get(f.ativa[dono] < l.size() && f.ativa[dono] >= 0 ? f.ativa[dono] : 0);
 	}
 
 	// ---------- Crescimento ----------

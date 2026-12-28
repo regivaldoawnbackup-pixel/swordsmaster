@@ -163,13 +163,28 @@ final class Desenho {
 		x = i(x);
 		y = i(y);
 		slot(x, y, tamanho);
-		item(Icones.de(nome), x + tamanho / 18, y + tamanho / 18, tamanho * 16 / 18);
+		habilidade(nome, x + tamanho / 18, y + tamanho / 18, tamanho * 16 / 18);
 		if (brilho >= 1) return;
 		c.draw();
 		c.getMatrices().push();
 		c.getMatrices().translate(0, 0, 200);
 		c.fill(i(x) + 1, i(y) + 1, i(x + tamanho) - 1, i(y + tamanho) - 1, 0xB0202020);
 		c.getMatrices().pop();
+	}
+
+	/** O ícone próprio da habilidade; sem ele, o item que a representa. */
+	void habilidade(String nome, float x, float y, float tamanho) {
+		var t = Icones.textura(nome);
+		if (t == null) {
+			item(Icones.de(nome), x, y, tamanho);
+			return;
+		}
+		var pilha = c.getMatrices();
+		pilha.push();
+		pilha.translate(x, y, 0);
+		pilha.scale(tamanho / 16, tamanho / 16, 1);
+		c.drawTexture(t, 0, 0, 0, 0, 16, 16, 16, 16);
+		pilha.pop();
 	}
 
 	void item(ItemStack s, float x, float y, float tamanho) {

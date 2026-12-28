@@ -335,7 +335,7 @@ public class Capturas implements ClientModInitializer {
 					p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 25);
 					Ficha f = Niveis.de(p);
 					f.classe = "arcano";
-					f.ativa = 3;
+					f.ativa[0] = 3;
 					Niveis.salvar(p);
 				});
 			}
@@ -701,7 +701,7 @@ public class Capturas implements ClientModInitializer {
 			f.classe = "arcano";
 			f.segunda = "guardiao";
 			f.monarca = "";
-			f.ativa = 4;
+			f.ativa[0] = 4;
 			Niveis.salvar(p);
 			for (int i = -2; i < 3; i++) {
 				var z = net.minecraft.entity.EntityType.HUSK.create(w);
@@ -730,8 +730,7 @@ public class Capturas implements ClientModInitializer {
 				Ficha f = Niveis.de(p);
 				f.segunda = "";
 				f.classe = hs[i].substring(0, hs[i].length() - 1);
-				f.ativa = com.swordmasters.classe.Classes.ativas(f).stream().map(com.swordmasters.classe.Classes.Ativa::chave).toList().indexOf(hs[i]);
-				com.swordmasters.classe.Habilidades.usar(p);
+				com.swordmasters.classe.Habilidades.usar(p, com.swordmasters.classe.Classes.apontar(f, hs[i]));
 			});
 			if (k == 2540 + q * 60 + espera[q]) foto(mc, "M" + (q + 1) + "-" + hs[q]);
 		}

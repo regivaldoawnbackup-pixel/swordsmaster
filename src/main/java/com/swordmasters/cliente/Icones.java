@@ -69,6 +69,20 @@ final class Icones {
 
 	private Icones() {}
 
+	private static final Map<String, java.util.Optional<Identifier>> TEXTURAS = new HashMap<>();
+
+	static void limpar() {
+		TEXTURAS.clear();
+	}
+
+	/** O desenho próprio da habilidade, ou null se ela usa um item. */
+	static Identifier textura(String nome) {
+		return TEXTURAS.computeIfAbsent(nome, k -> {
+			Identifier t = SwordMasters.id("textures/habilidade/" + k + ".png");
+			return net.minecraft.client.MinecraftClient.getInstance().getResourceManager().getResource(t).isPresent() ? java.util.Optional.of(t) : java.util.Optional.empty();
+		}).orElse(null);
+	}
+
 	static ItemStack de(String nome) {
 		return PRONTOS.computeIfAbsent(nome, k -> {
 			String n = NOMES.getOrDefault(k, k);

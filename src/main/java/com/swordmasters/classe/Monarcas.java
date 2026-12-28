@@ -66,7 +66,7 @@ public final class Monarcas {
 			f.classe = c;
 			if (f.segunda.equals(c)) f.segunda = "";
 		}
-		f.ativa = 0;
+		f.ativa[segunda ? 1 : 0] = 0;
 		titulo(p, Classes.nome(c), Classes.tr("classe." + c + ".resumo"), c);
 		if (p.getWorld() instanceof ServerWorld m) {
 			onda(m, Classes.cor(c), p.getPos(), 6);

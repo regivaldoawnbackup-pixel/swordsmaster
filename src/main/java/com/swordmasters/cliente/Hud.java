@@ -126,13 +126,17 @@ public final class Hud {
 				relogio(c, x + 12 + i * 27, h - 13, Estado.falta(forte), Estado.total(forte), forte ? 0xFFFF55FF : 0xFFFFAA00, SwordMastersCliente.curta(forte ? SwordMastersCliente.SUPER : SwordMastersCliente.PODER), s);
 			}
 		}
-		Classes.Ativa a = Classes.escolhida(f);
-		if (a != null) {
+		// um relógio para cada um: classe principal, segunda classe e monarca; quem ainda não existe não aparece
+		float hx = w / 2f - 91 - (p.getOffHandStack().isEmpty() ? 18 : 47);
+		int linha = 0;
+		for (int dono = 0; dono < 3; dono++) {
+			Classes.Ativa a = Classes.escolhida(f, dono);
+			if (a == null) continue;
+			boolean abriu = f.nivel >= a.nivel();
 			int cor = 0xFF000000 | Classes.cor(a.grupo()).cor;
-			float x = w / 2f - 91 - (p.getOffHandStack().isEmpty() ? 18 : 47);
-			String tecla = SwordMastersCliente.curta(SwordMastersCliente.HABILIDADE);
-			relogio(c, x, h - 13, f.nivel >= a.nivel() ? Estado.faltaHab() : 0, Estado.totalHab(), f.nivel >= a.nivel() ? cor : 0xFF77747F, tecla, "hc_" + a.grupo() + "_" + a.i());
-			new Desenho(c).direita(a.nome(), x + 12, h - 34, 0.7f, cor);
+			relogio(c, hx - linha * 27, h - 13, abriu ? Estado.faltaHab(dono) : 0, Estado.totalHab(dono), abriu ? cor : 0xFF77747F, SwordMastersCliente.curta(SwordMastersCliente.DONOS[dono]), "hc_" + a.grupo() + "_" + a.i());
+			new Desenho(c).direita(a.nome(), hx + 12, h - 34 - linha * 8, 0.7f, cor);
+			linha++;
 		}
 		long passou = Estado.agora() - Estado.xpQuando;
 		if (Estado.xpGanho > 0 && passou < 1800) {
@@ -148,7 +152,7 @@ public final class Hud {
 		int x0 = Math.round(x) - 11, y0 = Math.round(y) - 10;
 		boolean pronto = falta <= 0;
 		d.jogo("hud/hotbar_offhand_left", x0 - 0, y0 - 1, 29, 24);
-		d.item(Icones.de(simbolo), x0 + 3, y0 + 3, 16);
+		d.habilidade(simbolo, x0 + 3, y0 + 3, 16);
 		c.draw();
 		c.getMatrices().push();
 		c.getMatrices().translate(0, 0, 200);

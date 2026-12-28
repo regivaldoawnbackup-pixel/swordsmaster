@@ -26,14 +26,20 @@ public final class Habilidades {
 	private Habilidades() {}
 
 	// ---------- Usar e trocar ----------
-	public static void usar(PlayerEntity p) {
-		com.swordmasters.vila.Guerra.como(p, () -> soltar(p));
+	/** Usa a habilidade da vez: 0 classe principal, 1 segunda classe, 2 monarca. */
+	public static void usar(PlayerEntity p, int dono) {
+		com.swordmasters.vila.Guerra.como(p, () -> soltar(p, dono));
 	}
 
-	private static void soltar(PlayerEntity p) {
+	private static void soltar(PlayerEntity p, int dono) {
 		Ficha f = Niveis.de(p);
-		Classes.Ativa a = Classes.escolhida(f);
+		if (dono < 0 || dono > 2) return;
+		Classes.Ativa a = Classes.escolhida(f, dono);
 		if (!vale(p) || p.isSpectator() || !(p.getWorld() instanceof ServerWorld m)) return;
+		if (a == null && dono > 0 && !f.classe.isEmpty()) {
+			avisar(p, dono == 1 ? "sem_segunda" : "sem_monarca");
+			return;
+		}
 		if (a == null) {
 			avisar(p, "sem_classe", net.minecraft.text.Text.keybind("key.swordmasters.painel"));
 			return;
@@ -68,37 +74,55 @@ public final class Habilidades {
 		return Math.max(1, Math.round(a.gasto().seg() * 20 * Classes.espera(f)));
 	}
 
+	/** Pelo painel: i é a tecla direta da habilidade. */
 	public static void escolher(PlayerEntity p, int i) {
 		Ficha f = Niveis.de(p);
-		List<Classes.Ativa> l = Classes.ativas(f);
-		if (i < 0 || i >= l.size() || f.nivel < l.get(i).nivel()) return;
-		f.ativa = i;
-		avisar(p, "trocou", l.get(i).nome());
+		int dono = daTecla(i);
+		if (dono < 0) return;
+		List<Classes.Ativa> l = Classes.ativas(f, dono);
+		int k = i - Classes.TECLA[dono];
+		if (k >= l.size() || f.nivel < l.get(k).nivel()) return;
+		f.ativa[dono] = k;
+		avisar(p, "trocou", l.get(k).nome());
+	}
+
+	private static int daTecla(int i) {
+		for (int d = 0; d < 3; d++) if (i >= Classes.TECLA[d] && i < Classes.TECLA[d + 1]) return d;
+		return -1;
 	}
 
 	/** Tecla direta: escolhe e usa na mesma hora. */
 	public static void usarNa(PlayerEntity p, int i) {
 		Ficha f = Niveis.de(p);
-		List<Classes.Ativa> l = Classes.ativas(f);
-		if (i < 0 || i >= l.size()) return;
-		if (f.nivel < l.get(i).nivel()) {
-			avisar(p, "abre", l.get(i).nome(), l.get(i).nivel());
+		int dono = daTecla(i);
+		if (dono < 0) return;
+		List<Classes.Ativa> l = Classes.ativas(f, dono);
+		int k = i - Classes.TECLA[dono];
+		if (k >= l.size()) return;
+		if (f.nivel < l.get(k).nivel()) {
+			avisar(p, "abre", l.get(k).nome(), l.get(k).nivel());
 			return;
 		}
-		if (f.ativa != i) {
-			f.ativa = i;
+		if (f.ativa[dono] != k) {
+			f.ativa[dono] = k;
 			Niveis.salvar(p);
 		}
-		usar(p);
+		usar(p, dono);
 	}
 
-	public static void proxima(PlayerEntity p) {
+	/** Passa para a próxima habilidade aberta daquele dono. */
+	public static void proxima(PlayerEntity p, int dono) {
 		Ficha f = Niveis.de(p);
-		List<Classes.Ativa> l = Classes.ativas(f);
+		if (dono < 0 || dono > 2) return;
+		List<Classes.Ativa> l = Classes.ativas(f, dono);
+		if (l.isEmpty()) {
+			if (dono > 0) avisar(p, dono == 1 ? "sem_segunda" : "sem_monarca");
+			return;
+		}
 		for (int k = 1; k <= l.size(); k++) {
-			int i = (Math.max(0, f.ativa) + k) % l.size();
+			int i = (Math.max(0, f.ativa[dono]) + k) % l.size();
 			if (f.nivel < l.get(i).nivel()) continue;
-			escolher(p, i);
+			escolher(p, Classes.TECLA[dono] + i);
 			return;
 		}
 	}
