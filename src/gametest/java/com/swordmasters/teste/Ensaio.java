@@ -64,7 +64,7 @@ public class Ensaio implements ClientModInitializer {
 	// ---------- lugares ----------
 	private static ServerWorld mundo(ServerPlayerEntity p, String l) {
 		var s = p.getServer();
-		if (List.of("salamandra", "carrasco", "brasalume", "senhor_brasas", "colosso").contains(l)) return s.getWorld(World.NETHER);
+		if (List.of("salamandra", "carrasco", "brasalume", "senhor_brasas", "colosso", "forjador").contains(l)) return s.getWorld(World.NETHER);
 		if (List.of("sentinela", "arraia", "cavaleiro_estelar", "devorador", "soberano").contains(l)) return s.getWorld(World.END);
 		return s.getOverworld();
 	}
@@ -369,7 +369,7 @@ public class Ensaio implements ClientModInitializer {
 		var olho = Perspective.FIRST_PERSON;
 		cena("zz-aquece", olho, false, p -> chefe(p, "mestre", "mestre", 0));
 		// arena, chefe, elemento do golpe, hora
-		String[][] chefes = {{"mestre", "mestre", "caos", "3500"}, {"hidra", "hidra", "veneno", "3500"}, {"tita_areia", "tita_areia", "terra", "3500"}, {"colosso", "colosso", "fogo", "0"}, {"senhor_brasas", "senhor_brasas", "fogo", "0"}, {"soberano", "soberano_2", "supremo", "0"}, {"devorador", "devorador", "astral", "0"},
+		String[][] chefes = {{"mestre", "mestre", "caos", "3500"}, {"hidra", "hidra", "veneno", "3500"}, {"tita_areia", "tita_areia", "terra", "3500"}, {"colosso", "colosso", "fogo", "0"}, {"senhor_brasas", "senhor_brasas", "fogo", "0"}, {"soberano", "soberano_2", "supremo", "0"}, {"devorador", "devorador", "astral", "0"}, {"forjador", "forjador", "supremo", "0"},
 				{"mestre", "conde", "sangue", "13200"}, {"mestre", "arauto", "luz", "3500"}, {"soberano", "carcereiro", "wither", "0"}, {"colosso", "guarda_cinzas", "fogo", "0"}, {"soberano", "guarda_crepusculo", "sombra", "0"}, {"mestre", "guarda_inverno", "gelo", "3500"}, {"mestre", "guarda_lua", "astral", "17500"}, {"hidra", "guarda_podridao", "veneno", "3500"}, {"tita_areia", "guarda_tempestade", "raio", "13400"}, {"soberano", "soberano", "vazio", "0"}};
 		for (int c0 = 0; c0 < chefes.length; c0++) for (int q = 0; q < 2; q++) {
 			String[] c = chefes[c0];
@@ -443,6 +443,32 @@ public class Ensaio implements ClientModInitializer {
 			p.changeGameMode(GameMode.SURVIVAL);
 			com.swordmasters.Atordoar.atordoar(p);
 		}, 6, 12);
+		chefeAtaca("forjador", "forjador", false, 0, 0, 76, 26, 58);
+		chefeAtaca("forjador", "forjador", true, 1, 0, 90, 34, 50);
+		chefeAtaca("forjador", "forjador", false, 2, 0, 0, 14, 28);
+		chefeAtaca("forjador", "forjador", false, 3, 0, 0, 20, 33);
+		chefeAtaca("forjador", "forjador", false, 4, 0, 96, 40, 84);
+		chefeAtaca("mestre", "guarda_inverno", false, 3, 3500, 0, 30, 60);
+		chefeAtaca("colosso", "guarda_cinzas", false, 3, 0, 60, 34, 50);
+		chefeAtaca("tita_areia", "guarda_tempestade", false, 3, 13400, 0, 30, 61);
+		chefeAtaca("hidra", "guarda_podridao", false, 3, 3500, 0, 30, 60);
+		chefeAtaca("mestre", "guarda_lua", false, 3, 17500, 56, 28, 45);
+		chefeAtaca("soberano", "guarda_crepusculo", false, 3, 0, 0, 24, 33);
+		for (String n : List.of("hidra", "tita_areia", "senhor_brasas", "devorador")) ataque("arena-" + n, 0, p -> {
+			hora(p, 3500);
+			longe = 1.4;
+			chefe(p, n, n, 0);
+			longe = 1;
+		}, p -> AjudaChefe.arena(ATORES.get(0), boneco(p, 0.48)), 24, 42);
+		cena("tela-chefes", olho, false, p -> {
+			var f = Niveis.de(p);
+			for (int k = 0; k < 9; k++) f.anotarChefe(com.swordmasters.mundo.Revanche.LISTA.get(k), k % 4, 1400 + k * 317);
+			Niveis.salvar(p);
+			MinecraftClient.getInstance().execute(() -> {
+				com.swordmasters.cliente.PainelScreen.irPara(com.swordmasters.cliente.PainelScreen.Aba.CHEFES, null);
+				MinecraftClient.getInstance().setScreen(new com.swordmasters.cliente.PainelScreen());
+			});
+		});
 		chefeAtaca("mestre", "mestre", false, 1, 3500, 0, 18, 33);
 		chefeAtaca("mestre", "mestre", false, 2, 3500, 44);
 		chefeAtaca("mestre", "mestre", true, 0, 13200, 0, 32);
@@ -515,7 +541,7 @@ public class Ensaio implements ClientModInitializer {
 						new GeneratorOptions(7, true, false), WorldPresets::createDemoOptions, mc.currentScreen);
 			}
 			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
-			if (mc.currentScreen != null) mc.setScreen(null);
+			if (mc.currentScreen != null && (i < 0 || !cenas.get(i).nome.startsWith("tela"))) mc.setScreen(null);
 			mc.options.hudHidden = i < 0 || !cenas.get(i).nome.startsWith("ataque-hud");
 			mc.getToastManager().clear();
 			int agora = mc.getServer().getTicks();
@@ -567,6 +593,7 @@ public class Ensaio implements ClientModInitializer {
 			}
 			if (t == ESPERA) {
 				ScreenshotRecorder.saveScreenshot(mc.runDirectory, c.nome + ".png", mc.getFramebuffer(), x -> System.out.println("FOTO " + c.nome));
+				System.out.println("TRILHA " + c.nome + " " + com.swordmasters.cliente.Trilha.tocando());
 				if (i == cenas.size() - 1) mc.scheduleStop();
 				else passa(mc);
 			}

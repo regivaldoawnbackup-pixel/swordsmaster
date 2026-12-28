@@ -27,6 +27,10 @@ public final class AjudaChefe {
 		Ataques.enfurecer(m, (ServerWorld) m.getWorld());
 	}
 
+	public static void arena(Monstro m, PlayerEntity p) {
+		Ataques.arena(m, (ServerWorld) m.getWorld(), List.of(p));
+	}
+
 	/** Pose de golpe ou de invocação, para as fotos. */
 	public static void pose(Monstro m, boolean invocar) {
 		m.animar(invocar ? "invocar" : "golpe");

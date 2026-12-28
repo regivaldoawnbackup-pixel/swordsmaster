@@ -465,7 +465,10 @@ final class Ataques {
 	/** Em fúria, a própria arena passa a lutar junto com o chefe. */
 	static void arena(Monstro c, ServerWorld m) {
 		List<PlayerEntity> l = alvos(c, m, 30);
-		if (l.isEmpty()) return;
+		if (!l.isEmpty()) arena(c, m, l);
+	}
+
+	static void arena(Monstro c, ServerWorld m, List<PlayerEntity> l) {
 		Vec3d o = c.casa(), aqui = c.getPos();
 		switch (c.especie.id()) {
 			case "hidra" -> pocas(c, m, l, 2);

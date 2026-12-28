@@ -44,7 +44,7 @@ for n,num,c1,c2,an,sq,a,b in(
  ('tita_areia','4800 24 0.23 3.2 5.2 1.8 0 0 1 1.0 1800 1700','#d9c07a','#1fb8c8',GO+',halo_so','nucleo_areia*1*1,punho_tita*-2*1,gema_terra*12*26,gema_luz*8*18,essencia*1*3','Titã de Areia','Sand Titan'),
  ('senhor_brasas','6200 28 0.31 1.8 4.4 1.7 1 0 1 1.0 2400 2300','#201820','#ff6a14',H4+',brasas_mexe','coroa_quebrada*1*1,lamina_brasas*-2*1,gema_fogo*16*30,gema_dragao*0*0,essencia*2*4','Senhor das Brasas','Lord of Embers'),
  ('devorador','7500 32 0.3 3.4 4.6 1.6 1 0 1 1.0 3000 3000','#140c34','#ffe27a','olhar,flutuar,halo_so,devora,devora_morder,atacar','olho_devorador*1*1,foice_estelar*-2*1,gema_astral*16*30,gema_vazio*12*24,essencia*2*5','Devorador Estelar','Star Devourer'),
- ('forjador','10500 40 0.3 3 5.6 1.75 1 0 1 1.0 6000 6000','#2a2f3c','#ffb428',H4+',halo_so','coracao_forja*1*1,lamina_primordial*-2*1,gema_dragao*14*28,gema_caos*14*28,essencia*4*8','Forjador Primordial','Primordial Smith')):
+ ('forjador','13000 40 0.3 3 5.6 1.75 1 0 1 1.0 6000 6000','#2a2f3c','#ffb428',H4+',halo_so','coracao_forja*1*1,lamina_primordial*-2*1,gema_fogo*18*32,gema_sangue*14*28,essencia*4*8','Forjador Primordial','Primordial Smith')):
     g,im=FERAS[n];im.save(f'/tmp/f_{n}.png');monstro3d(n,f'/tmp/f_{n}.png',g);sq=sq.replace(',gema_dragao*0*0','')
     acresc('monstros.txt',f'{n} {num} {c1} {c2} {an} {sq}')
     pt[f'entity.{M}.{n}'],en[f'entity.{M}.{n}']=a,b;o=f'ovo_{n}';pt[f'item.{M}.{o}'],en[f'item.{M}.{o}']='Ovo de '+a,b+' Spawn Egg';w(f'assets/{M}/models/item/{o}.json',{'parent':'minecraft:item/template_spawn_egg'})
