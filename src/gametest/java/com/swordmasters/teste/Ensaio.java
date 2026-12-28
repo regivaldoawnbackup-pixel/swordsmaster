@@ -299,6 +299,57 @@ public class Ensaio implements ClientModInitializer {
 		}
 	}
 
+	/** As duas bancadas no meio dos minérios; qual abre a tela de uma delas. */
+	private static void bancadas(ServerPlayerEntity p, int qual) {
+		ServerWorld w = p.getServer().getOverworld();
+		hora(p, 5000);
+		BlockPos c = praca(p, "cerejeira").add(0, 30, -40);
+		w.getChunk(c.getX() >> 4, c.getZ() >> 4);
+		for (int x = -7; x <= 7; x++) for (int z = -3; z <= 7; z++) w.setBlockState(c.add(x, -1, z), ((x + z) % 5 == 0 ? Blocks.POLISHED_DEEPSLATE : Blocks.DEEPSLATE_TILES).getDefaultState());
+		String[] m = com.swordmasters.raridade.Raridade.METAIS;
+		for (int i = 0; i < 6; i++) for (int y = 0; y < 3; y++) for (int d = 0; d < 2; d++) w.setBlockState(c.add(5 - i * 2 + d, y, 6), (d == y % 2 ? Registries.BLOCK.get(SwordMasters.id("minerio_" + m[i] + (i < 3 && y == 2 ? "_profundo" : ""))) : i < 3 ? Blocks.STONE : i == 3 ? Blocks.NETHERRACK : Blocks.END_STONE).getDefaultState());
+		BlockPos a = c.add(1, 0, 3), b = c.add(-1, 0, 3);
+		w.setBlockState(a, Registries.BLOCK.get(SwordMasters.id("bancada_criacao")).getDefaultState());
+		w.setBlockState(b, Registries.BLOCK.get(SwordMasters.id("bancada_infusao")).getDefaultState());
+		p.changeGameMode(qual < 0 ? GameMode.SPECTATOR : GameMode.SURVIVAL);
+		p.getInventory().clear();
+		p.teleport(w, c.getX() + 0.5, c.getY() + 0.6, c.getZ() + 0.3, 0, 22);
+		if (qual < 0) return;
+		boolean inf = qual > 1;
+		p.openHandledScreen(w.getBlockState(inf ? b : a).createScreenHandlerFactory(w, inf ? b : a));
+		if (!(p.currentScreenHandler instanceof com.swordmasters.raridade.MesaScreenHandler h)) throw new IllegalStateException("bancada não abriu");
+		String[][] poe = {{"barra_violanio 12", "barra_violanio 12", "joia_3 2"}, {"pedra_fogo_5 1", "pedra_fogo_5 1", "joia_6 1"}, {"espada_dragao_5 1", "pedra_gelo_6 1", "joia_6 1", "barra_rubranio 3"}, {"espada_dragao_5 1", "pedra_gelo_6 1", "", ""}};
+		for (int i = 0; i < poe[qual].length; i++) {
+			if (poe[qual][i].isEmpty()) continue;
+			String[] x = poe[qual][i].split(" ");
+			ItemStack s = new ItemStack(item(x[0]).getItem(), Integer.parseInt(x[1]));
+			if (x[0].startsWith("espada")) {
+				s = com.swordmasters.raridade.Infusao.por(s, new com.swordmasters.raridade.Infusao.Pedra(com.swordmasters.Elemento.FOGO, 5));
+				s = com.swordmasters.raridade.Infusao.por(s, new com.swordmasters.raridade.Infusao.Pedra(com.swordmasters.Elemento.RAIO, 4));
+			}
+			h.getSlot(i + 1).setStack(s);
+		}
+		for (int r = 1; r <= 6; r++) p.getInventory().setStack(8 + r, new ItemStack(com.swordmasters.raridade.Raridade.joia(r), 7 - r));
+		for (int r = 1; r <= 6; r++) p.getInventory().setStack(17 + r, new ItemStack(com.swordmasters.raridade.Raridade.pedra("raio", r)));
+		h.sendContentUpdates();
+		// o ponteiro em cima da peça, para a dica aparecer
+		MinecraftClient mc = MinecraftClient.getInstance();
+		mc.execute(() -> {
+			try {
+				double e = mc.getWindow().getScaleFactor();
+				int x0 = (mc.getWindow().getScaledWidth() - 176) / 2, y0 = (mc.getWindow().getScaledHeight() - 166) / 2;
+				double[] v = {qual == 3 ? (x0 + 30) * e : 1, qual == 3 ? (y0 + 38) * e : 1};
+				for (int i = 0; i < 2; i++) {
+					var f = net.minecraft.client.Mouse.class.getDeclaredField(i == 0 ? "x" : "y");
+					f.setAccessible(true);
+					f.setDouble(mc.mouse, v[i]);
+				}
+			} catch (ReflectiveOperationException x) {
+				System.out.println("CENA mouse " + x);
+			}
+		});
+	}
+
 	private static void hora(ServerPlayerEntity p, int h) {
 		p.getServer().getOverworld().setTimeOfDay(24000 * 40 + h);
 	}
@@ -466,6 +517,22 @@ public class Ensaio implements ClientModInitializer {
 			chefe(p, n, n, 0);
 			longe = 1;
 		}, p -> { }, 40, 100);
+		cena("raro-pedras", olho, false, p -> {
+			List<String> l = new ArrayList<>();
+			for (String e : List.of("fogo", "gelo", "raio", "sombra", "terra")) for (int r = 1; r <= 6; r++) l.add(r == 1 ? "gema_" + e : "pedra_" + e + "_" + r);
+			vitrine(p, l.toArray(String[]::new), 6, 1.7);
+		});
+		cena("raro-gemas", olho, false, p -> {
+			List<String> l = new ArrayList<>();
+			for (String k : List.of("minerio_", "bruto_", "barra_")) for (String m : com.swordmasters.raridade.Raridade.METAIS) l.add(k + m);
+			for (int r = 1; r <= 6; r++) l.add("joia_" + r);
+			vitrine(p, l.toArray(String[]::new), 6, 2);
+		});
+		cena("raro-bancadas", olho, false, p -> bancadas(p, -1));
+		for (int k = 0; k < 4; k++) {
+			int q = k;
+			cena("tela-raro-" + k, olho, false, p -> bancadas(p, q));
+		}
 		cena("tela-chefes", olho, false, p -> {
 			var f = Niveis.de(p);
 			for (int k = 0; k < 9; k++) f.anotarChefe(com.swordmasters.mundo.Revanche.LISTA.get(k), k % 4, 1400 + k * 317);

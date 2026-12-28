@@ -122,7 +122,8 @@ public final class Infusao {
 
 	// ---------- bônus ----------
 	private static void ja(Map<String, Float> b, Pedra p, String k, float cada) {
-		b.merge(k, Math.round(cada * Raridade.de(p.r).vezes() * 10) / 10f, Float::sum);
+		int casas = cada < 0.3f ? 100 : 10; // os números pequenos precisam de mais uma casa para crescer sempre
+		b.merge(k, Math.round(cada * Raridade.de(p.r).vezes() * casas) / (float) casas, Float::sum);
 	}
 
 	/** O que a pedra dá. Da Ultra Rara em diante, as de arma também agem no golpe. */
@@ -147,7 +148,7 @@ public final class Infusao {
 				if (p.r >= 3) b.put("semveneno", 1f);
 			}
 			case SANGUE -> ja(b, p, "vida", 0.5f);
-			case LUZ -> ja(b, p, "regen", 0.05f);
+			case LUZ -> ja(b, p, "regen", 0.1f);
 			case SOMBRA -> ja(b, p, "desvio", 0.6f);
 			case ASTRAL -> ja(b, p, "magia", 1);
 			case VAZIO -> ja(b, p, "recarga", 0.6f);
@@ -185,7 +186,7 @@ public final class Infusao {
 	}
 
 	private static String numero(float v) {
-		return v == Math.round(v) ? String.valueOf(Math.round(v)) : String.format(Locale.ROOT, "%.1f", v);
+		return new java.math.BigDecimal(String.format(Locale.ROOT, "%.2f", v)).stripTrailingZeros().toPlainString();
 	}
 
 	/** Os bônus escritos por extenso, separados por ponto e vírgula. */
