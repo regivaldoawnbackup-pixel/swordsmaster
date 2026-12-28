@@ -721,6 +721,35 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.Agenda.depois(16, () -> MinecraftClient.getInstance().execute(() -> System.out.println("CENA jei " + com.swordmasters.cliente.jei.Jei.abrirBancada(inf))));
 			});
 		}
+		String[][] jei = {{"espada_fogo_5_gelo", "r", "caminho"}, {"elmo_dragao_5", "r", "caminho"}, {"adaga_raio_2", "r", "caminho"}, {"mochila_4", "r", "caminho"}, {"espada_supremo_5_trindade", "r", "caminho"},
+				{"gema_fogo", "u", ""}, {"gema_fogo", "r", ""}, {"gema_veneno", "r", "quedas"}, {"coracao_forja", "r", "quedas"}, {"cristal_mana", "r", "trocas"}, {"art_iris_vazio", "r", "trocas"},
+				{"espada_gelo_3", "u", "desmonte"}, {"selo_hidra", "u", "uso"}, {"gema_agua", "u", "uso"}, {"espada_raio", "r", "information"}, {"minerio_reinita", "r", "information"}, {"mochila_2", "r", "crafting"}, {"espada_fogo", "r", ""}, {"espada_fogo_4", "u", ""}};
+		for (int k = 0; k < jei.length; k++) {
+			String[] q = jei[k];
+			cena("tela-jei-" + k, olho, false, p -> com.swordmasters.Agenda.depois(4, () -> MinecraftClient.getInstance().execute(() -> {
+				MinecraftClient mc = MinecraftClient.getInstance();
+				mc.setScreen(new net.minecraft.client.gui.screen.ingame.InventoryScreen(mc.player));
+				System.out.println("CENA jei " + String.join(" ", q) + " " + com.swordmasters.cliente.jei.Jei.abrirItem(q[0], q[1].equals("u"), q[2]));
+			})));
+		}
+		for (int k = 0; k < 7; k++) {
+			int nivel = k < 4 ? k : k == 4 ? 1 : 3, aba = k < 4 ? 0 : k == 4 ? 1 : k - 4;
+			cena("tela-mochila-" + k, olho, false, p -> {
+				p.getInventory().clear();
+				var s = new ItemStack(com.swordmasters.mochila.Mochilas.ITENS.get(nivel));
+				List<ItemStack> l = new ArrayList<>();
+				int n = com.swordmasters.mochila.Mochilas.TAMANHO[nivel];
+				var tudo = Registries.ITEM.stream().filter(i -> Registries.ITEM.getId(i).getNamespace().equals("swordmasters")).toList();
+				for (int i = 0; i < n; i++) l.add(i % 5 == 4 || i > n - 20 ? ItemStack.EMPTY : new ItemStack(tudo.get(i * 11 % tudo.size()), tudo.get(i * 11 % tudo.size()).getMaxCount() > 1 ? 1 + i * 7 % 64 : 1));
+				s.set(net.minecraft.component.DataComponentTypes.CONTAINER, net.minecraft.component.type.ContainerComponent.fromStacks(l));
+				p.getInventory().setStack(0, s);
+				com.swordmasters.Agenda.depois(4, () -> com.swordmasters.mochila.Mochilas.abrir(p, 0));
+				com.swordmasters.Agenda.depois(12, () -> MinecraftClient.getInstance().execute(() -> {
+					if (MinecraftClient.getInstance().currentScreen instanceof com.swordmasters.cliente.MochilaScreen t) t.getScreenHandler().aba = aba;
+				}));
+			});
+		}
+		System.out.println("CENAS do JEI prontas");
 		for (String x : List.of("village/village_weaponsmith", "simple_dungeon", "desert_pyramid", "bastion_treasure", "end_city_treasure", "ancient_city")) for (int k = 0; k < 2; k++) {
 			int q = k;
 			cena("tela-bau-" + x.replaceAll(".*/", "") + "-" + k, olho, false, p -> {

@@ -7,7 +7,6 @@ import com.swordmasters.equipamento.ArtefatoSlot;
 import com.swordmasters.equipamento.Equipamentos;
 import com.swordmasters.fusao.Fusao;
 import com.swordmasters.fusao.FusaoRecipe;
-import com.swordmasters.mundo.Tesouro;
 import com.swordmasters.nivel.Ficha;
 import com.swordmasters.nivel.Missoes;
 import com.swordmasters.vila.Pedidos;
@@ -125,7 +124,8 @@ public final class Jei implements IModPlugin {
 	public void registerCategories(IRecipeCategoryRegistration r) {
 		IGuiHelper g = r.getJeiHelpers().getGuiHelper();
 		categoria = new CategoriaMissoes(g);
-		r.addRecipeCategories(categoria, new CategoriaFusao(g), new CategoriaCriacao(g), new CategoriaInfusao(g));
+		r.addRecipeCategories(categoria, new CategoriaFusao(g), new CategoriaCriacao(g), new CategoriaInfusao(g),
+				new Mais.CategoriaCaminho(g), new Mais.CategoriaQuedas(g), new Mais.CategoriaTrocas(g), new Mais.CategoriaDesmonte(g), new Mais.CategoriaUso(g));
 	}
 
 	@Override
@@ -137,27 +137,76 @@ public final class Jei implements IModPlugin {
 		});
 		r.addRecipes(MISSOES, List.copyOf(TODAS));
 		var mundo = MinecraftClient.getInstance().world;
-		if (mundo != null) r.addRecipes(FUSAO, mundo.getRecipeManager().listAllOfType(Fusao.TIPO));
+		if (mundo != null) {
+			r.addRecipes(FUSAO, mundo.getRecipeManager().listAllOfType(Fusao.TIPO));
+			r.addRecipes(Mais.CAMINHO, Mais.caminhos(mundo.getRecipeManager(), mundo.getRegistryManager()));
+		}
+		r.addRecipes(Mais.QUEDAS, Mais.quedas());
+		r.addRecipes(Mais.TROCAS, Mais.negocios());
+		r.addRecipes(Mais.DESMONTE, Mais.desmontes());
+		r.addRecipes(Mais.USOS, Mais.usos());
 		r.addRecipes(CRIACAO, com.swordmasters.raridade.Criacao.todas());
 		List<com.swordmasters.raridade.Infusao.Pedra> pedras = new ArrayList<>();
 		for (String e : com.swordmasters.raridade.Raridade.PEDRAS) for (int k = 1; k <= 6; k++) pedras.add(new com.swordmasters.raridade.Infusao.Pedra(com.swordmasters.Elemento.de(e), k));
 		r.addRecipes(INFUSAO, pedras);
-		// de onde vem cada artefato e cada item da masmorra
+		// para que serve cada coisa, e de onde vem o que não tem receita
 		for (Item a : Equipamentos.ARTEFATOS) {
 			String k = Registries.ITEM.getId(a).getPath().substring(4);
-			r.addIngredientInfo(new ItemStack(a), VanillaTypes.ITEM_STACK, tr("art." + k), Text.literal(" "), tr("arte.cai", tr("art." + k + ".onde")));
+			r.addIngredientInfo(new ItemStack(a), VanillaTypes.ITEM_STACK, titulo("serve.titulo"), tr("art." + k), tr("dica.artefato"), Text.literal(" "), titulo("onde.titulo"), tr("arte.cai", tr("art." + k + ".onde")));
 		}
-		for (Item a : com.swordmasters.mundo.ItemMundo.MATERIAIS) r.addIngredientInfo(new ItemStack(a), VanillaTypes.ITEM_STACK, tr("item." + Registries.ITEM.getId(a).getPath() + ".onde"));
-		for (Item a : Tesouro.ITENS) {
-			String k = Registries.ITEM.getId(a).getPath();
-			r.addIngredientInfo(new ItemStack(a), VanillaTypes.ITEM_STACK, tr("item." + k), Text.literal(" "), tr("item." + k + ".onde"));
+		for (var g : com.swordmasters.guia.Serventia.grupos()) {
+			List<Text> t = new ArrayList<>(List.of(titulo("serve.titulo"), g.serve()));
+			if (g.onde()) t.addAll(List.of(Text.literal(" "), titulo("onde.titulo"), g.comoAchar()));
+			r.addIngredientInfo(g.itens().stream().map(ItemStack::new).toList(), VanillaTypes.ITEM_STACK, t.toArray(Text[]::new));
 		}
+	}
+
+	private static Text titulo(String k) {
+		return tr(k).copy().formatted(net.minecraft.util.Formatting.BOLD);
+	}
+
+	/** Para os testes: os itens do mod que o JEI não explica, e os que se fabricam mas não mostram a receita. */
+	public static List<String> conferir() {
+		if (jogo == null) return List.of("o JEI não carregou");
+		List<String> l = new ArrayList<>();
+		var mundo = MinecraftClient.getInstance().world;
+		java.util.Set<Item> feitos = new java.util.HashSet<>();
+		for (RecipeEntry<?> e : mundo.getRecipeManager().values()) feitos.add(e.value().getResult(mundo.getRegistryManager()).getItem());
+		var busca = jogo.getJeiHelpers().getFocusFactory();
+		for (Item i : Registries.ITEM) {
+			Identifier id = Registries.ITEM.getId(i);
+			if (!id.getNamespace().equals(SwordMasters.MOD_ID)) continue;
+			var c = jogo.getRecipeManager().createRecipeCategoryLookup().limitFocus(List.of(busca.createFocus(mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, new ItemStack(i)))).get()
+					.map(x -> x.getRecipeType().getUid().getPath()).toList();
+			if (!c.contains("information")) l.add(id.getPath() + ": sem explicação");
+			if (feitos.contains(i) && c.stream().noneMatch(x -> x.equals("fusao") || x.equals("crafting") || x.equals("smithing") || x.equals("stonecutting") || x.equals("furnace") || x.equals("smelting"))) l.add(id.getPath() + ": receita escondida " + c);
+		}
+		return l;
+	}
+
+	/** Abre as receitas de um item, ou o que se faz com ele. Com categoria, só as dela. */
+	public static boolean abrirItem(String n, boolean uso, String categoria) {
+		if (jogo == null) return false;
+		var foco = jogo.getJeiHelpers().getFocusFactory().createFocus(uso ? mezz.jei.api.recipe.RecipeIngredientRole.INPUT : mezz.jei.api.recipe.RecipeIngredientRole.OUTPUT, VanillaTypes.ITEM_STACK, item(n));
+		if (categoria.isEmpty()) jogo.getRecipesGui().show(foco);
+		else return jogo.getRecipeManager().createRecipeCategoryLookup().limitFocus(List.of(foco)).get().filter(c -> c.getRecipeType().getUid().getPath().equals(categoria)).findFirst().map(c -> mostrar(c, foco)).orElse(false);
+		return true;
+	}
+
+	private static <T> boolean mostrar(IRecipeCategory<T> c, mezz.jei.api.recipe.IFocus<ItemStack> foco) {
+		var l = jogo.getRecipeManager().createRecipeLookup(c.getRecipeType()).limitFocus(List.of(foco)).get().toList();
+		jogo.getRecipesGui().showRecipes(c, l, List.of(foco));
+		return !l.isEmpty();
 	}
 
 	@Override
 	public void registerRecipeCatalysts(IRecipeCatalystRegistration r) {
-		r.addRecipeCatalyst(item("quadro_caca"), MISSOES);
-		r.addRecipeCatalyst(item("bancada_fusao"), FUSAO);
+		r.addRecipeCatalyst(item("quadro_caca"), MISSOES, Mais.TROCAS);
+		r.addRecipeCatalyst(item("mesa_arcana"), Mais.USOS, Mais.TROCAS);
+		r.addRecipeCatalyst(item("lapidadora"), Mais.USOS, Mais.TROCAS);
+		r.addRecipeCatalyst(item("sino_mercador"), Mais.TROCAS);
+		r.addRecipeCatalyst(item("bancada_desmonte"), Mais.DESMONTE);
+		r.addRecipeCatalyst(item("bancada_fusao"), FUSAO, Mais.CAMINHO, Mais.TROCAS);
 		r.addRecipeCatalyst(item("bancada_criacao"), CRIACAO);
 		r.addRecipeCatalyst(item("bancada_infusao"), INFUSAO);
 	}
@@ -170,6 +219,12 @@ public final class Jei implements IModPlugin {
 			public List<Rect2i> getGuiExtraAreas(InventoryScreen t) {
 				int[] c = AbaArtefatos.canto();
 				return ArtefatoSlot.escondido || c == null ? List.of() : List.of(new Rect2i(c[0], c[1], ArtefatoSlot.LARGURA, ArtefatoSlot.ALTURA));
+			}
+		});
+		r.addGuiContainerHandler(com.swordmasters.cliente.MochilaScreen.class, new IGuiContainerHandler<>() {
+			@Override
+			public List<Rect2i> getGuiExtraAreas(com.swordmasters.cliente.MochilaScreen t) {
+				return List.of(t.cantoDasAbas());
 			}
 		});
 		// a seta de cada bancada abre as receitas dela

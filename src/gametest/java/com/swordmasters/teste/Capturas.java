@@ -920,7 +920,11 @@ public class Capturas implements ClientModInitializer {
 			});
 		}
 		if (q == 305) foto(mc, "R8-netherite");
-		if (q == 306) mc.player.closeHandledScreen();
+		if (q == 306) {
+			var t = (com.swordmasters.cliente.MochilaScreen) mc.currentScreen;
+			t.getScreenHandler().aba = 2;
+		}
+		if (q == 307) mc.player.closeHandledScreen();
 		if (q == 308) servidor(mc, p -> com.swordmasters.mochila.Mochilas.abrir(p, 1));
 		if (q == 325) foto(mc, "R9-ouro");
 		if (q == 326) mc.player.closeHandledScreen();
@@ -928,6 +932,8 @@ public class Capturas implements ClientModInitializer {
 		if (q == 345) {
 			exige(mc.currentScreen != null && mc.currentScreen.getClass().getName().contains("jei"), "missões no JEI: " + mc.currentScreen);
 			foto(mc, "S0-jei");
+			var falta = com.swordmasters.cliente.jei.Jei.conferir();
+			exige(falta.isEmpty(), "sem página no JEI, " + falta.size() + ": " + falta.subList(0, Math.min(40, falta.size())));
 		}
 		if (q == 347) mc.setScreen(null);
 		int[] paginas = {1, 13, 63, 2};

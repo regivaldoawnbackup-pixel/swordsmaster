@@ -29,8 +29,9 @@ import java.util.List;
 
 /** Mesa Arcana, Lapidadora e Quadro de Caça: blocos de trabalho que também servem ao jogador. */
 public class OficioBlock extends Block {
-	private static final int MANA_LAPIS = 40, TROCA = 3;
-	private static final List<String> GEMAS = List.of("terra", "vento", "agua", "veneno", "gelo", "fogo", "raio", "sangue", "luz", "sombra");
+	private static final int MANA_LAPIS = 40;
+	public static final int TROCA = 3;
+	public static final List<String> GEMAS = List.of("terra", "vento", "agua", "veneno", "gelo", "fogo", "raio", "sangue", "luz", "sombra");
 	/** Presas do Quadro de Caça e quantas pede. */
 	private static final String[][] CACAS = {{"minecraft:zombie", "12"}, {"minecraft:skeleton", "10"}, {"minecraft:spider", "10"}, {"minecraft:creeper", "8"}, {"minecraft:enderman", "4"}, {"minecraft:witch", "2"},
 			{"swordmasters:corvo", "4"}, {"swordmasters:samurai", "3"}, {"swordmasters:cavaleiro_fogo", "3"}, {"swordmasters:mimico", "3"}};

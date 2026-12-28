@@ -50,7 +50,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 	/** O jogo mostra o 1 do teclado numérico como "1", igual ao de cima; aqui ele diz qual é. */
 	static Text nome(KeyBinding k) {
 		String id = k.getBoundKeyTranslationKey(), n = "key.keyboard.keypad.";
-		return id.startsWith(n) && id.length() == n.length() + 1 ? Text.translatable("swordmasters.numerico", id.substring(n.length())) : k.getBoundKeyLocalizedText();
+		return id.startsWith(n) && !id.endsWith("enter") && !id.endsWith("equal") ? Text.translatable("swordmasters.numerico", curta(k).substring(1)) : k.getBoundKeyLocalizedText();
 	}
 
 	/** O nome da tecla em até 3 letras, para caber no canto de um slot; vazio se não houver tecla. */

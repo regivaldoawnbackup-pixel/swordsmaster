@@ -102,7 +102,7 @@ def fundo_mochila(n):
     """176 de largura mais 12 de cada lado; alça de 14 em cima e base de 6."""
     couro={1:((122,78,46),(92,57,33)),2:((134,76,40),(100,54,28)),3:((74,84,104),(52,60,78)),4:((62,48,58),(43,33,42))}[n]
     m=[tuple(int(k[i:i+2],16) for i in(0,2,4)) for k in{1:('f2f4f6','c3c9cf','868e97','4b525b'),2:('fff2b0','f3c23c','b9811f','6d4710'),3:('e0fffb','6fe6dc','2fa5a5','14595f'),4:('b7a9b3','6f5f6b','4a3d47','241c22')}[n]]
-    li=[18,27,45,54][n-1]//9;W,H=200,114+li*18+20;im=np.zeros((256,256,4),np.uint8);rd=np.random.default_rng(40+n)
+    li=6;W,H=200,114+li*18+20;im=np.zeros((256,256,4),np.uint8);rd=np.random.default_rng(40+n)
     ru=np.kron(rd.integers(-7,8,(130,130)),np.ones((2,2),int))[:256,:256]+rd.integers(-3,4,(256,256))
     def cx(x0,y0,x1,y1,c,tex=1.0,r=0):
         for y in range(y0,y1):
@@ -152,6 +152,15 @@ def fundo_mochila(n):
             for a in range(-k,k+1):
                 for b in range(-k,k+1):
                     if abs(a)+abs(b)<=k:im[14+b,100+a]=c+(255,)
+    # abas: a aberta emenda no couro da mochila, a fechada fica mais escura
+    for y0,cc,k in((0,couro[0],1),(30,couro[1],.85)):
+        bisel(203,y0+1,227,y0+27,esc(cc,k),4,.8,1)
+        for y in range(y0+4,y0+24,4):cx(224,y,225,y+2,esc(cl,k),.2)
+        cx(209,y0+1,221,y0+3,m[1] if k==1 else m[2],0);cx(209,y0+1,221,y0+2,m[0] if k==1 else m[1],0)
+    # o que cobre as linhas que a última aba não tem
+    cx(200,64,254,172,esc(couro[1],.8),.8)
+    for y in range(70,172,18):
+        for x in range(203,254,6):cx(x,y,x+3,y+1,esc(couro[1],1.25),.2)
     return Image.fromarray(im)
 for n in range(1,5):png(fundo_mochila(n),f'textures/gui/mochila_{n}.png')
 nvs(('aviso.art.sobra','A aba de artefatos agora tem 15 espaços. O que não coube voltou para o seu inventário.','The artifacts tab now has 15 slots. What did not fit went back to your inventory.'),

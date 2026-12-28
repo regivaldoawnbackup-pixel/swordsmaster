@@ -23,9 +23,11 @@ import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
-/** Quatro mochilas: 18, 27, 45 e 54 espaços. O conteúdo fica no próprio item. */
+/** Quatro mochilas: 2, 3, 4 e 6 baús de espaço, em abas de dois baús. O conteúdo fica no próprio item. */
 public final class Mochilas {
-	public static final int[] TAMANHO = {18, 27, 45, 54};
+	public static final int[] TAMANHO = {54, 81, 108, 162};
+	/** Cada aba mostra dois baús. */
+	public static final int ABA = 54;
 	public static final List<MochilaItem> ITENS = new ArrayList<>();
 	public static final List<net.minecraft.screen.ScreenHandlerType<MochilaScreenHandler>> TELAS = new ArrayList<>();
 	private static final Map<UUID, Integer> COSTAS = new HashMap<>();

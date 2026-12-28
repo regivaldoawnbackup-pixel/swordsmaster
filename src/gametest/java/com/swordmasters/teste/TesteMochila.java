@@ -48,7 +48,9 @@ public class TesteMochila implements FabricGameTest {
 			p.getInventory().setStack(1, new ItemStack(Items.DIAMOND, 40));
 			p.getInventory().setStack(2, new ItemStack(Mochilas.ITENS.get(0)));
 			var t = AjudaMochila.abrir(p, 0);
-			int n = m.tamanho(), base = n + 27;
+			int n = m.tamanho(), base = n + 27, baus = new int[]{2, 3, 4, 6}[m.nivel - 1];
+			c.assertTrue(n == baus * 27, "tamanho de " + m + ": " + n);
+			c.assertTrue(t.abas() == (baus + 1) / 2, "abas de " + m + ": " + t.abas());
 			c.assertTrue(t.slots.size() == n + 36, "espaços de " + m + ": " + t.slots.size());
 			t.onSlotClick(base + 1, 0, SlotActionType.QUICK_MOVE, p);
 			c.assertTrue(dentro(p.getInventory().getStack(0)) == 40, "não guardou em " + m);
@@ -64,12 +66,24 @@ public class TesteMochila implements FabricGameTest {
 			u.onClosed(p);
 			c.assertTrue(p.getInventory().count(Items.DIAMOND) == 40 && dentro(p.getInventory().getStack(0)) == 0, "duplicou ou perdeu itens em " + m);
 		}
+		// a última vaga da última aba guarda, fecha e volta igual; e o conteúdo de uma mochila antiga fica no lugar
+		p.getInventory().clear();
+		p.getInventory().setStack(0, new ItemStack(Mochilas.ITENS.get(3)));
+		p.getInventory().setStack(1, new ItemStack(Items.APPLE, 7));
+		var cheia = AjudaMochila.abrir(p, 0);
+		cheia.onSlotClick(162 + 27 + 1, 0, SlotActionType.PICKUP, p);
+		cheia.onSlotClick(161, 0, SlotActionType.PICKUP, p);
+		c.assertTrue(cheia.ocupados(2) == 1 && cheia.ocupados(0) == 0, "aba errada");
+		cheia.onClosed(p);
+		var outra = AjudaMochila.abrir(p, 0);
+		c.assertTrue(outra.getSlot(161).getStack().isOf(Items.APPLE) && outra.getSlot(161).getStack().getCount() == 7, "a última vaga perdeu o item");
+		outra.onClosed(p);
 		// a melhoria leva o que estava dentro
 		p.getInventory().clear();
 		p.getInventory().setStack(0, new ItemStack(Mochilas.ITENS.get(0)));
 		p.getInventory().setStack(1, new ItemStack(Items.EMERALD, 12));
 		var t = AjudaMochila.abrir(p, 0);
-		t.onSlotClick(18 + 27 + 1, 0, SlotActionType.QUICK_MOVE, p);
+		t.onSlotClick(Mochilas.TAMANHO[0] + 27 + 1, 0, SlotActionType.QUICK_MOVE, p);
 		t.onClosed(p);
 		ItemStack s = cercar(c, Items.DIAMOND, cercar(c, Items.GOLD_INGOT, p.getInventory().getStack(0)));
 		c.assertTrue(s.isOf(Mochilas.ITENS.get(2)) && dentro(s) == 12, "melhoria: " + s + " com " + dentro(s));
@@ -82,6 +96,23 @@ public class TesteMochila implements FabricGameTest {
 		s.getItem().onItemEntityDestroyed(e);
 		int caiu = c.getWorld().getEntitiesByClass(ItemEntity.class, new net.minecraft.util.math.Box(q).expand(2), x -> x.getStack().isOf(Items.EMERALD)).stream().mapToInt(x -> x.getStack().getCount()).sum();
 		c.assertTrue(caiu == 12, "o conteúdo não caiu: " + caiu);
+		c.complete();
+	}
+
+	/** Todo item do mod diz para que serve, e o que não tem receita diz onde se consegue. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+	public void serventia(TestContext c) {
+		var feitos = new java.util.HashSet<net.minecraft.item.Item>();
+		for (var e : c.getWorld().getRecipeManager().values()) feitos.add(e.value().getResult(c.getWorld().getRegistryManager()).getItem());
+		var falta = new java.util.ArrayList<String>();
+		for (var i : Registries.ITEM) {
+			var id = Registries.ITEM.getId(i);
+			if (!id.getNamespace().equals("swordmasters") || com.swordmasters.equipamento.Equipamentos.ARTEFATOS.contains(i)) continue;
+			var g = com.swordmasters.guia.Serventia.de(i);
+			if (g == null) falta.add(id.getPath());
+			else if (!g.onde() && !feitos.contains(i)) falta.add(id.getPath() + " (onde)");
+		}
+		c.assertTrue(falta.isEmpty(), "sem explicação, " + falta.size() + ": " + falta);
 		c.complete();
 	}
 

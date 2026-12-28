@@ -73,7 +73,8 @@ public final class Loja {
 
 	static final int VISITA = 600, SINO = 180, ESPERA_SINO = 300;
 	private static final float CHANCE_DIA = 0.4f;
-	private static final int DO_DIA = 5, FIXAS = 4;
+	private static final int DO_DIA = 5;
+	public static final int FIXAS = 4;
 	public static final List<Venda> VENDAS = List.of(new Venda("gema_terra", 8, 1), new Venda("gema_vento", 8, 1), new Venda("gema_agua", 8, 1), new Venda("gema_veneno", 4, 1), new Venda("gema_gelo", 4, 1), new Venda("gema_fogo", 4, 1),
 			new Venda("gema_raio", 1, 1), new Venda("gema_sangue", 1, 1), new Venda("gema_luz", 1, 1), new Venda("gema_sombra", 1, 1), new Venda("gema_astral", 1, 2), new Venda("gema_vazio", 1, 2), new Venda("gema_caos", 1, 3));
 	/** As quatro primeiras estão sempre à venda; das outras, cinco por dia. */
@@ -164,6 +165,18 @@ public final class Loja {
 		return true;
 	}
 
+	/** O que pode sair do Artefato Misterioso. */
+	public static List<String> sorteaveis() {
+		List<String> l = new ArrayList<>(Bonus.ARTEFATOS.keySet());
+		l.remove("presa_conde");
+		l.remove("capa_rubra");
+		l.remove("molho_chaves");
+		l.remove("grilhao_partido");
+		l.remove("coroa_pesadelo"); // só do Pesadelo
+		l.remove("medalhao_laminas"); // só da história da vila
+		return l;
+	}
+
 	public static boolean comprar(PlayerEntity p, int qual) {
 		Mercador e = perto(p);
 		if (e == null || !(p.getWorld() instanceof ServerWorld m) || qual < 0 || qual >= OFERTAS.size()) return false;
@@ -177,13 +190,7 @@ public final class Loja {
 		}
 		c[qual]++;
 		if (o.item.equals("artefato")) {
-			List<String> l = new ArrayList<>(Bonus.ARTEFATOS.keySet());
-			l.remove("presa_conde");
-			l.remove("capa_rubra");
-			l.remove("molho_chaves");
-			l.remove("grilhao_partido");
-			l.remove("coroa_pesadelo"); // só do Pesadelo
-			l.remove("medalhao_laminas"); // só da história da vila
+			List<String> l = sorteaveis();
 			ItemStack s = new ItemStack(item("art_" + l.get(p.getRandom().nextInt(l.size()))));
 			Barra.avisar(p, Text.translatable("swordmasters.loja.ganhou", s.getName()));
 			p.getInventory().offerOrDrop(s);

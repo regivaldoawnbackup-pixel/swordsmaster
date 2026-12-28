@@ -19,6 +19,8 @@ public class MochilaScreenHandler extends ScreenHandler {
 	private final int vaga, tamanho;
 	private final SimpleInventory dentro;
 	public final int nivel;
+	/** Só a tela usa: qual aba está à vista. Para o servidor, todos os espaços valem sempre. */
+	public int aba;
 
 	/** No cliente: só os espaços; o conteúdo chega do servidor. */
 	MochilaScreenHandler(int id, PlayerInventory inv, int nivel) {
@@ -34,14 +36,18 @@ public class MochilaScreenHandler extends ScreenHandler {
 		dentro = new SimpleInventory(tamanho);
 		MochilaItem.dentro(s).copyTo(dentro.getHeldStacks());
 		dentro.addListener(this::gravar);
-		int linhas = tamanho / 9;
-		for (int i = 0; i < tamanho; i++) addSlot(new Slot(dentro, i, 8 + i % 9 * 18, 18 + i / 9 * 18) {
+		for (int i = 0; i < tamanho; i++) addSlot(new Slot(dentro, i, 8 + i % 9 * 18, 18 + i % Mochilas.ABA / 9 * 18) {
+			@Override
+			public boolean isEnabled() {
+				return getIndex() / Mochilas.ABA == aba;
+			}
+
 			@Override
 			public boolean canInsert(ItemStack q) {
 				return !Mochilas.eh(q) && q.getItem().canBeNested();
 			}
 		});
-		int y = 103 + (linhas - 4) * 18;
+		int y = 139;
 		for (int i = 9; i < 36; i++) addSlot(preso(inv, i, 8 + i % 9 * 18, y + (i / 9 - 1) * 18));
 		for (int i = 0; i < 9; i++) addSlot(preso(inv, i, 8 + i * 18, y + 58));
 	}
@@ -54,6 +60,21 @@ public class MochilaScreenHandler extends ScreenHandler {
 				return getStack() != mochila;
 			}
 		};
+	}
+
+	public int abas() {
+		return (tamanho + Mochilas.ABA - 1) / Mochilas.ABA;
+	}
+
+	/** Quantos espaços de uma aba estão ocupados. */
+	public int ocupados(int qual) {
+		int n = 0;
+		for (int i = qual * Mochilas.ABA; i < Math.min(tamanho, (qual + 1) * Mochilas.ABA); i++) if (!dentro.getStack(i).isEmpty()) n++;
+		return n;
+	}
+
+	public int espacos(int qual) {
+		return Math.min(tamanho - qual * Mochilas.ABA, Mochilas.ABA);
 	}
 
 	private void gravar(Inventory x) {
