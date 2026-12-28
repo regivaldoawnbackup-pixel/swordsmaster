@@ -1,6 +1,6 @@
 # SwordMasters
 
-Versão Fabric (Minecraft Java 1.21.1) do addon SwordMasters. Requer Fabric API. O JEI é opcional: com ele, missões e fusões aparecem na lista de receitas.
+Versão Fabric (Minecraft Java 1.21.1) do addon SwordMasters. Requer Fabric API. O JEI é opcional: com ele, cada item mostra a receita, para que serve e onde achar, além do caminho das armas, saques, trocas e missões.
 
 - 15 armas elementais em 5 níveis, 572 espadas de fusão, 160 armas elementais e a Espada do Vazio
 - 13 minérios, 80 fusões, 80 núcleos e a Bancada de Fusão

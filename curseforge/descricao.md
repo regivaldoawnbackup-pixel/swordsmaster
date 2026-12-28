@@ -19,6 +19,8 @@
 ## Classes and progression
 - 6 classes and 6 monarchs. Your class is forever, and there is a button to let fate choose. Each has abilities, passives and 12 combos
 - Warrior and Assassin fight with a blade in each hand
+- Earn a second class and use both in the same fight, each with its own key, icon and cooldown
+- Every ability has its own pixel art icon
 - Level 200, 13 skills, 69 artifacts and 324 armor pieces that get much stronger at each level
 - Bestiary: study each creature by defeating it and deal more damage to it, up to 10%
 - Salvage Bench: turn spare pieces into gems, jewels and ingots
@@ -50,7 +52,7 @@
 - Every Minecraft chest can hold items from the mod, rolled per chest: village chests give simple things, Ancient Cities, Bastion treasures and End Cities give the best
 - Every village in the game becomes a bigger Village of Blades, in 8 styles, with a tavern, temple, library, market, windmill, watchtowers, guards, raids and 20 story quests
 - Blood Moon, the Souls Merchant, clans, companions that level up and a dragon you can ride
-- 4 backpacks with their own screens and 30 original sounds
+- 4 backpacks, from 2 to 6 chests of room, with their own screens and 30 original sounds
 
 ## How to start
 1. Mine an elemental gem (Earth and Wind are the most common).
@@ -59,7 +61,7 @@
 4. Read the guide book you get when you join the world.
 
 ## Requirements
-Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional: with it, quests and fusion recipes show up there. In multiplayer, both the server and the players need the mod.
+Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional but worth it: every item of the mod shows its recipe, what it is for and where to find it, plus the whole path of each weapon, creature drops, trades and quests. In multiplayer, both the server and the players need the mod.
 
 ---
 
@@ -71,6 +73,7 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional: wi
 - 20 minérios em relevo, cada um com a sua forma e o miolo que brilha no escuro, filões que se ramificam, cristais nas cavernas, geodos elementais e biomas ricos em cada elemento
 - 110 blocos de construção com aba própria: oito pedras com escada, laje, muro e pilar que se monta sozinho, duas madeiras com porta, alçapão e cerca, telhas em seis cores, vitrais, braseiros, lampiões, estandartes, estátuas e urnas
 - 6 classes para sempre (dá para deixar no sorteio), 6 monarcas, 12 combos e luta com duas lâminas
+- Segunda classe para usar na mesma luta, com tecla, ícone e recarga próprios, e um ícone em pixel art para cada habilidade
 - Golpes que fazem o que o nome diz, flechas com o poder do arco, tridente que volta para a mão e orbe com lâminas que viram asas
 - Nível 200, 13 habilidades, 69 artefatos e 324 peças de armadura
 - **O Reino Partido:** uma dimensão de ilhas cortadas por uma espada, com 4 biomas, 5 monstros, 5 estruturas, minério próprio, uma história em cinco páginas e o Rei Partido, o chefe mais forte do mod
@@ -94,10 +97,10 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional: wi
 - Todos os baús do Minecraft podem trazer itens do mod, sorteados em cada um: nas vilas, coisas simples; nas Cidades Ancestrais, tesouros de Bastião e Cidades do End, o melhor
 - Lua de Sangue, mercador, clãs, companheiros e um dragão para montar
 - 15 espaços de artefato ao lado da armadura e teclas próprias, que você troca nos Controles
-- 4 mochilas com telas próprias e 30 sons próprios
+- 4 mochilas, de 2 a 6 baús de espaço, com telas próprias e 30 sons próprios
 
 **Como começar:** siga o cartão Primeiros Passos no canto da tela. Ele leva você da primeira pedra elemental ao primeiro chefe, uma coisa de cada vez. A tecla **K** abre o painel, e o livro que você ganha ao entrar explica o resto.
 
 **Cabo das armas e ferramentas:** Graveto Divino, com 1 barra de ferro no meio e 2 de ouro, uma em cima e outra embaixo.
 
-**Precisa de:** Minecraft Java 1.21.1, Fabric Loader e Fabric API. O JEI é opcional: com ele, missões e fusões aparecem lá. No multiplayer, o servidor e os jogadores precisam do mod.
+**Precisa de:** Minecraft Java 1.21.1, Fabric Loader e Fabric API. O JEI é opcional, mas vale a pena: cada item do mod mostra a receita, para que serve e onde achar, além do caminho completo de cada arma, o que cada criatura solta, as trocas e as missões. No multiplayer, o servidor e os jogadores precisam do mod.
