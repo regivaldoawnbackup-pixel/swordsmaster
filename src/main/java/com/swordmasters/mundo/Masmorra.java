@@ -65,7 +65,8 @@ public final class Masmorra {
 	public static final RegistryKey<World> MUNDO = RegistryKey.of(RegistryKeys.WORLD, SwordMasters.id("masmorra"));
 	public static final List<String> TEMAS = List.of("calabouco", "fornalha", "gelida", "vazia");
 	public static final int PAUSA = 1, ONDA = 2, CHEFE = 3, FIM = 4;
-	private static final int LADO = 17, ALTO = 11, CHAO = 40, VAGAS = 6, MAX_VIVOS = 14;
+	static final int LADO = 17, ALTO = 11, CHAO = 40;
+	private static final int VAGAS = 6, MAX_VIVOS = 14;
 	private static final Map<String, List<String>> MONSTROS = Map.of(
 			"calabouco", List.of("zombie", "skeleton", "spider", "+viuva", "+cavaleiro_veneno", "+necromante"),
 			"fornalha", List.of("wither_skeleton", "zombified_piglin", "+escorpiao", "+cao_infernal", "+cavaleiro_fogo", "+golem"),
@@ -464,7 +465,7 @@ public final class Masmorra {
 		Niveis.salvar(p);
 	}
 
-	private static void voltar(PlayerEntity quem) {
+	static void voltar(PlayerEntity quem) {
 		Ficha f = Niveis.de(quem);
 		String[] v = f.volta.split(" ");
 		f.volta = "";
@@ -492,6 +493,7 @@ public final class Masmorra {
 	/** Cair lá dentro não mata: a pessoa volta para casa com os itens. Devolve false para impedir a morte. */
 	public static boolean podeMorrer(PlayerEntity p) {
 		if (p.getWorld().getRegistryKey() != MUNDO || !(p instanceof ServerPlayerEntity)) return true;
+		if (Duelo.caiu(p)) return false;
 		p.setHealth(Math.max(1, p.getMaxHealth() / 2));
 		p.extinguish();
 		Sessao s = de(p);

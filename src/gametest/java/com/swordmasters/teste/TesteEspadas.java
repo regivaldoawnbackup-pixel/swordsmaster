@@ -74,7 +74,7 @@ public class TesteEspadas implements FabricGameTest {
 		c.complete();
 	}
 
-	private static final int RECEITAS = 2434;
+	private static final int RECEITAS = 2435;
 	private static final String[] SONS = {"block.beacon.activate", "block.fire.extinguish", "block.glass.break", "block.portal.travel", "block.respawn_anchor.deplete", "entity.blaze.shoot", "entity.ender_dragon.flap", "entity.ender_dragon.growl", "entity.enderman.teleport", "entity.experience_orb.pickup", "entity.firework_rocket.large_blast", "entity.firework_rocket.twinkle", "entity.generic.explode", "entity.lightning_bolt.thunder", "entity.player.levelup", "entity.player.splash.high_speed", "entity.ravager.roar", "entity.shulker.shoot", "entity.warden.sonic_boom", "entity.wither.shoot", "entity.wither.spawn", "item.totem.use"};
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)

@@ -779,6 +779,40 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.Agenda.depois(100, () -> MinecraftClient.getInstance().execute(() -> MinecraftClient.getInstance().options.useKey.setPressed(false)));
 			});
 		}
+		// ---------- 5.1: arena de duelo ----------
+		for (int k = 0; k < 3; k++) {
+			int q = k;
+			cena("du-arena-" + k, olho, false, p -> {
+				ServerWorld w = p.getServer().getWorld(com.swordmasters.mundo.Masmorra.MUNDO);
+				BlockPos o = new BlockPos(8000, 40, 4000);
+				com.swordmasters.mundo.Duelo.montar(w, o);
+				if (q == 0) p.teleport(w, 8000.5, 44, 4000.5 - 15.5, 0, 14);
+				else if (q == 1) p.teleport(w, 8000.5 - 14, 45.5, 4000.5 + 1.5, -90, 24);
+				else p.teleport(w, 8000.5, 49.4, 4000.5, 0, 89);
+			});
+		}
+		for (int k = 0; k < 2; k++) {
+			int q = k;
+			cena("tela-duelo-" + k, olho, false, p -> {
+				p.changeGameMode(GameMode.CREATIVE);
+				p.getInventory().clear();
+				p.giveItemStack(new ItemStack(item("moeda_alma").getItem(), 48));
+				var n = new net.minecraft.nbt.NbtCompound();
+				var l = new net.minecraft.nbt.NbtList();
+				for (String s : q == 0 ? List.of("Aurora\t60\t84", "Bento\t12\t31", "Ciro_Forte\t0\t12", "Lia\t200\t120", "MestreDasLaminas\t30\t99", "Nina\t5\t7") : List.of("Aurora\t60\t84")) l.add(net.minecraft.nbt.NbtString.of(s));
+				n.put("jogadores", l);
+				n.putString("alvo", q == 0 ? "Aurora" : "");
+				if (q == 1) {
+					n.putString("de", "Aurora");
+					n.putInt("aposta", 25);
+				}
+				var r = new net.minecraft.nbt.NbtList();
+				if (q == 0) for (String s : List.of("Lia\t1184\t14\t3", "Aurora\t1096\t9\t4", "MestreDasLaminas\t1032\t5\t4", "Bento\t988\t3\t4", "Nina\t941\t1\t6")) r.add(net.minecraft.nbt.NbtString.of(s));
+				n.put("ranking", r);
+				n.putIntArray("eu", new int[]{1016, 1, 0, 0});
+				com.swordmasters.Agenda.depois(8, () -> net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new com.swordmasters.mundo.Duelo.Abrir(n)));
+			});
+		}
 		// ---------- 5.0: montarias e eventos ----------
 		cena("ev-itens", olho, false, p -> vitrine(p, new String[]{"redeas_lobo", "redeas_cavalo", "redeas_cervo", "ampulheta_celeste", "ferro_celeste", "meteorito", "art_estrela_cadente", "barra_rubranio"}, 4, 2.6));
 		cena("mont-lado", olho, false, p -> {

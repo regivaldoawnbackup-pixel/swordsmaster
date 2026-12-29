@@ -988,6 +988,36 @@ def _(o):
         else:
             o.W('black_concrete',l,u-1,1,0,u+1,7);o.W('amethyst_block',l,u,1,1);o.W('amethyst_cluster[facing=up]',l,u,2,1);o.W('end_stone_bricks',l,u-1,5,1);o.W('end_stone',l,u+1,3,1);o.W('end_rod[facing=down]',l,u-1,4,1);o.W('end_rod[facing=up]',l,u+1,4,1)
     o.nichos(fenda)
+PV['arena_duelo']=dict(PV['masmorra_calabouco'],bicho='')
+@casa_('arena_duelo')
+def _(o):
+    """arena de duelo (5.1): mármore e ouro, metade azul e metade rubra"""
+    o.__class__=Sala;F='marmore';o.casco(F,'smooth_quartz','gold_block','ochre_froglight','lampiao_ouro','entalhado_marmore')
+    o.B('placa_marmore',-15,0,-15,15,0,15);o.beirada_('gold_block',14)
+    for x in range(-13,14):
+        for z in range(-13,14):
+            d=math.hypot(x,z);lado='azul' if x<0 else 'rubro'
+            cor={'azul':('light_blue_terracotta','lapis_block','tijolos_glacial'),'rubro':('red_terracotta','redstone_block','tijolos_carmim')}[lado]
+            if d<1.6:q='ochre_froglight'
+            elif d<5.5:q='gold_block' if abs(abs(x)-abs(z))==0 or 4.6<=d else 'entalhado_marmore' if d<2.6 else 'tijolos_marmore'
+            elif math.hypot(abs(x)-11,z)<1.6:q=cor[1]
+            elif math.hypot(abs(x)-11,z)<2.9:q='gold_block'
+            elif 11.5<=d<12.6:q='gold_block'
+            elif x==0:q='tijolos_marmore'
+            elif d<11.5:q=cor[2] if (x+z)%2 else cor[0]
+            else:q=None
+            if q:o.B(q,x,0,z)
+    o.colunas(F,'gold_block',None);o.canto(F,'estatua_lamina','rubro','braseiro')
+    # tribunas: bancos com luz por trás e, no meio de cada parede, um troféu
+    def tribuna(l,u,i):
+        lado='lapis_block' if l[0]<0 else 'redstone_block' if l[0]>0 else 'gold_block'
+        o.W('smooth_quartz',l,u-1,1,0,u+1,7)
+        if i%2==0:
+            o.W(lado,l,u-1,2,0,u+1,2);o.W('ochre_froglight',l,u,7)
+            x,z=o.na(l,u,0);o.B('air',x,3,z,x,6,z);o.B(f'estatua_lamina[facing={OP[l[2]]}]',x,3,z)
+        else:
+            o.W('vitral_roxo' if l[1] else ('light_blue_stained_glass' if l[0]<0 else 'red_stained_glass'),l,u-1,2,0,u+1,7);o.W('entalhado_marmore',l,u,4,0,u,5)
+    o.nichos(tribuna)
 # ---------- vilas ----------
 VE=dict(planicie=('telha_rubra','white_terracotta','ambar','azul','aco'),neve=('telha_azul','white_terracotta','azul','azul','glacial'),deserto=('telha_dourada','smooth_sandstone','ambar','azul','farao'),savana=('telha_rubra','white_terracotta','ambar','verde','aco'),taiga=('telha_escura','stripped_spruce_wood','azul','verde','aco'),pantano=('telha_verde','packed_mud','ambar','verde','jade'),selva=('telha_verde','stripped_jungle_wood','ambar','verde','jade'),cerejeira=('telha_roxa','white_concrete','roxo','roxo','carmim'))
 _TV={'lantern':'lampiao_ouro','soul_lantern':'lampiao_cristal','purpur_block':'telhas_{T}','purpur_stairs':'escada_telha_{T}','purpur_pillar':'tijolos_{F}','purple_stained_glass_pane':'vitral_roxo','light_blue_stained_glass_pane':'vitral_azul','yellow_stained_glass_pane':'vitral_ambar'}

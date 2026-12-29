@@ -94,7 +94,10 @@ public final class Rede {
 		Golpes.registrar();
 		PayloadTypeRegistry.playC2S().register(AcaoPayload.ID, AcaoPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(TextoPayload.ID, TextoPayload.CODEC);
-		ServerPlayNetworking.registerGlobalReceiver(TextoPayload.ID, (a, c) -> com.swordmasters.vila.Clas.agir(c.player(), a.acao, a.texto));
+		ServerPlayNetworking.registerGlobalReceiver(TextoPayload.ID, (a, c) -> {
+			if (a.acao.startsWith("duelo:")) com.swordmasters.mundo.Duelo.agir(c.player(), a.acao.substring(6), a.texto);
+			else com.swordmasters.vila.Clas.agir(c.player(), a.acao, a.texto);
+		});
 		ServerPlayNetworking.registerGlobalReceiver(AcaoPayload.ID, (a, c) -> agir(c.player(), a));
 	}
 

@@ -141,6 +141,8 @@ public class SwordMasters implements ModInitializer {
 		com.swordmasters.mundo.PratoItem.registrar();
 		MATERIAIS.addAll(com.swordmasters.mundo.PratoItem.TODOS);
 		com.swordmasters.mundo.Eventos.registrar(MATERIAIS);
+		com.swordmasters.mundo.Duelo.registrar();
+		MATERIAIS.add(com.swordmasters.mundo.Duelo.luva);
 		com.swordmasters.mundo.RedeasItem.registrar();
 		MATERIAIS.addAll(com.swordmasters.mundo.RedeasItem.TODAS);
 		for (String nome : List.of("laco_almas", "apito_almas", "ovo_dragonita")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new com.swordmasters.classe.AliadoItem(nome)));
@@ -329,6 +331,7 @@ public class SwordMasters implements ModInitializer {
 			if (Agenda.agora() % 20 == 0) com.swordmasters.mundo.Eventos.passar(servidor);
 			if (Agenda.agora() % 100 == 0) Loja.passar(servidor);
 			if (Agenda.agora() % 10 == 0) Masmorra.passar();
+			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Duelo.passar();
 			if (Agenda.agora() % 10 == 0) com.swordmasters.vila.Ataque.passar(servidor);
 			if (Agenda.agora() % 40 == 0) servidor.getPlayerManager().getPlayerList().forEach(com.swordmasters.vila.Pedidos::cuidar);
 			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Fenda.passar(servidor);
@@ -353,6 +356,7 @@ public class SwordMasters implements ModInitializer {
 		ServerPlayConnectionEvents.DISCONNECT.register((rede, servidor) -> {
 			UUID quem = rede.player.getUuid();
 			com.swordmasters.lendario.TridenteLancado.recolher(rede.player);
+			com.swordmasters.mundo.Duelo.esquecer(rede.player);
 			Masmorra.esquecer(rede.player);
 			Lugares.esquecer(quem);
 			Trindade.esquecer(quem);
@@ -389,6 +393,7 @@ public class SwordMasters implements ModInitializer {
 			Loja.limpar();
 			Clas.limpar();
 			Masmorra.limpar();
+			com.swordmasters.mundo.Duelo.limpar();
 			com.swordmasters.vila.Ataque.limpar();
 			com.swordmasters.mundo.Fenda.limpar();
 			com.swordmasters.mundo.Reino.limpar();
@@ -398,6 +403,7 @@ public class SwordMasters implements ModInitializer {
 			Rede.esquecer(rede.player.getUuid());
 			Niveis.aplicarCorpo(rede.player);
 			Masmorra.aoEntrar(rede.player);
+			com.swordmasters.mundo.Duelo.aoEntrar(rede.player);
 			if (com.swordmasters.equipamento.ArtefatosInventory.de(rede.player).devolver(rede.player) > 0) rede.player.sendMessage(Text.translatable("swordmasters.aviso.art.sobra").formatted(net.minecraft.util.Formatting.GOLD), false);
 			com.swordmasters.nivel.Livro.aoEntrar(rede.player);
 			Rede.enviarFicha(rede.player, Niveis.de(rede.player));

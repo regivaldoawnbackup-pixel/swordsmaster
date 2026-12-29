@@ -71,6 +71,7 @@ public final class Clas {
 
 	/** Na guerra de clãs, cada golpe tira no máximo 35% da vida. */
 	public static float limitar(PlayerEntity alvo, PlayerEntity autor, float dano) {
+		if (com.swordmasters.mundo.Duelo.inimigos(alvo, autor)) return com.swordmasters.mundo.Duelo.limitar(alvo, dano);
 		Team a = de(alvo), b = de(autor);
 		return a == null || b == null || a == b ? dano : Math.min(dano, alvo.getMaxHealth() * MAIOR_GOLPE);
 	}
@@ -78,6 +79,7 @@ public final class Clas {
 	/** Dentro da masmorra ninguém está em guerra. */
 	public static boolean podeFerir(PlayerEntity alvo, PlayerEntity autor) {
 		if (alvo == autor) return true;
+		if (com.swordmasters.mundo.Duelo.inimigos(alvo, autor)) return true;
 		if (alvo.getWorld().getRegistryKey() == Masmorra.MUNDO) return false;
 		Team a = de(alvo);
 		return a == null || a != de(autor) || a.isFriendlyFireAllowed();

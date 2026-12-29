@@ -23,6 +23,7 @@ public final class Guerra {
 
 	/** Os dois têm clã, em clãs diferentes, e ninguém está na masmorra. */
 	public static boolean outroCla(PlayerEntity a, PlayerEntity b) {
+		if (com.swordmasters.mundo.Duelo.inimigos(a, b)) return true;
 		if (a == b || a.getWorld().getRegistryKey() == Masmorra.MUNDO) return false;
 		var x = Clas.de(a);
 		var y = Clas.de(b);
@@ -30,6 +31,6 @@ public final class Guerra {
 	}
 
 	public static boolean rival(Entity e) {
-		return autor != null && e instanceof PlayerEntity q && !q.isCreative() && !q.isSpectator() && q.getServer() != null && q.getServer().isPvpEnabled() && outroCla(autor, q);
+		return autor != null && e instanceof PlayerEntity q && !q.isCreative() && !q.isSpectator() && q.getServer() != null && (q.getServer().isPvpEnabled() || com.swordmasters.mundo.Duelo.inimigos(autor, q)) && outroCla(autor, q);
 	}
 }
