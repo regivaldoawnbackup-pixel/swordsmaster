@@ -472,7 +472,7 @@ def lam_oitava(p,n):
     for l in V:
         for (x0,y0),(x1,y1) in zip(l,l[1:]):
             for s in np.linspace(0,1,40):
-                x,y=x0+(x1-x0)*s,y0+(y1-y0)*s;pinta(p,forma([(x-.55,y-.55),(x-.55,y+.55),(x+.55,y+.55),(x+.55,y-.55)])&m,'ffcf4a',1)
+                x,y=x0+(x1-x0)*s,y0+(y1-y0)*s;pinta(p,forma([(x-.55,y-.55),(x-.55,y+.55),(x+.55,y+.55),(x+.55,y-.55)])&m&(d>1.5),'ffcf4a',0)
 def gua_oitava(p,n,M,G):
     for s in(-1,1): # duas folhas de um lado e do outro: a guarda abraça a lâmina
         a=[(0,24),(s*6,24),(s*12,27.6),(s*17.6,35),(s*18.6,45),(s*13.6,39.4),(s*11.4,47),(s*8.4,38),(s*4,35.6),(0,36)];esculpe(p,forma(a),(2,3,3,4),OURO)

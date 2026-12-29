@@ -28,7 +28,7 @@ public final class AjudaHistoria {
 		Historia.agir(p, Historia.COMECAR);
 		certo("entrou no capítulo " + (cap + 1), Historia.dentro(p) && Niveis.de(p).histEtapa == 1, Arrays.toString(Historia.estado(p)));
 		boolean[] errou = {false}, viu = {false};
-		int fim = cap == 3 ? 220 : 78;
+		int fim = cap == 3 ? 220 : cap == 6 ? 100 : 78;
 		Agenda.repetir(fim, 10, i -> {
 			int[] e = Historia.estado(p);
 			if (e == null) return;

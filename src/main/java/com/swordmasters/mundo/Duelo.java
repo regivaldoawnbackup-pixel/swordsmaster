@@ -400,7 +400,7 @@ public final class Duelo {
 		int r = Masmorra.LADO + 2, cx = c.getX(), cz = c.getZ(), y0 = Masmorra.CHAO;
 		for (int x = -r + 1; x < r; x++) for (int z = -r + 1; z < r; z++) {
 			m.setBlockState(q.set(cx + x, y0 - 1, cz + z), Blocks.BARRIER.getDefaultState(), 2);
-			for (int y = 1; y <= Masmorra.ALTO; y++) if (!m.isAir(q.set(cx + x, y0 + y, cz + z))) m.setBlockState(q, Blocks.AIR.getDefaultState(), 2);
+			for (int y = 1; y <= Masmorra.ALTO; y++) if (!m.isAir(q.set(cx + x, y0 + y, cz + z))) m.setBlockState(q, Blocks.AIR.getDefaultState(), 2 | 16 | 32);
 		}
 		PecaPlanta.por(m, Planta.de("arena_duelo"), c, new BlockBox(cx - r, y0, cz - r, cx + r, y0 + Masmorra.ALTO + 1, cz + r));
 		for (int a = -r; a <= r; a++) for (int y = 0; y <= Masmorra.ALTO + 2; y++)

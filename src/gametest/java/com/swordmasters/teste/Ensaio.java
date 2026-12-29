@@ -294,6 +294,7 @@ public class Ensaio implements ClientModInitializer {
 	private static Monstro ator(ServerWorld w, String n, Vec3d q, float olha) {
 		Monstro m = Monstros.TIPOS.get(n).create(w);
 		m.setAiDisabled(true);
+		if (m instanceof com.swordmasters.vila.Iris x) x.fixa = true;
 		m.setNoGravity(true);
 		m.setSilent(true);
 		m.refreshPositionAndAngles(q.x, q.y, q.z, olha, 0);

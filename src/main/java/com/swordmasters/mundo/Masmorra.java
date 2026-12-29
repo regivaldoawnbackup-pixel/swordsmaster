@@ -260,7 +260,7 @@ public final class Masmorra {
 		BlockPos.Mutable q = new BlockPos.Mutable();
 		for (int x = -LADO - 1; x <= LADO + 1; x++) for (int z = -LADO - 1; z <= LADO + 1; z++) {
 			s.m.setBlockState(q.set(s.c.getX() + x, CHAO - 1, z), Blocks.BARRIER.getDefaultState(), 2);
-			for (int y = 1; y <= ALTO; y++) if (!s.m.isAir(q.set(s.c.getX() + x, CHAO + y, z))) s.m.setBlockState(q, Blocks.AIR.getDefaultState(), 2);
+			for (int y = 1; y <= ALTO; y++) if (!s.m.isAir(q.set(s.c.getX() + x, CHAO + y, z))) s.m.setBlockState(q, Blocks.AIR.getDefaultState(), 2 | 16 | 32);
 		}
 		int r = LADO + 2;
 		PecaPlanta.por(s.m, l, s.c, new BlockBox(s.c.getX() - r, CHAO, -r, s.c.getX() + r, CHAO + ALTO + 1, r));

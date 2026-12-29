@@ -1059,7 +1059,7 @@ def _(o):
         q=OP[l[2]];p,m=PAR[(i+abs(l[0])*2+max(0,l[1]))%5];some=(i*3+l[0]*5+l[1]*7)%6==0
         o.W(p,l,u-1,1,0,u+1,7);o.W(m+'_planks',l,u-1,4,0,u+1,4)
         if u==0:
-            o.W('bell[attachment=ceiling]',l,0,6,1) if l==LADOS_[0] else None;x,z=o.na(l,0,0);o.B(f'{m}_door[facing={l[2]},half=lower]',x,1,z);o.B(f'{m}_door[facing={l[2]},half=upper]',x,2,z);o.W('lampiao_ouro[hanging=true]',l,1,3,1);o.W('vitral_ambar',l,0,6,0);return
+            o.W('bell[attachment=ceiling]',l,0,6,1) if l==LADOS_[0] else None;x,z=o.na(l,0,0);o.B(f'{m}_door[facing={l[2]},half=lower]',x,1,z);o.B(f'{m}_door[facing={l[2]},half=upper]',x,2,z);o.W(m+'_slab[type=bottom]',l,-1,4,1,1,4);o.W('lampiao_ouro[hanging=true]',l,1,3,1);o.W('vitral_ambar',l,0,6,0);return
         if some: # esta ainda não voltou: só o contorno, cheio de névoa
             o.W('white_stained_glass',l,u-1,1,0,u+1,7);o.W('light_gray_stained_glass',l,u,2,0,u,6);return
         o.W('glass_pane' if i%2 else 'vitral_ambar',l,u,2,0);o.W('shroomlight',l,u,6,0);o.W('orange_stained_glass',l,u,5,0)

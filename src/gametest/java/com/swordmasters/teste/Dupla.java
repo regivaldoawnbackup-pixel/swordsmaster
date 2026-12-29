@@ -67,6 +67,10 @@ public class Dupla implements ModInitializer {
 		return p.getInventory().count(item("moeda_alma"));
 	}
 
+	private static java.util.List<Monstro> reflexos(ServerPlayerEntity p) {
+		return p.getServerWorld().getEntitiesByClass(Monstro.class, p.getBoundingBox().expand(40), e -> e.isAlive() && e.especie.id().equals("reflexo"));
+	}
+
 	private void fim(MinecraftServer s) {
 		s.getPlayerManager().getPlayerList().forEach(p -> manda(p, "sair"));
 		t = 1_000_000;
@@ -225,12 +229,59 @@ public class Dupla implements ModInitializer {
 			}
 			case 1760 -> {
 				certo("saíram da masmorra", a.getServerWorld().getRegistryKey() == World.OVERWORLD && b.getServerWorld().getRegistryKey() == World.OVERWORLD);
+				for (ServerPlayerEntity p : new ServerPlayerEntity[]{a, b}) {
+					Niveis.de(p).nivel = Math.max(95, Niveis.de(p).nivel);
+					Niveis.de(p).historia = 5;
+					Niveis.de(p).histEtapa = 0;
+					Niveis.salvar(p);
+				}
+				manda(a, "acao historia 0 0");
+			}
+			// ---- campanha em dupla: cada um com o seu reflexo
+			case 1900 -> {
+				certo("os dois no Espelho", com.swordmasters.mundo.Historia.dentro(a) && com.swordmasters.mundo.Historia.dentro(b) && Niveis.de(a).histEtapa == 1 && Niveis.de(b).histEtapa == 1, java.util.Arrays.toString(com.swordmasters.mundo.Historia.estado(b)));
+				a.setInvulnerable(true);
+				b.setInvulnerable(true);
+				manda(a, "foto 9-ana-espelho");
+				manda(b, "foto 9-bento-espelho");
+			}
+			case 1930 -> {
+				var l = reflexos(a);
+				certo("um reflexo para cada um", l.size() == 2, l.stream().map(e -> e.getName().getString()).toList());
+				for (Monstro e : l) if (e.getName().getString().contains("Ana")) {
+					float v = e.getHealth();
+					e.timeUntilRegen = 0;
+					e.damage(b.getDamageSources().playerAttack(b), 40);
+					float d1 = v - e.getHealth();
+					v = e.getHealth();
+					e.timeUntilRegen = 0;
+					e.damage(a.getDamageSources().playerAttack(a), 40);
+					certo("só o dono fere o próprio reflexo", v - e.getHealth() > d1 * 3, d1, v - e.getHealth());
+				}
+			}
+			case 1960, 1990 -> {
+				for (Monstro e : reflexos(a)) for (ServerPlayerEntity p : new ServerPlayerEntity[]{a, b}) {
+					e.timeUntilRegen = 0;
+					e.damage(p.getDamageSources().playerAttack(p), 9e7f);
+				}
+			}
+			case 2040 -> certo("os dois terminaram o capítulo", Niveis.de(a).histEtapa == 2 && Niveis.de(b).histEtapa == 2, Niveis.de(a).histEtapa, Niveis.de(b).histEtapa);
+			case 2180 -> {
+				manda(a, "foto 10-ana-iris");
+				manda(b, "foto 10-bento-iris");
+			}
+			case 2220 -> {
+				certo("voltaram do Espelho", a.getServerWorld() == m && b.getServerWorld() == m, a.getPos());
+				a.setInvulnerable(false);
+				b.setInvulnerable(false);
+				manda(a, "fecha");
+				manda(b, "fecha");
 				Duelo.comecar(a, b, 5);
 			}
 			// ---- quem cai da internet no meio do duelo perde, e o outro volta
-			case 1900 -> manda(b, "sair");
-			case 1960 -> certo("Bento saiu e a Ana venceu", b == null && Duelo.fase(a) == Duelo.FIM, Duelo.fase(a), moedas(a));
-			case 2080 -> {
+			case 2360 -> manda(b, "sair");
+			case 2420 -> certo("Bento saiu e a Ana venceu", b == null && Duelo.fase(a) == Duelo.FIM, Duelo.fase(a), moedas(a));
+			case 2540 -> {
 				certo("a Ana voltou para casa", a.getServerWorld() == m && Duelo.fase(a) == -1);
 				System.out.println("DUPLA terminou");
 				fim(s);

@@ -163,8 +163,8 @@ public class HistoriaScreen extends Screen {
 		d.caixa(x + 12, yy - 4, w - 24, 1, 0, 0xFFC8A878);
 		float by = y + h - 25;
 		if (feito) {
-			botao(d, x + 12, by, 84, Historia.tr("chamar"), OURO, true, mx, my, () -> pedir(Historia.CHAMAR, true));
-			if (ultimo) botao(d, x + w - 142, by, 130, Historia.tr("denovo"), VERDE, true, mx, my, () -> pedir(Historia.DENOVO, true));
+			botao(d, x + 12, by, 78, Historia.tr("chamar"), OURO, true, mx, my, () -> pedir(Historia.CHAMAR, true));
+			if (ultimo) botao(d, x + w - 140, by, 128, Historia.tr("denovo"), VERDE, true, mx, my, () -> pedir(Historia.DENOVO, true));
 			premios(c, d, k, x + 12, yy + 2, w);
 			return;
 		}
@@ -192,11 +192,11 @@ public class HistoriaScreen extends Screen {
 			}
 		} else premios(c, d, k, x + 12, yy + 2, w);
 		boolean nivel = f.nivel >= k.nivel();
-		if (f.historia > 0 || e > 0) botao(d, x + 12, by, 84, Historia.tr("chamar"), OURO, true, mx, my, () -> pedir(Historia.CHAMAR, true));
+		if (f.historia > 0 || e > 0) botao(d, x + 12, by, 78, Historia.tr("chamar"), OURO, true, mx, my, () -> pedir(Historia.CHAMAR, true));
 		if (e == 2) {
 			boolean ferro = !k.id().equals("nomes") || client != null && client.player != null && client.player.getInventory().count(Items.IRON_INGOT) >= Historia.FERRO;
 			botao(d, x + w - 112, by, 100, Historia.tr(k.id().equals("nomes") ? "entregar" : "receber"), VERDE, ferro, mx, my, () -> pedir(Historia.RECEBER, false));
-		} else if (e == 0 && !nivel) botao(d, x + w - 142, by, 130, Historia.tr("falta", k.nivel()), 0xFFFF9A7A, false, mx, my, () -> {});
+		} else if (e == 0 && !nivel) botao(d, x + w - 136, by, 124, Historia.tr("falta", k.nivel()), 0xFFFF9A7A, false, mx, my, () -> {});
 		else if (e == 0 || !k.lugar().isEmpty() || k.id().equals("estrada")) {
 			boolean entra = !k.lugar().isEmpty();
 			botao(d, x + w - 112, by, 100, Historia.tr(entra ? "entrar" : "comecar"), VERDE, true, mx, my, () -> pedir(Historia.COMECAR, entra || k.id().equals("estrada")));
