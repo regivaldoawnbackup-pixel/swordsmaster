@@ -972,6 +972,24 @@ public class Ensaio implements ClientModInitializer {
 				}
 			});
 		}
+		// ---------- 6.8: as armas refeitas, de dia e no escuro ----------
+		String[][] novas = {{"adaga_fogo_2", "adaga_vento_2", "adaga_luz_2", "adaga_veneno_2", "adaga_vazio_2", "kunai_sombria_4"}, {"martelo_dragao_2", "martelo_terra_2", "cajado_agua_2", "cajado_wither_2", "maca_sagrada_4", "ceifa_rubra_4"}, {"espada_fogo_5", "espada_raio_5", "espada_dragao_5", "espada_supremo_5", "espada_vazio_5", "lamina_brasas"}};
+		for (int k = 0; k < novas.length; k++) {
+			String[] q = novas[k];
+			boolean noite = k == 2;
+			cena("v68-fila-" + k, olho, false, p -> {
+				vitrine(p, new String[0], 5, 2.4);
+				if (noite) hora(p, 18000);
+				var s = p.getServer();
+				for (int i = 0; i < q.length; i++) {
+					item(q[i]);
+					s.getCommandManager().executeWithPrefix(s.getCommandSource().withSilent(), String.format(Locale.ROOT, "execute in minecraft:overworld run summon item_display %.2f %.2f %.2f {item:{id:'swordmasters:%s',count:1},item_display:'fixed',%sRotation:[20f,0f],transformation:{left_rotation:[0f,0f,0.3827f,0.9239f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[4f,4f,4f]}}", p.getX() + (q.length - 1) * 1.15 - i * 2.3, p.getY() + 1.7, p.getZ() + 6, q[i], noite ? "brightness:{sky:0,block:2}," : "brightness:{sky:15,block:15},"));
+				}
+			});
+		}
+		for (String[] n : new String[][]{{"adaga_agua_2", "adaga_fogo_2"}, {"martelo_raio_2", "escudo_dragao_2"}, {"arco_luz_2", null}, {"cajado_dragao_2", "escudo_astral_2"}, {"vendaval_4", null}, {"quebra_eras", null}})
+			cena("v68-heroi-" + n[0], Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n[0], n[1]));
+		for (String n : new String[]{"adaga_agua_2", "arco_luz_2", "escudo_dragao_2", "cajado_dragao_2"}) cena("ataque-hud-v68-" + n, olho, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, null));
 		for (int k = 0; k < lisas.length; k++) {
 			String n = lisas[k];
 			cena("ataque-hud-lisa-mao-" + k, olho, false, p -> heroi(p, k_(n) ? "cerejeira" : "planicie", new int[]{9, 9}, "guerreiro", n, null));

@@ -24,17 +24,20 @@ public final class Malha {
 		public final int pai;
 		public final float px, py, pz, rx, ry, rz;
 		private final float[] dados;
+		/** Quantos quadriláteros acendem no escuro: são sempre os primeiros. */
+		private final int acesos;
 		/** Movimento deste quadro: rotação em graus e posição em pixels. */
 		public float ax, ay, az, mx, my, mz;
 		/** Quebrado: nem ele nem o que está preso nele aparece. */
 		public boolean fora;
 		private org.joml.Vector3f meio, ponta;
 
-		private Osso(float[] dados) {
+		private Osso(float[] dados, int acesos) {
 			nome = "t";
 			pai = -1;
 			px = py = pz = rx = ry = rz = 0;
 			this.dados = dados;
+			this.acesos = acesos * TAM;
 		}
 
 		private Osso(DataInputStream d) throws IOException {
@@ -48,6 +51,7 @@ public final class Malha {
 			rx = d.readFloat();
 			ry = d.readFloat();
 			rz = d.readFloat();
+			acesos = 0;
 			dados = new float[d.readInt() * TAM];
 			for (int i = 0; i < dados.length; i++) dados[i] = d.readFloat();
 		}
@@ -62,7 +66,7 @@ public final class Malha {
 			for (int k = 0; k < 20; k++) q[i + k] = d.readShort() / (k % 5 < 3 ? 800f : 8192f);
 			for (int k = 20; k < 23; k++) q[i + k] = d.readByte() / 127f;
 		}
-		return new Osso(q);
+		return new Osso(q, d.available() >= 4 ? d.readInt() : 0);
 	}
 
 	private Malha(Osso[] ossos) {
@@ -96,11 +100,13 @@ public final class Malha {
 	/** Desenha os quadriláteros do osso onde a matriz estiver. Coordenadas em pixels. */
 	public static void desenhar(Osso o, MatrixStack.Entry m, VertexConsumer v, int luz, int sobre, int cor) {
 		float[] q = o.dados;
-		for (int i = 0; i < q.length; i += TAM)
+		for (int i = 0; i < q.length; i += TAM) {
+			int l = i < o.acesos ? net.minecraft.client.render.LightmapTextureManager.MAX_LIGHT_COORDINATE : luz;
 			for (int k = 0; k < 4; k++) {
 				int j = i + k * 5;
-				v.vertex(m, q[j] / 16, q[j + 1] / 16, q[j + 2] / 16).color(cor).texture(q[j + 3], q[j + 4]).overlay(sobre).light(luz).normal(m, q[i + 20], q[i + 21], q[i + 22]);
+				v.vertex(m, q[j] / 16, q[j + 1] / 16, q[j + 2] / 16).color(cor).texture(q[j + 3], q[j + 4]).overlay(sobre).light(l).normal(m, q[i + 20], q[i + 21], q[i + 22]);
 			}
+		}
 	}
 
 	/** Desenha tudo com a hierarquia e o movimento dos ossos. */

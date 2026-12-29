@@ -95,7 +95,7 @@ Made by **mno_sett** with the help of AI.
 
 **Espadas elementais, duas lâminas, bosses que crescem com você, uma campanha com história, uma Fortaleza sua, uma masmorra sem fim e um reino só do mod.** Fabric, Minecraft 1.21.1. Todos os textos em português e inglês.
 
-- 15 lâminas elementais em 5 níveis, refeitas do zero, realistas e em camadas: aço dobrado, fio polido e cabo trançado. Katanas de Fogo, Raio, Água, Vento e Sangue, espadas reais, élficas e arcanas, foice, tridente e lança, mais 572 espadas de fusão e 160 armas em 3D
+- 15 lâminas elementais em 5 níveis, redesenhadas em pixel art, com silhueta própria e veios, runas e joias que acendem no escuro. Katanas de Fogo, Raio, Água, Vento e Sangue, montantes, foice, tridente e lança, mais 572 espadas de fusão e 160 adagas, martelos, cajados, arcos e escudos
 - Espadas com peso: seu braço segura o cabo em primeira pessoa, cada clique dá um golpe diferente, a lâmina balança quando você vira, e a espada largada finca no chão. As partículas têm volume, caem e quicam
 - 20 minérios em relevo, cada um com a sua forma e o miolo que brilha no escuro, filões que se ramificam, cristais nas cavernas, geodos elementais e biomas ricos em cada elemento
 - 118 blocos de construção com aba própria: nove pedras com escada, laje, muro e pilar que se monta sozinho, duas madeiras com porta, alçapão e cerca, telhas em seis cores, vitrais, braseiros, lampiões, estandartes, estátuas e urnas

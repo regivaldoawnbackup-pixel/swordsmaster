@@ -204,3 +204,5 @@ for _k in pt: # as espadas de Água e de Raio também são katanas
 _sv=dict(globals());exec(open(os.path.dirname(os.path.abspath(__file__))+'/serventia.py',encoding='utf-8').read(),_sv) # textos do JEI
 for l,o in (('pt_br',pt),('pt_pt',pt),('en_us',en)):w(f'assets/{M}/lang/{l}.json',o)
 shutil.copy(RP+'pack_icon.png',R+f'assets/{M}/icon.png')
+
+import subprocess;subprocess.run([sys.executable,os.path.dirname(os.path.abspath(__file__))+'/armas68.py'],check=True) # 6.8: todas as armas, por último

@@ -47,21 +47,21 @@ def girado(im,tam=64,brilhos=0,semente=0,ang=45):
 import sys
 sys.path.insert(0,LOC+'forja');sys.dont_write_bytecode=True
 import modelos as FORJA
-import lisas as LISAS # 6.6: as lâminas lisas, desenhadas em ferramentas/forja/lisas.py
+import arsenal as LISAS # 6.8: as armas novas, desenhadas em ferramentas/forja/arsenal.py
 def leve(e,feitas={}):
     """a mesma espada sem as fagulhas soltas, para os monstros"""
     if e not in feitas:
-        a,_,b=e.partition('+');LISAS.SOLTO=False;feitas[e]=LISAS.no_jogo(a,5,b or None);LISAS.SOLTO=True
+        a,_,b=e.partition('+');LISAS.SOLTO=False;feitas[e]=LISAS.no_jogo(a,5,b or None)[:2];LISAS.SOLTO=True
     return feitas[e]
 def arma_lisa(i,e,n=5,brilhos=2):
     """relíquia: malha, paleta e ícone"""
-    q,pal=LISAS.no_jogo(e,n);compacta('arma/'+i,q);png(pal,f'textures/arma/{i}.png');png(LISAS.icone(e,n,None,brilhos,i),f'textures/item/{i}.png')
+    q,pal=LISAS.no_jogo(e,n)[:2];compacta('arma/'+i,q);png(pal,f'textures/arma/{i}.png');png(LISAS.icone(e,n,None,brilhos,i),f'textures/item/{i}.png')
 usou=set()
 for i in esp:
     s=i.split('_');e=s[1];k=int(s[2]) if len(s)>2 else 1;par=s[3] if len(s)>3 else None
     if par=='trindade':par='fogo'
     alvo=f'{e}_{k}' if par is None else f'f_{e}_{par}';n=k if par is None else 5
-    if alvo not in usou:usou.add(alvo);LISAS.CORDAO=False;q,pal=LISAS.no_jogo(e,n,par);LISAS.CORDAO=True;compacta('espada/'+alvo,q);png(pal,f'textures/arma/{alvo}.png')
+    if alvo not in usou:usou.add(alvo);LISAS.CORDAO=False;q,pal=LISAS.no_jogo(e,n,par)[:2];LISAS.CORDAO=True;compacta('espada/'+alvo,q);png(pal,f'textures/arma/{alvo}.png')
     png(LISAS.icone(e,n,par,{4:1,5:2}.get(k,0),i),f'textures/item/{i}.png')
 print(len(usou),'modelos de espada')
 # ---------- armas reconstruídas em cubos ----------
