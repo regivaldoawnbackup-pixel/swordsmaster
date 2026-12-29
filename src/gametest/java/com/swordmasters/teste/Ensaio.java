@@ -925,9 +925,38 @@ public class Ensaio implements ClientModInitializer {
 		}
 		for (int k = 0; k < 3; k++) {
 			String n = List.of("espada_agua_5", "espada_luz_5", "quebra_eras").get(k), o2 = k == 0 ? "espada_fogo_5" : null;
-			for (int v = 0; v < 2; v++) cenas.add(new Cena("ataque-hud-corpo-" + k + "-" + v, v == 0 ? Perspective.THIRD_PERSON_FRONT : Perspective.THIRD_PERSON_BACK, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, o2), false, p -> com.swordmasters.Agenda.repetir(20, 1, i -> {
+			cenas.add(new Cena("ataque-hud-corpo-" + k, Perspective.THIRD_PERSON_FRONT, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, o2), false, p -> com.swordmasters.Agenda.repetir(20, 1, i -> {
 				if (i == 2) p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
 			}), new int[]{1, 5, 7}, 0));
+		}
+		for (int v = 0; v < 3; v++) {
+			int vira = List.of(90, 215, 145).get(v);
+			cena("lisa-pega-" + v, olho, false, p -> {
+				hora(p, 5000);
+				ServerWorld w = p.getServer().getOverworld();
+				BlockPos c = new BlockPos(4700, 180, 4300);
+				w.getChunk(c);
+				caixa(w, c.add(-12, -1, -12), c.add(12, -1, 12), Blocks.GRASS_BLOCK.getDefaultState());
+				for (var e : w.getEntitiesByClass(net.minecraft.entity.decoration.ArmorStandEntity.class, new net.minecraft.util.math.Box(c).expand(20), e -> true)) e.discard();
+				String[] n = {"espada_fogo_5", "espada_luz_5", "espada_dragao_5", "espada_sombra_5", "espada_vazio_5", "espada_wither_5"};
+				for (int i = 0; i < n.length; i++) {
+					var e = new net.minecraft.entity.decoration.ArmorStandEntity(w, c.getX() + 5.5 - i * 2, c.getY(), c.getZ() + 0.5);
+					var t = new net.minecraft.nbt.NbtCompound();
+					t.putBoolean("ShowArms", true);
+					t.putBoolean("NoBasePlate", true);
+					e.readCustomDataFromNbt(t);
+					e.setNoGravity(true);
+					e.setRightArmRotation(new net.minecraft.util.math.EulerAngle(-18, 0, 0));
+					e.setLeftArmRotation(new net.minecraft.util.math.EulerAngle(i == 0 ? -18 : 8, 0, 0));
+					e.setYaw(vira);
+					e.setBodyYaw(vira);
+					e.setHeadYaw(vira);
+					e.equipStack(EquipmentSlot.MAINHAND, item(n[i]));
+					if (i == 0) e.equipStack(EquipmentSlot.OFFHAND, item("espada_agua_5"));
+					w.spawnEntity(e);
+				}
+				camera(p, w, new Vec3d(4700.5, 181.4, 4294.6), new Vec3d(4700.5, 181, 4300.5));
+			});
 		}
 		// ---------- 6.6: as espadas lisas ----------
 		String[] lisas = {"espada_fogo_5", "espada_raio_5", "espada_agua_5", "espada_vento_5", "espada_sangue_5", "espada_luz_5", "espada_terra_5", "espada_dragao_5", "espada_gelo_5", "espada_veneno_5", "espada_sombra_5", "espada_caos_5", "espada_supremo_5", "espada_vazio_5", "espada_wither_5", "espada_astral_5"};

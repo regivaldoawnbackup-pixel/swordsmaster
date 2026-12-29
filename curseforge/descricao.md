@@ -4,6 +4,7 @@
 
 ## Weapons
 - 15 elemental blades in 5 levels, remade from scratch with realistic, layered 3D models: folded steel, polished edges and wrapped grips. Katanas of Fire, Lightning, Water, Wind and Blood, royal, elven and arcane swords, a scythe, a trident and a spear, each with a power (right-click) and a super power (sneak + right-click)
+- Swords with weight: your arm holds the grip in first person, each click swings differently, the blade sways as you turn, and dropped swords stick in the ground. Particles are 3D pieces that fall and bounce
 - 572 fusion swords, made at the Fusion Table: the blade mixes both elements
 - 160 more elemental weapons with 3D models: daggers, hammers, bows, staffs and shields
 - Dodge roll with two charges: roll at the last moment for a perfect dodge and a stronger counterattack
@@ -93,6 +94,7 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional but
 **Espadas elementais, duas lâminas, bosses que crescem com você, uma campanha com história, uma Fortaleza sua, uma masmorra sem fim e um reino só do mod.** Fabric, Minecraft 1.21.1. Todos os textos em português e inglês.
 
 - 15 lâminas elementais em 5 níveis, refeitas do zero em 3D realista e em camadas: aço dobrado, fio polido e cabo trançado. Katanas de Fogo, Raio, Água, Vento e Sangue, espadas reais, élficas e arcanas, foice, tridente e lança, mais 572 espadas de fusão e 160 armas em 3D
+- Espadas com peso: seu braço segura o cabo em primeira pessoa, cada clique dá um golpe diferente, a lâmina balança quando você vira, e a espada largada finca no chão. As partículas são peças em 3D que caem e quicam
 - 20 minérios em relevo, cada um com a sua forma e o miolo que brilha no escuro, filões que se ramificam, cristais nas cavernas, geodos elementais e biomas ricos em cada elemento
 - 118 blocos de construção com aba própria: nove pedras com escada, laje, muro e pilar que se monta sozinho, duas madeiras com porta, alçapão e cerca, telhas em seis cores, vitrais, braseiros, lampiões, estandartes, estátuas e urnas
 - 7 classes para sempre (dá para deixar no sorteio), 6 monarcas, 14 combos e luta com duas lâminas
