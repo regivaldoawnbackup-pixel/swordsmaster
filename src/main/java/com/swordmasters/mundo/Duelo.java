@@ -345,6 +345,7 @@ public final class Duelo {
 	// ---------- a luta ----------
 	public static void comecar(ServerPlayerEntity a, ServerPlayerEntity b, int aposta) {
 		MinecraftServer s = a.getServer();
+		if (s.getWorld(Masmorra.MUNDO) == null) return;
 		int vaga = 0;
 		while (LUTAS.containsKey(vaga)) vaga++;
 		Luta l = new Luta(vaga, s.getWorld(Masmorra.MUNDO), aposta);

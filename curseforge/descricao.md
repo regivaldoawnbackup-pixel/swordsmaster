@@ -19,11 +19,11 @@
 ## Classes and progression
 - 7 classes and 6 monarchs. Your class is forever, and there is a button to let fate choose. Each has abilities, passives and 14 combos
 - At level 100 your main class evolves: 14 vocations, two for each class, each with a passive, a seventh ability and an emblem on your back
-- 9 enchantments of its own, 9 dishes cooked from monster drops with 5 to 10 minute bonuses, and 6 battle elixirs
+- 9 enchantments of its own, Looting and Fortune up to V, 9 dishes cooked from monster drops with 5 to 10 minute bonuses, and 6 battle elixirs
 - Warrior and Assassin fight with a blade in each hand
 - Earn a second class and use both in the same fight, each with its own key, icon and cooldown
 - Every ability has its own pixel art icon
-- Level 200, 13 skills, 69 artifacts and 324 armor pieces that get much stronger at each level
+- Level 200, 13 skills, 70 artifacts and 328 armor pieces that get much stronger at each level
 - Bestiary: study each creature by defeating it and deal more damage to it, up to 10%
 - Salvage Bench: turn spare pieces into gems, jewels and ingots
 - Mirror of Looks: wear one armor with the look of another
@@ -50,9 +50,12 @@
 - An endless dungeon in its own dimension, opened with a key, with treasure chests, cursed floors and a special boss every 10 floors
 - 48 structures and 9 boss arenas, all rebuilt with the blocks of the mod
 - 110 building blocks with their own creative tab: eight stones with stairs, slabs, walls and pillars that shape themselves, two woods with doors, trapdoors and fences, roof tiles in six colors, stained glass, braziers, lanterns, banners, statues and urns
-- A config file for spawns, health, damage, ores, chests, XP, elites and rifts
+- A config file for spawns, health, damage, ores, chests, XP, elites, rifts and events
 - Every Minecraft chest can hold items from the mod, rolled per chest: village chests give simple things, Ancient Cities, Bastion treasures and End Cities give the best
 - Every village in the game becomes a bigger Village of Blades, in 8 styles, with a tavern, temple, library, market, windmill, watchtowers, guards, raids and 20 story quests
+- World events every few days: a Meteor Shower that brings Celestial Iron and never breaks your builds, an Eclipse with the shadow of a boss, and a Merchant Caravan you may have to save
+- Three mounts called by reins: the Giant Wolf, the War Horse and the Moonlight Stag, each with its own way to help
+- Duel Arena: challenge another player for Soul Coins in a private arena. Nobody dies or loses items, and the world keeps a ranking
 - Blood Moon, the Souls Merchant, clans, companions that level up and a dragon you can ride
 - 30 original sounds
 
@@ -76,15 +79,15 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional but
 - 110 blocos de construção com aba própria: oito pedras com escada, laje, muro e pilar que se monta sozinho, duas madeiras com porta, alçapão e cerca, telhas em seis cores, vitrais, braseiros, lampiões, estandartes, estátuas e urnas
 - 7 classes para sempre (dá para deixar no sorteio), 6 monarcas, 14 combos e luta com duas lâminas
 - No nível 100 a classe principal evolui: 14 vocações, duas para cada classe, com passiva, sétima habilidade e um brasão nas costas
-- 9 encantamentos próprios, 9 pratos feitos com o que os monstros deixam, com bônus de 5 a 10 minutos, e 6 elixires de batalha
+- 9 encantamentos próprios, Pilhagem e Fortuna até V, 9 pratos feitos com o que os monstros deixam, com bônus de 5 a 10 minutos, e 6 elixires de batalha
 - Segunda classe para usar na mesma luta, com tecla, ícone e recarga próprios, e um ícone em pixel art para cada habilidade
 - Golpes que fazem o que o nome diz, flechas com o poder do arco, tridente que volta para a mão e orbe com lâminas que viram asas
-- Nível 200, 13 habilidades, 69 artefatos e 324 peças de armadura
+- Nível 200, 13 habilidades, 70 artefatos e 328 peças de armadura
 - **O Reino Partido:** uma dimensão de ilhas cortadas por uma espada, com 4 biomas, 5 monstros, 5 estruturas, minério próprio, uma história em cinco páginas e o Rei Partido, o chefe mais forte do mod
 - Monstros de elite com nome próprio e até três poderes, e Fendas Elementais que se abrem perto de você
 - Bestiário que dá mais dano contra o que você estudou, e troféu em 3D de cada chefe vencido
 - Bancada de Desmonte para as peças repetidas e Espelho das Aparências para usar uma armadura com o visual de outra
-- Arquivo de configuração para ajustar monstros, chefes, minérios, baús, XP, elites e fendas
+- Arquivo de configuração para ajustar monstros, chefes, minérios, baús, XP, elites, fendas e eventos
 - Mais de 30 monstros e 19 bosses no mundo normal, Nether, End e Reino Partido, com modo Pesadelo e 6 armas de chefe
 - O Forjador Primordial, na Forja Eterna, com cinco ataques, arena, arma e música próprias
 - Revanche: vença um chefe e lute de novo do nível I ao X, com prêmio maior e o seu melhor tempo guardado
@@ -97,6 +100,9 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional but
 - Chefes e monstros com ataques em 3D: o chão mostra onde o golpe vai cair, e depois vêm espinhos, meteoros, feixes, relâmpagos, buraco negro e eclipse
 - Chefes que acompanham a sua força: a luta dura minutos em qualquer nível, e todo golpe deles conta
 - Quebre a postura do chefe para deixá-lo tonto, interrompa a cura dele e levante o escudo contra os golpes que atordoam
+- Eventos no mundo a cada poucos dias: Chuva de Meteoros com Ferro Celeste (nunca estraga construções), Eclipse com a sombra de um chefe e Caravana de Mercadores, que às vezes precisa ser salva
+- Três montarias chamadas por rédeas: Lobo Gigante, Cavalo de Guerra e Cervo do Luar, cada uma com a sua ajuda
+- Arena de Duelo: desafie outro jogador valendo Moedas das Almas. Ninguém morre nem perde item, e o mundo guarda um ranking
 - Todas as vilas do jogo viram Vilas das Lâminas, maiores e em 8 estilos, com guardas, ataques e 20 pedidos com história
 - Todos os baús do Minecraft podem trazer itens do mod, sorteados em cada um: nas vilas, coisas simples; nas Cidades Ancestrais, tesouros de Bastião e Cidades do End, o melhor
 - Lua de Sangue, mercador, clãs, companheiros e um dragão para montar

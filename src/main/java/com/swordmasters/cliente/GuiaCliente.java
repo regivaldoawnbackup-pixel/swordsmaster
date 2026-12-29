@@ -45,7 +45,7 @@ final class GuiaCliente {
 	static void desenhar(DrawContext c, PlayerEntity p) {
 		var mc = MinecraftClient.getInstance();
 		Ficha f = Estado.ficha;
-		if (f.semGuia || mc.getDebugHud().shouldShowDebugHud() || mc.interactionManager == null || !mc.interactionManager.hasStatusBars()) return;
+		if (f.semGuia || p.getWorld().getRegistryKey() == com.swordmasters.mundo.Masmorra.MUNDO || mc.getDebugHud().shouldShowDebugHud() || mc.interactionManager == null || !mc.interactionManager.hasStatusBars()) return;
 		long agora = Estado.agora();
 		if (passo != f.passo) {
 			boolean avancou = passo >= 0 && f.passo == passo + 1;
