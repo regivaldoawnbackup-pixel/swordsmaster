@@ -42,6 +42,11 @@ public class ParteTita extends Monstro {
 	public void tickMovement() {} // quem o move é o braço
 
 	@Override
+	public void updateTrackedPositionAndAngles(double x, double y, double z, float yaw, float pitch, int passos) {
+		setPosition(x, y, z); // sem deslizar: o alvo tem de estar onde o punho está
+	}
+
+	@Override
 	public boolean damage(DamageSource f, float dano) {
 		if (!super.damage(f, dano)) return false;
 		if (dono != null && f.getAttacker() instanceof PlayerEntity p) dono.sentir(p);

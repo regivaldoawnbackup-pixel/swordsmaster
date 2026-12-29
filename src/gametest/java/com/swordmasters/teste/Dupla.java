@@ -1,5 +1,7 @@
 package com.swordmasters.teste;
 
+import com.swordmasters.monstro.Tita;
+import com.swordmasters.mundo.Despertar;
 import com.swordmasters.Agenda;
 import com.swordmasters.SwordMasters;
 import com.swordmasters.monstro.Monstro;
@@ -276,12 +278,77 @@ public class Dupla implements ModInitializer {
 				b.setInvulnerable(false);
 				manda(a, "fecha");
 				manda(b, "fecha");
-				Duelo.comecar(a, b, 5);
 			}
-			// ---- quem cai da internet no meio do duelo perde, e o outro volta
-			case 2360 -> manda(b, "sair");
-			case 2420 -> certo("Bento saiu e a Ana venceu", b == null && Duelo.fase(a) == Duelo.FIM, Duelo.fase(a), moedas(a));
+			// ---- 6.2: a Fortaleza é do clã inteiro
+			case 2230 -> {
+				BlockPos c = new BlockPos(3000, 120, 3000);
+				for (BlockPos q : BlockPos.iterate(c.add(-24, -1, -24), c.add(24, -1, 24))) m.setBlockState(q, net.minecraft.block.Blocks.GRASS_BLOCK.getDefaultState(), 2);
+				Vec3d antes = a.getPos();
+				var f = com.swordmasters.mundo.AjudaFortaleza.erguer(m, c, a, 2);
+				a.teleport(m, antes.x, antes.y, antes.z, 0, 0);
+				b.teleport(m, antes.x + 2, antes.y, antes.z, 0, 0);
+				certo("a Fortaleza da Ana é também do Bento", f != null && f.nivel == 2 && com.swordmasters.mundo.Fortaleza.da(b) == f);
+			}
+			// ---- 6.5: o Titã, com os dois na mesma luta
+			case 2260 -> {
+				Niveis.de(a).nivel = Niveis.de(b).nivel = 130;
+				Niveis.salvar(a);
+				Niveis.salvar(b);
+				a.equipStack(net.minecraft.entity.EquipmentSlot.MAINHAND, new ItemStack(item("quebra_eras")));
+				b.equipStack(net.minecraft.entity.EquipmentSlot.MAINHAND, new ItemStack(item("oitava_lamina")));
+				a.setInvulnerable(true);
+				b.setInvulnerable(true);
+				certo("o berrante levou os dois", Despertar.entrar(a) && Despertar.dentro(a) && Despertar.dentro(b));
+			}
+			case 2350 -> manda(b, "foto 11-bento-tita-sobe");
+			case 2420 -> {
+				Tita x = Despertar.tita(a);
+				Vec3d q = x.parte(1).getPos();
+				a.teleport(a.getServerWorld(), q.x, x.getY() + Tita.CHAO, q.z + 4, 180, 0);
+				manda(a, "soca");
+				manda(b, "olha Punho");
+			}
+			case 2450 -> {
+				Tita x = Despertar.tita(a);
+				certo("a Ana acertou o punho clicando nele", x.parte(1).getHealth() < x.parte(1).getMaxHealth(), x.parte(1).getHealth(), x.parte(1).getMaxHealth());
+				manda(a, "foto 11-ana-punho");
+				manda(b, "foto 11-bento-punho");
+			}
+			case 2470 -> {
+				Tita x = Despertar.tita(a);
+				com.swordmasters.monstro.AjudaChefe.quebrar(x, -1);
+				com.swordmasters.monstro.AjudaChefe.quebrar(x, 1);
+				Vec3d q = x.getPos();
+				a.teleport(a.getServerWorld(), q.x, q.y + Tita.CHAO, q.z + 7.2, 180, 0);
+				b.teleport(b.getServerWorld(), q.x + 5, q.y + Tita.CHAO, q.z + 18, 165, -10);
+			}
+			case 2510 -> {
+				manda(a, "soca");
+				manda(b, "foto 12-bento-nucleo");
+			}
 			case 2540 -> {
+				Tita x = Despertar.tita(a);
+				certo("a Ana acertou o núcleo clicando nele", x.getHealth() < x.getMaxHealth(), x.getHealth(), x.getMaxHealth());
+				for (ServerPlayerEntity p : new ServerPlayerEntity[]{b, a}) {
+					x.timeUntilRegen = 0;
+					x.damage(p.getDamageSources().playerAttack(p), 1e7f);
+				}
+				certo("o Titã caiu", x.isDead(), x.getHealth());
+			}
+			case 2600 -> {
+				manda(a, "foto 13-ana-tita-cai");
+				certo("os dois levaram o prêmio", Niveis.de(a).fez.contains("tita_eras") && Niveis.de(b).fez.contains("tita_eras") && b.getInventory().count(item("coracao_eras")) >= 2, a.getInventory().count(item("coracao_eras")), b.getInventory().count(item("coracao_eras")));
+			}
+			case 2900 -> {
+				certo("os dois voltaram do abismo", a.getServerWorld() == m && b.getServerWorld() == m, a.getPos());
+				a.setInvulnerable(false);
+				b.setInvulnerable(false);
+			}
+			case 3200 -> Duelo.comecar(a, b, 5);
+			// ---- quem cai da internet no meio do duelo perde, e o outro volta
+			case 3320 -> manda(b, "sair");
+			case 3380 -> certo("Bento saiu e a Ana venceu", b == null && Duelo.fase(a) == Duelo.FIM, Duelo.fase(a), moedas(a));
+			case 3500 -> {
 				certo("a Ana voltou para casa", a.getServerWorld() == m && Duelo.fase(a) == -1);
 				System.out.println("DUPLA terminou");
 				fim(s);

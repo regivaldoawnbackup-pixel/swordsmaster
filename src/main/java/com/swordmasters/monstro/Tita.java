@@ -167,8 +167,12 @@ public class Tita extends Monstro {
 
 	@Override
 	public void tickMovement() {
+		if (getWorld().isClient) {
+			super.tickMovement(); // é aqui que o jogo desliza até a posição que o servidor mandou
+			return;
+		}
 		// não anda, não cai e não é empurrado; só pensa
-		if (!getWorld().isClient && isAlive() && !isAiDisabled() && getWorld() instanceof ServerWorld m) {
+		if (isAlive() && !isAiDisabled() && getWorld() instanceof ServerWorld m) {
 			setVelocity(Vec3d.ZERO);
 			tickPensar(m);
 		}

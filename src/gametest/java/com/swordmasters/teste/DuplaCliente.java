@@ -1,5 +1,6 @@
 package com.swordmasters.teste;
 
+import net.minecraft.util.math.Vec3d;
 import com.swordmasters.rede.Rede;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
@@ -70,6 +71,25 @@ public class DuplaCliente implements ClientModInitializer {
 			case "ataca" -> ataca = c[1].equals("1");
 			case "anda" -> mc.options.forwardKey.setPressed(c[1].equals("1"));
 			case "olha" -> olha = c[1];
+			case "soca" -> { // mira de verdade: vira para o punho ou para o núcleo e bate só se a mira do jogo achou
+				com.swordmasters.monstro.Monstro v = null;
+				for (Entity e : mc.world.getEntities()) if (e instanceof com.swordmasters.monstro.Tita || e instanceof com.swordmasters.monstro.ParteTita) {
+					var x = (com.swordmasters.monstro.Monstro) e;
+					if (v == null || x.getBoundingBox().getCenter().squaredDistanceTo(mc.player.getEyePos()) < v.getBoundingBox().getCenter().squaredDistanceTo(mc.player.getEyePos())) v = x;
+				}
+				if (v != null) {
+					Vec3d o = mc.player.getEyePos();
+					var q = v.getBoundingBox();
+					mc.player.lookAt(EntityAnchorArgumentType.EntityAnchor.EYES, new Vec3d(Math.clamp(o.x, q.minX + 0.3, q.maxX - 0.3), Math.clamp(o.y, q.minY + 0.3, q.maxY - 0.3), Math.clamp(o.z, q.minZ + 0.3, q.maxZ - 0.3)));
+				}
+				mc.gameRenderer.updateCrosshairTarget(1);
+				boolean achou = mc.crosshairTarget instanceof net.minecraft.util.hit.EntityHitResult h && h.getEntity() == v;
+				System.out.println("DUPLA " + (achou ? "certo" : "ERRADO") + " a mira acha " + (v == null ? "nada" : v.especie.id() + " em " + v.getPos()) + " de " + mc.player.getPos());
+				if (achou) {
+					mc.interactionManager.attackEntity(mc.player, v);
+					mc.player.swingHand(Hand.MAIN_HAND);
+				}
+			}
 			case "fecha" -> mc.setScreen(null);
 			case "onde" -> {
 				Entity e = achar(mc, c[1]);

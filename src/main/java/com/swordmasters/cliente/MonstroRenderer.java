@@ -24,6 +24,12 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 		addFeature(new Brilho(this, c.getResourceManager().getResource(luz).isPresent() ? luz : null));
 	}
 
+	@Override
+	protected int getBlockLight(Monstro m, net.minecraft.util.math.BlockPos q) {
+		// o Titã está sobre o abismo, onde não há luz nenhuma: a brasa do peito clareia o resto dele
+		return especie.id().equals("tita_eras") ? Math.max(12, super.getBlockLight(m, q)) : super.getBlockLight(m, q);
+	}
+
 	/** Os olhos, gemas e runas acesos no escuro; aproveita a pose pronta para soltar as partículas. */
 	private static class Brilho extends net.minecraft.client.render.entity.feature.FeatureRenderer<Monstro, Modelo> {
 		private final Identifier luz;
