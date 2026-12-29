@@ -3,6 +3,7 @@
 **Elemental swords, dual blades, bosses that grow with you, a story campaign, your own stronghold, an endless dungeon and a realm of its own.** Fabric, Minecraft 1.21.1. Every text is in English and Portuguese.
 
 ## Weapons
+- Jointed bodies: every player bends real knees and elbows, with their own motion for walking, running, jumping, landing, sneaking, rolling and fighting. Can be turned off in the options
 - 15 elemental blades in 5 levels, redrawn in pixel art, each with its own silhouette and veins, runes and gems that glow in the dark. Katanas of Fire, Lightning, Water, Wind and Blood, greatswords, a scythe, a trident and a spear, each with a power (right-click) and a super power (sneak + right-click)
 - Swords with weight: your arm holds the grip in first person, each click swings differently, the blade sways as you turn, and dropped swords stick in the ground. Particles have volume, fall and bounce
 - Sheathed katanas: the first strike is the draw, and after the fight they go back to your hip. Two-handed guard and full-body attack chains
@@ -30,7 +31,7 @@
 - Warrior and Assassin fight with a blade in each hand
 - Earn a second class and use both in the same fight, each with its own key, icon and cooldown
 - Every ability has its own pixel art icon
-- Level 200, 13 skills, 72 artifacts and 328 armor pieces that get much stronger at each level
+- Level 200, 13 skills (Strength, Vitality and Mana have no limit; the others go up to 100), 72 artifacts and 328 armor pieces that get much stronger at each level
 - Bestiary: study each creature by defeating it and deal more damage to it, up to 10%
 - Salvage Bench: turn spare pieces into gems, jewels and ingots
 - Mirror of Looks: wear one armor with the look of another
@@ -99,6 +100,7 @@ Made by **mno_sett** with the help of AI.
 **Espadas elementais, duas lâminas, bosses que crescem com você, uma campanha com história, uma Fortaleza sua, uma masmorra sem fim e um reino só do mod.** Fabric, Minecraft 1.21.1. Todos os textos em português e inglês.
 
 - 15 lâminas elementais em 5 níveis, redesenhadas em pixel art, com silhueta própria e veios, runas e joias que acendem no escuro. Katanas de Fogo, Raio, Água, Vento e Sangue, montantes, foice, tridente e lança, mais 572 espadas de fusão e 160 adagas, martelos, cajados, arcos e escudos
+- Corpo articulado: joelhos e cotovelos dobram de verdade em todos os jogadores, e andar, correr, pular, cair, agachar, rolar e lutar têm movimento próprio. Dá para desligar nas opções
 - Katanas na bainha: o primeiro golpe é o saque, e depois da luta elas voltam para a cintura. Guarda com as duas mãos e sequências de golpes com o corpo todo
 - Golpe com peso: o corpo avança, e o dano sai quando a lâmina chega no inimigo. A tecla B trava a câmera nele, e um puxão no mouse passa para o do lado
 - Cada classe usa só as armas dela; com a segunda classe, você soma as das duas
@@ -110,7 +112,7 @@ Made by **mno_sett** with the help of AI.
 - 9 encantamentos próprios, Pilhagem e Fortuna até V, 9 pratos feitos com o que os monstros deixam, com bônus de 5 a 10 minutos, e 6 elixires de batalha
 - Segunda classe para usar na mesma luta, com tecla, ícone e recarga próprios, e um ícone em pixel art para cada habilidade
 - Golpes que fazem o que o nome diz, flechas com o poder do arco, tridente que volta para a mão e orbe com lâminas que viram asas
-- Nível 200, 13 habilidades, 72 artefatos e 328 peças de armadura
+- Nível 200, 13 habilidades (Força, Vitalidade e Mana sem limite; as outras até 100 pontos), 72 artefatos e 328 peças de armadura
 - **A campanha:** sete capítulos, do nível 5 ao 110, contados por Íris, a cartógrafa que persegue a Ferrugem. Quatro lugares próprios, a luta contra o seu reflexo e dois finais com prêmios diferentes. Quem estiver perto joga junto
 - **A Fortaleza:** uma base sua ou do clã, que se ergue bloco a bloco em cinco etapas, com guardas, renda, melhorias, mapa e cercos. Perder um cerco custa parte do cofre, nunca a construção
 - **O Titã das Eras:** um chefe com mais de 30 blocos de altura, sozinho ou em grupo. A pedra dele não quebra: destrua os dois punhos para derrubá-lo e expor o núcleo
