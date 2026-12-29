@@ -989,6 +989,7 @@ public class Ensaio implements ClientModInitializer {
 				caixa(w, c.add(-14, -1, -14), c.add(14, -1, 14), Blocks.GRASS_BLOCK.getDefaultState());
 				p.changeGameMode(GameMode.SURVIVAL);
 				p.teleport(w, c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 28, 0);
+				for (var e : w.getEntitiesByClass(net.minecraft.entity.mob.HuskEntity.class, new net.minecraft.util.math.Box(c).expand(30), e -> true)) e.discard();
 				for (int k = 0; k < 2; k++) {
 					var e = net.minecraft.entity.EntityType.HUSK.create(w);
 					e.setAiDisabled(true);

@@ -38,7 +38,7 @@ public class TesteTita implements FabricGameTest {
 		p.setPosition(o);
 		Tita t = (Tita) Monstros.TIPOS.get("tita_eras").create(m);
 		t.refreshPositionAndAngles(o.x, o.y - Tita.CHAO, o.z - Tita.LONGE, 0, 0);
-		int[] n = {0, 0, 0}; // ciclo já visto, tick do primeiro punho, golpes
+		int[] n = {0, 0, 0, 0}; // ciclo já visto, tick do primeiro punho, golpes, já conferiu
 		Passo.em(c, 60, () -> {
 			m.spawnEntity(p);
 			m.spawnEntity(t);
@@ -54,7 +54,8 @@ public class TesteTita implements FabricGameTest {
 		for (int i = 100; i < 11900; i++) {
 			int q = i;
 			Passo.em(c, i, () -> {
-				if (t.isDead()) return;
+				if (n[3] > 0) return;
+				if (!t.isDead()) { // ele também pode cair entre um golpe e outro, por um efeito que veio depois
 				p.setHealth(p.getMaxHealth());
 				p.setVelocity(Vec3d.ZERO);
 				ParteTita x = t.exposto() ? t.parte(0) : t.parte(-1) != null && !t.quebrado(-1) ? t.parte(-1) : t.quebrado(1) ? null : t.parte(1);
@@ -80,6 +81,8 @@ public class TesteTita implements FabricGameTest {
 				}
 				if (n[1] == 0 && t.quebrado(-1)) n[1] = q;
 				if (!t.isDead()) return;
+				}
+				n[3] = 1;
 				System.out.println("TITA " + perfil + " primeiro punho aos " + (n[1] - 90) / 20 + " s; caiu aos " + (q - 90) / 20 + " s, com " + t.ciclo() + " ciclos e " + n[2] + " golpes");
 				c.assertTrue(n[1] - 90 > 60 && n[1] - 90 < 900, "quanto o punho aguenta: " + (n[1] - 90) / 20 + " s");
 				c.assertTrue(t.ciclo() >= 2 && t.ciclo() <= 6, "ciclos: " + t.ciclo());

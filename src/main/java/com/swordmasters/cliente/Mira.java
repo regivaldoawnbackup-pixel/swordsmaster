@@ -20,7 +20,7 @@ public final class Mira {
 	private static final double LONGE = 20, SOLTA = 26;
 	private static Entity alvo;
 	private static int sumido, espera;
-	private static float yaw, puxao, abre;
+	private static float yaw, puxao, abre, ombro;
 	private static long quando;
 
 	private Mira() {}
@@ -28,6 +28,11 @@ public final class Mira {
 	/** Quem está travado agora, ou null. */
 	public static Entity alvo() {
 		return alvo;
+	}
+
+	/** De 0 a 1: quanto a câmera de fora já foi para o ombro. */
+	public static float ombro() {
+		return ombro * ombro * (3 - 2 * ombro);
 	}
 
 	static void limpar() {
@@ -112,6 +117,7 @@ public final class Mira {
 		long t = System.nanoTime();
 		float dt = Math.min(0.1f, (t - quando) / 1e9f);
 		quando = t;
+		ombro = MathHelper.clamp(ombro + (alvo == null ? -dt : dt) * 3.5f, 0, 1);
 		if (alvo == null || p == null || mc.currentScreen != null || mc.isPaused()) {
 			if (p != null) yaw = p.getYaw();
 			return;
