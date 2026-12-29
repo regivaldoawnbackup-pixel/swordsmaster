@@ -61,7 +61,7 @@ for i in esp:
     s=i.split('_');e=s[1];k=int(s[2]) if len(s)>2 else 1;par=s[3] if len(s)>3 else None
     if par=='trindade':par='fogo'
     alvo=f'{e}_{k}' if par is None else f'f_{e}_{par}';n=k if par is None else 5
-    if alvo not in usou:usou.add(alvo);q,pal=LISAS.no_jogo(e,n,par);compacta('espada/'+alvo,q);png(pal,f'textures/arma/{alvo}.png')
+    if alvo not in usou:usou.add(alvo);LISAS.CORDAO=False;q,pal=LISAS.no_jogo(e,n,par);LISAS.CORDAO=True;compacta('espada/'+alvo,q);png(pal,f'textures/arma/{alvo}.png')
     png(LISAS.icone(e,n,par,{4:1,5:2}.get(k,0),i),f'textures/item/{i}.png')
 print(len(usou),'modelos de espada')
 # ---------- armas reconstruídas em cubos ----------

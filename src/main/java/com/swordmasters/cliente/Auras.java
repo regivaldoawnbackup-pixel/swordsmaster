@@ -224,7 +224,7 @@ final class Auras {
 			double sx = -Math.cos(corpo), sz = -Math.sin(corpo), fx = -Math.sin(corpo), fz = Math.cos(corpo);
 			for (Hand h : Hand.values()) {
 				Elemento e = elemento(p.getStackInHand(h).getItem());
-				if (e == null || eu || r.nextFloat() > 0.32f * vezes) continue;
+				if (e == null || eu || Fisica.espada(p.getStackInHand(h).getItem()) || r.nextFloat() > 0.32f * vezes) continue;
 				double lado = h == Hand.MAIN_HAND ? 0.42 : -0.42, k = 0.3 + r.nextDouble() * 0.9;
 				mc.world.addParticle(Po.de(e, 0.75f), p.getX() + sx * lado + fx * k, p.getY() + 0.75 + (k - 0.3) * 0.7, p.getZ() + sz * lado + fz * k, 0, 0, 0);
 			}
@@ -238,7 +238,7 @@ final class Auras {
 					mc.world.addParticle(Po.de("corte", claro(e), a), q.x, q.y, q.z, p.getYaw(), p.getPitch(), (r.nextBoolean() ? 1 : -1) * (22 + r.nextInt(34)));
 					for (int n = sorte(5 * vezes, r); n > 0; n--) {
 						Vec3d g = d.rotateY((r.nextFloat() - 0.5f) * 2.2f).multiply(a * (0.75 + r.nextDouble() * 0.2));
-						mc.world.addParticle(Po.de(e, 0.8f), q.x + g.x, q.y + g.y, q.z + g.z, g.x * 0.02, 0, g.z * 0.02);
+						mc.world.addParticle(Po.de(e, 0.8f), q.x + g.x, q.y + g.y, q.z + g.z, g.x * 0.09, 0.05 + g.y * 0.05, g.z * 0.09); // o golpe arremessa as partículas
 					}
 				}
 			} else if (!bate) BATENDO.put(p, false);

@@ -156,6 +156,11 @@ public final class Arma3D {
 	}
 
 	/** Só o modelo, sem a posição da mão. */
+	static Malha malhaDe(Item i) {
+		Modelo m = modelo(i);
+		return m == NENHUM ? null : Malha.de(m.malha);
+	}
+
 	static void solta(ItemStack s, MatrixStack p, VertexConsumerProvider vcp, int luz, int sobre) {
 		Modelo m = modelo(s.getItem());
 		if (m != NENHUM) malha(m, s, p, vcp, luz, sobre);
@@ -198,6 +203,8 @@ public final class Arma3D {
 		float l = esquerda ? -1 : 1;
 		// o tridente erguido para o arremesso aponta para a frente (o modelo é feito na diagonal: 45 graus a mais)
 		boolean mira = quem != null && s.getItem() instanceof EspadaItem e && e.tridente() && quem.isUsingItem() && quem.getActiveItem() == s;
+		boolean segura = modo.isFirstPerson() || modo == ModelTransformationMode.THIRD_PERSON_RIGHT_HAND || modo == ModelTransformationMode.THIRD_PERSON_LEFT_HAND, viva = segura && quem != null && Fisica.espada(s.getItem()) && Fisica.noMundo(p);
+		if (viva && !mira) Fisica.balanca(p, quem, s, esquerda, modo.isFirstPerson());
 		if (mira) switch (modo) {
 			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> {
 				p.translate(l * -2f / 16, -2f / 16, 0);
@@ -236,6 +243,10 @@ public final class Arma3D {
 		}
 		p.translate(-0.5f, -0.5f, -0.5f);
 		malha(m, s, p, vcp, luz, sobre);
+		if (viva) {
+			Fisica.solta(p, quem, s, esquerda, modo.isFirstPerson(), Malha.de(m.malha));
+			Fisica.cordao(p, vcp, quem, s, esquerda, modo.isFirstPerson(), luz);
+		}
 		p.pop();
 		return true;
 	}

@@ -24,3 +24,4 @@ pena
 petala
 faisca
 fumaca
+solido

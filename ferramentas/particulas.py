@@ -69,6 +69,7 @@ _p('pena',[_pix(['.....b.','....ab.','...aab.','..aab..','..aab..','.aab...','.a
 _p('petala',[_pix(['.aa..','aaab.','aaab.','.abb.','..b..'],**B_),_pix(['.....','.aab.','aaabb','.bb..','.....'],**B_)])
 _p('faisca',[_pix(['...b...','...a...','..bab..','baaaaab','..bab..','...a...','...b...'],**B_),_pix(['.......','...b...','..bab..','.baaab.','..bab..','...b...','.......'],**B_),_pix(['.......','.......','...b...','..bab..','...b...','.......','.......'],**B_)])
 _p('fumaca',[_pix(['..bbb...','.baaabb.','baaaaaab','baaaabab','baabbbbb','.bbbbbb.','..bbbb..','........'],**B_),_pix(['...bb...','.bbaabb.','.baaaaab','baaaabab','bbabbbb.','.bbbbbb.','...bb...','........'],**B_),_pix(['........','..bb.b..','.baabab.','.baabbb.','..bbbb..','...bb...','........','........'],**B_)])
+_p('solido',[Image.new('RGBA',(8,8),(255,)*4)]) # a cor lisa das partículas em 3D (cliente/Caco.java)
 if os.path.isdir(AS+'particles'):shutil.rmtree(AS+'particles')
 for n,q in PT_.items():
     for i,im in enumerate(q):png(im,f'textures/particle/{n}_{i}.png')

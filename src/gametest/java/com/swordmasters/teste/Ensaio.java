@@ -874,6 +874,47 @@ public class Ensaio implements ClientModInitializer {
 			ServerWorld w = p.getServerWorld();
 			for (String s : List.of("pilar", "cupula", "espinhos")) com.swordmasters.rede.Golpes.zona(w, s, com.swordmasters.Elemento.FOGO, new Vec3d(4000.5, 180, 4400.5), 4, 10, new Vec3d(4000.5, 180, 4400.5));
 		}, 6, 12, 17);
+		// ---------- 6.7: física e partículas em 3D ----------
+		for (int k = 0; k < 3; k++) {
+			int q = k;
+			ataque("fis-po-" + k, 0, p -> {
+				hora(p, 5000);
+				ServerWorld w = p.getServer().getOverworld();
+				BlockPos c = new BlockPos(4600, 180, 4300);
+				w.getChunk(c);
+				caixa(w, c.add(-9, -1, -9), c.add(9, -1, 9), Blocks.SMOOTH_STONE.getDefaultState());
+				camera(p, w, new Vec3d(4600.5, 181.9, 4296.4), new Vec3d(4600.5, 180.5, 4300.5));
+			}, p -> {
+				String[][] n = {{"fogo", "gelo", "raio", "agua", "vento", "terra"}, {"veneno", "sangue", "luz", "sombra", "astral", "vazio"}, {"wither", "dragao", "caos", "supremo", "trindade", "faisca"}};
+				for (int i = 0; i < 6; i++) p.getServerWorld().spawnParticles(p, com.swordmasters.Po.de(n[q][i], n[q][i].equals("faisca") ? 0xFFC860 : 0xFFFFFF, 1.6f), true, 4602.7 - (i % 3) * 2.2, i < 3 ? 182 : 181, i < 3 ? 4301.3 : 4299.4, 14, 0.25, 0.2, 0.25, 0.04);
+			}, 4, 12, 26, 40);
+		}
+		ataque("fis-chao", 0, p -> {
+			hora(p, 5000);
+			ServerWorld w = p.getServer().getOverworld();
+			BlockPos c = new BlockPos(4600, 180, 4300);
+			w.getChunk(c);
+			caixa(w, c.add(-9, -1, -9), c.add(9, -1, 9), Blocks.GRASS_BLOCK.getDefaultState());
+			camera(p, w, new Vec3d(4600.5, 181.9, 4295.6), new Vec3d(4600.5, 180.6, 4300.5));
+		}, p -> {
+			String[] n = {"espada_fogo_5", "espada_luz_5", "espada_dragao_5", "espada_gelo_5", "espada_caos_5", "quebra_eras", "espada_vazio_5", "espada_wither_5"};
+			for (int i = 0; i < n.length; i++) {
+				var e = new net.minecraft.entity.ItemEntity(p.getServerWorld(), 4604 - i, 181.6 + i % 2 * 0.5, 4300 + i % 2 * 1.4, item(n[i]), 0, 0.1, 0);
+				e.setPickupDelayInfinite();
+				p.getServerWorld().spawnEntity(e);
+			}
+		}, 4, 9, 40);
+		for (int k = 0; k < 2; k++) {
+			boolean fora = k == 1;
+			ataque("hud-fis-mao-" + k, 0, p -> {
+				heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "espada_agua_5", null);
+				if (fora) p.changeGameMode(GameMode.SURVIVAL);
+			}, p -> Agenda.repetir(30, 1, i -> {
+				if (fora && i == 0) p.setVelocity(0, 0.6, 0);
+				if (fora && i == 0) p.velocityModified = true;
+				if (!fora && i < 10) p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), p.getYaw() + 14, p.getPitch());
+			}), 3, 6, 9, 13, 20, 34);
+		}
 		// ---------- 6.6: as espadas lisas ----------
 		String[] lisas = {"espada_fogo_5", "espada_raio_5", "espada_agua_5", "espada_vento_5", "espada_sangue_5", "espada_luz_5", "espada_terra_5", "espada_dragao_5", "espada_gelo_5", "espada_veneno_5", "espada_sombra_5", "espada_caos_5", "espada_supremo_5", "espada_vazio_5", "espada_wither_5", "espada_astral_5"};
 		String[][] fileiras = {java.util.Arrays.copyOfRange(lisas, 0, 6), java.util.Arrays.copyOfRange(lisas, 6, 11), java.util.Arrays.copyOfRange(lisas, 11, 16), {"lamina_brasas", "lamina_primordial", "lamina_partida", "oitava_lamina", "quebra_eras"}, {"espada_fogo_5_gelo", "espada_vento_5_sangue", "espada_gelo_5_fogo", "espada_terra_5_raio", "espada_supremo_5_trindade"}, {"espada_luz", "espada_luz_2", "espada_luz_3", "espada_luz_4", "espada_luz_5"}};

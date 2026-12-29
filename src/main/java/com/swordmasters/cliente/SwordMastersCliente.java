@@ -153,6 +153,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 			return false;
 		});
 		Centelha.registrar();
+		Fisica.registrar();
 		ClientTickEvents.END_CLIENT_TICK.register(Auras::jogadores);
 		EntityRendererRegistry.register(com.swordmasters.lendario.TridenteLancado.TIPO, TridenteRenderer::new);
 		EntityRendererRegistry.register(com.swordmasters.classe.FlechaElemental.TIPO, FlechaRenderer::new);
@@ -196,6 +197,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 			OrbitaCliente.limpar();
 			OrbeCliente.limpar();
 			Auras.limpar();
+			Fisica.limpar();
 			GolpesCliente.limpar();
 			GuiaCliente.esquecer();
 		}));

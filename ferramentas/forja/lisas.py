@@ -55,7 +55,7 @@ def folha(p,cam,k,g,s,cor,tam=1,h0=.12):
     T=(cam[k+1]-cam[k-1])[:2];T=T/np.linalg.norm(T);a=radians(g*s);d=np.array([T[0]*cos(a)-T[1]*sin(a),T[0]*sin(a)+T[1]*cos(a)]);n=np.array([-d[1],d[0]]);b=cam[k][:2];h=cam[k][2]
     q=[b,b+d*1.2*tam+n*.62*tam,b+d*3.0*tam,b+d*1.2*tam-n*.62*tam]
     for z in(h0,-h0):p.quad(*[np.array([*v,h+z*(1+3*(i in(1,3)))]) for i,v in enumerate(q)],cor)
-SOLTO=True
+SOLTO=CORDAO=True # o cordão das katanas é solto: no jogo quem o desenha é cliente/Fisica.java
 def solto(p,c,q):
     """no nível 5, fagulhas do elemento em volta da lâmina"""
     return # realista: nada solto no ar
@@ -99,7 +99,7 @@ def katana(e,n,b=None,comp=1.,**kw):
         for k in range(6):a=2*pi*k/6+.3;p.tubo([(4.15*cos(a),y,3.6*sin(a)) for y in(27.75,29.65)],.42,None,5,cor=c['V'][0])
     p.torno([(25.6,1.9),(25.9,2.15),(27.4,2.2),(27.8,2.0)],c['M'],12,chato=1.05);cabo(p,1,26.4,c['C'],c['F'],1.5,1.3,7.0,cruzado=n>1,grosso=.42);p.torno([(-1.5,.9),(-1.1,1.7),(-.4,2.0),(1.2,2.05),(1.4,1.85),(1.9,1.9),(2.2,1.65)],c['M'],12,chato=1.2)
     if n>2:p.gema(0,14,1.1,c['G'],1.6,1.75,.7)
-    for k,(x,l) in enumerate(((-.5,9),(.45,11))[:max(0,n-2)]):
+    for k,(x,l) in enumerate(((-.5,9),(.45,11))[:max(0,n-2) if CORDAO else 0]):
         p.tubo(bez((0,-.9,0),(x*3,-3-k,1),(x*5,-5,.4),(x*4,-l,.2),n=8),lambda t:.30,c['F'],3);p.tubo([(x*4,-l,.2),(x*4,-l-.8,.2),(x*4,-l-3.6,.2)],lambda t:(.45,.75,.5)[round(t*2)],c['RB'],5,mais=.15)
     solto(p,c,[(-10,Y0+L*.62),(5.5,Y0+L*.52),(-7.5,Y0+L*.34),(3.5,Y0+L*.80)]);return p
 # ---------- 2. espada real ----------
