@@ -114,12 +114,28 @@ public final class Malha {
 		float[] q = o.dados;
 		for (int i = 0; i < q.length; i += TAM) {
 			int l = i < o.acesos ? net.minecraft.client.render.LightmapTextureManager.MAX_LIGHT_COORDINATE : luz;
-			for (int k = 0; k < 4; k++) {
-				int j = i + k * 5;
-				float y = q[j + 1] - o.py, z = q[j + 2] - o.pz, g = Corpo.dobraEm(y, junta, dobra), s = (float) Math.sin(g), c = (float) Math.cos(g), h = y - junta, ny = q[i + 21], nz = q[i + 22];
-				v.vertex(m, q[j] / 16, (o.py + junta + h * c - z * s) / 16, (o.pz + h * s + z * c) / 16).color(-1).texture(q[j + 3], q[j + 4]).overlay(sobre).light(l).normal(m, q[i + 20], ny * c - nz * s, ny * s + nz * c);
+			float a = q[i + 1], b = q[i + 6], c = q[i + 11], d = q[i + 16], menor = Math.min(Math.min(a, b), Math.min(c, d)) - o.py - junta, maior = Math.max(Math.max(a, b), Math.max(c, d)) - o.py - junta;
+			boolean cruza = menor < 1.2f && maior > -1.2f;
+			int nu = cruza ? tiras(Math.max(Math.abs(a - b), Math.abs(c - d))) : 1, nw = cruza ? tiras(Math.max(Math.abs(a - d), Math.abs(b - c))) : 1;
+			for (int x = 0; x < nu; x++) for (int y = 0; y < nw; y++) {
+				float u0 = (float) x / nu, u1 = (float) (x + 1) / nu, w0 = (float) y / nw, w1 = (float) (y + 1) / nw;
+				canto(o, i, u0, w0, m, v, l, sobre, dobra, junta);
+				canto(o, i, u1, w0, m, v, l, sobre, dobra, junta);
+				canto(o, i, u1, w1, m, v, l, sobre, dobra, junta);
+				canto(o, i, u0, w1, m, v, l, sobre, dobra, junta);
 			}
 		}
+	}
+
+	private static int tiras(float alto) {
+		return Math.max(1, Math.min(8, (int) Math.ceil(alto / 0.9f)));
+	}
+
+	private static void canto(Osso o, int i, float u, float w, MatrixStack.Entry m, VertexConsumer v, int luz, int sobre, float dobra, float junta) {
+		float[] q = o.dados, r = new float[5];
+		for (int k = 0; k < 5; k++) r[k] = (q[i + k] * (1 - u) + q[i + 5 + k] * u) * (1 - w) + (q[i + 15 + k] * (1 - u) + q[i + 10 + k] * u) * w;
+		float y = r[1] - o.py, z = r[2] - o.pz, g = Corpo.dobraEm(y, junta, dobra), s = (float) Math.sin(g), c = (float) Math.cos(g), h = y - junta, ny = q[i + 21], nz = q[i + 22];
+		v.vertex(m, r[0] / 16, (o.py + junta + h * c - z * s) / 16, (o.pz + h * s + z * c) / 16).color(-1).texture(r[3], r[4]).overlay(sobre).light(luz).normal(m, q[i + 20], ny * c - nz * s, ny * s + nz * c);
 	}
 
 	/** Desenha tudo com a hierarquia e o movimento dos ossos. */

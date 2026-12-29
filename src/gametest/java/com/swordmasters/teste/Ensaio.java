@@ -1064,11 +1064,11 @@ public class Ensaio implements ClientModInitializer {
 				if (t == 5) f.bate(false);
 			});
 		}, 3, 7, 9, 20);
-		corpo("filme", 220, 4.6, 0, () -> com.swordmasters.cliente.Figuras.nova("guerreiro", "espada_agua_5", null, PALCO.x, PALCO.y, PALCO.z, 180, (f, t) -> {
+		corpo("filme", 220, 5.6, 0.3, () -> com.swordmasters.cliente.Figuras.nova("guerreiro", "espada_agua_5", null, PALCO.x - 2, PALCO.y, PALCO.z, 180, (f, t) -> {
 			// uma volta andando, uma correndo com um pulo, a luta e o rolamento
 			double v = t < 15 ? 0 : t < 70 ? 0.2 : t < 125 ? 0.28 : 0;
 			f.e.setSprinting(t >= 70 && t < 125);
-			double r = 2.6;
+			double r = 2;
 			if (v > 0) {
 				f.olha += (float) Math.toDegrees(v / r);
 				f.x -= Math.sin(Math.toRadians(f.olha)) * v;

@@ -117,6 +117,7 @@ public class TesteVinteUm implements FabricGameTest {
 		Ficha f = Niveis.de(p);
 		f.nivel = 100;
 		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("espada_dragao_5")));
+		c.getWorld().spawnEntity(p); // só no mundo a arma na mão conta
 		int[] pontos = {0, 42, 120};
 		double[][] tirou = new double[2][3];
 		int t = 4;
@@ -135,6 +136,7 @@ public class TesteVinteUm implements FabricGameTest {
 			for (int g = 1; g <= 5; g++) com.swordmasters.teste.Passo.em(c, t + g * 20, () -> {
 				float antes = e[0].getHealth();
 				e[0].timeUntilRegen = 0;
+				p.setHealth(p.getMaxHealth());
 				p.attack(e[0]);
 				tirou[q][n] += antes - e[0].getHealth();
 				e[0].setHealth(e[0].getMaxHealth());
@@ -144,6 +146,8 @@ public class TesteVinteUm implements FabricGameTest {
 		}
 		com.swordmasters.teste.Passo.em(c, t, () -> {
 			System.out.println("CERTO força no dano: monstro " + java.util.Arrays.toString(tirou[0]) + " chefe " + java.util.Arrays.toString(tirou[1]));
+			p.discard();
+			c.assertTrue(tirou[0][0] > 500, "a arma não contou: " + tirou[0][0]);
 			c.assertTrue(tirou[0][1] > tirou[0][0] * 3.6 && tirou[0][2] > tirou[0][1] * 2.0, "monstro: " + java.util.Arrays.toString(tirou[0]));
 			c.assertTrue(tirou[1][1] > tirou[1][0] * 1.5 && tirou[1][2] > tirou[1][1] * 1.5, "chefe: " + java.util.Arrays.toString(tirou[1]));
 			c.complete();

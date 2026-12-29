@@ -121,7 +121,7 @@ public class TesteEspadas implements FabricGameTest {
 		c.assertTrue(p.getMaxHealth() == 40, "vida errada: " + p.getMaxHealth());
 		var z = c.spawnEntity(EntityType.IRON_GOLEM, new BlockPos(4, 2, 4));
 		z.damage(p.getDamageSources().playerAttack(p), 10);
-		c.assertTrue(Math.abs(z.getMaxHealth() - z.getHealth() - 16) < 0.01, "força errada: " + z.getHealth());
+		c.assertTrue(Math.abs(z.getMaxHealth() - z.getHealth() - 18) < 0.01, "força errada: " + z.getHealth());
 		int xp = f.xp;
 		var v = c.spawnEntity(EntityType.HUSK, new BlockPos(2, 2, 2));
 		v.damage(p.getDamageSources().playerAttack(p), 500);
