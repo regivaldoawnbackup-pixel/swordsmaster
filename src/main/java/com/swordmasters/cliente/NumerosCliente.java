@@ -93,7 +93,7 @@ final class NumerosCliente {
 			Vec3d q = u.pos.add(u.vx * t, sobe * 0.9, u.vz * t).subtract(cam);
 			boolean forte = u.tipo == Numeros.CRITICO || u.tipo == Numeros.CONTRA;
 			// longe, o número não encolhe tanto
-			float z = 0.022f * (float) Math.max(1, Math.sqrt(q.length() / 7)) * (forte ? 1.45f : u.tipo == Numeros.ALIADO ? 0.8f : 1.05f) * (t < 4 ? 0.6f + t * 0.16f : 1.24f - Math.min(0.24f, (t - 4) * 0.08f));
+			float z = 0.029f * (float) Math.max(1, Math.sqrt(q.length() / 7)) * (forte ? 1.45f : u.tipo == Numeros.ALIADO ? 0.8f : 1.05f) * (t < 4 ? 0.6f + t * 0.16f : 1.24f - Math.min(0.24f, (t - 4) * 0.08f));
 			int a = (int) (255 * MathHelper.clamp((1 - k) * 3, 0, 1));
 			if (a < 12) continue;
 			Text s = Text.literal(texto(u.valor) + (forte ? "!" : ""));
@@ -105,7 +105,7 @@ final class NumerosCliente {
 			int sombra = a << 24;
 			var m = p.peek().getPositionMatrix();
 			for (int i = 0; i < 4; i++) f.draw(s, x + (i == 0 ? -1 : i == 1 ? 1 : 0), i == 2 ? -1 : i == 3 ? 1 : 0, sombra, false, m, c.consumers(), TextRenderer.TextLayerType.SEE_THROUGH, 0, 15728880);
-			p.translate(0, 0, 0.03f);
+			p.translate(0, 0, 4); // bem à frente do contorno: o jogo ordena por distância
 			f.draw(s, x, 0, a << 24 | COR[u.tipo], false, p.peek().getPositionMatrix(), c.consumers(), TextRenderer.TextLayerType.SEE_THROUGH, 0, 15728880);
 			p.pop();
 		}
