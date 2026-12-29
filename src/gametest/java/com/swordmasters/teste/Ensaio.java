@@ -2039,6 +2039,7 @@ public class Ensaio implements ClientModInitializer {
 		i++;
 		t = 0;
 		Cena c = cenas.get(i);
+		com.swordmasters.cliente.Figuras.limpa();
 		mc.options.setPerspective(c.olhar);
 		mc.setScreen(null); // a tela do JEI para o mundo
 		servidor(mc, p -> {
