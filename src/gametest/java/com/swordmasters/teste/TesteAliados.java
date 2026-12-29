@@ -141,11 +141,15 @@ public class TesteAliados implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "aliados", tickLimit = 700)
 	public void habilidadesDosCompanheiros(TestContext c) {
+		Passo.acordado(c, () -> habilidadesDosCompanheirosAcordado(c));
+	}
+
+	private void habilidadesDosCompanheirosAcordado(TestContext c) {
 		PlayerEntity p = jogador(c);
 		Ficha f = Niveis.de(p);
 		for (int k = 0; k < 4; k++) {
 			String id = Companheiros.LISTA.get(k).id();
-			int de = 2 + k * 130;
+			int de = 14 + k * 130;
 			LivingEntity[] h = {null};
 			com.swordmasters.teste.Passo.em(c, de, () -> {
 				h[0] = alvo(c);

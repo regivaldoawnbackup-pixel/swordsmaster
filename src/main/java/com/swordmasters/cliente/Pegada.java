@@ -106,7 +106,7 @@ public final class Pegada {
 			case "presa_hidra", "lamina_brasas", "oitava_lamina", "quebra_eras" -> true;
 			default -> false;
 		};
-		return (olho ? 2.7f : 3.1f) - (curto ? 1.3f : 0);
+		return (olho ? 1.7f : 3.1f) - (curto ? 1.3f : 0);
 	}
 
 	/** Põe o ponto da pegada na origem; a foice é virada, para a lâmina ir na frente. */

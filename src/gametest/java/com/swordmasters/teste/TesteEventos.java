@@ -56,6 +56,10 @@ public class TesteEventos implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "montarias", tickLimit = 500)
 	public void montarias(TestContext c) {
+		Passo.acordado(c, () -> montariasAcordado(c));
+	}
+
+	private void montariasAcordado(TestContext c) {
 		PlayerEntity p = jogador(c);
 		c.getWorld().spawnEntity(p);
 		Niveis.de(p).nivel = 20;
@@ -81,12 +85,12 @@ public class TesteEventos implements FabricGameTest {
 		e.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(1000);
 		e.setHealth(1000);
 		e.setAiDisabled(true);
-		Passo.em(c, 60, () -> {
+		Passo.em(c, 72, () -> {
 			c.assertTrue(e.getHealth() < 1000, "o lobo não mordeu");
 			System.out.println("MONTARIA lobo mordeu " + (1000 - e.getHealth()) + " em 60 ticks no nível 100");
 			Montaria.derrubar(p);
 		});
-		Passo.em(c, 66, () -> c.assertTrue(!p.hasVehicle() && lobo.isRemoved() && p.getItemCooldownManager().isCoolingDown(item("redeas_lobo")), "o golpe do chefe derruba"));
+		Passo.em(c, 78, () -> c.assertTrue(!p.hasVehicle() && lobo.isRemoved() && p.getItemCooldownManager().isCoolingDown(item("redeas_lobo")), "o golpe do chefe derruba"));
 		Passo.em(c, 280, () -> {
 			for (Item i : RedeasItem.TODAS) p.getItemCooldownManager().remove(i);
 			p.stopRiding();
@@ -179,13 +183,17 @@ public class TesteEventos implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "ev_caravana", tickLimit = 300)
 	public void caravana(TestContext c) {
+		Passo.acordado(c, () -> caravanaAcordado(c));
+	}
+
+	private void caravanaAcordado(TestContext c) {
 		ServerWorld m = c.getWorld();
 		ServerPlayerEntity p = deVerdade(c);
 		boolean veio = false;
 		for (int i = 0; i < 20 && !veio; i++) veio = Eventos.comecar(m, Eventos.Tipo.CARAVANA, p);
 		c.assertTrue(veio, "a caravana não achou lugar");
 		Caravaneiro e = Eventos.caravaneiro();
-		c.assertTrue(e != null && m.getEntitiesByClass(LlamaEntity.class, e.getBoundingBox().expand(8), x -> true).size() == 2, "lhamas");
+		c.assertTrue(e != null && m.getEntitiesByClass(LlamaEntity.class, e.getBoundingBox().expand(8), x -> true).size() == 2, "lhamas: " + (e == null ? "sem caravaneiro" : m.getEntitiesByClass(LlamaEntity.class, e.getBoundingBox().expand(8), x -> true).size() + " em " + e.getPos() + ", pedaço acordado " + m.shouldTickEntity(e.getBlockPos())));
 		c.assertTrue(e.getOffers().size() == 12, "ofertas: " + e.getOffers().size());
 		e.getOffers().forEach(o -> c.assertTrue(!o.getSellItem().isEmpty() && !o.getSellItem().isOf(net.minecraft.item.Items.AIR) && !o.getOriginalFirstBuyItem().isEmpty(), "oferta vazia: " + o.getSellItem()));
 		int caro = e.getOffers().get(1).getOriginalFirstBuyItem().getCount();

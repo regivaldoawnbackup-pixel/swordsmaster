@@ -90,6 +90,10 @@ public class TesteRpg implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 200)
 	public void elites(TestContext c) {
+		Passo.acordado(c, () -> elitesAcordado(c));
+	}
+
+	private void elitesAcordado(TestContext c) {
 		ServerWorld m = c.getWorld();
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
 		Monstro n = criar(c, "yeti"), e = criar(c, "yeti");

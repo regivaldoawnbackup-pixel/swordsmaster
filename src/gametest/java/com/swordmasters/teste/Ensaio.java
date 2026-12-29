@@ -1072,7 +1072,7 @@ public class Ensaio implements ClientModInitializer {
 			for (var e : w.getEntitiesByClass(Monstro.class, new net.minecraft.util.math.Box(c).expand(30), e -> true)) e.discard();
 			Monstro m = ator(w, n, Vec3d.ofBottomCenter(c), 0);
 			double h = m.getHeight();
-			camera(p, w, m.getPos().add(-h * 0.55, h * 0.75, h * 1.05 + 0.4), m.getPos().add(0, h * 0.55, 0));
+			camera(p, w, m.getPos().add(-h * 1.75, h * 0.7, h * 0.95), m.getPos().add(0, h * 0.5, h * 0.35));
 		});
 		// ---------- 6.5: o Titã das Eras ----------
 		for (int k = 0; k < 4; k++) {
