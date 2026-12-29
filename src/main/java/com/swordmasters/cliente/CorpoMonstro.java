@@ -301,8 +301,8 @@ final class CorpoMonstro {
 		Malha.Osso outra = a.osso("arma_e");
 		Vector3f alvo;
 		if (maoE != null && (q.modo == 'c' || q.modo == 'h')) { // a mão escorrega pelo cabo, não pula
-			float s = pega(cabo, d.ponta, pivo(be), lon, q.modo == 'c' ? -7.5f : 8);
-			v.pega = v.pega == 99 ? s : mais(1 - (float) Math.exp(-v.dt * 0.6f), v.pega, s);
+			float ali = pega(cabo, d.ponta, pivo(be), lon, q.modo == 'c' ? -7.5f : 8);
+			v.pega = v.pega == 99 ? ali : mais(1 - (float) Math.exp(-v.dt * 0.6f), v.pega, ali);
 		}
 		switch (q.modo) {
 			case 'c', 'h' -> alvo = new Vector3f(cabo).mul(maoE != null ? v.pega : (q.modo == 'c' ? -3.4f : 9) * u).add(d.ponta);
