@@ -156,7 +156,7 @@ public final class Eventos {
 	}
 
 	// ---------- registro ----------
-	public static void registrar(List<Item> materiais) {
+	public static void registrar(List<net.minecraft.item.ItemConvertible> materiais) {
 		PayloadTypeRegistry.playS2C().register(Sol.ID, Sol.CODEC);
 		meteorito = Registry.register(Registries.BLOCK, SwordMasters.id("meteorito"), new Block(AbstractBlock.Settings.create().mapColor(MapColor.DARK_RED).strength(20, 1200).requiresTool().luminance(s -> 9).sounds(BlockSoundGroup.NETHERITE)));
 		materiais.add(Registry.register(Registries.ITEM, SwordMasters.id("meteorito"), new BlockItem(meteorito, new Item.Settings().rarity(Rarity.RARE).fireproof())));
