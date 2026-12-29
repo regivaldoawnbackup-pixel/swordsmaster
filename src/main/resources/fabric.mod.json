@@ -3,9 +3,9 @@
   "id": "swordmasters",
   "version": "${version}",
   "name": "SwordMasters",
-  "description": "15 armas elementais em 5 níveis, 572 espadas de fusão e a lendária Espada do Vazio, com poderes, superpoderes e passivas.",
+  "description": "15 armas elementais em 5 níveis, 572 espadas de fusão e a lendária Espada do Vazio, com poderes, superpoderes e passivas. Criado por mno_sett com ajuda de IA.",
   "authors": [
-    "SwordMasters"
+    "mno_sett"
   ],
   "license": "All-Rights-Reserved",
   "icon": "assets/swordmasters/icon.png",

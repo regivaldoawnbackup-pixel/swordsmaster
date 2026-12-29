@@ -87,6 +87,8 @@
 ## Requirements
 Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional but worth it: every item of the mod shows its recipe, what it is for and where to find it, plus the whole path of each weapon, creature drops, trades and quests. In multiplayer, both the server and the players need the mod.
 
+Made by **mno_sett** with the help of AI.
+
 ---
 
 # Em português
@@ -137,3 +139,5 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional but
 **Cabo das armas e ferramentas:** Graveto Divino, com 1 barra de ferro no meio e 2 de ouro, uma em cima e outra embaixo.
 
 **Precisa de:** Minecraft Java 1.21.1, Fabric Loader e Fabric API. O JEI é opcional, mas vale a pena: cada item do mod mostra a receita, para que serve e onde achar, além do caminho completo de cada arma, o que cada criatura solta, as trocas e as missões. No multiplayer, o servidor e os jogadores precisam do mod.
+
+Criado por **mno_sett** com ajuda de IA.
