@@ -154,6 +154,12 @@ public final class Postura {
 		return l == null ? 1 : MathHelper.clamp((e.age + delta - l.usou - GUARDA_EM) / GUARDANDO, 0, 1);
 	}
 
+	/** Acabou de sair da bainha: o golpe de agora é o saque. */
+	static boolean sacando(Entity e) {
+		Luta l = LUTAS.get(e.getId());
+		return l != null && l.vez == 0 && e.age - l.inicio < 3;
+	}
+
 	/** Na bainha de vez: a mão fica vazia e a cintura mostra a espada inteira. */
 	static boolean naBainha(Entity e, Item i) {
 		return katana(i) && guardada(e, 0) >= 1;

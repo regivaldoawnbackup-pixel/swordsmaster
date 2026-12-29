@@ -46,7 +46,7 @@ public final class Pegada {
 
 	private static final Quadro PARADA = q(0, 0.44f, -0.36f, -0.78f, -0.16f, 0.88f, -0.44f, -0.6f, -0.1f, -0.7f), LANCA = q(0, 0.42f, -0.34f, -0.70f, -0.16f, 0.62f, -0.77f, -0.6f, -0.1f, -0.7f);
 	/** Na bainha: só o cabo e a guarda aparecem no canto, com a lâmina para trás. */
-	private static final Quadro GUARDADA = q(0, 0.30f, -0.50f, -0.74f, -0.52f, -0.34f, 0.78f, -0.1f, 0.92f, 0.36f);
+	private static final Quadro GUARDADA = q(0, -0.36f, -0.44f, -0.84f, -0.22f, -0.42f, 0.88f, 0, 0.90f, 0.42f);
 	private static final Quadro[][] CORTES = {
 			{ // de cima da direita para baixo da esquerda
 					q(0.12f, 0.58f, -0.14f, -0.70f, 0.42f, 0.88f, 0.22f, -0.7f, 0.1f, -0.7f),
@@ -188,7 +188,7 @@ public final class Pegada {
 			}
 			// um golpe novo só interrompe o anterior depois que a lâmina já passou
 			if (bate > 0 && (g.antes == 0 || bate < g.antes) && u > 0.5f) {
-				g.vez = dentro > 0.4f ? 1 : agora - g.inicio > 30 ? 0 : (g.vez + 1) % CORTES.length;
+				g.vez = dentro > 0.4f || Postura.sacando(quem) ? 1 : agora - g.inicio > 30 ? 0 : (g.vez + 1) % CORTES.length;
 				if (u >= 1) {
 					g.onde.set(base.onde);
 					g.giro.set(base.giro);
@@ -218,7 +218,7 @@ public final class Pegada {
 				volta = 0.6f * (1 - MathHelper.lerp(d, m.swordmasters$antes(), m.swordmasters$agora())) * 0.88f * suave(MathHelper.clamp((agora - g.trocou - 2) / 8, 0, 1));
 			}
 			desfaz(p, e, h, d, l, volta);
-			if (!e.isInvisible()) braco(p, vcp, e, onde, esquerda, luz);
+			if (!e.isInvisible() && dentro < 1) braco(p, vcp, e, onde, esquerda, luz);
 		} else p.translate(-0.56f * l, 0.52f, 0.72f);
 		p.translate(onde.x * l, onde.y, onde.z);
 		if (quem != null && Fisica.noMundo(p)) Fisica.balanca(p, quem, s, esquerda, true);
