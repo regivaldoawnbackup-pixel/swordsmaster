@@ -97,12 +97,13 @@ def unidades(a,b):
         U.append((ax.strip(),ay.strip()))
     return U
 nvs(('livro.indice','Voltar ao índice','Back to index'),('livro.ir','Abrir o índice','Open the index'),('livro.teclas','Teclas','Keys'),('livro.elementos','Os 15 elementos','The 15 elements'),('livro.lugares','Onde fica cada lugar','Where each place is'))
-folha('§4§lSwordMasters§r\n§8Guia do espadachim§r\n\nEspadas elementais, classes, chefes e masmorras.\n\nClique nos títulos roxos para ir direto à página.\n','§4§lSwordMasters§r\n§8The swordsman\'s guide§r\n\nElemental swords, classes, bosses and dungeons.\n\nClick the purple titles to jump to the page.\n',vai=[['livro.ir',2],['livro.teclas',4]])
-folha('§4§lÍndice§r','§4§lIndex§r');folha('§4§lÍndice§r','§4§lIndex§r');folha('§4§lÍndice§r','§4§lIndex§r')
+folha('§4§lSwordMasters§r\n§8Guia do espadachim§r\n\nEspadas elementais, classes, chefes e masmorras.\n\nClique nos títulos roxos para ir direto à página.\n','§4§lSwordMasters§r\n§8The swordsman\'s guide§r\n\nElemental swords, classes, bosses and dungeons.\n\nClick the purple titles to jump to the page.\n',vai=[['livro.ir',2],['livro.teclas',6]])
+_NI=4
+for _i in range(_NI):folha('§4§lÍndice§r','§4§lIndex§r')
 TEC=[('livro.t.painel','painel'),('livro.t.missoes','missoes'),('livro.t.poder','poder'),('livro.t.super','super'),('livro.t.habilidade','habilidade'),('livro.t.segunda','segunda'),('livro.t.monarca','monarca'),('livro.t.trocar','trocar'),('livro.t.rolar','rolar')]
 nvs(('livro.t.painel','Painel','Panel'),('livro.t.missoes','Missões','Quests'),('livro.t.poder','Poder','Power'),('livro.t.super','Superpoder','Super power'),('livro.t.habilidade','Classe principal','Main class'),('livro.t.segunda','Segunda classe','Second class'),('livro.t.monarca','Monarca','Monarch'),('livro.t.trocar','Trocar','Switch'),('livro.t.rolar','Rolar','Roll'))
 folha('§4§lTeclas§r\nMude em Opções > Controles.\n','§4§lKeys§r\nChange them in Options > Controls.\n',teclas=[[a,f'key.{M}.{b}'] for a,b in TEC],vai=[['livro.indice',2]])
-IND=[('livro.teclas',5)]
+IND=[('livro.teclas',_NI+2)]
 for k in 'combate classes armas lendas duplo bancada minerios raridade oficina armaduras aliados nivel duelo bestiario elites masmorra lua eventos montarias vila cozinha encantos construir clas arena reino'.split():
     IND.append((f'guia.{k}',capitulo(pt[f'{M}.guia.{k}'],en[f'{M}.guia.{k}'],unidades(pt[f'{M}.guia.{k}.texto'],en[f'{M}.guia.{k}.texto']))))
 _i=len(LV)+1;EL_='fogo raio gelo agua vento terra veneno luz sombra sangue astral vazio wither dragao caos'.split()
@@ -133,8 +134,8 @@ for k,p in IND:
     q=max(linhas('» '+o[f'{M}.{k}']) for o in(pt,en))
     if _n+q>11:_a.append([]);_n=1
     _n+=q;_a[-1].append([k,p])
-assert len(_a)==3,len(_a)
-for _i in range(3):LV[1+_i]['vai']=_a[_i]
+assert len(_a)==_NI,len(_a)
+for _i in range(_NI):LV[1+_i]['vai']=_a[_i]
 json.dump({'paginas':LV},open(R+'livro.json','w'),ensure_ascii=False,separators=(',',':'))
 _mx=[(max(linhas(o[f'{M}.livro.{i}'].replace('%%','%')) for o in(pt,en))+sum(max(linhas('» '+o[f'{M}.{a}']) for o in(pt,en)) for a,_ in f.get('vai',[]))+len(f.get('teclas',[])),i+1) for i,f in enumerate(LV)]
 print('livro:',len(LV),'páginas; cheias demais:',[x for x in _mx if x[0]>14])

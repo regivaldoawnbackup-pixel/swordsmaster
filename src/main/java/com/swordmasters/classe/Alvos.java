@@ -21,7 +21,7 @@ import java.util.function.Consumer;
 import static com.swordmasters.Util.*;
 
 /** Peças que as habilidades, os monarcas e as magias usam para achar alvos e desenhar. */
-final class Alvos {
+public final class Alvos {
 	/** Verdadeiro enquanto o dano vem de uma habilidade: as passivas de golpe não contam. */
 	static boolean habilidade;
 
