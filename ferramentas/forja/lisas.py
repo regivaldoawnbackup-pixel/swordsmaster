@@ -1,9 +1,9 @@
-# 6.6: as espadas novas, lisas e finas, no lugar das de cubinhos. Quatro oficinas: katana, espada real, élfica e arcana, mais as armas de cabo longo.
+# 6.6: as espadas novas, realistas e em camadas, no lugar das de cubinhos. Quatro oficinas: katana, espada real, élfica e arcana, mais as armas de cabo longo.
 # Cada elemento tem o seu desenho; o nível põe metal, joia, luz e enfeites; a fusão mistura a cor, a marca e a joia do segundo elemento.
 import modelos as V
 from oficina import *
 from PIL import Image
-ACO=['2a303c','566072','8e9ab0','c6d0e0','fbfdff'];NEGRO=['0d0f16','1f2430','3a4252','687286','aeb8cc'];CLARO=['aab4c6','c6d0de','d8e0ec','eaf0f8','ffffff'];BR=hx('ffffff')
+ACO=['2a303c','566072','8e9ab0','c6d0e0','fbfdff'];NEGRO=['0d0f16','1f2430','3a4252','687286','aeb8cc'];CLARO=['8b95a6','aab4c4','c4ccd8','dfe5ee','ffffff'];BR=hx('ffffff')
 OSSO=['5a4838','8c7658','c0a880','e4d4b0','fffaea'];OURO=['4a280c','8e5a1a','c98f2c','f0c858','fff4bc']
 TAM=(.80,.86,.92,.96,1.) # o comprimento cresce com o nível
 def cores(e,n,b=None,**k):
@@ -15,7 +15,7 @@ def cores(e,n,b=None,**k):
     def tinge(cor,t,x=0):
         """perto do cabo a lâmina puxa para o elemento; na fusão, a cor do segundo sobe até a ponta em ondas"""
         k_=(.05*n)*max(0,1-t*2.6);cor=cor*(1-k_)+rampa(R,.72)*k_
-        if b:w=min(1,max(0,(t-.22)/.6+.16*sin(t*31+x*1.3)))*.62;cor=cor*(1-w)+(rampa(RB,.45+.4*min(1,cor.mean()/235)))*w
+        if b:w=min(1,max(0,(t-.22)/.6+.16*sin(t*31+x*1.3)))*.45;cor=cor*(1-w)+(rampa(RB,.45+.4*min(1,cor.mean()/235)))*w
         return cor
     c['tinge']=tinge;return c
 TS=lambda n,p=.86:np.concatenate([np.linspace(0,p,n,endpoint=False),p+(1-p)*(1-(1-np.linspace(0,1,9))**1.6)])
@@ -32,11 +32,24 @@ def onda(e,t):
 def ponto(cen,t,u):
     x,y=cen(t);a,b=cen(t+1e-3);d=np.array([a-x,b-y]);d/=np.linalg.norm(d);return (x+d[1]*u,y-d[0]*u)
 def cabo(p,y0,y1,C,F,r=1.55,chato=1.25,passo=4.2,centro=lambda y:0,cruzado=False,grosso=.36):
-    n=max(6,int((y1-y0)/3));ys=np.linspace(y0,y1,n);p.tubo([(centro(y),y,0) for y in ys],lambda t:r*(1+.10*sin(pi*t)),C,8,chato)
-    for s in((1,-1) if cruzado else (1,)):
-        m=int((y1-y0)/passo*7);cam=[]
-        for i in range(m+1):a=s*2*pi*i/7+(0 if s>0 else pi);y=y0+.5+(y1-y0-1)*i/m;R=r*(1+.10*sin(pi*i/m))*1.03;cam.append((centro(y)+R*cos(a),y,R*chato*sin(a)))
-        p.tubo(cam,grosso,F,3,mais=.05)
+    n=max(6,int((y1-y0)/2.2));ys=np.linspace(y0,y1,n);forma=lambda t:r*(1+.10*sin(pi*t))
+    if cruzado: # pele de arraia por baixo, fita trançada por cima, deixando losangos
+        p.tubo([(centro(y),y,0) for y in ys],lambda t:forma(t)*.93,mistura(['4a4438','8a8270','bcb49e','dcd6c2','f6f2e4'],C,.12),10,chato,mat='same')
+        fita=mistura(C,F,.22)
+        for s in(1,-1):
+            N=round((y1-y0)/5.2);m=N*12;P=[]
+            for i in range(m+1):
+                a=s*2*pi*i/12+(0 if s>0 else pi);y=y0+.7+(y1-y0-1.4)*i/m;R=forma(i/m)*(1.03+.05*(sin(a*1.0)**2 if s>0 else cos(a)**2));P.append((R*cos(a),y,R*chato*sin(a)))
+            P=np.array(P)
+            for i in range(m): # fita chata: dois panos com uma dobra no meio
+                T=P[i+1]-P[i];nor=np.array([P[i][0],0,P[i][2]/chato**2]);nor/=np.linalg.norm(nor);nr=np.array([P[i+1][0],0,P[i+1][2]/chato**2]);nr/=np.linalg.norm(nr);la=np.array([0,.95,0])
+                for g,(u,v) in enumerate(((-1,0),(0,1))):
+                    e=lambda q,nn,f:q+la*f+nn*(.20 if f==0 else .02);p.face(e(P[i],nor,u),e(P[i],nor,v),e(P[i+1],nr,v),e(P[i+1],nr,u),fita,.10 if g else -.04,nor,None,'fita')
+    else:
+        p.tubo([(centro(y),y,0) for y in ys],forma,C,10,chato,mat='couro')
+        m=max(12,int((y1-y0)/passo*8));cam=[]
+        for i in range(m+1):a=2*pi*i/8;y=y0+.5+(y1-y0-1)*i/m;R=forma(i/m)*1.03;cam.append((centro(y)+R*cos(a),y,R*chato*sin(a)))
+        if grosso>.05:p.tubo(cam,grosso,F,4,mais=.05)
 def pena(p,cam,raio,r,chato=.42,lados=5,mais=0):p.tubo(cam,raio,r,lados,chato,mais)
 def folha(p,cam,k,g,s,cor,tam=1,h0=.12):
     T=(cam[k+1]-cam[k-1])[:2];T=T/np.linalg.norm(T);a=radians(g*s);d=np.array([T[0]*cos(a)-T[1]*sin(a),T[0]*sin(a)+T[1]*cos(a)]);n=np.array([-d[1],d[0]]);b=cam[k][:2];h=cam[k][2]
@@ -45,7 +58,7 @@ def folha(p,cam,k,g,s,cor,tam=1,h0=.12):
 SOLTO=True
 def solto(p,c,q):
     """no nível 5, fagulhas do elemento em volta da lâmina"""
-    if not SOLTO:return
+    return # realista: nada solto no ar
     e=c['marca']
     for i,(x,y) in enumerate(q[:{4:2,5:4}.get(c['n'],0)]):
         t=(1,.75,.85,.6)[i]
@@ -65,7 +78,7 @@ def tsuba(e,a,n):
     if e=='vento':f=(k*4)%1;return 4.5+2.2*f**1.7
     return 4.7+1.9*abs(cos(2.5*a))**2.2 # sangue: cinco pétalas
 def katana(e,n,b=None,comp=1.,**kw):
-    p=Peca();c=cores(e,n,b,dorso=.30+.10*n,**kw);m_=c['marca'];Y0,L=31,98*TAM[n-1]*comp;cen=lambda t:(-6.2*TAM[n-1]*t*t+.4*t,Y0+L*t);lar=lambda t:2.45-.55*t
+    p=Peca();c=cores(e,n,b,dorso=.05+.045*n,tintaB=1,**kw);m_=c['marca'];Y0,L=31,98*TAM[n-1]*comp;cen=lambda t:(-6.2*TAM[n-1]*t*t+.4*t,Y0+L*t);lar=lambda t:2.45-.55*t
     ha=lambda t:.42+(.10 if n==1 else .17)*onda(m_,t)*min(1,t*12)*min(1,(1-t)*9)
     def perfil(t):
         w=lar(t);k=0 if t<.93 else ((t-.93)/.07);e_=.95-.25*t;fio=w-w*2*k**1.7;h=ha(t);z=lambda u,v:v*(1-k**3) if u<fio-1e-6 else 0
@@ -74,16 +87,17 @@ def katana(e,n,b=None,comp=1.,**kw):
     def cor(i,t):
         r=reflexo(t,i);T_=c['tinge'];B=lambda k:rampa(c['B'],k)
         return (T_(rampa(c['E'],.50+r),t),T_(B(.50+r),t,1),T_(B(.46+r),t,2)*(1-.45*g)+rampa(c['H'],.25)*.45*g,B(.6)*(1-.85*g)+rampa(c['H'],.55)*.85*g,c['V'][1],rampa(c['L'],.95+r*.5))[i]
-    p.lamina(TS(62,.90),cen,perfil,cor,lambda t:rampa(c['E'],.75+reflexo(t)))
+    p.lamina(TS(50,.90),cen,perfil,cor,lambda t:rampa(c['E'],.75+reflexo(t)),(0,1,2),(2,3,4,5),hx(c['R'][2]),.12+.025*n)
     if n>1:p.faixa([ponto(cen,t,-lar(t)*.70) for t in np.linspace(.03,.62,14)],lambda t:.24*min(1,(1-t)*8),rampa(c['E'],.06),.90)
     if n>3: # três sinais acesos perto da guarda
         for k in range(3 if n<5 else 5):x,y=ponto(cen,.075+k*.05,-.35);p.faixa([(x-.42,y-1.1),(x+.30,y),(x-.42,y+1.1)] if k%2 else [(x+.05,y-1.2),(x+.05,y+1.2)],.17,c['V'][k%2],1.02)
-    p.torno([(29.6,2.0),(30.4,2.55),(34.6,2.35),(35.2,1.9)],c['M'],8,chato=.52)
+    p.torno([(29.5,2.1),(30.2,2.65),(32.0,2.6),(32.2,2.45),(34.8,2.4),(35.3,2.0)],c['M'],10,chato=.46)
+    for y,r,k in((29.35,2.9,.10),(27.85,2.9,-.05)):p.torno([(y,r),(y+.22,r)],c['M'],14,chato=.80,mais=k) # arruelas
     N=40;A=np.linspace(0,2*pi,N,endpoint=False);R=[tsuba(e,a,n) for a in A];p.chapa([(r*cos(a),r*.88*sin(a)) for r,a in zip(R,A)],(0,0),.60,c['M'],.4,plano='xz',y0=28.7)
     if n>1:p.torno([(28.0,3.5),(29.45,3.5)],c['E'],10,chato=.86)
     if n>2:
         for k in range(6):a=2*pi*k/6+.3;p.tubo([(4.15*cos(a),y,3.6*sin(a)) for y in(27.75,29.65)],.42,None,5,cor=c['V'][0])
-    p.torno([(26.4,2.05),(28,2.2)],c['M'],8,chato=1.05);cabo(p,1,26.4,c['C'],c['F'],1.5,1.3,7.0,cruzado=n>1,grosso=.42);p.torno([(-1.4,1.2),(-.7,1.9),(1.6,2.0),(2.2,1.7)],c['M'],8,chato=1.2)
+    p.torno([(25.6,1.9),(25.9,2.15),(27.4,2.2),(27.8,2.0)],c['M'],12,chato=1.05);cabo(p,1,26.4,c['C'],c['F'],1.5,1.3,7.0,cruzado=n>1,grosso=.42);p.torno([(-1.5,.9),(-1.1,1.7),(-.4,2.0),(1.2,2.05),(1.4,1.85),(1.9,1.9),(2.2,1.65)],c['M'],12,chato=1.2)
     if n>2:p.gema(0,14,1.1,c['G'],1.6,1.75,.7)
     for k,(x,l) in enumerate(((-.5,9),(.45,11))[:max(0,n-2)]):
         p.tubo(bez((0,-.9,0),(x*3,-3-k,1),(x*5,-5,.4),(x*4,-l,.2),n=8),lambda t:.30,c['F'],3);p.tubo([(x*4,-l,.2),(x*4,-l-.8,.2),(x*4,-l-3.6,.2)],lambda t:(.45,.75,.5)[round(t*2)],c['RB'],5,mais=.15)
@@ -103,7 +117,7 @@ def real(e,n,b=None,comp=1.,larga=1.,ondula=0,guarda='real',sulco='runas',nomeR=
         if i in(2,3) and t<F_:return rampa(c['E'],.20 if i==2 else .40)
         if fi and i in(0,5):return fi[0 if i==0 else 1]*(.94+r*.4)
         return (rampa(c['L'],.95+r),T_(rampa(c['B'],.72+r),t),T_(rampa(c['B'],.86+r),t,1),T_(rampa(c['B'],.52+r),t,2),T_(rampa(c['B'],.45+r),t,3),T_(rampa(c['L'],.45+r),t))[i]
-    p.lamina(TS(96 if fl else 40),cen,perfil,cor);y1=Y0+L*F_
+    p.lamina(TS(80 if fl else 40),cen,perfil,cor,None,(1,2,3,4),(),hx(c['R'][1]),.12+.03*n);y1=Y0+L*F_
     if n>1 and sulco=='runas':
         N=int((y1-39)/4.4);h=len(nomeR or m_)
         for k in range(N):
@@ -130,7 +144,7 @@ def real(e,n,b=None,comp=1.,larga=1.,ondula=0,guarda='real',sulco='runas',nomeR=
             if n>3:cam=bez((13.4*s,33.2,0),(13.8*s,36,0),(11.6*s,38,0),(12.4*s,41,0),n=12);p.tubo(cam,lambda t:.55*(1-t)+.08,M,5);[folha(p,cam,k,g,1,rampa(c['H'],.7),.9) for k,g in((4,60),(7,-60),(10,50))]
             continue
         if guarda=='chifres':
-            O_=OSSO if n>2 else M;q=bez((0,28.6,0),(6*s,26.4,0),(13*s,28,0),(14.6*s,35.4,0),(11.4*s,41.5,0),n=18);p.tubo(q,lambda t:1.85*(1-t)**.75+.04,O_,7,.9)
+            O_=OSSO if n>2 else M;q=bez((0,28.6,0),(6*s,26.4,0),(13*s,28,0),(14.6*s,35.4,0),(11.4*s,41.5,0),n=18);p.tubo(q,lambda t:1.85*(1-t)**.75+.04,O_,8,.9,mat='osso' if n>2 else 'metal')
             if n>1:p.tubo(bez((1*s,30.4,0),(5.6*s,30.6,0),(7.6*s,34.4,0),(5.6*s,40.4,0),n=12),lambda t:1.15*(1-t)**.8+.04,M,6,.9)
             if n>3:p.tubo(bez((2*s,27.4,0),(6*s,25,0),(8.6*s,21.4,0),(7.4*s,17.2,0),n=12),lambda t:1.0*(1-t)**.8+.04,M,6,.9)
             for i in((5,8,11) if n>2 else ()):T=q[i+1]-q[i];p.tubo([q[i]-T*.3,q[i]+T*.3],1.85*(1-i/17)**.75+.16,M,7,.95,mais=.1)
@@ -143,14 +157,14 @@ def real(e,n,b=None,comp=1.,larga=1.,ondula=0,guarda='real',sulco='runas',nomeR=
         if n>1:p.tubo(bez((2.4*s,31,0),(4.5*s,31.6,0),(5.4*s,33.6,0),(3.8*s,35.4,0),(3.2*s,33.6,0),n=11),lambda t:.62-.4*t,M,5)
         if guarda=='abraco':
             cam=bez((1.4*s,28,0),(5.4*s,30,0),(6.4*s,37,.4),(3.4*s,45,.4),n=14);p.tubo(cam,lambda t:.9*(1-t)+.06,M,6);cam=bez((2*s,27.6,0),(6*s,24.6,0),(10*s,24.4,0),(13*s,27,0),n=10);p.tubo(cam,lambda t:.75*(1-t)+.06,['1e4848','3e8478','62b8a0','a0e8d0','e8fff4'],6);[folha(p,cam,k,-55,s,hx('a0e8d0'),1.1) for k in(4,7)]
-    a=np.linspace(0,2*pi,8,endpoint=False);p.chapa([(3.1*larga**.5*sin(t)*(1 if i%2 else .92),30.2+(4.6 if i==0 else 3.6)*cos(t)) for i,t in enumerate(a)],(0,30.2),1.55*larga**.5,M,.5)
+    a=np.linspace(0,2*pi,8,endpoint=False);p.chapa([(3.7*larga**.5*sin(t)*(1 if i%2 else .92),30.2+(5.2 if i==0 else 4.2)*cos(t)) for i,t in enumerate(a)],(0,30.2),1.05*larga**.5,c['E'],.4,.12);p.chapa([(3.1*larga**.5*sin(t)*(1 if i%2 else .92),30.2+(4.6 if i==0 else 3.6)*cos(t)) for i,t in enumerate(a)],(0,30.2),1.55*larga**.5,M,.5)
     if n>1:p.gema(0,30.2,1.65,c['G'],1.25,1.5*larga**.5,1.0)
     if guarda=='chifres' and n>2:p.faixa([(0,32.0),(0,28.4)],lambda t:.42*sin(pi*min(.98,max(.02,t))),hx('0a0810'),1.5*larga**.5+.93,1)
-    cabo(p,6.5,26.6,c['C'],c['F'],1.45,1.1,3.3,grosso=.26);p.torno([(25.4,1.8),(26.8,2.2)],M,8);p.torno([(5.2,1.9),(6.8,1.6)],M,8)
+    cabo(p,6.5,26.6,c['C'],c['F'],1.45,1.1,3.3,grosso=.26);p.torno([(24.9,1.65),(25.2,1.95),(25.9,1.95),(26.1,1.75),(26.8,2.2)],M,12);p.torno([(5.2,1.9),(5.7,2.05),(6.2,1.9),(6.4,1.65),(6.9,1.75),(7.2,1.6)],M,12)
     if n>2:p.torno([(15.8,1.75),(16.5,2.1),(17.3,1.75)],M,8,chato=1.1)
-    if guarda=='chifres' and n>1:p.tubo(bez((0,6,0),(-1.4,2.4,0),(-2.4,-2.4,0),(2.8,-4.2,0),n=11),lambda t:1.8*(1-t)**.8+.03,OSSO if n>2 else M,7)
+    if guarda=='chifres' and n>1:p.tubo(bez((0,6,0),(-1.4,2.4,0),(-2.4,-2.4,0),(2.8,-4.2,0),n=11),lambda t:1.8*(1-t)**.8+.03,OSSO if n>2 else M,8,mat='osso' if n>2 else 'metal')
     else:
-        T=np.linspace(0,2*pi,18,endpoint=False);p.chapa([(3.4*cos(t),2.2+3.4*sin(t)) for t in T],(0,2.2),1.25,M,.6);p.torno([(-2.6,.4),(-1.9,.9),(-1.2,.8)],M,6)
+        T=np.linspace(0,2*pi,18,endpoint=False);p.chapa([(3.4*cos(t),2.2+3.4*sin(t)) for t in T],(0,2.2),.95,M,.5);p.chapa([(2.6*cos(t),2.2+2.6*sin(t)) for t in T],(0,2.2),1.2,c['E'],.3,.10);p.torno([(-2.6,.4),(-1.9,.9),(-1.2,.8)],M,6)
         if n>2:p.gema(0,2.2,1.7,c['G'],1,1.2,.9)
     if guarda=='asas' and n>4:anel_solto(p,Y0+20,6.4,.12,c,0,hx('ffe28a'),.30)
     solto(p,c,[(-7.6*larga,Y0+L*.60),(7.8*larga,Y0+L*.48),(-7*larga,Y0+L*.36),(6.6*larga,Y0+L*.76)]);return p
@@ -161,7 +175,7 @@ def elfica(e,n,b=None,comp=1.,ramo='folhas',**kw):
         x=1.60+1.55*exp(-((t-.60)/.20)**2)+.15*t;return x if t<.68 else x*max(0,1-((t-.68)/.32)**2.1)
     def perfil(t):w=lar(t);z=min(.95,w*.62)*(1-.2*t);return [(-w,0),(-w*.58,z*.62),(0,z),(w*.58,z*.62),(w,0)]
     def cor(i,t):r=reflexo(t,i);T_=c['tinge'];return (rampa(c['L'],1+r),T_(rampa(c['B'],.80+r),t),T_(rampa(c['B'],.52+r),t,1),T_(rampa(c['L'],.42+r),t,2))[i]
-    p.lamina(TS(52),cen,perfil,cor);pt=lambda t,u:ponto(cen,t,u)
+    p.lamina(TS(46),cen,perfil,cor,None,(1,2),(),hx(c['R'][1]),.10+.025*n);pt=lambda t,u:ponto(cen,t,u)
     if n>1:
         fim=(0,.42,.55,.66,.72)[n-1]
         if ramo=='gelo': # ramo de geada: galhos retos, a 60 graus
@@ -200,7 +214,7 @@ def arcana(e,n,b=None,comp=1.,larga=1.,guarda='estrela',par=None,**kw):
         def perfil(t,s=s):
             w=lar(t);v=vao(t);z=(.95-.3*t)*(1+.3*(q-1));m=v+(w-v)*.42;u=[(v,z*.55*(1 if v>0 else 1.5)),(m,z*(1 if w>.8 else w/.8)),(w,0)];u=[(a*s,h) for a,h in u];return u if s>0 else u[::-1]
         def cor(i,t,s=s):r=reflexo(t,i+s);k=i if s>0 else 1-i;return c['tinge'](rampa(Em,.42+r+.14*(s<0)),t,k) if k==0 else c['tinge'](rampa(Lm,(.98 if s<0 else .62)+r),t,2)
-        y=Y0+(0 if s<0 else 5);p.lamina(TS(36,.80),lambda t,y=y:(0,y+(YF-y)*t),perfil,cor,lambda t:c['V'][0]*.75)
+        y=Y0+(0 if s<0 else 5);p.lamina(TS(36,.80),lambda t,y=y:(0,y+(YF-y)*t),perfil,cor,lambda t:c['V'][0]*.75,(0,) if s>0 else (1,),(),hx(c['R'][1]),.12+.03*n,semente=7.*s)
         if n>2:p.cristal((s*2.0*q,y-5.5,0),(s*2.0*q,y+4,0),1.0,c['G'])
         else:p.tubo([(s*1.6*q,29,0),(s*2.0*q,y+1.5,0)],.95,M,5)
     fim=Y0+L*.69
@@ -232,7 +246,7 @@ def arcana(e,n,b=None,comp=1.,larga=1.,guarda='estrela',par=None,**kw):
     solto(p,c,[(-7.8*q,Y0+L*.62),(8*q,Y0+L*.50),(-7*q,Y0+L*.38),(6*q,Y0+L*.80)]);return p
 # ---------- armas de cabo longo ----------
 def haste(p,c,y1,r=1.15,fita=True):
-    n=c['n'];M=c['M'];p.tubo([(0,y,0) for y in np.linspace(3,y1,9)],lambda t:r*(1-.12*t),c['C'],7);p.torno([(-3.4,.1),(-.6,1.5),(1.6,1.9),(3.4,1.4)],M,7)
+    n=c['n'];M=c['M'];p.tubo([(0,y,0) for y in np.linspace(3,y1,9)],lambda t:r*(1-.12*t),c['C'],8,mat='couro');p.torno([(-3.4,.1),(-.6,1.5),(1.6,1.9),(3.4,1.4)],M,7)
     for y in(8,28) if n<3 else(8,28,46,y1-14):p.torno([(y-.9,r+.15),(y-.2,r+.6),(y+.6,r+.6),(y+1.3,r+.15)],M,8)
     m=26;p.tubo([(r*1.02*cos(a),10+17*i/m,r*1.02*sin(a)) for i in range(m+1) for a in(i*.9,)],.24,c['F'],3)
     if n>3:p.tubo([(r*1.05*cos(a),30+(y1-46)*i/40,r*1.05*sin(a)) for i in range(41) for a in(i*.55,)],.20,None,3,cor=c['V'][0])
@@ -245,7 +259,7 @@ def curva(p,c,pts,w,cor,z=.9,N=30,fio=-1):
         while len(q)>1:q=q[:-1]*(1-t)+q[1:]*t
         return tuple(q[0])
     def perfil(t):a=w(t);h=z*min(1,a/1.1)*(1-.3*t);q=[(-a,0),(-a*.30,h*.62),(a*.35,h),(a*.8,h*.5)];return q if fio<0 else [(-u,k) for u,k in q[::-1]]
-    p.lamina(np.linspace(0,1,N),cen,perfil,lambda i,t:cor(i if fio<0 else 2-i,t),lambda t:rampa(c['E'],.7));return cen
+    p.lamina(np.linspace(0,1,N),cen,perfil,lambda i,t:cor(i if fio<0 else 2-i,t),lambda t:rampa(c['E'],.7),(1,2) if fio<0 else (0,1),(),hx(c['R'][1]),.12+.03*c['n']);return cen
 def aco(c):return lambda i,t:(rampa(c['L'],.96+reflexo(t)),c['tinge'](rampa(c['B'],.62+reflexo(t,1)),t,1),c['tinge'](rampa(c['E'],.55+reflexo(t,2)),t,2))[i]
 def foice(e,n,b=None,**kw):
     p=Peca();c=cores(e,n,b,**kw);M=c['M'];k=TAM[n-1];Y=104;haste(p,c,Y);X=lambda x,y:(x*k,Y-4+(y)*k)
@@ -274,7 +288,7 @@ def tridente(e,n,b=None,**kw):
 def lamina_reta(p,c,y0,y1,w,folha_=False):
     n=c['n'];L=y1-y0;lar=(lambda t:w*(.62+.62*sin(pi*min(1,t*1.5+.08)))*(1 if t<.5 else 1-((t-.5)/.5)**1.7)) if folha_ else (lambda t:w*(1-.25*t) if t<.7 else w*.825*(1-((t-.7)/.3)**1.4));cen=lambda t:(0,y0+L*t)
     def perfil(t):a=max(lar(t),0);z=1.05*min(1,a/1.2);return [(-a,0),(-a*.5,z*.7),(0,z),(a*.5,z*.7),(a,0)]
-    p.lamina(TS(26),cen,perfil,lambda i,t:(rampa(c['L'],.97),c['tinge'](rampa(c['B'],.80+reflexo(t)),t),c['tinge'](rampa(c['B'],.48+reflexo(t)),t,1),c['tinge'](rampa(c['L'],.45),t))[i])
+    p.lamina(TS(26),cen,perfil,lambda i,t:(rampa(c['L'],.97),c['tinge'](rampa(c['B'],.80+reflexo(t)),t),c['tinge'](rampa(c['B'],.48+reflexo(t)),t,1),c['tinge'](rampa(c['L'],.45),t))[i],None,(1,2),(),hx(c['R'][1]),.12+.03*n)
     if n>1:p.faixa([(0,y0+L*t) for t in np.linspace(.06,.72,8)],lambda t:.34*(1-t*.8),lambda t:c['V'][0]*(1-t)+c['V'][1]*t,1.10)
 def lanca(e,n,b=None,**kw):
     p=Peca();c=cores(e,n,b,**kw);M=c['M'];k=TAM[n-1];Y=78;haste(p,c,Y-3);lamina_reta(p,c,Y+3,Y+3+50*k,4.0,True)
@@ -308,10 +322,10 @@ def machado(e,n,b=None,**kw):
 # ---------- quem é quem ----------
 PEDRA=['1c2232','343c50','4c566c','66728c','8a96b0'];ROXO=['0e0a1a','1e1636','382a60','5c44a0','8a6cd8']
 ARMA=dict(fogo=(katana,{}),raio=(katana,{}),agua=(katana,{}),vento=(katana,{}),sangue=(katana,{}),
- luz=(real,dict(guarda='asas')),terra=(real,dict(guarda='tronco',sulco='raiz',larga=1.15,tinta=.10)),dragao=(real,dict(guarda='chifres',sulco='chama',larga=1.3,comp=1.07,ondula=.42,corpo=.85,fioR=.04,R=['3a0a10','741018','a81c22','d8483a','f8a878'])),
+ luz=(real,dict(guarda='asas')),terra=(real,dict(guarda='tronco',sulco='raiz',larga=1.15,tinta=.10)),dragao=(real,dict(guarda='chifres',sulco='chama',larga=1.3,comp=1.07,ondula=.42,corpo=.36,fioR=.04,R=['3a0a10','741018','a81c22','d8483a','f8a878'])),
  gelo=(elfica,dict(ramo='gelo')),veneno=(elfica,dict(ramo='espinho',comp=.88)),
  sombra=(arcana,dict(guarda='crescente',comp=.90,par=(['2a1e44','543680','8a5cc8','b890f0','e0c8ff'],['0c0816','1c1230','32204e','543680','8a5cc8']))),caos=(arcana,dict(guarda='torta',par=(['8a5418','c08a24','e8bc3c','fff0a0','ffffff'],['3a1070','6a24b0','9a50e0','c890ff','f0e0ff']))),
- supremo=(arcana,dict(guarda='seis',comp=1.05,larga=1.25,par=(['2a2050','5a48a8','9a80e8','d0c0ff','ffffff'],['16121f','2a2438','4c4464','8a80ac','c8c0e0']))),vazio=(foice,dict(corpo=.8)),wither=(tridente,dict(corpo=.7,fioR=.35)),astral=(lanca,{}),
+ supremo=(arcana,dict(guarda='seis',comp=1.05,larga=1.25,par=(['2a2050','5a48a8','9a80e8','d0c0ff','ffffff'],['16121f','2a2438','4c4464','8a80ac','c8c0e0']))),vazio=(foice,dict(corpo=.34)),wither=(tridente,dict(corpo=.7,fioR=.35)),astral=(lanca,{}),
  # as armas dos chefes
  lamina_brasas=(real,dict(el='fogo',guarda='chifres',sulco='chama',larga=1.25,ondula=.5,R=['120a0e','201820','382830','584048','7a5a58'],M=V.BRONZE,corpo=.9,fioR=.25)),
  lamina_primordial=(real,dict(el='supremo',guarda='asas',sulco='runas',larga=1.2,comp=1.05,R=['1a2a5a','2c4c9a','5080d0','90b8f0','e0f0ff'],V=('ff9a1c','fff0b0'),G=['0a4a5a','1c9ab0','40e0d0','c0fff0','ffffff'],M=OURO,tinta=.25)),
@@ -332,19 +346,18 @@ def trindade():
     return p
 LONGAS=('vazio','wither','astral','foice_estelar','carrasco','rustica')
 def no_jogo(e,n=5,par=None):
-    """na diagonal do item, como as outras armas do mod: quads e a paleta"""
-    q,c,m=faz(e,n,par).pronto();c=np.minimum((c//3)*3+1,255);u,inv=np.unique(c,axis=0,return_inverse=True);inv=inv.ravel();l=int(ceil(sqrt(len(u))));im=np.zeros((l,l,4),'uint8')
-    for i,k in enumerate(u):im[i//l,i%l]=(*k,255)
-    t=.205 if e in LONGAS else .2;x=q[...,0]*t;y=q[...,1]*t+.6;z=q[...,2]*t+8;r=2**.5;U=np.repeat(((inv%l+.5)/l)[:,None],4,1);W=np.repeat(((inv//l+.5)/l)[:,None],4,1)
-    v=np.stack([(y+x)/r,(y-x)/r,z,U,W],-1);m=np.stack([(m[:,1]+m[:,0])/r,(m[:,1]-m[:,0])/r,m[:,2]],-1);return np.concatenate([v.reshape(len(v),20),m],1).tolist(),Image.fromarray(im)
+    """na diagonal do item, como as outras armas do mod: quads e a textura"""
+    q,uv,m,im=faz(e,n,par).pronto();im=Image.fromarray(im[...,:3]).quantize(160,dither=0).convert('RGB').convert('RGBA')
+    t=.205 if e in LONGAS else .2;x=q[...,0]*t;y=q[...,1]*t+.6;z=q[...,2]*t+8;r=2**.5
+    v=np.stack([(y+x)/r,(y-x)/r,z,uv[...,0],uv[...,1]],-1);m=np.stack([(m[:,1]+m[:,0])/r,(m[:,1]-m[:,0])/r,m[:,2]],-1);return np.concatenate([v.reshape(len(v),20),m],1).tolist(),im
 _ic={}
 def icone(e,n=5,par=None,brilhos=0,semente=0,rola=-45,tam=64):
     """o ícone sai da própria malha, de frente, com contorno escuro e pixels inteiros"""
     import random
     k=(e,n,par,rola,tam)
     if k not in _ic:
-        q,c,m=faz(e,n,par).pronto();q=q*[1.3 if e not in LONGAS else 1.12,1,1];a=radians(rola);P=np.stack([q[...,0]*cos(a)-q[...,1]*sin(a),q[...,0]*sin(a)+q[...,1]*cos(a)],-1).reshape(-1,2);lo,hi=P.min(0),P.max(0);es=(tam-3.2)/max(hi-lo);ce=(lo+hi)/2
-        cx,cy=ce[0]*cos(-a)-ce[1]*sin(-a),ce[0]*sin(-a)+ce[1]*cos(-a);o=np.asarray(desenha(q,c,m,(tam,tam),giro=0,rola=rola,escala=es,centro=(cx,cy),ss=5)).copy();ch=o[...,3]>88;o[...,3]=ch*255;o[~ch]=0
+        q,c,m,tx_=faz(e,n,par).pronto();q=q*[1.3 if e not in LONGAS else 1.12,1,1];a=radians(rola);P=np.stack([q[...,0]*cos(a)-q[...,1]*sin(a),q[...,0]*sin(a)+q[...,1]*cos(a)],-1).reshape(-1,2);lo,hi=P.min(0),P.max(0);es=(tam-3.2)/max(hi-lo);ce=(lo+hi)/2
+        cx,cy=ce[0]*cos(-a)-ce[1]*sin(-a),ce[0]*sin(-a)+ce[1]*cos(-a);o=np.asarray(desenha(q,c,m,tx_,(tam,tam),giro=0,rola=rola,escala=es,centro=(cx,cy),ss=5)).copy();ch=o[...,3]>88;o[...,3]=ch*255;o[~ch]=0
         o[...,:3]=np.clip((o[...,:3].astype(float)-128)*1.12+134,0,255)*ch[...,None];w=o.copy();G=np.pad(ch,1)
         for dj,di in((0,1),(0,-1),(1,0),(-1,0)):
             viz=np.roll(o,(-dj,-di),(0,1));f=~ch&G[1+dj:1+dj+tam,1+di:1+di+tam]&(w[...,3]==0);w[f]=np.concatenate([(viz[f][:,:3]*.26).astype('uint8'),np.full((f.sum(),1),255,'uint8')],1)
@@ -360,6 +373,6 @@ def icone(e,n=5,par=None,brilhos=0,semente=0,rola=-45,tam=64):
 if __name__=='__main__':
     import sys;L=[x.split(':') for x in sys.argv[2:]];W=int(sys.argv[1]);o=Image.new('RGB',(W*len(L),900),(38,42,54))
     for i,x in enumerate(L):
-        e,n=x[0],int(x[1]) if len(x)>1 else 5;b=x[2] if len(x)>2 else None;P=faz(e,n,b).pronto();print(*x,len(P[0]),end=' | ');lon=e in LONGAS or e in('presa_hidra',)
+        e,n=x[0],int(x[1]) if len(x)>1 else 5;b=x[2] if len(x)>2 else None;P=faz(e,n,b).pronto();print(*x,len(P[0]),P[3].shape,end=' | ');lon=e in LONGAS or e in('presa_hidra',)
         im=desenha(*P,(W,830),giro=24,escala=5.9 if e!='quebra_eras' else 5.7,centro=(-13 if 'foice' in e or e=='vazio' else -1,60));o.paste(im,(i*W,0),im);im=icone(e,n,b,{4:2,5:4}.get(n,0),str(x));o.paste(im,(i*W+W//2-32,832),im)
     o.save('/tmp/l.png');print()
