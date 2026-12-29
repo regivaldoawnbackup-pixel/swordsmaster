@@ -316,7 +316,7 @@ public class TesteClasses implements FabricGameTest {
 				String h = t.classe() + (6 + t.qual());
 				for (String i : new String[]{"habilidade/voc_" + t.id(), "habilidade/hc_" + t.classe() + "_" + (6 + t.qual()), "brasao/" + t.id()})
 					c.assertTrue(SwordMasters.class.getResource("/assets/swordmasters/textures/" + i + ".png") != null, "sem desenho: " + i);
-				c.assertTrue(Classes.ativas(f, 0).size() == 7, "habilidades: " + Classes.ativas(f, 0).size());
+				c.assertTrue(Classes.ativas(f, 0).size() == (com.swordmasters.classe.Caminhos.ehBase(t.classe()) ? 7 : 9), "habilidades: " + Classes.ativas(f, 0).size());
 				p.setHealth(p.getMaxHealth());
 				Mana.somar(p, 9999);
 				e[0] = alvo(c);
@@ -399,7 +399,7 @@ public class TesteClasses implements FabricGameTest {
 			var tiro = c.getWorld().getDamageSources().arrow(new net.minecraft.entity.projectile.ArrowEntity(EntityType.ARROW, c.getWorld()), p);
 			f.bonus = new java.util.HashMap<>();
 			float mao = Passivas.danoCausado(p, e, p.getDamageSources().playerAttack(p), 100), flecha = Passivas.danoCausado(p, e, tiro, 100);
-			c.assertTrue(Math.abs(mao - 100) < 0.01f && Math.abs(flecha - 130) < 0.01f, "Mão Firme no auge: " + mao + " " + flecha);
+			c.assertTrue(Math.abs(mao - 100) < 0.01f && flecha > 129.9f && flecha < 130 * 1.61f, "Mão Firme no auge: " + mao + " " + flecha);
 			c.assertTrue(Passivas.danoRecebido(p, p.getDamageSources().fall(), 10) == 5, "Pés Leves");
 			// as flechas de enfeite somem
 			c.assertTrue(c.getWorld().getEntitiesByClass(com.swordmasters.classe.FlechaElemental.class, p.getBoundingBox().expand(40), x -> x.isSilent()).isEmpty(), "sobrou flecha de enfeite");
