@@ -8,8 +8,12 @@ from shapely import affinity
 def hx(s):return np.array([int(s[i:i+2],16) for i in(0,2,4)],float) if isinstance(s,str) else np.asarray(s,float)
 def mistura(a,b,k):return [hx(x)*(1-k)+hx(y)*k for x,y in zip(a,b)]
 def tom(r,k):
-    """a cor mais perto na paleta: tons inteiros, sem degradê"""
-    R=np.array([hx(c) for c in r]);return R[np.clip(np.floor(np.asarray(k,float)*len(R)),0,len(R)-1).astype(int)]
+    """tons próximos da paleta, quatro entre cada duas cores: degradê curto, ainda em pixels"""
+    R=np.array([hx(c) for c in r]);n=len(R)-1;x=np.round(np.clip(np.asarray(k,float),0,1)*n*4)/4;i=np.minimum(x.astype(int),n-1);f=(x-i)[...,None];return R[i]*(1-f)+R[i+1]*f
+def sobrio(t):
+    """a luz do Epic Fight: cor contida, sombra funda e só o fio claro"""
+    t=np.asarray(t,float);l=(t@np.array([.30,.55,.15]))[...,None];x=l+(t-l)*.66;y=l/255;return np.clip(x*(.60+.34*y**.8)+np.array([2,3,6]),0,255)
+FINO=1.4 # pixels por unidade nas lâminas
 def sorte(i,j,s=0):n=np.sin(np.floor(i)*127.1+np.floor(j)*311.7+s*74.7)*43758.5453;return n-np.floor(n)
 def mancha(x,y,s=0):
     """manchas de dois e três pixels, como pintadas à mão; de -1 a 1"""
@@ -46,14 +50,14 @@ def _tri(g):
     r=[np.array(g.exterior.coords)[:-1]]+[np.array(i.coords)[:-1] for i in g.interiors];v=np.concatenate(r);e=np.cumsum([len(x) for x in r]).astype(np.uint32);return v,mapbox_earcut.triangulate_float64(v,e).reshape(-1,3)
 LUZ=(-.62,.78)
 class Peca:
-    def __init__(s):s.q=[];s.uv=[];s.k=[];s.b=[];s.tx=[];s.cor={}
+    def __init__(s):s.q=[];s.uv=[];s.k=[];s.b=[];s.tx=[];s.cor={};s.vivo={}
     def _face(s,v,uv,k,brilha=False):s.q.append(np.array(v,float));s.uv.append(np.array(uv,float));s.k.append(k);s.b.append(brilha)
     def _tex(s,t):s.tx.append(np.clip(np.asarray(t,float),0,255).round().astype('uint8'));return len(s.tx)-1
     def lisa(s,a,b,c,d,cor,brilha=False):
         """uma face de uma cor só"""
         cor=tuple(int(round(min(255,max(0,x)))) for x in hx(cor))
-        if cor not in s.cor:s.cor[cor]=s._tex(np.array(cor).reshape(1,1,3))
-        s._face((a,b,c,d),[(.5,.5)]*4,s.cor[cor],brilha)
+        if (cor,brilha) not in s.cor:s.cor[cor,brilha]=s._tex(np.array(cor).reshape(1,1,3));s.vivo[s.cor[cor,brilha]]=brilha
+        s._face((a,b,c,d),[(.5,.5)]*4,s.cor[cor,brilha],brilha)
     # ---------- placas ----------
     def placa(s,forma,perfil,pinta,z0=0,lados=(1,-1),borda=None,desloca=0):
         """forma: contorno; perfil: [(distância da borda, altura)]; pinta(X,Y,D,L) devolve as cores e, se quiser, a máscara do que acende"""
@@ -119,23 +123,23 @@ class Peca:
             elif corte=='R':p=[(-A[i],z*(lombo or .62)),(-a_[i]*.72,z),(m,z*.94),(b_[i]-(a_[i]+b_[i])*chanfro*.55,z*.72),(B[i],.06)]
             else:p=[(-A[i],.06),(-a_[i]+(a_[i]+b_[i])*chanfro*.55,z*.72),(m,z*.94),(b_[i]*.72,z),(B[i],z*(lombo or .62))]
             u=[q[0] for q in p];u=np.maximum.accumulate(np.minimum(u,p[-1][0]));P.append([(x,q[1]) for x,q in zip(u,p)])
-        P=np.array(P);xm=floor(P[...,0].min())-1;W=int(ceil(P[...,0].max())-xm+1);H=int(ceil(S[-1]))+1;U,V=np.meshgrid(xm+np.arange(W)+.5,np.arange(H)+.5);tt=np.interp(V,S,ts);uL=-np.interp(tt,ts,A);uR=np.interp(tt,ts,B)
+        P=np.array(P);xm=floor(P[...,0].min())-1;f_=FINO;W=int(ceil((P[...,0].max()-xm+1)*f_));H=int(ceil(S[-1]*f_))+1;U,V=np.meshgrid(xm+(np.arange(W)+.5)/f_,(np.arange(H)+.5)/f_);tt=np.interp(V,S,ts);uL=-np.interp(tt,ts,A);uR=np.interp(tt,ts,B)
         r=pinta(U,V,tt,uL,uR);cor,ac=r if isinstance(r,tuple) else (r,None);k=s._tex(cor);v3=lambda i,j,g:(C[i,0]+N[i,0]*P[i,j,0],C[i,1]+N[i,1]*P[i,j,0],g*P[i,j,1])
         for i in range(len(ts)-1):
             for j in range(4):
                 if max(P[i,j+1,0]-P[i,j,0],P[i+1,j+1,0]-P[i+1,j,0])<1e-3:continue
-                ix=((i,j),(i,j+1),(i+1,j+1),(i+1,j));uv=[(np.clip(P[a,b,0]-xm,.05,W-.05),min(S[a],H-.05)) for a,b in ix]
+                ix=((i,j),(i,j+1),(i+1,j+1),(i+1,j));uv=[(np.clip((P[a,b,0]-xm)*f_,.05,W-.05),min(S[a]*f_,H-.05)) for a,b in ix]
                 s._face([v3(a,b,1) for a,b in ix],uv,k);s._face([v3(a,b,-1) for a,b in ix[::-1]],uv[::-1],k)
             for j,g in((0,.7),(4,-.7)):
                 if P[i,j,1]>.03:
-                    x=P[i,j,0]+g;co=s.tx[k][int(np.clip((S[i]+S[i+1])/2,0,H-1)),int(np.clip(x-xm,0,W-1))]*.8;s.lisa(v3(i,j,1),v3(i+1,j,1),v3(i+1,j,-1),v3(i,j,-1),co)
+                    x=P[i,j,0]+g;co=s.tx[k][int(np.clip((S[i]+S[i+1])/2*f_,0,H-1)),int(np.clip((x-xm)*f_,0,W-1))]*.8;s.lisa(v3(i,j,1),v3(i+1,j,1),v3(i+1,j,-1),v3(i,j,-1),co)
         for i in(0,len(ts)-1): # tampas
             if P[i,4,0]-P[i,0,0]>.3:
-                co=s.tx[k][min(H-1,int(S[i])),W//2]*.7
+                co=s.tx[k][min(H-1,int(S[i]*f_)),W//2]*.7
                 for j in range(4):s.lisa(v3(i,j,1),v3(i,j+1,1),v3(i,j+1,-1),v3(i,j,-1),co)
         if ac is not None:
             def Q(i,j):
-                u,y=xm+i,min(j,S[-1]);x=[np.interp(y,S,P[:,q,0]) for q in range(5)];h=[np.interp(y,S,P[:,q,1]) for q in range(5)];u=min(max(u,x[0]),x[4]);c=[np.interp(y,S,C[:,q]) for q in(0,1)];m=[np.interp(y,S,N[:,q]) for q in(0,1)];return (c[0]+m[0]*u,c[1]+m[1]*u,float(np.interp(u,x,h)))
+                u,y=xm+i/f_,min(j/f_,S[-1]);x=[np.interp(y,S,P[:,q,0]) for q in range(5)];h=[np.interp(y,S,P[:,q,1]) for q in range(5)];u=min(max(u,x[0]),x[4]);c=[np.interp(y,S,C[:,q]) for q in(0,1)];m=[np.interp(y,S,N[:,q]) for q in(0,1)];return (c[0]+m[0]*u,c[1]+m[1]*u,float(np.interp(u,x,h)))
             s._acende(ac&(U>uL+.2)&(U<uR-.2)&(V<S[-1]),s.tx[k],Q,0)
     # ---------- peças redondas ----------
     def tubo(s,cam,raio,pal,lados=8,chato=1,pinta=None,mais=0,brilha=False,ponta=True):
@@ -175,10 +179,10 @@ class Peca:
                 for q in range(0,lados,2):s.lisa((x0,pts[i][0],z0),R[i][q],R[i][(q+1)%lados],R[i][(q+2)%lados],tom(pal,l+mais),brilha)
     def gema(s,x,y,r,cores,alto=1.3,z=0,fundo=.8,lados=8,brilha=True,frente=(1,-1)):
         for g in frente:
-            an=np.linspace(0,2*pi,lados,endpoint=False)+pi/lados;P=[(x+r*cos(a),y+r*alto*sin(a),g*z) for a in an];Q=[(x+.52*r*cos(a),y+.52*r*alto*sin(a),g*(z+r*fundo)) for a in an]
+            r=r*.86 if g==frente[0] else r;an=np.linspace(0,2*pi,lados,endpoint=False)+pi/lados;P=[(x+r*cos(a),y+r*alto*sin(a),g*z) for a in an];Q=[(x+.52*r*cos(a),y+.52*r*alto*sin(a),g*(z+r*fundo)) for a in an]
             for k in range(lados):
-                j=(k+1)%lados;a=an[k]+pi/lados;l=.5+.5*(cos(a)*LUZ[0]+sin(a)*LUZ[1]);s.lisa(P[k],P[j],Q[j],Q[k],tom(cores,.08+l*.8),brilha)
-            for k in range(0,lados,2):s.lisa((x,y,g*(z+r*fundo)),Q[k],Q[(k+1)%lados],Q[(k+2)%lados],tom(cores,.95 if k==2 else .62),brilha)
+                j=(k+1)%lados;a=an[k]+pi/lados;l=.5+.5*(cos(a)*LUZ[0]+sin(a)*LUZ[1]);s.lisa(P[k],P[j],Q[j],Q[k],tom(cores,.04+l*.68),brilha)
+            for k in range(0,lados,2):s.lisa((x,y,g*(z+r*fundo)),Q[k],Q[(k+1)%lados],Q[(k+2)%lados],tom(cores,.84 if k==2 else .52),brilha)
     def cristal(s,p,q,r,cores,lados=6,meio=.35,brilha=False,chato=1):
         """cristal de duas pontas entre p e q"""
         p,q=(np.array([*v,0] if len(v)==2 else v,float) for v in(p,q));T=q-p;T/=np.linalg.norm(T);ref=np.array([0,0,1.]) if abs(T[2])<.9 else np.array([1.,0,0]);N=np.cross(T,ref);N/=np.linalg.norm(N);B=np.cross(N,T);m=p+(q-p)*meio;L3=np.array([-.55,.5,.67])
@@ -189,6 +193,9 @@ class Peca:
         """aplica f(pontos) às faces feitas desde ini"""
         for i in range(ini,len(s.q)):s.q[i]=f(s.q[i])
     def pronto(s):
+        acesas={k for k,b in zip(s.k,s.b) if b}
+        for i in range(len(s.tx)):
+            if i not in acesas:s.tx[i]=sobrio(s.tx[i]).round().astype('uint8')
         """primeiro as faces que acendem: quads, posição na textura, normais, textura e quantas acendem"""
         q=np.array(s.q);n=np.cross(q[:,2]-q[:,0],q[:,3]-q[:,1]);l=np.linalg.norm(n,axis=1);k=np.array(s.k);b=np.array(s.b);ok=np.flatnonzero(l>1e-6);ok=ok[np.argsort(~b[ok],kind='stable')]
         usa=sorted(set(k[ok]),key=lambda i:(-s.tx[i].shape[0],-s.tx[i].shape[1]));L=max(128,max(s.tx[i].shape[1] for i in usa));pos={};pr=[] # prateleiras

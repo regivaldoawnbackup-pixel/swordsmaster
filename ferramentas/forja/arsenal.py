@@ -6,8 +6,9 @@ ACO=['1b1f2a','343b4b','59637a','8791a8','b9c3d4','e6ecf5'];NEGRO=['0b0c12','171
 TAM=(.80,.86,.92,.96,1.)
 def cores(e,n,b=None,**k):
     d=V.EL[e];B=V.EL[b] if b else d;R=k.get('R',d['R']);RB=B['R'] if b else R;v=k.get('V',B['V']);f=(.12,.18,.24,.30,.34)[n-1]*k.get('forca',1)
-    c=dict(e=e,n=n,b=b,marca=b or e,R=R,RB=RB,B=k.get('B') or mistura(ACO,[R[0],R[0],R[1],R[2],R[3],R[4]],f),E=k.get('E') or mistura(NEGRO,R,.30+.07*n),L=k.get('L') or mistura(CLARO,[R[3],R[4],R[4],R[4]],.10+.05*n),V=[hx(x) for x in v],G=k.get('G',B['G']),M=k.get('M',V.metal(e,n)),C=k.get('C',d['C'][0]),F=B['C'][1])
-    c['BB']=mistura(ACO,[RB[0],RB[0],RB[1],RB[2],RB[3],RB[4]],.62);c['EB']=mistura(NEGRO,RB,.6);return c
+    c=dict(e=e,n=n,b=b,marca=b or e,R=R,RB=RB,B=k.get('B') or mistura(ACO,[R[0],R[0],R[1],R[2],R[3],R[4]],f),E=k.get('E') or mistura(NEGRO,R,.30+.07*n),L=k.get('L') or mistura(CLARO,[R[3],R[4],R[4],R[4]],.10+.05*n),V=[hx(x) for x in v],G=k.get('G',B['G']),M=k.get('M',V.metal(e,n)),C=mistura(k.get('C',d['C'][0]),['14161c','23262e','3a3e49'],.45),F=B['C'][1])
+    PR=['0c0d12','171920','262932','3a3e4a','59606e','868e9c'];preto=lambda q:q in('fogo','sangue','sombra','vazio','wither','supremo','dragao');tinge=lambda q,R:mistura(PR if preto(q) else ACO,[R[0],R[0],R[1],R[1],R[2],R[3]],(.16 if preto(q) else .10)+f*.6+k.get('tinta',0))
+    c['escuro']=preto(e);c['B']=k.get('B') or tinge(e,R);c['BB']=tinge(b or e,RB);c['E']=k.get('E') or mistura(PR[:5],R,.22);c['EB']=mistura(PR[:5],RB,.25);c['L']=k.get('L') or mistura(['98a2b0','c0c8d2','e2e8ee','ffffff'],[R[2],R[3],R[4],R[4]],.12);return c
 # ---------- veios que acendem: devolvem 0 (nada), 1 (cor) ou 2 (miolo claro) ----------
 GLIFO=['1000111110001','010111010010','110010011001011','101111101010','011110110011','111001010100111','100101110101001','010101111010']
 def runas(x,s,passo=7,ini=3):
@@ -57,6 +58,7 @@ def cortes(L0,ts,fundo,larg=.012):
     return sorted(o)
 def borda(e,dorso,fio,k=1.):
     """aplica a marca do elemento aos dois contornos"""
+    k*=.52
     if e=='fogo':return dentes(dorso,.30,.86,5,2.1*k,.62),fio
     if e=='dragao':return dentes(dorso,.12,.88,7,1.8*k,.35),dentes(fio,.55,.86,3,1.1*k,.7)
     if e=='raio':return sorted([(t,w+(1.7*k*((t*7)%1<.45) if .14<t<.86 else 0)) for t,w in _fino([(a,b) for a,b in dorso],8,0)]+[(x+d,float(np.interp(x,*zip(*dorso)))+(1.7*k if up else 0)) for i in range(1,6) for x,d,up in((i/7,0,1),(i/7,-.004,0),((i+.45)/7,0,1),((i+.45)/7,.02,0))]),fio
@@ -80,35 +82,34 @@ def _fino(b,n,passos=0):
 # ---------- pintura das lâminas ----------
 def aco(c,L,corte='LR',miolo=.40,meio=0.,luz=(.05,.72),fio=1.15,veios=True,escuro=True,semente=0,mistura_=True):
     """aço de poucos tons: fio branco, chanfro claro, miolo escuro e o elemento subindo da guarda"""
-    n,e,b=c['n'],c['e'],c['b']
+    n,e,b=c['n'],c['e'],c['b'];EB=c['escuro']
     def f(U,Vv,t,uL,uR):
-        w=np.maximum(uR-uL,.1);m=mancha(U,Vv,semente);k=(U-uL)/w;cen=uL+w*(.5+meio);x=U-cen
-        q=np.where(np.abs(m)>.45,m,0);m=q;base=.56+.13*q+.06*np.sin(Vv*.09);base=np.where(k<.5,base+.13,base-.10)
-        if corte=='R':base=np.where(k<.5,.40,.62)+.12*m+.05*np.sin(Vv*.09);base=np.where(U-uL<1.3,.70+.1*m,base)
-        if corte=='L':base=np.where(k>.5,.40,.62)+.12*m+.05*np.sin(Vv*.09);base=np.where(uR-U<1.3,.70+.1*m,base)
-        o=tom(c['B'],base);pertoR=uR-U;pertoL=U-uL;g=(t-t.min())/(np.ptp(t)+1e-9)
-        if b and mistura_: # o segundo metal entra em línguas, cada vez mais, até tomar a ponta
-            z=g+.20*np.sin(Vv*.23+k*5)+.13*m;v=z>.52;o[v]=tom(c['BB'],base+.04)[v];v=(np.abs(z-.50)<.035);o[v]=tom(c['RB'],base+.25)[v]
-        ml=miolo*w/2
-        if escuro and n>1:
-            v=(np.abs(x)<ml)&(g<luz[1]+.08);E=np.where((g>.5)[...,None],tom(c['EB'] if b else c['E'],.45+.25*m),tom(c['E'],.45+.25*m));o[v]=E[v];v=(np.abs(np.abs(x)-ml)<.55)&(g<luz[1]+.08)&(x<0);o[v]=tom(c['E'],.10)
-        # o elemento tinge o aço perto da guarda
-        v=(g+.10*m<.05+.035*n)&(np.abs(x)>=(ml if escuro and n>1 else 0));o[v]=tom(c['R'],base-.02)[v]
-        for lado,pe in(('R',pertoR),('L',pertoL)):
-            if lado in corte:
-                q=fio*(1.1+.35*(m>.35));cl=c['L'];v=pe<q+1.0;o[v]=tom(cl,.22+.2*m)[v];v=pe<q;o[v]=tom(cl,.80+.25*m)[v]
+        w=np.maximum(uR-uL,.1);m=mancha(U*1.4,Vv*.7,semente);gr=sorte(U*1.4,Vv*1.4,semente)*2-1;k=np.clip((U-uL)/w,0,1);cen=uL+w*(.5+meio);x=U-cen;g=(t-t.min())/(np.ptp(t)+1e-9);risco=.05*np.sin(Vv*.045+1)+.03*np.sin(Vv*.13+k*2)+.045*np.where(np.abs(m)>.5,m,0)+.018*gr
+        # aço: dorso escuro, chanfro que clareia até o fio
+        if corte=='R':base=.20+.42*k**1.5
+        elif corte=='L':base=.20+.42*(1-k)**1.5
+        else:base=np.where(k<.5,.60-.25*np.abs(k-.25),.40-.20*np.abs(k-.75))
+        base=base+risco-.12*np.exp(-Vv/9)+.06*g;o=tom(c['B'],base)
+        if b and mistura_: # na fusão o segundo metal entra aos poucos, em grãos, até a ponta
+            z=np.clip((g-.34)/.34+.35*gr+.18*m,0,1)[...,None];z=np.round(z*3)/3;o=o*(1-z)+tom(c['BB'],base)*z
+        ml=miolo*w/2;esc=escuro and n>1
+        if esc:
+            fim=luz[1]+.10;q=np.clip(1-(g-(fim-.16))/.16,0,1) if corte=='LR' else np.ones(g.shape);mm=ml*(q**.8);v=(np.abs(x)<mm)&(g<fim)
+            if corte!='LR':v=(np.abs(x)<np.minimum(ml,1.0))&(g<fim) # sulco fino das lâminas de um fio
+            o[v]=tom(c['E'],.26+.10*k+risco*1.5)[v];v2=(x<-mm+.75)&v;o[v2]=tom(c['E'],.06)
+        for lado,pe in(('R',uR-U),('L',U-uL)):
+            if lado in corte:v=pe<fio+.75;o[v]=(o*.45+tom(c['L'],.45+risco)*.55)[v];v=pe<fio*.8;o[v]=tom(c['L'],.82+.10*gr+risco)[v];v&=(gr>.82);o[v]=255.
         ac=None
         if veios and n>1:
-            Lm=Vv.max();y=(Vv-luz[0]*Lm);z=veio(c['marca'],x,y,np.maximum(ml,1.5),(luz[1]-luz[0])*Lm)
-            if n==2:z=np.where(np.mod(y,16)<9,z,0)
-            d=(y>0)&(g<luz[1])&(np.abs(x)<np.maximum(ml+.6,1.9));z=np.where(d,z,0);o[z==1]=c['V'][0];o[z==2]=c['V'][1];ac=z>0
+            Lm=Vv.max();y=(Vv-luz[0]*Lm);fim=(.30,.38,.46,.54)[n-2] if corte!='LR' else (.36,.46,.54,.60)[n-2];z=veio(c['marca'],x,y,np.maximum(ml*.8,1.2),(luz[1]-luz[0])*Lm)
+            d=(y>0)&(g<min(fim,luz[1]))&(np.abs(x)<np.maximum(ml,1.7))&(uR-U>1.6)&(U-uL>(1.6 if 'L' in corte else .5));z=np.where(d,z,0);o[z==1]=c['V'][0];o[z==2]=c['V'][1];ac=z>0
         return (o,ac) if ac is not None else o
     return f
 def metal(pal,claro=True,mais=0,s=0,runa=None,cor=None,friso=None):
     """placa de metal: borda clara de cima, escura de baixo, miolo em manchas"""
     def f(X,Y,D,L):
-        k=.46+.10*mancha(X,Y,s)+mais;k=np.where(D<3.2,.50+.34*L+.05*mancha(X,Y,s),k);k=np.where((D<1.1)&claro,.62+.40*L,k);o=tom(pal,k)
-        if friso is not None:v=(D>1.9)&(D<2.9);o[v]=tom(friso,.45+.4*L)[v]
+        m_=mancha(X,Y,s);k=.40+.06*m_*(np.abs(m_)>.4)+.03*(sorte(X,Y,s)*2-1)+mais+.004*(X-Y*.5);k=np.where(D<3.2,.44+.26*L+.04*m_,k);k=np.where((D<1.1)&claro,.58+.36*L,k);o=tom(pal,k)
+        if friso is not None:v=(D>1.9)&(D<2.9);o[v]=tom(friso,.22+.25*L)[v]
         if runa is not None:z=runa(X,Y,D);o[z>0]=np.where((z>1)[...,None],cor[1],cor[0])[z>0];return o,z>0
         return o
     return f
@@ -118,8 +119,8 @@ def cabo(p,c,y0,y1,r=1.9,estilo='couro',chato=1.18,cen=lambda y:0):
     def pinta(g,v,k,S):
         a=np.mod(g/(2*pi),1);o=tom(P,k)
         if estilo=='ito': # fita trançada com losangos
-            z=np.abs(tri(v/7.0+np.round(a*2)*0));d=np.abs(np.mod(a*2,1)-.5)*2;l=np.abs(tri(v/14.));q=(d<.62*(1-l)+.02);o=tom(mistura(P,F,.10),k-.05);o[q]=tom(mistura(OSSO[:3],F,.25) if c['n']>1 else F,k+.15)[q];b=(np.abs(d-.62*(1-l))<.13);o[b]=tom(P,k-.35)[b]
-        elif estilo=='couro':z=np.mod(v+a*6,6);o[z<1.5]=tom(F,k+.12)[z<1.5];b=(z>=1.5)&(z<2.5);o[b]=tom(P,k-.30)[b]
+            z=np.abs(tri(v/7.0+np.round(a*2)*0));d=np.abs(np.mod(a*2,1)-.5)*2;l=np.abs(tri(v/14.));q=(d<.62*(1-l)+.02);l=np.abs(tri(v/9.+.25));q=d<.5*(1-l);u=np.abs(np.mod(g,pi)-pi/2)*r*chato;y=np.mod(v,5.6)-2.8;o=tom(mistura(P,['0c0e13','1c2028','343a46'],.35),k+.04-.10*(np.mod(v+u*1.2,2.8)<.9));q=(u*1.25+np.abs(y)*.95<1.9);o[q]=tom(mistura(['3c3a34','6c685c','9c9684'],F,.15),k)[q]
+        elif estilo=='couro':z=np.mod(v+a*6,6);o=tom(P,k-.05);o[z<1.6]=tom(mistura(P,F,.38),k+.05)[z<1.6];b=(z>=1.6)&(z<2.4);o[b]=tom(P,k-.28)[b]
         elif estilo=='escama':z=np.mod(v+np.floor(a*8)%2*2,4);o=tom(P,k+.16-.12*z)
         elif estilo=='osso':o=tom(OSSO,k-.02);z=np.mod(v,9)<1.2;o[z]=tom(OSSO,k-.45)[z]
         return o
@@ -152,60 +153,46 @@ def lascas(p,c,q,R=None,k=1):
     for i,(x,y,t) in enumerate(q):p.placa([(x-1.5*t*k,y-1.2*t),(x+.4*t*k,y-2.4*t),(x+1.7*t*k,y+.6*t),(x-.2*t*k,y+2.8*t)],[(0,.25),(.8*t,.8*t)],metal(R,mais=.12))
 # ---------- 1. katanas ----------
 def curvo(L,Y0,k,ini=0):return lambda t:(-k*t*t+ini*t,Y0+L*t)
-KAT=dict( # curva, meia largura do dorso e do fio na base e perto da ponta, desenho da guarda
- fogo=dict(k=9,d=(3.6,2.7),f=(3.6,3.0),ito=1),raio=dict(k=4,d=(3.2,2.4),f=(3.2,2.6),reta=1),agua=dict(k=15,d=(3.0,2.3),f=(3.2,2.7),comp=1.06),vento=dict(k=12,d=(3.6,3.0),f=(3.2,3.2)),sangue=dict(k=10,d=(3.3,2.6),f=(3.5,3.2)))
+KAT=dict( # curva, meia largura do dorso e do fio na base e perto da ponta
+ fogo=dict(k=9,d=(2.5,2.0),f=(2.7,2.3)),raio=dict(k=3.0,d=(2.3,1.8),f=(2.4,2.0)),agua=dict(k=14,d=(2.2,1.8),f=(2.4,2.1),comp=1.06),vento=dict(k=12,d=(2.4,2.1),f=(2.4,2.4)),sangue=dict(k=10,d=(2.3,2.0),f=(2.7,2.5)))
 def tsuba(p,c,e):
     """guarda deitada, vista de cima como um desenho, e com relevo de lado"""
     n=c['n'];M=c['M'];N=48;A=np.linspace(0,2*pi,N,endpoint=False);u=A/(2*pi)
-    if n<3:r=np.full(N,5.6+.4*n)
-    elif e=='fogo':f=(u*6)%1;r=5.6+2.4*np.where(f<.72,f/.72,(1-f)/.28)
-    elif e=='raio':f=(u*8)%1;r=5.0+3.2*np.abs(1-2*f)
-    elif e=='agua':r=6.6+.9*np.sin(6*A)
-    elif e=='vento':f=(u*4)%1;r=4.6+3.6*f**1.4
-    else:r=5.0+2.8*np.abs(np.cos(2.5*A))**1.6
+    if n<3:r=np.full(N,4.6)
+    elif e=='fogo':f=(u*6)%1;r=4.5+1.2*np.where(f<.72,f/.72,(1-f)/.28)
+    elif e=='raio':f=(u*8)%1;r=4.3+1.6*np.abs(1-2*f)
+    elif e=='agua':r=5.0+.45*np.sin(6*A)
+    elif e=='vento':f=(u*4)%1;r=4.1+1.8*f**1.4
+    else:r=4.3+1.4*np.abs(np.cos(2.5*A))**1.6
     q=[(a*cos(g),a*sin(g)*.86) for a,g in zip(r,A)];i=len(p.q)
     def pin(X,Y,D,L):
         o=tom(M,.45+.35*L+.1*mancha(X,Y));v=D<1.1;o[v]=tom(M,.8+.2*L)[v];R_=np.hypot(X,Y/.86)
-        if n>2:z=(np.abs(R_-4.4)<.7);o[z]=tom(c['RB'],.55+.3*L)[z]
+        if n>2:z=(np.abs(R_-3.4)<.5);o[z]=tom(c['RB'],.35+.2*L)[z]
         return o
     p.placa(q,[(0,.55),(.7,1.05)],pin);p.move(i,lambda v:np.stack([v[:,0],28.6+v[:,2],-v[:,1]],1))
-    p.torno([(29.3,3.5),(30.1,3.5)],c['E'],12,chato=.8);p.torno([(26.4,3.0),(27.6,3.2)],c['E'],12,chato=.95)
-    if n>3: # o elemento se enrola na borda da guarda
-        for k in range(4 if n<5 else 6):a=2*pi*k/(4 if n<5 else 6)+.4;x,z=4.4*cos(a),4.4*.86*sin(a);p.cristal((x,26.9,z),(x*1.15,31.4,z*1.15),.85,[c['RB'][1],c['RB'][3],c['V'][0],c['V'][1]],5,.6,True)
+    p.torno([(29.3,2.9),(29.9,2.9)],c['E'],12,chato=.8);p.torno([(26.6,2.2),(27.8,2.5)],c['E'],12,chato=.95)
 def bainha(*a):pass
 def katana(e,n,b=None,comp=1.,**kw):
-    p=Peca();c=cores(e,n,b,**kw);K=KAT[e];L=99*TAM[n-1]*comp*K.get('comp',1);Y0=30.5;cen=curvo(L,Y0,K['k']*TAM[n-1]);g=.86+.035*n;m=c['marca']
+    p=Peca();c=cores(e,n,b,tinta=.55 if e=='sangue' else .30,**kw);K=KAT[e];L=99*TAM[n-1]*comp*K.get('comp',1);Y0=30.5;cen=curvo(L,Y0,K['k']*TAM[n-1]);g=.86+.035*n;m=c['marca']
     d0,d1=(x*g for x in K['d']);f0,f1=(x*g for x in K['f'])
-    D=[(0,d0),(.5,(d0+d1)/2),(.90,d1),(1,-f1+.05)];F=[(0,f0),(.06,f0*.94),(.5,(f0+f1)/2),(.90,f1),(1,f1)]
-    if K.get('reta'):D=[(0,d0),(.93,d1),(1,-f1+.1)]
-    k=(0,.35,.7,.9,1.)[n-1]
-    if n>1:D,F=borda(e if not b else m,D,F,k*(1.0 if b else .85))
-    if n>4 and b and e in('fogo','raio','vento'):D,_=borda(e,D,F,.45) if e!=m else (D,F)
-    ham=[0]
+    D=[(0,d0),(.5,(d0+d1)/2),(.94,d1),(1,d1*.96)];F=[(0,f0),(.5,(f0+f1)/2),(.945,f1),(.975,f1*.35),(1,-d1*.93)]
     def pinta(U,Vv,t,uL,uR):
-        r=aco(c,L,'R',.30,-.13,(.05,.66 if n<5 else .80),1.2)(U,Vv,t,uL,uR);o,ac=r if isinstance(r,tuple) else (r,None)
-        # o hamon: a linha da têmpera, com o desenho do elemento
-        h=dict(fogo=np.maximum(0,tri(Vv/9))*1.9,raio=(np.mod(Vv,8)<4)*1.7,agua=np.sin(Vv*.5)*.9+.6,vento=np.sin(Vv*.24)*1.3+.6,sangue=np.maximum(0,1.9-np.abs(np.mod(Vv,12)-6)*.8),gelo=np.abs(tri(Vv/7))*1.6,terra=(np.mod(Vv,11)<5)*1.2).get(m,np.sin(Vv*.36)*1.0+.6)
-        pe=uR-U;v=(pe>=1.2)&(pe<2.1+h*(.5+.12*n))&(t<.97);o[v]=tom(c['L'],.10+.30*(mancha(U,Vv,4)>.1))[v]
-        if n>3 and m not in('fogo','raio'):v=(pe>=2.1+h*(.5+.12*n))&(pe<2.9+h*(.5+.12*n))&(t<.95);o[v]=tom(c['RB'],.60)
-        if ac is not None:ac&=pe>2.2
+        o=aco(c,L,'R',.30,-.18,(.04,.88),.85,veios=False)(U,Vv,t,uL,uR);ac=None
+        if n>1: # uma linha de sinais gravados, como numa lâmina assinada
+            z=runas((U-(uL+uR)/2-.1)*1.4,(Vv-4)*1.4,7,0);ac=(z>0)&(Vv<(0,14,24,34,46)[n-1]);o[ac]=c['V'][0]*.8+hx(c['RB'][2])*.2
+            if n>3:f=(np.abs(U-uL-(uR-uL)*.17)<.42)&(t>.06)&(t<(.45 if n<5 else .72));o[f]=hx(c['RB'][3]);ac|=f
+        # o hamon: a linha clara da têmpera, com o desenho do elemento
+        h=dict(fogo=np.maximum(0,tri(Vv/9))*1.0,raio=(np.mod(Vv,9)<4.5)*.9,agua=np.sin(Vv*.45)*.5+.4,vento=np.sin(Vv*.2)*.7+.4,sangue=np.maximum(0,1.1-np.abs(np.mod(Vv,12)-6)*.5)).get(m,np.sin(Vv*.36)*.5+.4)
+        pe=uR-U;v=(pe>=.7)&(pe<1.1+h)&(t<.985);o[v]=(o*.4+tom(c['L'],.38)*.6)[v];v=t>.955;o[v]=(o*.5+tom(c['L'],.55)*.5)[v]
+        if ac is not None:ac&=pe>1.7
         return (o,ac) if ac is not None else o
     ex=()
-    if n>2 and e=='vento': # três rasgos por onde o vento assobia: a lâmina vira duas tiras naquele trecho
-        j=[(.20,.29),(.36,.44),(.51,.58)][:n-2];bs=[0]+[x for a,z in j for x in(a,z)]+[1];w=lambda q,t:float(np.interp(t,[x[0] for x in q],[x[1] for x in q]))
-        for i in range(len(bs)-1):
-            a,z=bs[i],bs[i+1];cor=lambda q:[(a,w(q,a+1e-4))]+[x for x in q if a<x[0]<z]+[(z,w(q,z-1e-4))]
-            if i%2==0:p.lamina(cen,cor(D),cor(F),pinta,1.35,'R',.42,n=max(6,int(24*(z-a))),afina=.35*(z-a))
-            else:
-                T=np.linspace(a,z,7);v=lambda t:2.3*sin(pi*(t-a)/(z-a))**.6
-                p.lamina(cen,[(t,w(D,t)) for t in T],[(t,-w(D,t)*.32-v(t)*.5+.55) for t in T],lambda U,Vv,t,uL,uR:tom(c['RB'],.45+.2*(U-uL<1.2)),1.15,'L',.5,n=6,afina=.02);p.lamina(cen,[(t,w(D,t)*.32-v(t)*.5-.2) for t in T],[(t,w(F,t)) for t in T],lambda U,Vv,t,uL,uR:np.where((uR-U<1.5)[...,None],tom(c['L'],.9),tom(c['B'],.55+.1*mancha(U,Vv))),1.25,'R',.42,n=6,afina=.02)
-    else:p.lamina(cen,D,F,pinta,1.40,'R',.42,n=30)
-    p.torno([(29.6,4.6*g),(34.2,4.5*g),(35.0,4.2*g)],c['M'],10,chato=.44) # habaki
-    tsuba(p,c,e);cabo(p,c,1,27,1.95,'ito' if n>1 else 'couro');anel(p,26.2,2.5,c['M'],1.6);p.torno([(-1.8,1.2),(-1.2,2.2),(.6,2.5),(2.0,2.35),(2.8,2.0)],c['M'],10,chato=1.2)
-    if n>2:
-        for g_ in(1,-1):p.cristal((-.6,10.5,g_*2.35),(.6,17.5,g_*2.35),1.0,OURO[1:] if n<5 else c['G'],5,.5,n>4)
-    if b and n>2:broto(p,c,b,31.5,3.4,.72)
-    if n>4 and not b and e in('fogo','sangue'):broto(p,c,e,31.5,3.2,.62)
+    p.lamina(cen,D,F,pinta,1.05,'R',.42,n=34,lombo=.8)
+    p.placa([(-d0-.5,29.6),(f0+.5,29.6),(f0+.35,33.4),(-d0-.35,33.4)],[(0,1.0),(.4,1.35)],metal(c['M'])) # habaki
+    tsuba(p,c,e);cabo(p,c,0,27,1.62,'ito' if n>1 else 'couro',1.3);anel(p,26.4,1.95,c['M'],1.2,1.3);p.torno([(-1.8,1.4),(-1.3,1.9),(.8,1.95),(1.4,1.75)],c['M'],10,chato=1.3)
+    if n>2: # menuki: um enfeite pequeno preso na fita
+        for g_ in(1,-1):p.cristal((-.3,12.6,g_*2.05),(.3,16.4,g_*2.05),.7,c['M'] if n<5 else c['G'],5,.5,n>4)
+    if b and n>2:broto(p,c,b,30.4,3.0,.40)
     return p
 # ---------- 2. foices ----------
 def haste(p,c,y1,r=1.55,y0=3,estilo=None,brilho=True):
@@ -218,7 +205,7 @@ def haste(p,c,y1,r=1.55,y0=3,estilo=None,brilho=True):
     p.tubo([(0,y,0) for y in np.linspace(y0,y1,9)],lambda t:r*(1-.08*t),P,8,1.05,pinta)
     for y in((13,35) if n<3 else (13,35,y1-14)):anel(p,y,r+1.0,M,2.6)
     p.torno([(y0-1,r+.3),(y0+1,r+.9),(y0+3,r+.2)],M,8)
-    p.cristal((0,y0-8-n*.6),(0,y0+.6),1.35+.1*n,c['G'] if n>3 else M,6,.62,n>3)
+    p.cristal((0,y0-5.4),(0,y0+.6),1.7,M,6,.72)
 def lam_livre(p,c,cam,le,ld,corte='R',esp_=1.4,miolo=.34,luz=(.08,.74),marca=True,n=34,k=1.,crista=.5):
     """lâmina que segue um caminho qualquer, com a borda do elemento"""
     P=np.array(cam,float);S=np.concatenate([[0],np.cumsum(np.linalg.norm(np.diff(P,axis=0),axis=1))]);L=S[-1];S=S/L;cen=lambda t:(np.interp(t,S,P[:,0]),np.interp(t,S,P[:,1]));D,F=le,ld
@@ -251,18 +238,18 @@ def folha(p,c,y0,L,w,forma='folha',marca=True,esp_=1.7,miolo=.36,k=1.,x=0):
     p.lamina(lambda t:(x,y0+L*t),D,E,aco(c,L,'LR',miolo,0,(.06,.76)),esp_,'LR',.5,n=26)
 def lanca(e,n,b=None,**kw):
     p=Peca();c=cores(e,n,b,**kw);M=c['M'];k=TAM[n-1];Y=78;haste(p,c,Y-2);R=c['R']
-    folha(p,c,Y+7,49*k,7.4+.3*n,'larga')
+    folha(p,c,Y+7,52*k,5.6+.25*n,'larga')
     # lua deitada atrás da lâmina, com pontas para cima
     lua=[(0,-3.6),(6,-3.2),(12.6,1),(17,8.4),(18,18),(13.6,11.4),(8.6,7),(4,5.6),(0,5.4)] if n>1 else [(0,-3),(6,-2.6),(11,1.4),(13.6,7),(8.6,4.4),(0,5)]
-    p.placa(par([(x*(.72+.056*n),Y+4+y*(.72+.056*n)) for x,y in lua]),[(0,.35),(1.3,1.6),(2.6,2.1)],metal(M,friso=c['RB'] if n>2 else None))
+    p.placa(par([(x*(.58+.046*n),Y+4+y*(.58+.046*n)) for x,y in lua]),[(0,.35),(1.3,1.6),(2.6,2.1)],metal(M,friso=c['RB'] if n>2 else None))
     if n>2: # asas menores embaixo, da cor do elemento
         q=[(0,-10),(4,-10.4),(9,-7),(12.4,-1.4),(7.6,-3.4),(3,-3.6),(0,-3)];p.placa(par([(x,Y+y) for x,y in q]),[(0,.3),(1.1,1.4)],metal(R,mais=.08))
     p.torno([(Y-8,1.9),(Y-5,3.0),(Y-1,3.2),(Y+1.5,2.6)],M,8)
     if n>1:p.gema(0,Y+4,2.5,c['G'],1.3,2.0,.7)
     if n>3: # constelação: estrelas presas no ar, de cada lado
-        for s,y,t in((1,30,1),(-1,24,.85),(1,44,.7),(-1,39,.8))[:n-1+(n>4)]:
-            x=s*(12.4+(y%5)*.3);q=[(x+(3.4 if i%2==0 else 1.05)*t*cos(a),Y+y+(4.6 if i%2==0 else 1.05)*t*sin(a)) for i,a in enumerate(np.linspace(0,2*pi,8,endpoint=False))];ini=len(p.q);p.placa(q,[(0,.2),(.9,.8)],metal(c['G'],mais=.2));p.b[ini:]=[True]*(len(p.b)-ini)
-    if n>2: # fita de seda
+        for s,y,t in((1,30,1),(-1,24,.85),(1,44,.7),(-1,39,.8))[:n-3]:
+            t*=.7;x=s*(11.4+(y%5)*.3);q=[(x+(3.4 if i%2==0 else 1.05)*t*cos(a),Y+y+(4.6 if i%2==0 else 1.05)*t*sin(a)) for i,a in enumerate(np.linspace(0,2*pi,8,endpoint=False))];ini=len(p.q);p.placa(q,[(0,.2),(.9,.8)],metal(c['G'],mais=.2));p.b[ini:]=[True]*(len(p.b)-ini)
+    if n>9: # fita de seda
         for s in(1,-1):p.tubo(suave([(s*2,Y-7,0),(s*6,Y-11,1),(s*5,Y-18,-.6),(s*8.4,Y-24,.6),(s*6.6,Y-31,0)][:4+(n>3)],5),lambda t:1.15*sin(pi*min(1,.25+t*.75))+.12,c['RB'],5,.35)
     if b:broto(p,c,b,Y+8,4.6,.9)
     return p
@@ -296,7 +283,7 @@ def pomo(p,c,estilo='roda',y=2.4):
         p.torno([(0,1.3),(2,2.4),(5,2.2),(6.4,1.8)],M,8)
         for s in(1,-1):p.tubo(suave([(s*1.6,3),(s*3.6,0),(s*2.6,-4.4),(s*.4,-6.4)],5),lambda t:1.05*(1-t)**.7+.05,M,6)
         if n>2:p.gema(0,-1.8,1.6,c['G'],1.2,.6,1)
-    elif estilo=='cristal':p.torno([(1.6,1.4),(3,2.4),(5,2.1)],M,8);p.cristal((0,-6.4),(0,3),2.1,c['G'] if n>2 else M,6,.62,n>2)
+    elif estilo=='cristal':p.torno([(1.6,1.4),(3,2.4),(5,2.1)],M,8);p.cristal((0,-4.6),(0,3),2.0,M,6,.62)
     else:p.torno([(-1.4,.9),(-.4,2.3),(2.4,2.6),(4.4,2.0)],M,8)
 def reta(e,n,b=None,comp=1.,larga=1.,guarda='asas',ponta='lanca',cabo_='couro',pomo_='roda',miolo=.38,marca=None,racha=False,**kw):
     p=Peca();c=cores(e,n,b,**kw);M=c['M'];R=c['R'];L=98*TAM[n-1]*comp;Y0=31;w=larga*(.84+.04*n);k=(0,.4,.75,.95,1.)[n-1];m=marca or c['marca']
@@ -473,14 +460,13 @@ def adaga(e,v,b=None,**kw):
     if v==2 or e in('gelo','raio','veneno'):
         D,E=borda(e,D,E,.62 if v==2 else .4) if co!='L' else borda(e,E,D,.5)[::-1]
     p.lamina(lambda t:(cu(t),Y0+L*t),D,E,aco(c,L,co,.40,(-.10 if co=='R' else .1 if co=='L' else 0),(.08,.78),1.15),1.45,co,.5 if co=='LR' else .42 if co=='R' else .58,n=26,extra=(.335,.345,.665,.675) if e=='raio' else ())
-    q=[(x*t_,Yg+y*t_) for x,y in GUA[K['g']]]
+    q=[(x*t_*.80,Yg+y*t_*.80) for x,y in GUA[K['g']]]
     if K['g']=='torta':f=une(q,[(-x*.8,2*Yg-y) for x,y in q],[(4*cos(a),Yg+4*sin(a)) for a in np.linspace(0,6.28,9)])
     else:f=par(q)
     p.placa(f,[(0,.4),(1.2,1.7),(2.4,2.3)],metal(M,friso=c['RB'] if v==2 else None))
     if K['g']=='argola':
-        A=np.linspace(0,2*pi,17);[p.tubo([(s*7+3.2*cos(a),Yg+3.2*sin(a),0) for a in A],.9,R,6,ponta=False) for s in(1,-1)]
-    p.gema(0,Yg,2.1*t_,c['G'],1.35,2.2,.7)
-    if v==2:broto(p,c,e,Yg+4,3.6,.62)
+        A=np.linspace(0,2*pi,17);[p.tubo([(s*6+2.8*cos(a),Yg+3.2*sin(a),0) for a in A],.9,R,6,ponta=False) for s in(1,-1)]
+    p.gema(0,Yg,1.7*t_,c['G'],1.3,2.2,.6)
     cabo(p,c,3,19,1.75,K.get('cabo','couro'));anel(p,18.8,2.4,M,1.8);pm=K.get('pomo','bola')
     if pm=='argola':p.torno([(1,1.4),(3.6,2.2)],M,8);A=np.linspace(0,2*pi,19);p.tubo([(4.0*cos(a),-2.4+4.0*sin(a),0) for a in A],1.0,M,6,ponta=False)
     else:pomo(p,c,pm if pm!='bola' else 'bola')
@@ -789,7 +775,7 @@ def corroida(e,n=5,b=None,**kw):
     return reta('terra',5,larga=1.8,ponta='laje',guarda='bloco',marca='fogo',R=['2a1208','5c2c14','8e4a22','c0743a','e8a860'],V=('ff8a2c','ffd890'),G=['5a1c04','b84a10','ff8a2c','ffd890','fff4d8'],M=V.BRONZE)
 def carrasco(e,n=5,b=None,**kw):
     p=Peca();c=cores('fogo',5,B=['120e14','241e28','3c3440','5c5262','8a7e90','bcb0c0'],E=['3a0a04','7a1c08','b8340c'],M=V.BRONZE);Y=92;haste(p,c,Y+14,1.9)
-    lam_livre(p,c,suave([(-13,Y+27),(-24,Y+15),(-28,Y),(-24,Y-16),(-12,Y-29)],8),[(0,.02),(.22,7),(.36,13),(.5,17),(.64,13),(.78,7),(1,.02)],[(0,.02),(.25,5),(.5,8),(.75,5),(1,.02)],'R',2.0,.40,(.1,.9),False,28)
+    lam_livre(p,c,suave([(-13,Y+27),(-24,Y+15),(-28,Y),(-24,Y-16),(-12,Y-29)],8),[(0,.02),(.22,8),(.38,17),(.5,24),(.62,17),(.78,8),(1,.02)],[(0,.02),(.25,5),(.5,8),(.75,5),(1,.02)],'R',2.0,.40,(.1,.9),False,28)
     p.placa(par([(0,Y-14),(5,Y-12),(7,Y-4),(7,Y+6),(5,Y+13),(2,Y+17),(0,Y+26)]),[(0,1.8),(1.4,3.6)],metal(c['M'],friso=c['R']));p.placa([(4,Y-5),(14,Y-2),(24,Y-8),(18,Y+3),(12,Y+7),(4,Y+7)],[(0,.5),(1.6,2.4)],metal(c['B'][1:]));p.gema(0,Y+1,3.2,c['G'],1.3,3.6,.6);return p
 # ---------- quem é quem ----------
 _dr=dict(guarda='chifres',ponta='folha',larga=1.45,comp=1.05,cabo_='escama',pomo_='garra',R=['3a0a10','741018','a81c22','d8483a','f8a878'],E=['16060a','2c0c12','4a141a','701c20'])
