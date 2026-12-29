@@ -67,7 +67,7 @@ public final class Dificuldade {
 		Ficha f = Niveis.de(p);
 		float certo = Math.min(f.nivel, 100) * 0.42f + Math.max(0, f.nivel - 100) * 0.3f;
 		if (!f.classe.isEmpty()) certo *= Hab.FOCO; // toda classe tem um atributo principal que rende mais
-		return (float) Math.max(0.86, 0.95 * Math.pow(f.poder(true) / Hab.forca(certo), 0.4));
+		return (float) Math.max(0.84, 0.92 * Math.pow(f.poder(true) / Hab.forca(certo), 0.4));
 	}
 
 	/** Quanto o chefe aguenta a mais por causa da força que se espera deste nível. */

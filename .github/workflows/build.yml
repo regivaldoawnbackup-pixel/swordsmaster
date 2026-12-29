@@ -24,6 +24,7 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE=1 timeout 3900 xvfb-run -a -s '-screen 0 1280x720x24' gradle runCapturas > cliente.log 2>&1 || true
           grep -E 'LUGAR|NASCEU|DIURNOS|ATAQUE|PAINEL_ERRO' cliente.log | head -200
           grep -E 'FOTO|CERTO|LUGAR|NASCEU|PAINEL_ERRO|swordmasters|Exception|Caused|at com.sword|error:' cliente.log | head -200
+          grep -A110 TRAVOU cliente.log || true
           grep -E 'CERTO|NASCEU reino' cliente.log | tail -25
           tail -5 cliente.log
           for f in build/capturas/screenshots/*.png; do echo "IMAGEM $(basename $f)"; convert "$f" -quality 82 jpg:- | base64 -w 2000 > /tmp/b; for v in 1 2; do awk '{print "B64 " NR " " $0}' /tmp/b; done; done
@@ -57,8 +58,12 @@ jobs:
           mkdir -p build/ensaio && printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\ntutorialStep:none\nrenderDistance:10\nsimulationDistance:5\nmaxFps:60\nfov:0.0\nfovEffectScale:0.0\nbobView:false\nlang:pt_br\n' > build/ensaio/options.txt
           for i in 1 2 3 4 5 6; do gradle downloadAssets > baixa.log 2>&1 && break; sleep 20; done
           printf '[general]\ndrivers=wave\nchannels=stereo\n[wave]\nfile=/tmp/som.wav\n' > $HOME/.alsoftrc
+          tail -3 baixa.log
+          # se as fotos pararem de sair por 6 minutos, mostra onde o jogo travou e fecha
+          (n=0; while sleep 360; do k=$(grep -c FOTO cliente.log); if [ "$k" = "$n" ]; then echo "TRAVOU em $k" >> cliente.log; for j in $(pgrep java); do jstack $j 2>/dev/null | grep -A45 -E '"(Render thread|Server thread)"' >> cliente.log; done; pkill -9 java; break; fi; n=$k; done) &
           LIBGL_ALWAYS_SOFTWARE=1 timeout 3000 xvfb-run -a -s '-screen 0 1920x1080x24' gradle runEnsaio > cliente.log 2>&1 || true
           grep -E 'FOTO|CENA|Exception|Caused|at com.sword' cliente.log | head -200
+          grep -A110 TRAVOU cliente.log || true
           grep -E 'CERTO|NASCEU reino' cliente.log | tail -25
           tail -5 cliente.log
           ls -la /tmp/som.wav && ffmpeg -v error -i /tmp/som.wav -ac 1 -b:a 64k build/ensaio/screenshots/som.mp4 < /dev/null || true
