@@ -91,10 +91,10 @@ conde arma:sangue:.2 halo:petala#d22a48:.2:1.2 asa_d:petala#8a1030:.12 asa_e:pet
 arauto asa_d:pena#ffffff:.1:1.1 asa_e:pena#ffffff:.1:1.1 halo:luz:.25 graal:brasa#ffe9a0:.4 arma:luz:.2 corpo:runa#ffd860:.08 ~arma:luz:1.3
 carcereiro lanterna:brasa#48f0d8:.5:1.2 lanterna:faisca#c8fff4:.15 correntes:wither:.08 capuz:sombra:.12 arma:faisca#48f0d8:.12 corpo:runa#48f0d8:.06 ~arma:wither:.9
 guarda_cinzas braco_direito:fumaca#4a4440:.25:1.7 braco_esquerdo:fumaca#4a4440:.25:1.7 corpo:brasa#ff8f1f:.7:1.4 corpo:fogo:.2:1.2 ~braco_direito:fogo:1:1.3 ~braco_esquerdo:fogo:1:1.3
-guarda_crepusculo manto:sombra:.35 halo:faisca#d9a8ff:.2 coroa:runa#b070ff:.08 arma:vazio:.2 ~arma:sombra:1.4
+guarda_crepusculo manto:sombra:.35 halo:faisca#d9a8ff:.3 asa_d:sombra:.2 asa_e:sombra:.2 cabeca:runa#b070ff:.05 arma:vazio:.2 ~arma:sombra:1.4
 guarda_inverno halo:gelo:.3 asa_d:gelo:.2 asa_e:gelo:.2 corpo:fumaca#e8f6ff:.12 coroa:faisca#ffffff:.1 arma:gelo:.2 ~arma:gelo:1.4
 guarda_lua corpo:faisca#b8ccff:.25 cauda:astral:.3 cabeca:brasa#6c8cf0:.2 perna_direita:brasa#b8ccff:.15 braco_direito:brasa#b8ccff:.15 ~braco_direito:astral:.7 ~braco_esquerdo:astral:.7
-guarda_podridao cogumelos:esporo#b8f048:.8:1.2 manto:veneno:.2 corpo:esporo#74cf2c:.3 arma:veneno:.12 ~arma:veneno:1.3
+guarda_podridao cogumelos:esporo#b8f048:.8:1.2 manto:veneno:.2 corpo:brasa#a8f048:.25 cabeca:esporo#74cf2c:.08 arma:esporo#b8f048:.2 ~arma:veneno:1.3
 guarda_tempestade halo:raio:.3 chifres:raio:.25 braco_direito:raio:.12 braco_esquerdo:raio:.12 arma:raio:.2 corpo:faisca#ffe135:.1 ~arma:raio:1.5
 hidra cabeca:veneno:.12 cabeca1:veneno:.12 cabeca2:veneno:.12 queixo0:agua:.08 queixo1:agua:.08 queixo2:agua:.08 corpo:esporo#7ad83c:.2 corpo:fumaca#5a8a3a:.06:1.3 ~cabeca:veneno:.8:1.2 ~cabeca1:veneno:.8:1.2 ~cabeca2:veneno:.8:1.2
 tita_areia corpo:terra:.18 braco_direito:esporo#e8c878:.35:1.2 braco_esquerdo:esporo#e8c878:.35:1.2 halo:runa#40d8e0:.14:1.2 corpo:faisca#40d8e0:.12 cabeca:faisca#ffd860:.06 ~braco_direito:terra:1.1:1.3 ~braco_esquerdo:terra:1.1:1.3

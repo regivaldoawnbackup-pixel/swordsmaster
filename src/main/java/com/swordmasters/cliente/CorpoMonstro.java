@@ -55,7 +55,7 @@ final class CorpoMonstro {
 	}
 
 	private static final class Vida {
-		float quando = -1, fase, anda, corre, frente = -1, lado, luta, peso = 1, golpe = -100;
+		float quando = -1, fase, anda, corre, frente = -1, lado, luta, peso = 1, golpe = -100, pega = 99, dt;
 		int vez;
 		boolean batia;
 		Quadro agora;
@@ -176,6 +176,7 @@ final class CorpoMonstro {
 		var j = jeito(m.especie.id());
 		float dt = v.quando < 0 || idade < v.quando || idade - v.quando > 20 ? 0 : idade - v.quando;
 		v.quando = idade;
+		v.dt = dt;
 		lembra(m, v, dt);
 		v.peso = mais(1 - (float) Math.exp(-dt * 0.45f), v.peso, antiga ? 0 : 1);
 		v.luta = mais(1 - (float) Math.exp(-dt * 0.22f), v.luta, m.isAttacking() || m.getTarget() != null || m.handSwingProgress > 0 || !m.especial.isEmpty() && idade - m.especialDesde < 90 ? 1 : 0);
@@ -284,26 +285,60 @@ final class CorpoMonstro {
 
 		// os braços, já no espaço do tronco
 		float lon = arma.py - bd.py, u = lon / 10, bal = v.anda * 0.5f;
+		// os esqueletos têm a mão num osso à parte, com os dedos em volta do cabo, e as juntas secas
+		Malha.Osso maoD = a.osso("mao_d"), maoE = a.osso("mao_e");
+		float macio = maoD != null ? 0.3f : u;
 		Quaternionf alvoArma = new Quaternionf(desfaz).mul(aponta(q.giro));
 		Vector3f balanco = new Vector3f(bal * s, 0.4f * respira + bal * MathHelper.cos(2 * MathHelper.TAU * v.fase), bal * s);
 		Corpo.Membro d = new Corpo.Membro();
 		Corpo.alcanca(d, pivo(bd), dentro(ponto(bd, new Vector3f(q.mao).add(balanco), -1, u), c, desfaz), lon * 0.42f, lon * 0.58f, -1, new Vector3f(-0.75f, 0.55f, 0.6f), arma.px - bd.px);
 		gira(bd, d.giro, w);
-		dobra(bd, d.dobra, lon * 0.42f, u);
+		dobra(bd, d.dobra, lon * 0.42f, macio);
 		gira(arma, new Quaternionf(d.giro).rotateX(d.dobra).conjugate().mul(alvoArma), w);
+		Vector3f cabo = desfaz.transform(q.giro.transform(new Vector3f(RAIZ, RAIZ, 0)));
+		fecha(maoD, d, cabo, lon * 0.42f, w);
 		Corpo.Membro e = new Corpo.Membro();
 		Malha.Osso outra = a.osso("arma_e");
 		Vector3f alvo;
+		if (maoE != null && (q.modo == 'c' || q.modo == 'h')) { // a mão escorrega pelo cabo, não pula
+			float s = pega(cabo, d.ponta, pivo(be), lon, q.modo == 'c' ? -7.5f : 8);
+			v.pega = v.pega == 99 ? s : mais(1 - (float) Math.exp(-v.dt * 0.6f), v.pega, s);
+		}
 		switch (q.modo) {
-			case 'c', 'h' -> alvo = desfaz.transform(q.giro.transform(new Vector3f(RAIZ, RAIZ, 0))).mul((q.modo == 'c' ? -3.4f : 9) * u).add(d.ponta);
+			case 'c', 'h' -> alvo = new Vector3f(cabo).mul(maoE != null ? v.pega : (q.modo == 'c' ? -3.4f : 9) * u).add(d.ponta);
 			case 'e' -> alvo = dentro(ponto(be, new Vector3f(-q.mao.x, q.mao.y, q.mao.z).add(-balanco.x, balanco.y, -balanco.z), 1, u), c, desfaz);
 			case 'p' -> alvo = dentro(ponto(be, new Vector3f(q.onde).add(0, 0.3f * respira, 0), 1, u), c, desfaz);
 			default -> alvo = new Vector3f(1.6f, 8.2f - Math.abs(s) * v.anda, -1.4f - 4 * s * v.anda).mul(u).add(pivo(be));
 		}
 		Corpo.alcanca(e, pivo(be), alvo, lon * 0.42f, lon * 0.58f, -1, new Vector3f(0.75f, 0.55f, 0.6f), -(arma.px - bd.px));
 		gira(be, e.giro, w);
-		dobra(be, e.dobra, lon * 0.42f, u);
+		dobra(be, e.dobra, lon * 0.42f, macio);
+		fecha(maoE, e, cabo, lon * 0.42f, w);
 		if (outra != null && q.modo == 'e') gira(outra, new Quaternionf(e.giro).rotateX(e.dobra).conjugate().mul(new Quaternionf(desfaz).mul(aponta(Pegada.espelhado(q.giro, true)))), w);
+	}
+
+	/** Vira a mão para o cabo: o eixo dela é o do cabo, e o pulso aponta para o cotovelo. */
+	private static void fecha(Malha.Osso mao, Corpo.Membro braco, Vector3f cabo, float cotovelo, float w) {
+		if (mao == null) return;
+		Vector3f y = new Vector3f(cabo).negate(), z = braco.giro.transform(new Vector3f(0, cotovelo, 0)).add(braco.pivo).sub(braco.ponta);
+		z.sub(new Vector3f(y).mul(z.dot(y)));
+		if (z.lengthSquared() < 1e-4f) return;
+		z.normalize();
+		Quaternionf g = new Matrix3f(new Vector3f(y).cross(z), y, z).getNormalizedRotation(new Quaternionf());
+		gira(mao, new Quaternionf(braco.giro).rotateX(braco.dobra).conjugate().mul(g), w);
+	}
+
+	/** Em que altura do cabo a outra mão segura: a mais perto da preferida que o braço alcança, sem bater na primeira. */
+	private static float pega(Vector3f cabo, Vector3f mao, Vector3f ombro, float braco, float prefere) {
+		float melhor = prefere, nota = Float.MAX_VALUE;
+		for (float s = -15; s <= 13; s += 0.5f) {
+			float longe = new Vector3f(cabo).mul(s).add(mao).distance(ombro), n = Math.max(0, longe - braco * 0.97f) * 20 + Math.max(0, 3 - longe) * 8 + Math.abs(s - prefere) * 0.5f + (Math.abs(s) < 4.5f ? 50 : 0);
+			if (n < nota) {
+				nota = n;
+				melhor = s;
+			}
+		}
+		return melhor;
 	}
 
 	/** Das medidas do jogador para as deste monstro, a partir do ombro. */

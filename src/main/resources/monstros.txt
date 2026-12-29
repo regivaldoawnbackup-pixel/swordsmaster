@@ -18,10 +18,10 @@ gargula 170 13 0.26 1 2.3 1.05 1 0 0 0 40 70 #666c78 #ff7a2a olhar,humano_parado
 golem 300 16 0.2 1.7 2.8 0.95 1 0 0 0.7 60 150 #625c5a #38b4f5 olhar,golem_parado,golem_andar,golem_atacar gema_terra/gema_vento/gema_agua/gema_veneno/gema_gelo/gema_fogo/gema_raio/gema_sangue/gema_luz/gema_sombra*4*8
 golem_cristal 260 15 0.21 1.6 2.5 0.85 0 0 0 0 50 110 #8474ac #6cc8ff olhar,golem_parado,golem_andar,golem_atacar gema_raio*3*6
 guarda_cinzas 4800 20 0.23 2.4 4 1.4 1 0 1 1.0 1200 1800 #342f2d #ff8f1f olhar,golem_parado,golem_andar,golem_atacar gema_fogo*10*20,essencia*1*2,joia_3*1*2
-guarda_crepusculo 3900 16 0.32 1.2 3.6 1.6 1 0 1 1.0 1200 1800 #20163c #a86bff olhar,flutuar,atacar,asas,halo_so gema_sombra*10*20,essencia*1*2,joia_3*1*2
+guarda_crepusculo 3900 16 0.32 1.2 3.6 1.6 1 0 1 1.0 1200 1800 #20163c #a86bff olhar,flutuar,atacar,asas gema_sombra*10*20,essencia*1*2,joia_3*1*2
 guarda_inverno 3600 16 0.31 1.2 3.2 1.5 1 0 1 1.0 1200 1800 #d8ecf8 #4fa9ea olhar,humano_parado,humano_andar,atacar,asas,halo_so gema_gelo*10*20,essencia*1*2,joia_3*1*2
 guarda_lua 3750 18 0.38 2 2.6 1.5 1 0 1 1.0 1200 1800 #272d46 #b8ccff olhar,humano_parado,humano_andar,atacar gema_astral*10*20,essencia*1*2,joia_3*1*2
-guarda_podridao 3900 15 0.3 1.2 3.6 1.6 1 0 1 1.0 1200 1800 #40441f #8fd63c olhar,flutuar,atacar gema_veneno*10*20,essencia*1*2,joia_3*1*2
+guarda_podridao 3900 15 0.3 1.2 3.6 1.6 1 0 1 1.0 1200 1800 #40441f #8fd63c olhar,humano_parado,humano_andar,atacar gema_veneno*10*20,essencia*1*2,joia_3*1*2
 guarda_tempestade 3600 17 0.34 1.2 3.2 1.5 1 0 1 1.0 1200 1800 #343a64 #ffe14d olhar,humano_parado,humano_andar,atacar,asas,halo_so gema_raio*10*20,essencia*1*2,joia_3*1*2
 lobo_gelo 90 10 0.36 1.1 1.5 0.85 0 0 0 0 30 45 #c8dcec #3c9ce0 olhar,humano_parado,humano_andar,atacar gema_gelo*1*2
 medusa 130 10 0.29 1.1 2.6 1 0 0 0 0 60 90 #4478c8 #b088ff olhar,flutuar,atacar cristal_mana*0*1

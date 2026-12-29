@@ -130,8 +130,8 @@ guarda_tempestade golpe 82 -6.4 -0.6 -2.4 0.34 -0.3 -0.89 0 0.89 -0.3 40 3 26 -2
 guarda_tempestade impacto 18 H raio,faisca#ffe135
 guarda_tempestade impacto 40 D raio,faisca#ffe135
 guarda_tempestade impacto 64 C raio,faisca#ffe135
-guarda_crepusculo parado 0 -4.6 9 -5 0.08 -0.97 -0.22 -0.1 0.22 -0.97 10 4 0 0 0 h
-guarda_crepusculo luta 0 -5.4 8.6 -3 0.52 -0.7 0.48 -0.3 0.42 -0.85 26 10 0 0 0 h
+guarda_crepusculo parado 0 -3.4 8.4 -6.4 0.3 -0.94 -0.16 -0.3 -0.02 -0.95 10 4 0 0 0 h
+guarda_crepusculo luta 0 -4.6 5.6 -6.6 0.62 -0.66 0.42 -0.3 0.24 -0.92 24 10 0 0 0 h
 guarda_crepusculo golpe 18.8 -9 5 2.4 -0.8 0.05 0.6 -0.6 0 -0.8 50 6 24 -22 0 h
 guarda_crepusculo golpe 23.5 -9 5 2.4 -0.8 0.05 0.6 -0.6 0 -0.8 50 6 24 -22 0 h
 guarda_crepusculo golpe 26 -9.4 5.2 -3.4 -0.94 0.05 -0.34 -0.34 0 -0.94 -26 9 -20 24 -190 h
@@ -142,11 +142,11 @@ guarda_crepusculo golpe 49.5 -9 5 2.4 -0.8 0.05 0.6 -0.6 0 -0.8 50 6 24 -22 -360
 guarda_crepusculo golpe 52 -9.4 5.2 -3.4 -0.94 0.05 -0.34 -0.34 0 -0.94 -26 9 -20 24 -550 h
 guarda_crepusculo golpe 55 -8.4 5.6 -5.4 -0.7 0.05 -0.7 0.7 0 -0.7 -34 8 -16 18 -680 h
 guarda_crepusculo golpe 59 -8.4 5.6 -5.4 -0.7 0.05 -0.7 0.7 0 -0.7 -34 8 -16 18 -720 h
-guarda_crepusculo golpe 70 -5.4 8.6 -3 0.52 -0.7 0.48 -0.3 0.42 -0.85 26 10 0 0 -720 h
+guarda_crepusculo golpe 70 -4.6 5.6 -6.6 0.62 -0.66 0.42 -0.3 0.24 -0.92 24 10 0 0 -720 h
 guarda_crepusculo impacto 26 S sombra,runa#b070ff
 guarda_crepusculo impacto 52 S sombra,runa#b070ff
-guarda_podridao parado 0 -5.6 10.4 -3 -0.16 -0.9 -0.4 -0.2 0.38 -0.9 -8 8 0 0 0 h
-guarda_podridao luta 0 -6.4 10.4 -1 -0.6 0.22 -0.77 0.5 0.8 -0.2 -26 10 0 0 0 h
+guarda_podridao parado 0 -3.6 8.6 -6.4 -0.42 -0.86 -0.28 0.1 0.26 -0.96 -6 12 6 -6 0 h
+guarda_podridao luta 0 -5 9.6 -5.4 -0.84 0.1 -0.53 -0.1 0.96 0.25 -24 22 20 -20 0 h
 guarda_podridao golpe 16.8 -6.4 -3.6 -2.4 -0.2 -0.62 0.75 0 -0.75 -0.62 40 -5 26 -18 0 h
 guarda_podridao golpe 21.5 -6.4 -3.6 -2.4 -0.2 -0.62 0.75 0 -0.75 -0.62 40 -5 26 -18 0 h
 guarda_podridao golpe 24 -1 4 -9.8 0.2 -0.12 -0.97 0.35 0.92 -0.12 -6 13 -28 28 0 h
@@ -162,7 +162,7 @@ guarda_podridao golpe 71.5 -7 11 3 -0.2 0.7 0.68 0 -0.7 0.7 44 18 -18 26 0 h
 guarda_podridao golpe 74 -4 6 -9.6 -0.05 -0.1 -0.99 0 -0.99 0.1 4 2 24 -28 0 h
 guarda_podridao golpe 77 -3 -6.4 -4 0.1 -0.86 0.5 0 -0.5 -0.86 -18 -12 28 -26 0 h
 guarda_podridao golpe 81 -3 -6.4 -4 0.1 -0.86 0.5 0 -0.5 -0.86 -18 -12 28 -26 0 h
-guarda_podridao golpe 92 -6.4 10.4 -1 -0.6 0.22 -0.77 0.5 0.8 -0.2 -26 10 0 0 0 h
+guarda_podridao golpe 92 -5 9.6 -5.4 -0.84 0.1 -0.53 -0.1 0.96 0.25 -24 22 20 -20 0 h
 guarda_podridao impacto 24 A esporo#b8f048,veneno
 guarda_podridao impacto 48 B esporo#b8f048,veneno
 guarda_podridao impacto 74 U esporo#b8f048,veneno
@@ -193,19 +193,19 @@ mestre impacto 18 A fogo,brasa#ff8f1f
 mestre impacto 31 B vento,faisca#d8fff4
 mestre impacto 44 A sangue,petala#d22a48
 mestre impacto 70 C caos,runa#ffd257
-soberano parado 0 -6 7.6 -5.4 0.1 -0.98 -0.16 -0.7 0.1 -0.7 0 0 0 0 0 8,5,-6
-soberano luta 0 -6.6 5 -3.4 0.3 -0.62 0.72 -0.5 0.6 -0.62 32 6 0 0 0 7.4,2.4,-7.4
-soberano golpe 21.9 -9 5 2.4 -0.8 0.05 0.6 -0.6 0 -0.8 50 6 24 -22 0 7.4,2.4,-7.4
-soberano golpe 27.5 -9 5 2.4 -0.8 0.05 0.6 -0.6 0 -0.8 50 6 24 -22 0 7.4,2.4,-7.4
-soberano golpe 30 -9.4 5.2 -3.4 -0.94 0.05 -0.34 -0.34 0 -0.94 -26 9 -20 24 -190 7.4,2.4,-7.4
-soberano golpe 33 -8.4 5.6 -5.4 -0.7 0.05 -0.7 0.7 0 -0.7 -34 8 -16 18 -320 7.4,2.4,-7.4
-soberano golpe 37 -8.4 5.6 -5.4 -0.7 0.05 -0.7 0.7 0 -0.7 -34 8 -16 18 -360 7.4,2.4,-7.4
-soberano golpe 51.9 -1 -7.4 -1 0 -0.4 0.92 0 -0.92 -0.4 6 -14 20 -10 -360 7.4,2.4,-7.4
-soberano golpe 57.5 -1 -7.4 -1 0 -0.4 0.92 0 -0.92 -0.4 6 -14 20 -10 -360 7.4,2.4,-7.4
-soberano golpe 60 -1 6.6 -10 0 0.2 -0.98 0 0.98 0.2 0 22 -42 36 -360 7.4,2.4,-7.4
-soberano golpe 63 -0.8 10.2 -8 0 0.52 -0.85 0 0.85 0.52 0 30 -44 36 -360 7.4,2.4,-7.4
-soberano golpe 67 -0.8 10.2 -8 0 0.52 -0.85 0 0.85 0.52 0 30 -44 36 -360 7.4,2.4,-7.4
-soberano golpe 78 -6.6 5 -3.4 0.3 -0.62 0.72 -0.5 0.6 -0.62 32 6 0 0 -360 7.4,2.4,-7.4
+soberano parado 0 -3.4 7.4 -7.4 0.34 -0.93 -0.12 -0.5 -0.1 -0.86 8 0 0 0 0 h
+soberano luta 0 -5.4 7.2 -5.4 -0.62 -0.6 -0.5 0.5 0.18 -0.84 22 6 0 0 0 h
+soberano golpe 21.9 -9 5 2.4 -0.8 0.05 0.6 -0.6 0 -0.8 50 6 24 -22 0 h
+soberano golpe 27.5 -9 5 2.4 -0.8 0.05 0.6 -0.6 0 -0.8 50 6 24 -22 0 h
+soberano golpe 30 -9.4 5.2 -3.4 -0.94 0.05 -0.34 -0.34 0 -0.94 -26 9 -20 24 -190 h
+soberano golpe 33 -8.4 5.6 -5.4 -0.7 0.05 -0.7 0.7 0 -0.7 -34 8 -16 18 -320 h
+soberano golpe 37 -8.4 5.6 -5.4 -0.7 0.05 -0.7 0.7 0 -0.7 -34 8 -16 18 -360 h
+soberano golpe 51.9 -1 -7.4 -1 0 -0.4 0.92 0 -0.92 -0.4 6 -14 20 -10 -360 h
+soberano golpe 57.5 -1 -7.4 -1 0 -0.4 0.92 0 -0.92 -0.4 6 -14 20 -10 -360 h
+soberano golpe 60 -1 6.6 -10 0 0.2 -0.98 0 0.98 0.2 0 22 -42 36 -360 h
+soberano golpe 63 -0.8 10.2 -8 0 0.52 -0.85 0 0.85 0.52 0 30 -44 36 -360 h
+soberano golpe 67 -0.8 10.2 -8 0 0.52 -0.85 0 0.85 0.52 0 30 -44 36 -360 h
+soberano golpe 78 -5.4 7.2 -5.4 -0.62 -0.6 -0.5 0.5 0.18 -0.84 22 6 0 0 -360 h
 soberano impacto 30 S astral,runa#48f0d8
 soberano impacto 60 C astral,runa#48f0d8
 soberano_2 parado 0 -8 9.4 -3.6 -0.5 0.62 -0.6 0 -0.7 -0.72 0 3 0 0 0 e
@@ -336,7 +336,7 @@ lamina_brasas C 0.42 -1 6.6 -10 0 0.2 -0.98 0 0.98 0.2 0 22 -42 36 0 c
 lamina_brasas C 0.56 -0.8 10.2 -8 0 0.52 -0.85 0 0.85 0.52 0 30 -44 36 0 c
 lamina_brasas C 0.8 -0.8 10.2 -8 0 0.52 -0.85 0 0.85 0.52 0 30 -44 36 0 c
 foice_estelar rastro b192ff 48f0d8 2 astral,runa#b192ff,faisca#ffffff
-foice_estelar luta 0 -5.4 8.6 -3 0.52 -0.7 0.48 -0.3 0.42 -0.85 26 10 0 0 0 h
+foice_estelar luta 0 -4.6 5.6 -6.6 0.62 -0.66 0.42 -0.3 0.24 -0.92 24 10 0 0 0 h
 foice_estelar A 0.2 -6.4 -3.6 -2.4 -0.2 -0.62 0.75 0 -0.75 -0.62 40 -5 26 -18 0 c
 foice_estelar A 0.42 -1 4 -9.8 0.2 -0.12 -0.97 0.35 0.92 -0.12 -6 13 -28 28 0 c
 foice_estelar A 0.56 4.4 9.8 -6 0.78 0.58 -0.1 0.4 0.1 0.9 -42 19 -32 32 0 c
