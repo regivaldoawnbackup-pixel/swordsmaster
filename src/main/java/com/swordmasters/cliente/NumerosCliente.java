@@ -88,6 +88,8 @@ final class NumerosCliente {
 		Vec3d cam = c.camera().getPos();
 		float delta = c.tickCounter().getTickDelta(false);
 		MatrixStack p = c.matrixStack();
+		// primeiro todos os contornos, depois todas as cores: juntos, o jogo os embaralha por distância
+		for (int vez = 0; vez < 2; vez++) {
 		for (Um u : LISTA) {
 			float t = u.idade + delta, k = t / DURA, sobe = 1 - (1 - k) * (1 - k);
 			Vec3d q = u.pos.add(u.vx * t, sobe * 0.9, u.vz * t).subtract(cam);
@@ -104,10 +106,11 @@ final class NumerosCliente {
 			float x = -f.getWidth(s) / 2f;
 			int sombra = a << 24;
 			var m = p.peek().getPositionMatrix();
-			for (int i = 0; i < 4; i++) f.draw(s, x + (i == 0 ? -1 : i == 1 ? 1 : 0), i == 2 ? -1 : i == 3 ? 1 : 0, sombra, false, m, c.consumers(), TextRenderer.TextLayerType.SEE_THROUGH, 0, 15728880);
-			p.translate(0, 0, 4); // bem à frente do contorno: o jogo ordena por distância
-			f.draw(s, x, 0, a << 24 | COR[u.tipo], false, p.peek().getPositionMatrix(), c.consumers(), TextRenderer.TextLayerType.SEE_THROUGH, 0, 15728880);
+			if (vez == 0) for (int i = 0; i < 4; i++) f.draw(s, x + (i == 0 ? -1 : i == 1 ? 1 : 0), i == 2 ? -1 : i == 3 ? 1 : 0, sombra, false, m, c.consumers(), TextRenderer.TextLayerType.SEE_THROUGH, 0, 15728880);
+			else f.draw(s, x, 0, a << 24 | COR[u.tipo], false, p.peek().getPositionMatrix(), c.consumers(), TextRenderer.TextLayerType.SEE_THROUGH, 0, 15728880);
 			p.pop();
+		}
+		if (c.consumers() instanceof net.minecraft.client.render.VertexConsumerProvider.Immediate i) i.draw();
 		}
 	}
 
