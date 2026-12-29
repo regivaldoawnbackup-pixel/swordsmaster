@@ -86,7 +86,7 @@ if os.environ.get('VER'):
 AURAS='''mestre arma:caos:.35:.9 lamina0:fogo:.35 lamina1:vento:.25 lamina2:sangue:.25 cabeca:faisca#ffe9a0:.12 capa:brasa#ffd257:.15 ~arma:caos:1.2 ~lamina0:fogo:.5 ~lamina1:vento:.5 ~lamina2:sangue:.5
 colosso corpo:brasa#ff8f1f:.6:1.4 corpo:fogo:.2:1.2 cabeca:fumaca#3a3030:.18:1.5 braco_direito:faisca#c04dff:.12:1.3 braco_esquerdo:faisca#ffb300:.12:1.3 corpo:terra:.12:1.3 ~braco_direito:terra:1:1.4 ~braco_esquerdo:terra:1:1.4
 soberano manto:sombra:.35 halo:astral:.3:1.1 cabeca:faisca#48f0d8:.1 garra_d:vazio:.12 garra_e:vazio:.12 arma:vazio:.25 corpo:runa#48f0d8:.1 ~arma:vazio:1.4
-soberano_2 cauda3:sombra:.4:1.2 cauda4:vazio:.3 asa_d:supremo:.2 asa_e:supremo:.2 halo:astral:.3:1.2 arma:supremo:.25 arma_e:vazio:.25 corpo:runa#d48aff:.15:1.3 ~arma:supremo:1.3 ~arma_e:vazio:1.3 ~garra_d:sombra:.4 ~garra_e:sombra:.4
+soberano_2 corpo:brasa#c070ff:.4:1.3 cabeca:faisca#7ff4e2:.3:1.2 cauda3:sombra:.3:1.2 cauda4:vazio:.3 asa_d:supremo:.2 asa_e:supremo:.2 halo:astral:.35:1.3 arma:supremo:.3 garra_d:runa#48f0d8:.06 garra_e:runa#48f0d8:.06 ~arma:supremo:1.6:1.3 ~garra_d:sombra:.4 ~garra_e:sombra:.4
 conde arma:sangue:.2 halo:petala#d22a48:.2:1.2 asa_d:petala#8a1030:.12 asa_e:petala#8a1030:.12 cabeca:faisca#ff3048:.08 capa:sombra:.12 ~arma:sangue:1.4
 arauto asa_d:pena#ffffff:.1:1.1 asa_e:pena#ffffff:.1:1.1 halo:luz:.25 graal:brasa#ffe9a0:.4 arma:luz:.2 corpo:runa#ffd860:.08 ~arma:luz:1.3
 carcereiro lanterna:brasa#48f0d8:.5:1.2 lanterna:faisca#c8fff4:.15 correntes:wither:.08 capuz:sombra:.12 arma:faisca#48f0d8:.12 corpo:runa#48f0d8:.06 ~arma:wither:.9

@@ -339,9 +339,9 @@ final class CorpoMonstro {
 
 	/** Em que altura do cabo a outra mão segura: a mais perto da preferida que o braço alcança, sem bater na primeira. */
 	private static float pega(Vector3f cabo, Vector3f mao, Vector3f ombro, float braco, float prefere) {
-		float melhor = prefere, nota = Float.MAX_VALUE;
-		for (float s = -15; s <= 13; s += 0.5f) {
-			float longe = new Vector3f(cabo).mul(s).add(mao).distance(ombro), n = Math.max(0, longe - braco * 0.97f) * 20 + Math.max(0, 3 - longe) * 8 + Math.abs(s - prefere) * 0.5f + (Math.abs(s) < 4.5f ? 50 : 0);
+		float k = Math.max(1, braco / 14), melhor = prefere * k, nota = Float.MAX_VALUE; // cabos maiores nos braços maiores
+		for (float s = -15 * k; s <= 13 * k; s += 0.5f) {
+			float longe = new Vector3f(cabo).mul(s).add(mao).distance(ombro), n = Math.max(0, longe - braco * 0.97f) * 20 + Math.max(0, 3 - longe) * 8 + Math.abs(s - prefere * k) * 0.5f + (Math.abs(s) < 4.5f * k ? 50 : 0);
 			if (n < nota) {
 				nota = n;
 				melhor = s;

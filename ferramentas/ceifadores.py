@@ -303,20 +303,86 @@ def soberano():
         T=np.linspace(0,1,15);C=[p(0,-20.4+e*(16.5*(1-cos(t*1.85))*.60-2.6*sin(t*3.0)),sg*(1.+e*17.5*sin(t*1.72))) for t in T];LD=[V(0,.95*cos(t*1.5)+.08,-sg*(.55*sin(t*2.)+.25)) for t in T];w=[e*q for q in(2.4,3.6,4.4,4.8,4.9,4.8,4.6,4.2,3.8,3.3,2.7,2.1,1.5,.8,.1)];s.gume(C,w,.5,aço,luz,LD,.72);s.tubo([a-d*b*.2 for a,b,d in zip(C,w,LD)],[.42*max(.25,b/5/e) for b in w],ouro,5)
         for t in(3,6,9):s.tubo([C[t]-LD[t]*.6,C[t]-LD[t]*(3.*e)+V(0,-.4,0)],[.55*e+.1,.06],ouro,4)
     return s
+# ---------- Soberano, segunda forma: a armadura estoura, o eclipse racha, e as mãos soltas viram um segundo par de braços ----------
+def soberano2():
+    s=Corpo(53);osso=s.cor('osso','4f6a72 7f9ea4 aecac8 e6f4ef');esc=s.cor('oco','030607 071012','liso');olho=s.cor('olho','ff5ad8 ffc0f4 ffffff','luz',True);pano=s.cor('pano','0a0716 140e28 20163c 30205a','pano');ouro=s.cor('ouro','7a4f14 b07a20 e0ac3a ffe08a','metal');aço=s.cor('aco','120e1e 1e1830 30264c 4c3c74','metal');mar=s.cor('mar','0f6a66 1a9c92 48d8c4','pano')
+    luz=s.cor('coroa','2ad8c0 7ff4e2 e8fffa','luz',True);roxo=s.cor('roxo','8b2fe0 c070ff f0d0ff','luz',True);negro=s.cor('eclipse','010103 05050a','liso');gema=s.cor('gema','ff5ad8 ffb0f0 ffffff','luz',True)
+    s.osso('raiz',None,(0,24,0)).osso('corpo','raiz',(0,-6,0))
+    s.coluna([(0,-15.5,1.5),(0,-12.6,2.4),(0,-9.6,2.9),(0,-6.6,2.9),(0,-3.6,2.5),(0,-.8,1.6),(0,1.8,.6),(0,4.6,0)],1.45,osso);s.costelas(-14.2,6,2.35,7.,5.8,osso,zc=-1.,r=.66,abre=.13,afina=.09);s.tubo([(0,-13.4,-6.7),(0,-9.8,-7.3),(0,-6.6,-6.8)],[1.,.85,.4],osso,6)
+    s.bola((0,-8.2,-1.2),(2.7,3.1,2.5),roxo,10,7) # o núcleo aceso dentro das costelas
+    for k in range(9):t=k*.7;s.tubo([(2.4*cos(t),-8.2+2.7*sin(t),-1.2),(4.6*cos(t+.35),-8.2+4.6*sin(t+.35),-1.1)],[.5,.06],luz if k%2 else roxo,5)
+    for l in(-1,1):
+        s.tubo([(l*1.,-14.6,-5.6),(l*5,-15.6,-4),(l*10,-13.6,-.6)],[.7,.8,1.05],osso,6)
+        for i,(y,h,a) in enumerate(((-13.4,4.6,1.),(-8.4,4.2,.95),(-3.8,3.4,.78))): # placas rasgadas, abertas para os lados
+            G=[[V(l*(3.6+4.8*sin(t)+.9*k)*a,y+h*k+1.1*sin(t*2+i)*(k>.4),-.6-(6.4-.5*k)*cos(t)*a) for t in np.linspace(.62,2.6,7)] for k in(0,.5,1)];s.pano(G,aço,aço,(0,-7,-.5));s.tubo(G[0],.34,ouro,5,cima=(0,1,0));s.tubo(G[2],.42,ouro,5,cima=(0,1,0));s.bola(G[1][0],.75,gema,7,4)
+        for k in range(4): # ombreiras de lâmina
+            e=1-.14*k;G=[[V(l*(8.4+7.2*sin(u)*e),-17.2+k*2.5-(4.*cos(u)-1.4)*e*.9,6.2*e*v) for v in np.linspace(-1,1,5)] for u in np.linspace(.05,1.75,6)];s.pano(G,aço if k%2==0 else mar,aço,(l*9,-10,0));s.tubo(G[-1],.55,ouro,5,cima=(0,1,0))
+        for k in range(5):b=V(l*(9.4+k*1.7),-19.4+k*1.1,-2.4+k*1.4);d=nz(V(l*(.35+k*.22),-1,.12*k));s.gume([b+d*u*(9.5-k*.9) for u in(0,.35,.7,1)],[1.9,2.1,1.3,.1],.5,ouro if k%2 else aço,luz,[nz(V(l*.9,.35,0))]*4,.62)
+    # caveira com a coroa partida e fogo por dentro
+    s.osso('cabeca','corpo',(0,-16,-1));s.cranio((0,-21.4,-2.2),1.55,osso,esc,olho,.95,largo=.98)
+    A=[V(5.2*cos(t),-25.2+.4*cos(t*2),5.6*sin(t)-1.6) for t in np.linspace(-1.2,4.5,15)];s.tubo(A,.95,ouro,6,True,cima=(0,1,0))
+    for k in range(11):
+        t=-1.15+k*.56;h=(7.,11.5,8.,14.,9.5,17.,9.,13.,7.5,10.5,6.)[k];b=V(5.2*cos(t),-25.6,5.6*sin(t)-1.6);d=nz(V(cos(t)*.42,-1,sin(t)*.42));s.gume([b+d*h*u for u in(0,.3,.68,1)],[2.,2.3,1.4,.1],.62,ouro if k%2 else aço,luz,[V(-sin(t),0,cos(t))]*4,.55);s.gume([b+d*h*u for u in(0,.3,.68,1)],[2.,2.3,1.4,.1],.62,ouro if k%2 else aço,luz,[V(sin(t),0,-cos(t))]*4,.55)
+    for k in range(9):t=k*.7;e=3.6 if k%2 else 2.2;s.tubo([(e*cos(t)*.7,-25.4,e*sin(t)*.7-1.6),(e*cos(t+.5)*.8,-28.4-k%3,e*sin(t+.5)*.8-1.4),(e*cos(t+1)*.3,-32.-1.6*(k%3),e*sin(t+1)*.3-1.)],[1.3,.85,.06],luz if k%2 else roxo,6) # chama
+    for x in(-1.6,-.5,.6,1.7):s.tubo([(x,-14.4,-6.6),(x*1.2,-11.4,-8.4),(x*.6,-7.6+abs(x),-9.)],[.7,.5,.08],osso,5)
+    # manto em farrapos na cintura e a cauda de vértebras
+    s.osso('manto','corpo',(0,2,0));s.tubo([V(5.4*cos(t),1.6,4.2*sin(t)) for t in np.linspace(0,2*pi,17)],1.,ouro,6,False,cima=(0,1,0));s.bola((0,1.8,-4.8),1.4,gema,8,5)
+    for k in range(14):
+        a=k*2*pi/14;f=s.r.uniform(9,17)*(1.25 if sin(a)>.2 else .8);G=[[V((5.2+3.8*h+.5*sin(h*8+k))*cos(a+o*(1-.72*h)),2+f*h,(4.+3.4*h)*sin(a+o*(1-.72*h))+(2.6*h*h if sin(a)>0 else 0)) for o in(-.25,0,.25)] for h in np.linspace(0,1,7)];s.pano(G,pano if k%2 else mar,pano,(0,8,0))
+        if k%2:s.tubo([g[1] for g in G],[.34]*6+[.08],ouro,4)
+    pv=((0,5,0),(0,12,0),(0,18,0),(0,25,0),(0,31,0));rt=(12,20,24,24,18);pai='corpo'
+    for i,(p,g) in enumerate(zip(pv,rt)):
+        s.osso(f'cauda{i}',pai,p,(g,0,0));pai=f'cauda{i}';h=(7,6,7,6,8)[i];e=1.7-.27*i;s.coluna([(0,p[1]+h*u,0) for u in(0,.34,.67,1)],e,osso)
+        for l in(-1,1):s.tubo([(l*e*.6,p[1]+h*.3,0),(l*e*2.1,p[1]+h*.5,.4),(l*e*2.4,p[1]+h*.95,.9)],[.5,.42,.06],osso if i<3 else roxo,5)
+    s.em('cauda4');s.gume([(0,38,0),(0,42,.8),(0,46,.2),(0,50,-1.6)],[2.2,3.2,2.2,.1],.6,aço,luz,[V(0,0,-1)]*4,.6);s.gume([(0,38,0),(0,42,.8),(0,46,.2),(0,50,-1.6)],[2.2,3.2,2.2,.1],.6,aço,luz,[V(0,0,1)]*4,.6)
+    def enfeite(l,x,y,L):
+        for k,(a,b,q) in enumerate(((.50,.60,2.3),(.62,.72,2.1),(.74,.83,1.9))):s.tubo([(x,y+L*a,0),(x,y+L*(b-.012),0)],[q,q*1.12],aço if k%2==0 else mar,8);s.tubo([(x,y+L*(b-.025),0),(x,y+L*b,0)],q*1.24,ouro,8)
+        s.tubo([(x+l*1.8,y+L*.58,.4),(x+l*5.4,y+L*.34,2.)],[1.,.06],luz,6);s.tubo([(x,y+L*.07,0),(x,y+L*.30,0)],[2.2,1.9],aço,8);s.tubo([(x,y+L*.28,0),(x,y+L*.32,0)],2.2,ouro,8)
+    braco(s,osso,20,None,enfeite,piv=(11,-13),grosso=1.45,garra=ouro,cabo=1.35)
+    for l,nm in((-1,'garra_d'),(1,'garra_e')): # o segundo par de braços: as mãos gigantes da primeira forma
+        o=V(l*7.4,-4.6,1.2);s.osso(nm,'corpo',tuple(o),(-42,0,-l*40));s.bola(o,1.7,osso,8,5);s.longo(o,o+V(0,8.6,0),.95,osso,1.7);s.bola(o+V(0,9.2,0),1.55,osso,8,5);s.longo(o+V(-.8,9.6,0),o+V(-.7,17.6,-.4),.62,osso,1.6);s.longo(o+V(.8,9.6,0),o+V(.7,17.6,-.4),.56,osso,1.6)
+        for a,b in((11.2,13.6),(14.4,16.4)):s.tubo([o+V(0,a,0),o+V(0,b,-.2)],[2.1,2.3],aço,8);s.tubo([o+V(0,b-.3,-.2),o+V(0,b+.3,-.2)],2.6,ouro,8)
+        p=o+V(0,18.6,-.5)
+        for k in range(4):
+            x=(k-1.5)*1.55;P=[p+V(x*.5,-.6,0),p+V(x,3.4,-.5),p+V(x*1.25,6.6,-1.6),p+V(x*1.35,8.8,-3.4),p+V(x*1.3,9.8,-5.6)]
+            for i,(a,b) in enumerate(zip(P,P[1:])):s.longo(a,b,(.66,.58,.48,.40)[i],osso,1.45)
+            s.tubo([P[-1],P[-1]+V(0,.2,-2.6)],[.55,.05],ouro,5)
+        P=[p+V(-l*1.6,-.4,-.4),p+V(-l*3.8,2.,-1.8),p+V(-l*4.2,4.6,-3.6)];s.longo(P[0],P[1],.66,osso,1.45);s.longo(P[1],P[2],.52,osso,1.45);s.tubo([P[2],P[2]+V(0,.8,-2.2)],[.55,.05],ouro,5)
+    # o eclipse rachado: três pedaços de anel, o disco partido e estilhaços
+    s.osso('halo','corpo',(0,-13,12));c=V(0,-13,12)
+    for sg in(-1,1): # duas metades do sol negro, afastadas
+        G=[[c+V(sg*(1.1+.7*sin(v*5)),v*10.5,0) if u==0 else c+V(sg*(1.1+(11.2*sqrt(max(0,1-v*v))-.4)*u+.7*sin(v*5)*(1-u)),v*11.2,0) for u in(0,.5,1)] for v in np.linspace(-.98,.98,13)]
+        for z in(-.7,.7):s.pano([[p+V(0,0,z) for p in g] for g in G],negro,None,c-V(0,0,z)*20)
+        s.tubo([g[0] for g in G],.5,roxo,5);s.tubo([g[2] for g in G],.8,luz,6)
+    for a,b in((-2.5,-.75),(-.35,1.15),(1.75,3.35)):
+        P=[c+V(cos(t)*15.4,sin(t)*15.4,0) for t in np.linspace(a,b,11)];s.tubo(P,[.2,.8,1.,1.05,1.1,1.1,1.1,1.05,1.,.8,.2],ouro,6)
+        for k in range(1,10,2):t=a+(b-a)*k/10;d=V(cos(t),sin(t),0);h=9.5 if k==5 else 5.;[s.gume([c+d*(15.6+h*u) for u in(0,.4,.8,1)],[2.,2.3,1.1,.1],.5,ouro if k%4==1 else aço,luz,[V(-sin(t)*q,cos(t)*q,0)]*4,.55) for q in(-1,1)]
+    for k in range(10):t=s.r.uniform(0,6.28);q=s.r.uniform(18,24);s.bola(c+V(cos(t)*q,sin(t)*q,s.r.uniform(-2,2)),(s.r.uniform(.5,1.1),s.r.uniform(.8,1.8),.5),negro if k%2 else roxo,5,3,rz(t))
+    for l,nm in((-1,'asa_d'),(1,'asa_e')): # asas de lâminas presas em ossos
+        s.osso(nm,'corpo',(l*5,-12,5));B=V(l*5,-12,5);J=B+V(l*11,-9,4);K=B+V(l*24,-13,5.5);s.longo(B,J,1.1,osso,1.6);s.longo(J,K,.85,osso,1.6);s.bola(J,1.5,osso,7,4)
+        for i,u in enumerate((.12,.34,.56,.78,1.,1.22,1.44,1.68,1.92)):
+            b=B+(J-B)*u if u<1 else J+(K-J)*(u-1);g=1.42-.24*i;d=nz(V(l*cos(g),sin(g),.10));h=15.5+8.5*sin(i/8*pi*.9)+(5 if i==8 else 0);e=nz(V(l*sin(g),-cos(g),0));L_=[b+d*h*w-e*1.6*sin(w*pi) for w in(0,.2,.45,.7,.9,1)];s.gume(L_,[1.3,2.,2.5,2.2,1.2,.1],.42,aço if i%2==0 else mar,luz if i%2==0 else roxo,[e]*6,.68);s.tubo([L_[0],L_[1],L_[2]],[.6,.5,.2],ouro,5)
+    s.em('arma');p=foice(s,ARMA,aço,ouro,ouro,aço,luz,gema,(-31,29),1.35) # uma foice de duas pontas, do tamanho dele
+    for sg,y0,E in((-1,-31,1.55),(1,29.5,1.0)):
+        s.bola(p(0,y0,0),(2.7,3.,2.7),ouro,8,5);s.bola(p(0,y0,sg*1.7),(1.6,1.9,1.5),gema,7,4)
+        for z in(-1,1):s.gume([p(0,y0+sg*(2+9*t),.2) for t in(0,.35,.7,1)],[2.3,2.8,1.6,.1],.7,ouro,luz,[V(0,0,z)]*4,.6)
+        T=np.linspace(0,1,15);C=[p(0,y0+(-sg)*E*(16.5*(1-cos(t*1.85))*.60-2.6*sin(t*3.)),sg*(1.6+E*17.5*sin(t*1.72))) for t in T];LD=[V(0,-sg*(.95*cos(t*1.5)+.08),-sg*(.55*sin(t*2.)+.25)) for t in T];w=[E*q for q in(2.4,3.8,4.8,5.2,5.3,5.2,5.,4.6,4.1,3.5,2.9,2.2,1.5,.8,.1)];s.gume(C,w,.7,aço,luz if sg<0 else roxo,LD,.72);s.tubo([a-d*b*.2 for a,b,d in zip(C,w,LD)],[.6*max(.25,b/5.2/E) for b in w],ouro,5)
+        for t in(2,4,6,8,10):s.tubo([C[t]-LD[t]*.8,C[t]-LD[t]*(4.2*E*(1-t*.05))+V(0,0,0)],[.8,.06],ouro,5)
+    return s
 ARMA=(-7,11,0)
-def braco(s,osso,L,punho,enfeite,piv=(6.5,-1.5),grosso=1.,garra=None):
+def braco(s,osso,L,punho,enfeite,piv=(6.5,-1.5),grosso=1.,garra=None,cabo=.95):
     """braço de esqueleto: úmero, rádio e ulna; a mão é outro osso, e a foice sai da direita"""
     global ARMA
     for l,nm in((-1,'braco_direito'),(1,'braco_esquerdo')):
-        x,y=l*piv[0],piv[1];s.osso(nm,'corpo',(x,y,0));j=y+L*.42;f=y+L-2.7
+        x,y=l*piv[0],piv[1];s.osso(nm,'corpo',(x,y,0));j=y+L*.42;f=y+L-2.7*max(1,grosso*.95)
         s.bola((x,y,0),1.25*grosso,osso,7,4);s.longo((x,y+.2,0),(x,j-.35,0),.62*grosso,osso,1.75);s.bola((x,j,.15),1.02*grosso,osso,7,4) # cotovelo
         s.longo((x-.52*grosso,j+.5,0),(x-.42*grosso,f,0),.42*grosso,osso,1.6);s.longo((x+.52*grosso,j+.4,.1),(x+.42*grosso,f,0),.38*grosso,osso,1.6)
         if punho is not None:
             for a,b in((.62,.70),(.72,.79)):s.tubo([(x,y+L*a,0),(x,y+L*b,0)],[1.35,1.5],punho,8)
         if enfeite:enfeite(l,x,y,L)
     ARMA=(-piv[0],piv[1]+L,0)
-    s.osso('mao_d','braco_direito',ARMA,(72,0,0));s.t=lambda p:p+V(*ARMA);s.mao(osso,.95,1,garra,grosso);s.t=None
-    s.osso('mao_e','braco_esquerdo',(piv[0],piv[1]+L,0),(72,0,0));s.t=lambda p:p+V(piv[0],piv[1]+L,0);s.mao(osso,.95,-1,garra,grosso);s.t=None
+    s.osso('mao_d','braco_direito',ARMA,(72,0,0));s.t=lambda p:p+V(*ARMA);s.mao(osso,cabo,1,garra,grosso);s.t=None
+    s.osso('mao_e','braco_esquerdo',(piv[0],piv[1]+L,0),(72,0,0));s.t=lambda p:p+V(piv[0],piv[1]+L,0);s.mao(osso,cabo,-1,garra,grosso);s.t=None
     s.osso('arma','braco_direito',ARMA,(72,0,0))
 def velha(n):
     """a foice que o Crepúsculo já tinha, com o desenho e o brilho dela"""
@@ -326,7 +392,7 @@ def velha(n):
         for k in range(0,20,5):q[:,k:k+3]+=d
     return T[0],T[1],Q[0],Q[1]
 def todos():
-    s=crepusculo();a=velha('guarda_crepusculo');print('crepúsculo',s.fecha('guarda_crepusculo',a),'podridão',podridao().fecha('guarda_podridao'),'soberano',soberano().fecha('soberano'))
+    s=crepusculo();a=velha('guarda_crepusculo');print('crepúsculo',s.fecha('guarda_crepusculo',a),'podridão',podridao().fecha('guarda_podridao'),'soberano',soberano().fecha('soberano'),soberano2().fecha('soberano_2'))
     p=RAIZ+'monstros.txt';L=open(p).read().split('\n')
     for i,l in enumerate(L): # a Podridão agora tem pernas, e a lua do Crepúsculo não gira
         if l.startswith('guarda_podridao '):L[i]=l.replace('olhar,flutuar,atacar','olhar,humano_parado,humano_andar,atacar')
