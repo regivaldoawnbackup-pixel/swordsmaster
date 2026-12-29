@@ -33,7 +33,7 @@ import java.util.Map;
  */
 public final class Postura {
 	/** Onde está o punho direito, para onde vão a ponta e o fio, quanto o tronco gira e inclina e onde estão as pernas (em graus). */
-	record Pose(float t, Vector3f mao, Quaternionf giro, float tronco, float inclina, float direita, float esquerda) {}
+	record Pose(float t, Vector3f mao, Quaternionf giro, float tronco, float inclina, float direita, float esquerda, float volta) {}
 
 	private static final class Luta {
 		Item item;
@@ -47,7 +47,7 @@ public final class Postura {
 	private static final float DURA = 10, GUARDA_EM = 120, GUARDANDO = 14;
 	/** Como a espada fica na cintura: a boca da bainha, a ponta para trás e o fio para cima. */
 	private static final Vector3f CINTURA = new Vector3f(5.7f, 10.4f, -3.0f), PONTA = new Vector3f(0.10f, 0.40f, 0.91f), FIO = new Vector3f(0, -0.91f, 0.40f);
-	private static final Pose BAINHA = new Pose(0, new Vector3f(5.0f, 8.6f, -6.6f), Pegada.giro(PONTA, FIO), -24, 6, 10, -16);
+	private static final Pose BAINHA = new Pose(0, new Vector3f(5.0f, 8.6f, -6.6f), Pegada.giro(PONTA, FIO), -24, 6, 10, -16, 0);
 	private static final Pose GUARDA = q(0, -1.6f, 8.6f, -8, 0.16f, -0.60f, -0.78f, 0, 0.78f, -0.60f, 14, 4, 20, -20);
 	private static final Pose PESADA = q(0, -4.5f, 10, -5, -0.30f, 0.42f, -0.86f, 0.1f, 0.86f, 0.42f, 18, 7, 22, -22);
 	private static final Pose HASTE = q(0, -5.4f, 11, -2, 0.36f, -0.20f, -0.91f, 0, 0.91f, -0.20f, 30, 5, 22, -22);
@@ -91,11 +91,11 @@ public final class Postura {
 	private Postura() {}
 
 	private static Pose q(float t, float x, float y, float z, float px, float py, float pz, float fx, float fy, float fz, float tronco, float inclina, float d, float e) {
-		return new Pose(t, new Vector3f(x, y, z), Pegada.giro(new Vector3f(px, py, pz), new Vector3f(fx, fy, fz)), tronco, inclina, d, e);
+		return new Pose(t, new Vector3f(x, y, z), Pegada.giro(new Vector3f(px, py, pz), new Vector3f(fx, fy, fz)), tronco, inclina, d, e, 0);
 	}
 
 	private static Pose entre(Pose a, Pose b, float k) {
-		return new Pose(0, new Vector3f(a.mao).lerp(b.mao, k), new Quaternionf(a.giro).slerp(b.giro, k), MathHelper.lerp(k, a.tronco, b.tronco), MathHelper.lerp(k, a.inclina, b.inclina), MathHelper.lerp(k, a.direita, b.direita), MathHelper.lerp(k, a.esquerda, b.esquerda));
+		return new Pose(0, new Vector3f(a.mao).lerp(b.mao, k), new Quaternionf(a.giro).slerp(b.giro, k), MathHelper.lerp(k, a.tronco, b.tronco), MathHelper.lerp(k, a.inclina, b.inclina), MathHelper.lerp(k, a.direita, b.direita), MathHelper.lerp(k, a.esquerda, b.esquerda), MathHelper.lerp(k, a.volta, b.volta));
 	}
 
 	static boolean katana(Item i) {
@@ -186,15 +186,20 @@ public final class Postura {
 			return null;
 		}
 		boolean haste = haste(i);
-		Pose parada = g > 0 ? BAINHA : corre ? CORRIDA : haste ? HASTE : pesada(i) ? PESADA : dupla ? DUPLA : GUARDA;
+		Pose[] dela = CorpoMonstro.daArma(i, "luta");
+		Pose parada = g > 0 ? BAINHA : corre ? CORRIDA : dela != null && dela.length > 0 && !dupla ? dela[0] : haste ? HASTE : pesada(i) ? PESADA : dupla ? DUPLA : GUARDA;
 		if (l.agora == null) l.agora = parada;
 		if (u >= 0 && u < 1) {
 			if (l.visto != l.inicio) {
 				l.visto = l.inicio;
 				l.de = l.agora;
 			}
-			l.agora = golpe(l.vez == 0 ? SAQUE : haste ? ESTOCADAS[(l.vez - 1) % 2] : CORTES[(l.vez - 1) % 3], l.de, parada, u);
-		} else l.agora = entre(l.agora, parada, 1 - (float) Math.exp(-dt * 13));
+			Pose[] unico = l.vez > 0 ? CorpoMonstro.daArma(i, new String[]{"A", "B", "C"}[(l.vez - 1) % 3]) : null;
+			l.agora = golpe(unico != null && unico.length > 0 ? unico : l.vez == 0 ? SAQUE : haste ? ESTOCADAS[(l.vez - 1) % 2] : CORTES[(l.vez - 1) % 3], l.de, parada, u);
+		} else {
+			if (l.agora.volta != 0) l.agora = new Pose(0, l.agora.mao, l.agora.giro, l.agora.tronco, l.agora.inclina, l.agora.direita, l.agora.esquerda, 0); // completou a volta
+			l.agora = entre(l.agora, parada, 1 - (float) Math.exp(-dt * 13));
+		}
 		l.vale = true;
 		return l.agora;
 	}
@@ -203,6 +208,7 @@ public final class Postura {
 		int n = 0;
 		while (n < k.length && k[n].t <= u) n++;
 		Pose a = n == 0 ? de : k[n - 1], b = n == k.length ? fim : k[n];
+		if (n == k.length && a.volta != 0) a = new Pose(a.t, a.mao, a.giro, a.tronco, a.inclina, a.direita, a.esquerda, 0);
 		float ta = n == 0 ? 0 : a.t, tb = n == k.length ? 1 : b.t, x = MathHelper.clamp((u - ta) / (tb - ta), 0, 1);
 		if (n == 0 || n == k.length) x = x * x * (3 - 2 * x);
 		return entre(a, b, x);
@@ -212,7 +218,7 @@ public final class Postura {
 	static Pose segunda(AbstractClientPlayerEntity e, float delta, boolean corre) {
 		float s = e.preferredHand == Hand.OFF_HAND ? e.getHandSwingProgress(delta) : 0;
 		Pose p = s > 0 ? golpe(CORTES[0], DUPLA, DUPLA, s) : corre ? CORRIDA : DUPLA;
-		return new Pose(0, new Vector3f(-p.mao.x, p.mao.y, p.mao.z), Pegada.espelhado(p.giro, true), -p.tronco, p.inclina, p.direita, p.esquerda);
+		return new Pose(0, new Vector3f(-p.mao.x, p.mao.y, p.mao.z), Pegada.espelhado(p.giro, true), -p.tronco, p.inclina, p.direita, p.esquerda, 0);
 	}
 
 	/** 0 parado; de 0 a 1 durante o golpe. */

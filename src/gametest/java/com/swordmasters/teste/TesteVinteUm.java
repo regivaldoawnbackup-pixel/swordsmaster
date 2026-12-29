@@ -154,6 +154,47 @@ public class TesteVinteUm implements FabricGameTest {
 		});
 	}
 
+	/** O quarto golpe de cada arma de chefe solta um ataque a mais, só dela. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "arremate", tickLimit = 900)
+	public void arremate(TestContext c) {
+		PlayerEntity p = jogador(c);
+		c.getWorld().spawnEntity(p);
+		Niveis.de(p).nivel = 100;
+		List<String> erros = new java.util.ArrayList<>();
+		int t = 4;
+		for (ReliquiaItem r : ReliquiaItem.ITENS) {
+			LivingEntity[] e = {null};
+			float[] vida = new float[2];
+			for (int g = 0; g < 4; g++) {
+				int vez = g;
+				com.swordmasters.teste.Passo.em(c, t + g * 24, () -> {
+					if (vez == 0) {
+						p.setStackInHand(Hand.MAIN_HAND, new ItemStack(r));
+						e[0] = c.spawnEntity(net.minecraft.entity.EntityType.IRON_GOLEM, new BlockPos(3, 1, 4));
+						((net.minecraft.entity.mob.MobEntity) e[0]).setAiDisabled(true);
+						e[0].getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(100000);
+						e[0].setHealth(100000);
+					}
+					vida[vez == 3 ? 1 : 0] = e[0].getHealth();
+					r.postHit(p.getMainHandStack(), e[0], p);
+				});
+				// só o que os efeitos do golpe tiraram: o terceiro sem arremate, o quarto com ele
+				if (g >= 2) com.swordmasters.teste.Passo.em(c, t + g * 24 + 21, () -> vida[vez == 3 ? 1 : 0] -= e[0].getHealth());
+			}
+			com.swordmasters.teste.Passo.em(c, t + 98, () -> {
+				System.out.println("CERTO arremate " + Registries.ITEM.getId(r).getPath() + " terceiro " + vida[0] + " quarto " + vida[1]);
+				if (vida[1] < vida[0] + 40) erros.add(Registries.ITEM.getId(r).getPath() + " " + vida[0] + "/" + vida[1]);
+				e[0].discard();
+			});
+			t += 104;
+		}
+		com.swordmasters.teste.Passo.em(c, t, () -> {
+			p.discard();
+			c.assertTrue(erros.isEmpty(), "sem arremate: " + erros);
+			c.complete();
+		});
+	}
+
 	/** Cada arco solta a flecha do seu elemento, e ela faz efeito mesmo errando o alvo. */
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vuFlecha", tickLimit = 200)
 	public void flechaNoChao(TestContext c) {

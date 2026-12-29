@@ -486,7 +486,7 @@ public class Monstro extends HostileEntity {
 	}
 
 	/** Poses de ataque que o cliente conhece; vão pelo número. */
-	private static final java.util.List<String> POSES = java.util.List.of("golpe", "invocar", "corte", "giro", "pisao", "investida", "feixe", "salto", "sopro", "tonto", "cura", "nada");
+	private static final java.util.List<String> POSES = java.util.List.of("golpe", "invocar", "corte", "giro", "pisao", "investida", "feixe", "salto", "sopro", "tonto", "cura", "nada", "arma");
 	private static final int POSE = 90;
 
 	void animar(String pose) {

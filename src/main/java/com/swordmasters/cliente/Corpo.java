@@ -67,7 +67,12 @@ public final class Corpo {
 
 	/** A dobra não é um corte: cresce de um pouco antes até um pouco depois da junta. */
 	public static float dobraEm(float y, float junta, float angulo) {
-		return angulo * MathHelper.clamp((y - junta + MACIO) / (2 * MACIO), 0, 1);
+		return dobraEm(y, junta, angulo, 1);
+	}
+
+	/** macio: 1 no tamanho do jogador, mais nos gigantes. */
+	static float dobraEm(float y, float junta, float angulo, float macio) {
+		return angulo * MathHelper.clamp((y - junta + MACIO * macio) / (2 * MACIO * macio), 0, 1);
 	}
 
 	private static float mais(float k, float a, float b) {
@@ -150,6 +155,7 @@ public final class Corpo {
 
 		if (e.isInSneakingPose()) p.translate(0, 0.125f, 0); // o jogo afunda quem agacha; aqui quem desce é o joelho
 		if (!vitrine) p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-c.vira));
+		if (armado && arma.volta() != 0) p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-arma.volta()));
 		p.translate(-tx * PX, -desce * PX, tz * PX);
 
 		for (int i = 0; i < 2; i++) {
@@ -239,7 +245,7 @@ public final class Corpo {
 	 * Põe a ponta do membro no alvo com dois ossos: s 1 dobra para trás (joelho), -1 para a frente (cotovelo).
 	 * O polo diz para que lado a junta aponta; fora é quanto o meio do braço fica ao lado do ombro.
 	 */
-	private static void alcanca(Membro m, Vector3f de, Vector3f alvo, float a, float b, float s, Vector3f polo, float fora) {
+	static void alcanca(Membro m, Vector3f de, Vector3f alvo, float a, float b, float s, Vector3f polo, float fora) {
 		m.pivo.set(de);
 		m.giro.identity();
 		for (int v = 0; v < (fora == 0 ? 1 : 3); v++) {

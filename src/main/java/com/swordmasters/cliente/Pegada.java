@@ -118,6 +118,22 @@ public final class Pegada {
 		p.translate(-g, -g, -0.5f);
 	}
 
+	/** Cada arma de chefe tem a própria ordem de golpes. */
+	private static Quadro[] golpe(Item i, int vez) {
+		if (estocada(i)) return ESTOCADA;
+		if (!(i instanceof ReliquiaItem)) return CORTES[vez];
+		int[] ordem = switch (Registries.ITEM.getId(i).getPath()) { // 3 é a estocada
+			case "presa_hidra" -> new int[]{3, 1, 3};
+			case "lamina_brasas" -> new int[]{1, 0, 2};
+			case "foice_estelar" -> new int[]{0, 1, 0};
+			case "lamina_primordial" -> new int[]{2, 0, 1};
+			case "lamina_partida" -> new int[]{0, 1, 3};
+			case "quebra_eras" -> new int[]{2, 0, 2};
+			default -> new int[]{0, 1, 2};
+		};
+		return ordem[vez] == 3 ? ESTOCADA : CORTES[ordem[vez]];
+	}
+
 	// ---------- terceira pessoa ----------
 
 	/** A matriz vem do punho: x para fora, y para a frente e z para cima, com o braço 18 graus adiantado. */
@@ -206,7 +222,7 @@ public final class Pegada {
 			}
 			g.antes = bate;
 			if (u < 1) {
-				Quadro[] k = estocada(i) ? ESTOCADA : CORTES[Math.max(0, g.vez)];
+				Quadro[] k = golpe(i, Math.max(0, g.vez));
 				int n = 0;
 				while (n < k.length && k[n].t <= u) n++;
 				Quadro a = n == 0 ? new Quadro(0, g.deOnde, g.deGiro) : k[n - 1], b = n == k.length ? new Quadro(1, base.onde, base.giro) : k[n];

@@ -262,12 +262,18 @@ public final class Fisica {
 		var r = e.getRandom();
 		int ef = Estado.ficha.efeitos;
 		boolean golpe = e.handSwinging;
-		if (r.nextFloat() > (golpe ? 0.9f : 0.16f) * (ef == 0 ? 1 : ef == 1 ? 0.5f : 0.2f)) return;
+		CorpoMonstro.Rastro unico = CorpoMonstro.rastro(s.getItem()); // as armas dos chefes soltam o dobro, e cada uma as suas
+		if (r.nextFloat() > (golpe ? 0.9f : unico != null ? 0.34f : 0.16f) * (ef == 0 ? 1 : ef == 1 ? 0.5f : 0.2f)) return;
 		Vector3f ponta = malha.lamina(0)[1], q = new Vector3f(ponta).mul(0.42f + 0.55f * r.nextFloat());
 		q.z = 0.5f + (r.nextFloat() - 0.5f) * 0.04f;
 		p.peek().getPositionMatrix().transformPosition(q);
 		Vec3d c = mc.gameRenderer.getCamera().getPos(), v = e.getVelocity();
-		mc.world.addParticle(Po.de(elemento(s.getItem()), dentro ? 0.42f : 0.7f), c.x + q.x, c.y + q.y, c.z + q.z, v.x * 0.6, 0.01, v.z * 0.6);
+		Po po = Po.de(elemento(s.getItem()), dentro ? 0.42f : 0.7f);
+		if (unico != null) {
+			Po x = unico.po().get(r.nextInt(unico.po().size()));
+			po = new Po(x.tipo(), x.cor(), dentro ? 0.46f : 0.85f);
+		}
+		mc.world.addParticle(po, c.x + q.x, c.y + q.y, c.z + q.z, v.x * 0.6, 0.01, v.z * 0.6);
 	}
 
 	/** Espada largada: vem rodando pelo ar, finca de ponta no chão e fica tremendo um pouco. */

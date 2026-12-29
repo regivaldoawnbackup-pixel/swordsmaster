@@ -93,6 +93,13 @@ final class Ataques {
 
 	/** Quantos ataques cada um conhece. */
 	static int quantos(String id) {
+		return comuns(id) + (ARMADOS.contains(id) ? 1 : 0);
+	}
+
+	/** Estes têm uma sequência só deles com a arma na mão, sempre o último ataque da lista. */
+	static final Set<String> ARMADOS = Set.of("arauto", "carcereiro", "conde", "guarda_inverno", "guarda_tempestade", "guarda_crepusculo", "guarda_podridao", "mestre", "soberano", "soberano_2", "senhor_brasas", "forjador", "rei_partido", "ferrugem");
+
+	private static int comuns(String id) {
 		return id.equals("soberano_2") || id.equals("rei_partido") || id.equals("ferrugem") ? 6 : id.startsWith("guarda_") ? 4 : id.equals("forjador") || id.equals("tita_eras") ? 5 : 3;
 	}
 
@@ -108,6 +115,10 @@ final class Ataques {
 
 	static void soltar(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia, int qual) {
 		int n = qual % 3;
+		if (ARMADOS.contains(c.especie.id()) && qual == comuns(c.especie.id())) {
+			arma(c, m, l, furia);
+			return;
+		}
 		switch (c.especie.id()) {
 			case "mestre" -> {
 				if (n == 0) chuva(c, m, l, furia, Elemento.LUZ, 16, NADA);
@@ -234,6 +245,216 @@ final class Ataques {
 				else if (cor == Elemento.RAIO || cor == Elemento.ASTRAL) investida(c, m, l, 18, cor, NADA);
 				else linha(c, m, l, furia, cor, 15, e);
 			}
+		}
+	}
+
+	// ---------- a sequência que cada um faz com a própria arma ----------
+	private static double rumo(Monstro c, LivingEntity p) {
+		return Math.atan2(p.getZ() - c.getZ(), p.getX() - c.getX());
+	}
+
+	/** Um golpe da sequência: escolhe o rumo quando o aviso aparece, vira o corpo para lá e só então fere. */
+	private static void vez(Monstro c, List<PlayerEntity> l, int impacto, int aviso, java.util.function.BiConsumer<Vec3d, Double> faz) {
+		Agenda.depois(Math.max(1, impacto - aviso), () -> {
+			if (!pode(c)) return;
+			PlayerEntity p = l.stream().filter(Util::vale).min(java.util.Comparator.comparingDouble(c::squaredDistanceTo)).orElse(null);
+			if (p == null) return;
+			double a = rumo(c, p);
+			float g = (float) Math.toDegrees(a) - 90;
+			c.getNavigation().stop();
+			c.setYaw(g);
+			c.setBodyYaw(g);
+			c.setHeadYaw(g);
+			faz.accept(c.getPos(), a);
+		});
+	}
+
+	/** A área que a lâmina varre, em leque: de um lado ao outro, até o alcance dela. */
+	private static void leque(Monstro c, ServerWorld m, String forma, Elemento cor, Vec3d o, double rumo, double abre, double alcance, float dano, int espera, Consumer<LivingEntity> e) {
+		for (double r = 2; r <= alcance; r += 2.3) {
+			int n = Math.max(1, (int) Math.round(abre * r / 2.3));
+			for (int i = 0; i < n; i++) {
+				double a = rumo + (n == 1 ? 0 : ((double) i / (n - 1) - 0.5) * abre);
+				zona(c, m, forma, cor, o.add(Math.cos(a) * r, 0, Math.sin(a) * r), 1.35, dano, espera, e);
+			}
+		}
+	}
+
+	/** Em linha reta a partir dele; cada ponto sai um tique depois do anterior. */
+	private static void reta(Monstro c, ServerWorld m, String forma, Elemento cor, Vec3d o, double rumo, int quantas, double raio, float dano, int espera, Consumer<LivingEntity> e) {
+		Vec3d v = new Vec3d(Math.cos(rumo), 0, Math.sin(rumo)).multiply(raio * 1.7);
+		Golpes.linha(m, forma, cor, o.add(v), v, raio, espera, 1, quantas);
+		for (int i = 1; i <= quantas; i++) zona(c, m, "", cor, o.add(v.multiply(i)), raio, dano, espera + i, e);
+	}
+
+	private static void roda(Monstro c, ServerWorld m, Elemento cor, Vec3d o, double r, float dano, int espera, Consumer<LivingEntity> e) {
+		Golpes.livre(m, "anel", cor, o, Vec3d.ZERO, r, espera, 14);
+		Agenda.depois(espera, () -> {
+			if (pode(c)) for (LivingEntity p : vitimas(c, m, 40)) if (Math.abs(plano(p.getPos(), o) - r) < 1.5 && Math.abs(p.getY() - o.y) < 1.2) { // pular na hora certa também escapa
+				bater(c, p, dano);
+				e.accept(p);
+			}
+		});
+	}
+
+	private static void ar(Monstro c, ServerWorld m, int quando, String som, double tom) {
+		Agenda.depois(quando, () -> {
+			if (pode(c)) Util.som(m, som, c.getPos(), tom, 2);
+		});
+	}
+
+	private static void arma(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		String id = c.especie.id();
+		c.animar("arma");
+		dizer(c, m, Text.translatable("swordmasters.golpe_arma." + id).formatted(net.minecraft.util.Formatting.GOLD));
+		float f = furia ? 1.15f : 1;
+		switch (id) {
+			case "arauto" -> { // dois cortes de luz e a sentença: uma cruz de pilares
+				vez(c, l, 20, 14, (o, a) -> leque(c, m, "lamina", Elemento.LUZ, o, a, 1.9, 5, 14 * f, 14, NADA));
+				vez(c, l, 34, 11, (o, a) -> leque(c, m, "lamina", Elemento.LUZ, o, a, 1.9, 5, 14 * f, 11, NADA));
+				vez(c, l, 58, 20, (o, a) -> {
+					for (int i = 0; i < 4; i++) reta(c, m, "pilar", Elemento.LUZ, o, a + i * Math.PI / 2, i == 0 ? 8 : 5, 1.4, 18 * f, 20, NADA);
+				});
+				for (int t : new int[]{20, 34, 58}) ar(c, m, t, "block.amethyst_block.chime", 0.8);
+			}
+			case "carcereiro" -> { // a lanterna puxa você pela corrente para dentro do giro da chave
+				Agenda.depois(18, () -> {
+					if (!pode(c)) return;
+					Util.som(m, "block.chain.place", c.getPos(), 0.5, 3);
+					for (PlayerEntity p : alvos(c, m, 20)) {
+						Golpes.preso(m, "corrente", Elemento.ASTRAL, c, p, Vec3d.ZERO, 0.4, 4, 14);
+						Agenda.repetir(5, 2, i -> {
+							if (pode(c) && plano(p.getPos(), c.getPos()) > 3) Util.empurrarDe(p, c.getPos(), -0.62, 0.06);
+						});
+					}
+				});
+				vez(c, l, 42, 18, (o, a) -> zona(c, m, "giro", Elemento.WITHER, o, 4.6, 17 * f, 18, NADA));
+				vez(c, l, 68, 20, (o, a) -> leque(c, m, "rachadura", Elemento.WITHER, o, a, 0.7, 7, 20 * f, 20, ATORDOA));
+			}
+			case "conde" -> { // quatro estocadas seguidas e um corte que bebe o sangue
+				for (int t : new int[]{16, 25, 34, 43}) {
+					vez(c, l, t, 10, (o, a) -> reta(c, m, "espinhos", Elemento.SANGUE, o, a, 6, 0.95, 11 * f, 9, NADA));
+					ar(c, m, t, "entity.player.attack.sweep", 1.6);
+				}
+				vez(c, l, 62, 15, (o, a) -> leque(c, m, "lamina", Elemento.SANGUE, o, a, 2.6, 5.2, 18 * f, 15, p -> c.heal(40)));
+				ar(c, m, 62, "entity.player.attack.sweep", 0.7);
+			}
+			case "guarda_inverno" -> { // dois cortes que deixam gelo e a espada fincada, que congela em volta
+				for (int t : new int[]{22, 42}) vez(c, l, t, 15, (o, a) -> leque(c, m, "espinhos", Elemento.GELO, o, a, 1.8, 5, 14 * f, 15, poe(StatusEffects.SLOWNESS, 2, 1)));
+				vez(c, l, 68, 22, (o, a) -> {
+					roda(c, m, Elemento.GELO, o, 3, 18 * f, 22, poe(StatusEffects.SLOWNESS, 3, 3));
+					roda(c, m, Elemento.GELO, o, 7, 18 * f, 30, poe(StatusEffects.SLOWNESS, 3, 3));
+				});
+				ar(c, m, 68, "block.glass.break", 0.6);
+			}
+			case "guarda_tempestade" -> { // chama o raio para a lâmina, devolve em linha e depois na sua cabeça
+				Agenda.depois(18, () -> {
+					if (!pode(c)) return;
+					Golpes.zona(m, "relampago", Elemento.RAIO, c.getPos(), 1.4, 1, c.getPos());
+					Util.som(m, "item.trident.thunder", c.getPos(), 1.4, 1.5);
+				});
+				vez(c, l, 40, 16, (o, a) -> {
+					for (int k = -1; k <= (furia ? 1 : -1); k++) if (furia) reta(c, m, "relampago", Elemento.RAIO, o, a + k * 0.4, 8, 1.2, 18 * f, 16, NADA);
+					if (!furia) reta(c, m, "relampago", Elemento.RAIO, o, a, 8, 1.2, 18, 16, NADA);
+				});
+				Agenda.depois(44, () -> {
+					for (PlayerEntity p : l) if (Util.vale(p)) zona(c, m, "relampago", Elemento.RAIO, p.getPos(), 2.8, 22 * f, 20, ATORDOA);
+				});
+			}
+			case "guarda_crepusculo" -> { // duas voltas da foice: primeiro perto, depois longe
+				vez(c, l, 26, 20, (o, a) -> zona(c, m, "giro", Elemento.SOMBRA, o, 4.4, 17 * f, 20, poe(StatusEffects.DARKNESS, 3, 0)));
+				vez(c, l, 52, 20, (o, a) -> {
+					roda(c, m, Elemento.SOMBRA, o, 5.6, 17 * f, 20, poe(StatusEffects.DARKNESS, 3, 0));
+					roda(c, m, Elemento.SOMBRA, o, 8.6, 17 * f, 24, poe(StatusEffects.DARKNESS, 3, 0));
+				});
+				for (int t : new int[]{26, 52}) ar(c, m, t, "entity.player.attack.sweep", 0.5);
+			}
+			case "guarda_podridao" -> { // cada corte semeia uma poça; o último arranca a colheita do chão
+				for (int t : new int[]{24, 48}) vez(c, l, t, 17, (o, a) -> {
+					leque(c, m, "lamina", Elemento.VENENO, o, a, 1.9, 5, 13 * f, 17, poe(StatusEffects.POISON, 4, 1));
+					Vec3d q = o.add(Math.cos(a) * 4, 0, Math.sin(a) * 4);
+					Agenda.depois(17, () -> {
+						if (!pode(c)) return;
+						Golpes.livre(m, "poca", Elemento.VENENO, q, Vec3d.ZERO, 2.4, 6, 70);
+						for (int k = 1; k < 8; k++) Agenda.depois(k * 10, () -> {
+							if (Util.vale(c)) for (LivingEntity x : vitimas(c, m, 40)) if (plano(x.getPos(), q) < 2.3 && Math.abs(x.getY() - q.y) < 1.5) bater(c, x, 4);
+						});
+					});
+				});
+				vez(c, l, 74, 18, (o, a) -> reta(c, m, "espinhos", Elemento.VENENO, o, a, 8, 1.4, 19 * f, 18, poe(StatusEffects.POISON, 5, 2)));
+			}
+			case "mestre" -> { // fogo, vento e sangue, um corte de cada, e os três de uma vez
+				Elemento[] e = {Elemento.FOGO, Elemento.VENTO, Elemento.SANGUE};
+				int[] t = {18, 31, 44};
+				for (int i = 0; i < 3; i++) {
+					Elemento cor = e[i];
+					vez(c, l, t[i], 12, (o, a) -> leque(c, m, "lamina", cor, o, a, 2, 5, 14 * f, 12, cor == Elemento.FOGO ? p -> p.setOnFireForTicks(60) : cor == Elemento.VENTO ? p -> Util.empurrarDe(p, c.getPos(), 0.9, 0.3) : p -> c.heal(20)));
+					ar(c, m, t[i], "entity.player.attack.sweep", 0.8 + i * 0.2);
+				}
+				vez(c, l, 70, 22, (o, a) -> {
+					for (int i = 0; i < 3; i++) reta(c, m, Golpes.forma(e[i]), e[i], o, a + (i - 1) * 0.42, 8, 1.35, 20 * f, 22, NADA);
+				});
+			}
+			case "soberano" -> { // primeiro o eclipse por fora, colado nele é seguro; depois o contrário
+				vez(c, l, 30, 24, (o, a) -> {
+					for (int i = 0; i < 3; i++) roda(c, m, Elemento.ASTRAL, o, 5.4 + i * 2.9, 20 * f, 24, NADA);
+				});
+				vez(c, l, 60, 24, (o, a) -> zona(c, m, "cupula", Elemento.VAZIO, o, 6, 22 * f, 24, ATORDOA));
+				ar(c, m, 30, "entity.player.attack.sweep", 0.5);
+			}
+			case "soberano_2" -> { // as duas lâminas se cruzam: um X no chão, uma volta e outro X maior
+				vez(c, l, 22, 16, (o, a) -> {
+					for (int i = 0; i < 4; i++) reta(c, m, "espinhos", i % 2 == 0 ? Elemento.SUPREMO : Elemento.VAZIO, o, a + Math.PI / 4 + i * Math.PI / 2, 5, 1.3, 20 * f, 16, NADA);
+				});
+				vez(c, l, 46, 18, (o, a) -> zona(c, m, "giro", Elemento.SUPREMO, o, 5.2, 20 * f, 18, NADA));
+				vez(c, l, 72, 22, (o, a) -> {
+					for (int i = 0; i < 4; i++) reta(c, m, "pilar", i % 2 == 0 ? Elemento.SUPREMO : Elemento.VAZIO, o, a + i * Math.PI / 2, 9, 1.4, 24 * f, 22, NADA);
+				});
+			}
+			case "senhor_brasas" -> { // arrasta a lâmina e o chão pega fogo; depois a parte ao meio
+				vez(c, l, 26, 20, (o, a) -> reta(c, m, "pilar", Elemento.FOGO, o, a, 10, 1.35, 20 * f, 20, p -> p.setOnFireForTicks(100)));
+				vez(c, l, 56, 22, (o, a) -> {
+					for (int k = furia ? -2 : -1; k <= (furia ? 2 : 1); k++) reta(c, m, "pilar", Elemento.FOGO, o, a + k * 0.5, 7, 1.3, 22 * f, 22, p -> p.setOnFireForTicks(100));
+				});
+				ar(c, m, 26, "item.firecharge.use", 0.6);
+				ar(c, m, 56, "entity.generic.explode", 0.8);
+			}
+			case "forjador" -> { // três marteladas no compasso, cada anel maior, e a quarta com tudo
+				int[] t = {22, 40, 58};
+				for (int i = 0; i < 3; i++) {
+					double r = 3 + i * 3;
+					vez(c, l, t[i], 18, (o, a) -> roda(c, m, Elemento.FOGO, o, r, 20 * f, 18, p -> p.setOnFireForTicks(60)));
+					ar(c, m, t[i], "block.anvil.land", 0.6 + i * 0.15);
+				}
+				vez(c, l, 84, 26, (o, a) -> {
+					leque(c, m, "rachadura", Elemento.FOGO, o, a, 1.3, 9, 26 * f, 26, ATORDOA);
+				});
+				ar(c, m, 84, "item.mace.smash_ground_heavy", 0.5);
+			}
+			case "rei_partido" -> { // a metade de luz corta perto, a de sombra corta longe, e as duas se juntam em linha
+				vez(c, l, 28, 22, (o, a) -> leque(c, m, "lamina", Elemento.LUZ, o, a, 3, 6, 24 * f, 22, NADA));
+				vez(c, l, 54, 22, (o, a) -> {
+					roda(c, m, Elemento.VAZIO, o, 8, 24 * f, 22, poe(StatusEffects.WEAKNESS, 4, 1));
+					roda(c, m, Elemento.VAZIO, o, 11, 24 * f, 25, poe(StatusEffects.WEAKNESS, 4, 1));
+				});
+				vez(c, l, 82, 24, (o, a) -> {
+					reta(c, m, "pilar", Elemento.SUPREMO, o, a, 10, 2, 30 * f, 24, ATORDOA);
+				});
+				for (int t : new int[]{28, 54, 82}) ar(c, m, t, "item.trident.thunder", 1.7);
+			}
+			case "ferrugem" -> { // o peso racha o chão e puxa quem está perto para o corte que vem depois
+				vez(c, l, 30, 24, (o, a) -> {
+					Vec3d q = o.add(Math.cos(a) * 5, 0, Math.sin(a) * 5);
+					zona(c, m, "rachadura", Elemento.TERRA, q, 4, 26 * f, 24, poe(StatusEffects.SLOWNESS, 3, 3));
+					Agenda.depois(26, () -> Agenda.repetir(6, 2, i -> {
+						if (pode(c)) for (PlayerEntity p : alvos(c, m, 14)) if (plano(p.getPos(), c.getPos()) > 3.5) Util.empurrarDe(p, c.getPos(), -0.5, 0.05);
+					}));
+				});
+				vez(c, l, 64, 24, (o, a) -> leque(c, m, "lamina", Elemento.TERRA, o, a, 3.4, 7, 28 * f, 24, p -> Util.empurrarDe(p, c.getPos(), 1.3, 0.4)));
+				ar(c, m, 30, "item.mace.smash_ground_heavy", 0.5);
+				ar(c, m, 64, "entity.player.attack.sweep", 0.4);
+			}
+			default -> {}
 		}
 	}
 

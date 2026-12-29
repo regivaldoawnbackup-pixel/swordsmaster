@@ -1085,6 +1085,54 @@ public class Ensaio implements ClientModInitializer {
 			if (t == 200) f.rola((int) f.olha + 90);
 			if (t >= 200 && t < 206) f.x += 0.3;
 		}));
+		// ---------- 7.2: a postura de cada chefe e a sequência que só ele faz ----------
+		Object[][] armados = {{"arauto", 20, 34, 58}, {"carcereiro", 18, 42, 68}, {"conde", 16, 34, 62}, {"guarda_inverno", 22, 42, 68}, {"guarda_tempestade", 18, 40, 64}, {"guarda_crepusculo", 26, 38, 52}, {"guarda_podridao", 24, 48, 74}, {"mestre", 18, 44, 70}, {"soberano", 30, 44, 60}, {"soberano_2", 22, 46, 72},
+				{"senhor_brasas", 26, 40, 56}, {"forjador", 22, 58, 84}, {"rei_partido", 28, 54, 82}, {"ferrugem", 30, 50, 64}};
+		for (Object[] q : armados) {
+			String n = (String) q[0];
+			ataque("chefe-" + n, 0, p -> {
+				hora(p, 5000);
+				ServerWorld w = p.getServer().getOverworld();
+				double alto = Monstros.TIPOS.get(n).getHeight();
+				BlockPos c = BlockPos.ofFloored(PALCO);
+				for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) w.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
+				caixa(w, c.add(-20, -1, -16), c.add(20, -1, 20), Blocks.GRASS_BLOCK.getDefaultState());
+				ator(w, n, PALCO, 168);
+				camera(p, w, PALCO.add(alto * 0.5, 1.2 + alto * 0.45, -alto * 1.45 - 1.6), PALCO.add(0, alto * 0.48, 0));
+			}, p -> com.swordmasters.Agenda.repetir(16, 1, i -> {
+				var m = ATORES.get(0);
+				if (i == 2) m.setAttacking(true);
+				if (i == 15) {
+					var b = net.fabricmc.fabric.api.entity.FakePlayer.get((ServerWorld) m.getWorld());
+					b.refreshPositionAndAngles(m.getX() - 1.2, m.getY(), m.getZ() - 4, 0, 0);
+					b.setHealth(20);
+					AjudaChefe.soltar(m, b, false, AjudaChefe.ataques(m) - 1);
+				}
+			}), 1, 14, 15 + (int) q[1] + 1, 15 + (int) q[2] + 1, 15 + (int) q[3] + 1);
+		}
+		ataque("chefe-anda", 0, p -> {
+			hora(p, 5000);
+			ServerWorld w = p.getServer().getOverworld();
+			BlockPos c = BlockPos.ofFloored(PALCO);
+			for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) w.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
+			caixa(w, c.add(-20, -1, -16), c.add(20, -1, 20), Blocks.GRASS_BLOCK.getDefaultState());
+			String[] n = {"mestre", "rei_partido", "forjador", "conde"};
+			for (int i = 0; i < 4; i++) ator(w, n[i], PALCO.add(-13 + i * 5, 0, 1), -90);
+			camera(p, w, PALCO.add(0, 3, -8.5), PALCO.add(0, 2.4, 0));
+		}, p -> com.swordmasters.Agenda.repetir(60, 1, i -> {
+			for (var m : ATORES) {
+				m.setAttacking(true);
+				m.setPosition(m.getX() + 0.15, m.getY(), m.getZ());
+			}
+		}), 30, 34, 38, 42, 46, 50);
+		for (int v = 0; v < 2; v++) {
+			String[] q = v == 0 ? new String[]{"presa_hidra", "lamina_brasas", "foice_estelar", "quebra_eras"} : new String[]{"lamina_primordial", "lamina_partida", "oitava_lamina", "punho_tita"};
+			corpo("reliquia-" + v, 0, 4.4, 0, () -> {
+				for (int k = 0; k < 4; k++) com.swordmasters.cliente.Figuras.nova(k % 2 == 0 ? "guerreiro" : null, q[k], null, PALCO.x + 3.9 - k * 2.6, PALCO.y, PALCO.z, 160, (f, t) -> {
+					if (t % 13 == 6) f.bate(false);
+				});
+			}, 4, 10, 12, 23, 25, 36, 38);
+		}
 		// ---------- 6.9: o dano na hora da lâmina, o passo à frente e a mira que trava ----------
 		for (int v = 0; v < 2; v++) {
 			boolean fora = v == 0;

@@ -275,7 +275,7 @@ public class TesteNovidades implements FabricGameTest {
 				if (f) AjudaChefe.enfurecer(m[0]);
 			});
 			t += f ? 60 : 5;
-			int total = n.equals("soberano_2") || n.equals("rei_partido") || n.equals("ferrugem") ? 6 : n.equals("forjador") || n.equals("tita_eras") ? 5 : n.startsWith("guarda_") ? 4 : 3;
+			int total = AjudaChefe.ataques(n);
 			for (int k = 0; k < total; k++) {
 				int q = k;
 				com.swordmasters.teste.Passo.em(c, t, () -> {
@@ -294,6 +294,7 @@ public class TesteNovidades implements FabricGameTest {
 			com.swordmasters.teste.Passo.em(c, t, () -> {
 				System.out.println("CHEFE " + n + (f ? " furioso" : "") + " acertou " + Integer.toBinaryString(feriu[0]));
 				c.assertTrue(feriu[0] != 0, n + " não acerta ninguém");
+				c.assertTrue(!AjudaChefe.armado(n) || (feriu[0] >> total - 1 & 1) == 1, n + ": a sequência da arma não acertou");
 				c.assertTrue(p.isAlive(), n + " matou o teste");
 				c.getWorld().getEntitiesByClass(MobEntity.class, p.getBoundingBox().expand(60), x -> true).forEach(net.minecraft.entity.Entity::discard);
 			});

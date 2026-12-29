@@ -115,12 +115,13 @@ final class Auras {
 		if (l.isEmpty() || longe > 48 * 48) return;
 		Random r = m.getRandom();
 		float vezes = nivel() * (longe > 24 * 24 ? 0.5f : 1), t = m.especie.escala();
-		boolean furia = m.especie.chefe() && m.getHealth() < m.getMaxHealth() / 2, golpe = m.handSwingProgress > 0 || !m.especial.isEmpty() && m.age - m.especialDesde < 40;
+		boolean furia = m.especie.chefe() && m.getHealth() < m.getMaxHealth() / 2, golpe = m.handSwingProgress > 0 || !m.especial.isEmpty() && m.age - m.especialDesde < 40 || CorpoMonstro.golpeando(m);
 		vezes *= m.especie.chefe() ? 2 : 3;
 		if (furia) vezes *= 1.7f;
 		if (m.deathTime > 0) vezes *= 3;
 		Matrix4f base = p.peek().getPositionMatrix();
 		Vec3d v = m.getVelocity();
+		CorpoMonstro.impacto(m, a, base, cam, nivel());
 		for (Fonte f : l) {
 			if (f.rastro) {
 				rastro(m, a, base, cam, f, golpe, vezes, t);
@@ -235,7 +236,19 @@ final class Auras {
 				if (e != null && !(i instanceof ArcoItem) && !(i instanceof EscudoItem) && !(i instanceof MagicoItem g && (g.tipo == MagicoItem.Tipo.CAJADO || g.arco()))) {
 					Vec3d d = p.getRotationVec(1), q = p.getEyePos().add(d.multiply(0.55)).add(0, -0.38, 0);
 					float a = arco(i);
-					mc.world.addParticle(Po.de("corte", claro(e), a), q.x, q.y, q.z, p.getYaw(), p.getPitch(), (r.nextBoolean() ? 1 : -1) * (22 + r.nextInt(34)));
+					CorpoMonstro.Rastro unico = CorpoMonstro.rastro(i);
+					if (unico == null) mc.world.addParticle(Po.de("corte", claro(e), a), q.x, q.y, q.z, p.getYaw(), p.getPitch(), (r.nextBoolean() ? 1 : -1) * (22 + r.nextInt(34)));
+					else { // cada arma de chefe risca o ar do seu jeito: três presas, dois gumes, uma lâmina enorme
+						int lado = r.nextBoolean() ? 1 : -1;
+						for (int k = 0; k < unico.arcos(); k++) {
+							float t = unico.arcos() == 1 ? a * 1.25f : unico.arcos() == 3 ? a * (0.62f + 0.14f * k) : a * (k == 0 ? 1.12f : 0.8f);
+							mc.world.addParticle(Po.de("corte", k % 2 == 0 ? unico.cor() : unico.outra(), t), q.x, q.y, q.z, p.getYaw(), p.getPitch(), lado * (unico.arcos() == 3 ? -30 + 34 * k : 34 + (k == 0 ? 0 : 74)));
+						}
+						for (int n = sorte(14 * vezes, r); n > 0; n--) {
+							Vec3d g = d.rotateY((r.nextFloat() - 0.5f) * 2.4f).multiply(a * (0.5 + r.nextDouble() * 0.6));
+							mc.world.addParticle(unico.po().get(r.nextInt(unico.po().size())), q.x + g.x, q.y + g.y + (r.nextDouble() - 0.5) * 0.7, q.z + g.z, g.x * 0.10, 0.04 + r.nextDouble() * 0.08, g.z * 0.10);
+						}
+					}
 					for (int n = sorte(5 * vezes, r); n > 0; n--) {
 						Vec3d g = d.rotateY((r.nextFloat() - 0.5f) * 2.2f).multiply(a * (0.75 + r.nextDouble() * 0.2));
 						mc.world.addParticle(Po.de(e, 0.8f), q.x + g.x, q.y + g.y, q.z + g.z, g.x * 0.09, 0.05 + g.y * 0.05, g.z * 0.09); // o golpe arremessa as partículas
@@ -260,6 +273,7 @@ final class Auras {
 	}
 
 	static void limpar() {
+		CorpoMonstro.limpar();
 		fontes = null;
 		PONTAS.clear();
 		TICK.clear();

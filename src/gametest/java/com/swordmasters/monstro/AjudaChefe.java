@@ -15,6 +15,14 @@ public final class AjudaChefe {
 		return Ataques.quantos(m.especie.id());
 	}
 
+	public static int ataques(String id) {
+		return Ataques.quantos(id);
+	}
+
+	public static boolean armado(String id) {
+		return Ataques.ARMADOS.contains(id);
+	}
+
 	public static void soltar(Monstro m, PlayerEntity p, boolean furia, int qual) {
 		Ataques.soltar(m, (ServerWorld) m.getWorld(), List.of(p), furia, qual);
 	}

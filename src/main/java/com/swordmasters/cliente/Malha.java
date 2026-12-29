@@ -28,6 +28,9 @@ public final class Malha {
 		private final int acesos;
 		/** Movimento deste quadro: rotação em graus e posição em pixels. */
 		public float ax, ay, az, mx, my, mz;
+		/** Joelho ou cotovelo: quanto dobra (radianos), a que distância do começo do osso e quão macia é a curva. O que está preso no osso vai junto. */
+		float dobra, junta, macio = 1;
+		private float alcance = -1;
 		/** Quebrado: nem ele nem o que está preso nele aparece. */
 		public boolean fora;
 		private org.joml.Vector3f meio, ponta;
@@ -38,6 +41,15 @@ public final class Malha {
 			px = py = pz = rx = ry = rz = 0;
 			this.dados = dados;
 			this.acesos = acesos * TAM;
+		}
+
+		/** Do começo do osso até a parte mais baixa dele. */
+		float alcance() {
+			if (alcance < 0) {
+				alcance = 1;
+				for (int i = 0; i < dados.length; i += TAM) for (int k = 0; k < 4; k++) alcance = Math.max(alcance, dados[i + k * 5 + 1] - py);
+			}
+			return alcance;
 		}
 
 		private Osso(DataInputStream d) throws IOException {
@@ -111,18 +123,22 @@ public final class Malha {
 
 	/** O mesmo, com a peça dobrada no joelho ou no cotovelo: cada ponto gira conforme a altura dele. */
 	static void dobrado(Osso o, MatrixStack.Entry m, VertexConsumer v, int luz, int sobre, float dobra, float junta) {
+		dobrado(o, m, v, luz, sobre, -1, dobra, junta, 1);
+	}
+
+	private static void dobrado(Osso o, MatrixStack.Entry m, VertexConsumer v, int luz, int sobre, int cor, float dobra, float junta, float macio) {
 		float[] q = o.dados;
 		for (int i = 0; i < q.length; i += TAM) {
 			int l = i < o.acesos ? net.minecraft.client.render.LightmapTextureManager.MAX_LIGHT_COORDINATE : luz;
 			float a = q[i + 1], b = q[i + 6], c = q[i + 11], d = q[i + 16], menor = Math.min(Math.min(a, b), Math.min(c, d)) - o.py - junta, maior = Math.max(Math.max(a, b), Math.max(c, d)) - o.py - junta;
-			boolean cruza = menor < 1.2f && maior > -1.2f;
-			int nu = cruza ? tiras(Math.max(Math.abs(a - b), Math.abs(c - d))) : 1, nw = cruza ? tiras(Math.max(Math.abs(a - d), Math.abs(b - c))) : 1;
+			boolean cruza = menor < 1.2f * macio && maior > -1.2f * macio;
+			int nu = cruza ? tiras(Math.max(Math.abs(a - b), Math.abs(c - d)) / macio) : 1, nw = cruza ? tiras(Math.max(Math.abs(a - d), Math.abs(b - c)) / macio) : 1;
 			for (int x = 0; x < nu; x++) for (int y = 0; y < nw; y++) {
 				float u0 = (float) x / nu, u1 = (float) (x + 1) / nu, w0 = (float) y / nw, w1 = (float) (y + 1) / nw;
-				canto(o, i, u0, w0, m, v, l, sobre, dobra, junta);
-				canto(o, i, u1, w0, m, v, l, sobre, dobra, junta);
-				canto(o, i, u1, w1, m, v, l, sobre, dobra, junta);
-				canto(o, i, u0, w1, m, v, l, sobre, dobra, junta);
+				canto(o, i, u0, w0, m, v, l, sobre, cor, dobra, junta, macio);
+				canto(o, i, u1, w0, m, v, l, sobre, cor, dobra, junta, macio);
+				canto(o, i, u1, w1, m, v, l, sobre, cor, dobra, junta, macio);
+				canto(o, i, u0, w1, m, v, l, sobre, cor, dobra, junta, macio);
 			}
 		}
 	}
@@ -131,11 +147,11 @@ public final class Malha {
 		return Math.max(1, Math.min(8, (int) Math.ceil(alto / 0.9f)));
 	}
 
-	private static void canto(Osso o, int i, float u, float w, MatrixStack.Entry m, VertexConsumer v, int luz, int sobre, float dobra, float junta) {
+	private static void canto(Osso o, int i, float u, float w, MatrixStack.Entry m, VertexConsumer v, int luz, int sobre, int cor, float dobra, float junta, float macio) {
 		float[] q = o.dados, r = new float[5];
 		for (int k = 0; k < 5; k++) r[k] = (q[i + k] * (1 - u) + q[i + 5 + k] * u) * (1 - w) + (q[i + 15 + k] * (1 - u) + q[i + 10 + k] * u) * w;
-		float y = r[1] - o.py, z = r[2] - o.pz, g = Corpo.dobraEm(y, junta, dobra), s = (float) Math.sin(g), c = (float) Math.cos(g), h = y - junta, ny = q[i + 21], nz = q[i + 22];
-		v.vertex(m, r[0] / 16, (o.py + junta + h * c - z * s) / 16, (o.pz + h * s + z * c) / 16).color(-1).texture(r[3], r[4]).overlay(sobre).light(luz).normal(m, q[i + 20], ny * c - nz * s, ny * s + nz * c);
+		float y = r[1] - o.py, z = r[2] - o.pz, g = Corpo.dobraEm(y, junta, dobra, macio), s = (float) Math.sin(g), c = (float) Math.cos(g), h = y - junta, ny = q[i + 21], nz = q[i + 22];
+		v.vertex(m, r[0] / 16, (o.py + junta + h * c - z * s) / 16, (o.pz + h * s + z * c) / 16).color(cor).texture(r[3], r[4]).overlay(sobre).light(luz).normal(m, q[i + 20], ny * c - nz * s, ny * s + nz * c);
 	}
 
 	/** Desenha tudo com a hierarquia e o movimento dos ossos. */
@@ -151,7 +167,13 @@ public final class Malha {
 		float x = o.rx + o.ax, y = o.ry + o.ay, z = o.rz + o.az;
 		if (x != 0 || y != 0 || z != 0) p.multiply(new Quaternionf().rotationZYX((float) Math.toRadians(z), (float) Math.toRadians(y), (float) Math.toRadians(x)));
 		p.translate(-o.px / 16, -o.py / 16, -o.pz / 16);
-		desenhar(o, p.peek(), v, luz, sobre, cor);
+		if (o.dobra == 0) desenhar(o, p.peek(), v, luz, sobre, cor);
+		else {
+			dobrado(o, p.peek(), v, luz, sobre, cor, o.dobra, o.junta, o.macio);
+			p.translate(o.px / 16, (o.py + o.junta) / 16, o.pz / 16);
+			p.multiply(RotationAxis.POSITIVE_X.rotation(o.dobra));
+			p.translate(-o.px / 16, -(o.py + o.junta) / 16, -o.pz / 16);
+		}
 		for (int i = 0; i < ossos.length; i++) if (ossos[i].pai == n) ramo(i, p, v, luz, sobre, cor);
 		p.pop();
 	}
@@ -167,6 +189,9 @@ public final class Malha {
 			q.my = o.my;
 			q.mz = o.mz;
 			q.fora = o.fora;
+			q.dobra = o.dobra;
+			q.junta = o.junta;
+			q.macio = o.macio;
 		}
 		return b;
 	}
@@ -209,13 +234,17 @@ public final class Malha {
 	org.joml.Matrix4f matriz(int n, org.joml.Matrix4f base) {
 		Osso o = ossos[n];
 		org.joml.Matrix4f m = o.pai < 0 ? new org.joml.Matrix4f(base) : matriz(o.pai, base);
+		if (o.pai >= 0 && ossos[o.pai].dobra != 0) {
+			Osso q = ossos[o.pai];
+			m.translate(q.px / 16, (q.py + q.junta) / 16, q.pz / 16).rotateX(q.dobra).translate(-q.px / 16, -(q.py + q.junta) / 16, -q.pz / 16);
+		}
 		return m.translate((o.px + o.mx) / 16, (o.py + o.my) / 16, (o.pz + o.mz) / 16)
 				.rotate(new Quaternionf().rotationZYX((float) Math.toRadians(o.rz + o.az), (float) Math.toRadians(o.ry + o.ay), (float) Math.toRadians(o.rx + o.ax))).translate(-o.px / 16, -o.py / 16, -o.pz / 16);
 	}
 
 	void parar() {
 		for (Osso o : ossos) {
-			o.ax = o.ay = o.az = o.mx = o.my = o.mz = 0;
+			o.ax = o.ay = o.az = o.mx = o.my = o.mz = o.dobra = 0;
 			o.fora = false;
 		}
 	}

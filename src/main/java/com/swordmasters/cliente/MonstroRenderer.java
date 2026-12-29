@@ -124,16 +124,20 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 			var mc = net.minecraft.client.MinecraftClient.getInstance();
 			cena.olharX = m instanceof com.swordmasters.monstro.Montaria && mc.player != null && mc.player.getVehicle() == m && mc.options.getPerspective().isFirstPerson() ? 48 : cabecaX;
 			cena.olharY = cabecaY;
-			for (String n : especie.animacoes()) Animacao.aplicar(n, a, cena);
+			boolean nosso = !(m instanceof com.swordmasters.monstro.Tita) && CorpoMonstro.serve(especie, a);
+			for (String n : especie.animacoes()) if (!nosso || !n.equals("humano_andar") && !n.equals("atacar")) Animacao.aplicar(n, a, cena);
 			if (m instanceof com.swordmasters.monstro.Tita t) {
 				Gigante.posar(t, a, idade, especie.escala());
 				return;
 			}
 			float t = (idade - m.especialDesde) / 20;
-			if (!m.especial.isEmpty() && t >= 0 && t < (m.especial.equals("tonto") ? 4.1f : m.especial.equals("cura") ? 5.1f : 2.1f)) {
+			boolean antiga = !m.especial.isEmpty() && !m.especial.equals("arma") && !m.especial.equals("nada") && t >= 0 && t < (m.especial.equals("tonto") ? 4.1f : m.especial.equals("cura") ? 5.1f : 2.1f);
+			if (antiga) {
 				cena.tempo = t;
 				Animacao.aplicar(m.especial, a, cena);
 			}
+			if (nosso) CorpoMonstro.posa(m, a, idade, antiga);
+			else CorpoMonstro.solto(a, m.isAttacking());
 		}
 
 		@Override

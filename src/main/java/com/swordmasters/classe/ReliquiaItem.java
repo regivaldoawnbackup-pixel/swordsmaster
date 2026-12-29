@@ -86,6 +86,9 @@ public class ReliquiaItem extends SwordItem {
 		Estados.ligar(p, "reliquia", 0.4);
 		double n = forca(p);
 		Vec3d o = alvo.getPos();
+		if (!nome.equals("oitava_lamina") && GOLPES.merge(p.getUuid(), 1, Integer::sum) % 4 == 0) Agenda.depois(3, () -> {
+			if (aqui(p, m)) arremate(p, m, o, n);
+		});
 		switch (nome) {
 			case "presa_hidra" -> {
 				for (int i = 1; i <= 2; i++) Agenda.depois(i * 4, () -> morder(p, m, alvo, n * 0.4));
@@ -166,6 +169,65 @@ public class ReliquiaItem extends SwordItem {
 			}
 		}
 		return true;
+	}
+
+	/** O quarto golpe seguido solta o que restou do dono da arma. */
+	private void arremate(PlayerEntity p, ServerWorld m, Vec3d o, double n) {
+		Vec3d v = plana(p), eu = p.getPos();
+		switch (nome) {
+			case "presa_hidra" -> { // três cabeças mordem do chão
+				som(m, "entity.evoker_fangs.attack", o, 0.7, 1.4);
+				for (int i = 0; i < 3; i++) {
+					double g = i * 2.094;
+					Vec3d x = o.add(Math.cos(g) * 1.3, 0, Math.sin(g) * 1.3);
+					fecho(p, m, "espinhos", Elemento.VENENO, x, 1.8, 3 + i * 3, n * 0.35, y -> efeito(y, StatusEffects.POISON, 5, 1));
+				}
+			}
+			case "punho_tita" -> { // o chão salta e leva todos para cima
+				som(m, "item.mace.smash_ground_heavy", o, 0.8, 1.2);
+				fecho(p, m, "rachadura", Elemento.TERRA, o, 3.6, 4, n * 0.7, y -> empurrarDe(y, o, 0.1, 0.75));
+			}
+			case "lamina_brasas" -> { // o corte continua em fogo pela frente
+				som(m, "item.firecharge.use", o, 0.7, 1.2);
+				for (int i = 1; i <= 5; i++) fecho(p, m, "pilar", Elemento.FOGO, eu.add(v.multiply(1 + i * 1.9)), 1.6, 2 + i * 2, n * 0.7, y -> incendiar(m, y, 5));
+			}
+			case "lamina_partida" -> { // as duas metades cortam em X
+				som(m, "item.trident.thunder", o, 1.8, 0.7);
+				for (int l = -1; l <= 1; l += 2) for (int i = -2; i <= 2; i++) {
+					double g = Math.atan2(v.z, v.x) + l * Math.PI / 4;
+					fecho(p, m, i % 2 == 0 ? "pilar" : "espinhos", l < 0 ? Elemento.LUZ : Elemento.VAZIO, o.add(Math.cos(g) * i * 1.7, 0, Math.sin(g) * i * 1.7), 1.2, 4 + Math.abs(i), n * 0.45, y -> efeito(y, StatusEffects.WEAKNESS, 3, 1));
+				}
+			}
+			case "quebra_eras" -> { // uma era inteira cai em cima do alvo
+				som(m, "item.mace.smash_ground_heavy", o, 0.5, 1.6);
+				com.swordmasters.rede.Golpes.zona(m, "queda", Elemento.TERRA, o, 3.4, 9, o);
+				fecho(p, m, "rachadura", Elemento.TERRA, o, 4.4, 9, n * 0.9, y -> efeito(y, StatusEffects.SLOWNESS, 2, 5));
+			}
+			case "lamina_primordial" -> { // as três lâminas da Trindade caem em volta
+				som(m, "block.anvil.land", o, 1.3, 0.6);
+				Elemento[] e = {Elemento.FOGO, Elemento.VENTO, Elemento.SANGUE};
+				for (int i = 0; i < 3; i++) {
+					double g = i * 2.094 + 0.5;
+					fecho(p, m, "espada", e[i], o.add(Math.cos(g) * 1.6, 0, Math.sin(g) * 1.6), 2, 5 + i * 3, n * 0.35, y -> {});
+				}
+			}
+			default -> { // a estrela puxa todos para o meio e estoura
+				som(m, "block.respawn_anchor.deplete", o, 1.2, 0.8);
+				for (LivingEntity y : perto(m, o, 6)) if (!com.swordmasters.equipamento.Bonus.chefe(y)) empurrarDe(y, o, -0.7, 0.15);
+				fecho(p, m, "cupula", Elemento.ASTRAL, o, 3.4, 9, n * 0.8, y -> efeito(y, StatusEffects.GLOWING, 4, 0));
+			}
+		}
+	}
+
+	private static void fecho(PlayerEntity p, ServerWorld m, String forma, Elemento e, Vec3d x, double r, int espera, double dano, java.util.function.Consumer<LivingEntity> extra) {
+		com.swordmasters.rede.Golpes.zona(m, forma, e, x, r, espera, x);
+		Agenda.depois(espera, () -> {
+			if (aqui(p, m)) for (LivingEntity y : perto(m, x, r)) {
+				y.timeUntilRegen = 0;
+				ferir(p, y, dano);
+				extra.accept(y);
+			}
+		});
 	}
 
 	private static void morder(PlayerEntity p, ServerWorld m, LivingEntity e, double n) {
