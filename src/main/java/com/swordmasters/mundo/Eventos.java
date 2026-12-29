@@ -228,7 +228,6 @@ public final class Eventos {
 		chefe = perigo = false;
 		TROPA.clear();
 		barra = new ServerBossBar(tr("ev." + t.id()).withColor(t.cor), t.barra, BossBar.Style.PROGRESS);
-		if (t == Tipo.ECLIPSE) barra.setThickenFog(true);
 		if (t == Tipo.CARAVANA) {
 			ServerPlayerEntity p = quem instanceof ServerPlayerEntity s ? s : sorteado(m);
 			if (p == null || !montar(m, p)) {
