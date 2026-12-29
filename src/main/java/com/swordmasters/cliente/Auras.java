@@ -241,7 +241,7 @@ final class Auras {
 					else { // cada arma de chefe risca o ar do seu jeito: três presas, dois gumes, uma lâmina enorme
 						int lado = r.nextBoolean() ? 1 : -1;
 						for (int k = 0; k < unico.arcos(); k++) {
-							float t = unico.arcos() == 1 ? a * 1.25f : unico.arcos() == 3 ? a * (0.62f + 0.14f * k) : a * (k == 0 ? 1.12f : 0.8f);
+							float t = unico.arcos() == 1 ? a * 1.05f : unico.arcos() == 3 ? a * (0.62f + 0.14f * k) : a * (k == 0 ? 0.96f : 0.68f);
 							mc.world.addParticle(Po.de("corte", k % 2 == 0 ? unico.cor() : unico.outra(), t), q.x, q.y, q.z, p.getYaw(), p.getPitch(), lado * (unico.arcos() == 3 ? -30 + 34 * k : 34 + (k == 0 ? 0 : 74)));
 						}
 						for (int n = sorte(14 * vezes, r); n > 0; n--) {

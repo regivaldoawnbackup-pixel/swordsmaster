@@ -17,7 +17,8 @@
 - Arrows take the color, the trail and the power of the elemental bow, even when they hit the ground
 - A trident you can throw, always with Loyalty
 - An orb whose blades float behind you, fly at your target and work as wings
-- 8 boss weapons that unleash the attack of their old owner
+- 8 boss weapons, each with its own stance, strikes, trail and particles. The fourth hit adds an extra attack, and right-click unleashes the attack of the old owner
+- Armed bosses have their own stance, walk and a named weapon sequence nobody else uses
 - Six rarities, from Common to Mythic, for gems, weapons, armor and artifacts, with six new ores across the three dimensions
 - Creation Bench to make jewels and fuse gems into rarer ones, and Infusion Bench to put up to 3 gems inside a weapon or armor
 - Weapon mastery: every weapon learns as you use it, up to level X, with more damage and three bonuses
@@ -131,6 +132,7 @@ Made by **mno_sett** with the help of AI.
 - Chefes com armaduras em 3D, correntes, cristais e runas que brilham no escuro, e 26 partículas próprias
 - Masmorra sem fim, aberta com chave e cheia de baús, 48 estruturas e 9 arenas de chefes, todas refeitas com os blocos do mod
 - Chefes e monstros com ataques em 3D: o chão mostra onde o golpe vai cair, e depois vêm espinhos, meteoros, feixes, relâmpagos, buraco negro e eclipse
+- Cada chefe armado tem postura, andar e uma sequência só dele com a arma, com nome e partículas próprias
 - Chefes que acompanham a sua força: a luta dura minutos em qualquer nível, e todo golpe deles conta
 - Quebre a postura do chefe para deixá-lo tonto, interrompa a cura dele e levante o escudo contra os golpes que atordoam
 - Eventos no mundo a cada poucos dias: Chuva de Meteoros com Ferro Celeste (nunca estraga construções), Eclipse com a sombra de um chefe e Caravana de Mercadores, que às vezes precisa ser salva

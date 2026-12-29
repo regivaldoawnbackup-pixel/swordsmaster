@@ -239,6 +239,8 @@ final class CorpoMonstro {
 			cabeca.ay -= w * tr * MathHelper.DEGREES_PER_RADIAN * 0.9f;
 			cabeca.ax -= w * (inc * MathHelper.DEGREES_PER_RADIAN - corpo.rx) * 0.7f;
 		}
+		Malha.Osso capa = a.osso("capa");
+		if (capa != null) capa.ax -= w * (Math.max(0, inc * MathHelper.DEGREES_PER_RADIAN) * 0.8f + v.anda * 15); // o pano cai, não acompanha o tronco inclinado
 		if (raiz != null) raiz.ay += w * q.volta;
 		Malha.Osso pd = a.osso("perna_direita"), pe = a.osso("perna_esquerda");
 		if (pd != null && pe != null && raiz != null) {
