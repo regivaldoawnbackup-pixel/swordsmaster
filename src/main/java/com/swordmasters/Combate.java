@@ -361,6 +361,7 @@ public final class Combate {
 	static boolean podeFerir(LivingEntity vitima, DamageSource fonte, float dano) {
 		if (!(vitima instanceof PlayerEntity p) || !(p.getWorld() instanceof ServerWorld m)) return true;
 		if (fonte.getAttacker() instanceof PlayerEntity a && !com.swordmasters.vila.Clas.podeFerir(p, a)) return false;
+		if (Rolamento.desviar(p, fonte)) return false;
 		if (!Passivas.podeFerir(p, fonte) || !Arsenal.podeFerir(p, fonte, dano)) return false;
 		Estado s = de(p);
 		EspadaItem espada = EspadaItem.naMao(p);

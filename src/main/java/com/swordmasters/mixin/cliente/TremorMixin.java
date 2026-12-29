@@ -24,6 +24,8 @@ public abstract class TremorMixin {
 
 	@Inject(method = "update", at = @At("TAIL"))
 	private void swordmasters$tremor(BlockView m, Entity e, boolean terceira, boolean invertida, float delta, CallbackInfo c) {
+		float r = com.swordmasters.cliente.RolamentoCliente.mergulho(e, delta);
+		if (r > 0 && !terceira) setRotation(yaw, pitch + r * 9);
 		float f = GolpesCliente.tremor(delta) * MinecraftClient.getInstance().options.getDamageTiltStrength().getValue().floatValue();
 		if (f <= 0) return;
 		float t = (e.age + delta) * 2.4f;

@@ -205,15 +205,18 @@ public final class Niveis {
 		if (fonte.getAttacker() instanceof Soldado s) return Monarcas.danoDoSoldado(s) / (s.dono != null && alvo instanceof Monstro c && c.especie.chefe() ? (float) Dificuldade.couraca(s.dono, c) : 1);
 		if (!(fonte.getAttacker() instanceof PlayerEntity p) || p == alvo || !(alvo.getWorld() instanceof ServerWorld m)) return dano;
 		Ficha f = de(p);
+		if (com.swordmasters.classe.Alvos.emHabilidade()) com.swordmasters.Numeros.tipo = com.swordmasters.Numeros.HABILIDADE;
 		dano = Arsenal.flecha(p, fonte.getSource(), alvo, dano);
 		dano = (com.swordmasters.classe.Arqueira.seco ? dano : Passivas.danoCausado(p, alvo, fonte, Bonus.danoCausado(p, alvo, dano))) * (1 + 0.06f * f.hab(Hab.FORCA));
 		if (alvo.getHealth() < alvo.getMaxHealth() * 0.3f) dano *= 1 + 0.1f * f.hab(Hab.EXECUCAO);
 		dano *= com.swordmasters.classe.Maestria.dano(p) * Bestiario.dano(f, alvo);
 		if (p.getRandom().nextFloat() < 0.04f * f.hab(Hab.CRITICO) || com.swordmasters.classe.Maestria.afiou(p)) {
 			dano *= 2;
+			com.swordmasters.Numeros.tipo = com.swordmasters.Numeros.CRITICO;
 			m.spawnParticles(ParticleTypes.CRIT, alvo.getX(), alvo.getBodyY(0.6), alvo.getZ(), 14, 0.3, 0.3, 0.3, 0.4);
 			m.playSound(null, alvo.getX(), alvo.getY(), alvo.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, SoundCategory.PLAYERS, 1, 1.3f);
 		}
+		dano = com.swordmasters.Rolamento.contraAtaque(p, alvo, dano);
 		if (alvo instanceof PlayerEntity q) return com.swordmasters.vila.Clas.limitar(q, p, dano);
 		return dano / Dificuldade.vida(p, alvo);
 	}

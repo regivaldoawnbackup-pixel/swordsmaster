@@ -12,6 +12,29 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityMixin {
+	/** Para o número na tela: quanto o golpe tirou depois da armadura, e o que houve de especial. */
+	@org.spongepowered.asm.mixin.Unique
+	private float swordmasters$tirou;
+	@org.spongepowered.asm.mixin.Unique
+	private int swordmasters$tipo;
+
+	@Inject(method = "modifyAppliedDamage", at = @At("RETURN"))
+	private void swordmasters$medir(DamageSource fonte, float dano, CallbackInfoReturnable<Float> r) {
+		if (((LivingEntity) (Object) this).getWorld().isClient) return;
+		swordmasters$tirou = r.getReturnValueF();
+		swordmasters$tipo = com.swordmasters.Numeros.tipo;
+		com.swordmasters.Numeros.tipo = 0;
+	}
+
+	@Inject(method = "damage", at = @At("RETURN"))
+	private void swordmasters$contar(DamageSource fonte, float dano, CallbackInfoReturnable<Boolean> r) {
+		com.swordmasters.Numeros.tipo = 0;
+		if (swordmasters$tirou <= 0) return;
+		float n = swordmasters$tirou;
+		swordmasters$tirou = 0;
+		com.swordmasters.Numeros.mandar((LivingEntity) (Object) this, fonte, n, swordmasters$tipo);
+	}
+
 	@ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
 	private float swordmasters$danoCausado(float dano, DamageSource fonte) {
 		dano = Niveis.danoCausado((LivingEntity) (Object) this, fonte, dano);

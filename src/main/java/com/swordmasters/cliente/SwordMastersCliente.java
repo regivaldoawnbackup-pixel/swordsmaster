@@ -40,6 +40,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 	/** Cada dono tem a sua tecla: classe principal, segunda classe e monarca. */
 	public static final KeyBinding SEGUNDA = new KeyBinding("key.swordmasters.segunda", GLFW.GLFW_KEY_Z, "key.categories.swordmasters");
 	public static final KeyBinding MONARCA = new KeyBinding("key.swordmasters.monarca", GLFW.GLFW_KEY_Y, "key.categories.swordmasters");
+	public static final KeyBinding ROLAR = new KeyBinding("key.swordmasters.rolar", GLFW.GLFW_KEY_LEFT_ALT, "key.categories.swordmasters");
 	public static final KeyBinding[] DONOS = {HABILIDADE, SEGUNDA, MONARCA};
 
 	static {
@@ -111,7 +112,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 				Animacao.limpar();
 			}
 		});
-		for (KeyBinding k : new KeyBinding[]{PAINEL, HABILIDADE, SEGUNDA, MONARCA, TROCAR, PODER, SUPER, MISSOES}) KeyBindingHelper.registerKeyBinding(k);
+		for (KeyBinding k : new KeyBinding[]{PAINEL, HABILIDADE, SEGUNDA, MONARCA, TROCAR, PODER, SUPER, ROLAR, MISSOES}) KeyBindingHelper.registerKeyBinding(k);
 		for (KeyBinding k : DIRETAS) KeyBindingHelper.registerKeyBinding(k);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (PAINEL.wasPressed()) if (mc.player != null && mc.currentScreen == null) abrirPainel(mc);
@@ -173,11 +174,22 @@ public class SwordMastersCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mundo.Duelo.Abrir.ID, (o, x) -> x.client().execute(() -> DueloScreen.abrir(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mundo.Eventos.Sol.ID, (o, x) -> x.client().execute(() -> Estado.eclipse = o.encoberto()));
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(SolNegro::desenhar);
+		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.Rolamento.Rolou.ID, (o, x) -> x.client().execute(() -> RolamentoCliente.rolou(o)));
+		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.Rolamento.Folego.ID, (o, x) -> x.client().execute(() -> RolamentoCliente.folego(o)));
+		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.Numeros.Numero.ID, (o, x) -> x.client().execute(() -> NumerosCliente.novo(o)));
+		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
+			if (mc.isPaused()) return;
+			RolamentoCliente.passo(mc);
+			NumerosCliente.passo();
+		});
+		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(NumerosCliente::desenhar);
 		HudRenderCallback.EVENT.register((c, t) -> Hud.desenhar(c));
 		ClientPlayNetworking.registerGlobalReceiver(Rede.FichaPayload.ID, (a, x) -> x.client().execute(() -> Estado.ficha(Ficha.ler(a.dados()))));
 		ClientPlayNetworking.registerGlobalReceiver(Rede.BarraPayload.ID, (a, x) -> x.client().execute(() -> Estado.barra(a)));
 		ClientPlayConnectionEvents.DISCONNECT.register((rede, mc) -> mc.execute(() -> {
 			Estado.limpar();
+			RolamentoCliente.limpar();
+			NumerosCliente.limpar();
 			Magico.limpar();
 			OrbitaCliente.limpar();
 			OrbeCliente.limpar();

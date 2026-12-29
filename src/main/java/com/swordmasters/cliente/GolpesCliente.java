@@ -281,10 +281,14 @@ public final class GolpesCliente {
 			p.push();
 			p.translate(v.g.pos().x - cam.x, v.g.pos().y - cam.y, v.g.pos().z - cam.z);
 			vivo = v;
+			double fx = v.g.pos().x - cam.x, fy = cam.y - v.g.pos().y, fz = v.g.pos().z - cam.z, alcance = v.g.raio() + 0.6;
+			perto = mc.options.getPerspective().isFirstPerson() && fx * fx + fz * fz < (v.lado + 4) * (v.lado + 4);
+			dentro = perto && fx * fx + fz * fz < alcance * alcance && fy > -2 && fy < 14;
 			centro(0, 0);
 			um(mc, v, t, delta, cam);
 			p.pop();
 		}
+		perto = dentro = false;
 		tintas = null;
 		p = null;
 	}
@@ -1067,10 +1071,25 @@ public final class GolpesCliente {
 	/** Sólido, com as faces sombreadas. */
 	private static VertexConsumer duro(Identifier t) {
 		aceso = false;
-		return tintas.getBuffer(RenderLayer.getEntityCutoutNoCull(t));
+		return tintas.getBuffer(perto ? RenderLayer.getEntityTranslucent(t) : RenderLayer.getEntityCutoutNoCull(t));
+	}
+
+	/** Desenhando no chão: o aviso nunca some. */
+	private static boolean noChao;
+	/** A câmera, na primeira pessoa, está dentro deste golpe: o que tem volume fica quase transparente para não tapar a vista. */
+	private static boolean dentro, perto;
+	private static final org.joml.Vector3f OLHO = new org.joml.Vector3f();
+
+	/** Quem olha de dentro, ou de muito perto, enxerga através. */
+	private static int limpar(MatrixStack.Entry m, float x, float y, float z, int cor) {
+		float k = dentro ? 0.28f : 1;
+		float d = m.getPositionMatrix().transformPosition(x, y, z, OLHO).length();
+		if (d < 4) k = Math.min(k, 0.1f + 0.225f * d);
+		return k >= 1 ? cor : (int) ((cor >>> 24) * k) << 24 | cor & 0xFFFFFF;
 	}
 
 	private static void ponto(VertexConsumer b, MatrixStack.Entry m, float x, float y, float z, float u, float v, int cor, float nx, float ny, float nz) {
+		if (perto && !noChao) cor = limpar(m, x, y, z, cor);
 		b.vertex(m, x, y, z).color(cor).texture(u, v).overlay(OverlayTexture.DEFAULT_UV).light(CLARO);
 		if (aceso) b.normal(0, 1, 0);
 		else b.normal(m, nx, ny, nz);
@@ -1129,6 +1148,12 @@ public final class GolpesCliente {
 
 	/** Deitado no chão, girando; acompanha degraus, neve e tapetes. */
 	private static void chao(Identifier t, float r, float y, int cor, int a, float giro) {
+		noChao = true;
+		deitar(t, r, y, cor, a, giro);
+		noChao = false;
+	}
+
+	private static void deitar(Identifier t, float r, float y, int cor, int a, float giro) {
 		if (r <= 0.01f || a < 4) return;
 		VertexConsumer b = luz(t);
 		MatrixStack.Entry m = p.peek();

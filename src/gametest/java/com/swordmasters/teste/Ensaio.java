@@ -779,6 +779,55 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.Agenda.depois(100, () -> MinecraftClient.getInstance().execute(() -> MinecraftClient.getInstance().options.useKey.setPressed(false)));
 			});
 		}
+		// ---------- 5.2: combate ----------
+		for (int k = 0; k < 4; k++) {
+			int q = k;
+			cena("rola-" + k, k == 1 ? Perspective.THIRD_PERSON_FRONT : Perspective.THIRD_PERSON_BACK, false, p -> {
+				heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "espada_fogo_3", null);
+				ServerWorld w = p.getServer().getOverworld();
+				caixa(w, new BlockPos(3950, 179, 4350), new BlockPos(4050, 179, 4450), Blocks.GRASS_BLOCK.getDefaultState());
+				p.teleport(w, 4000.5, 180, 4400.5, 0, 8);
+				com.swordmasters.Agenda.repetir(400, 1, n -> {
+					int r = (n * 10 + q * 3) % 40;
+					if (n % (10 + q) == 0) net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking.send(p, new com.swordmasters.Rolamento.Rolou(p.getId(), 90));
+				});
+			});
+		}
+		ataque("hud-numeros", 0, p -> {
+			ServerWorld w = p.getServer().getOverworld();
+			hora(p, 5000);
+			BlockPos o = new BlockPos(4000, 180, 4400);
+			caixa(w, o.add(-14, -1, -14), o.add(14, -1, 20), Blocks.SMOOTH_STONE.getDefaultState());
+			for (int i = 0; i < 3; i++) {
+				var m = net.minecraft.entity.EntityType.HUSK.create(w);
+				m.setAiDisabled(true);
+				m.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(1000);
+				m.setHealth(1000);
+				m.refreshPositionAndAngles(3998.5 + i * 2, 180, 4402.5, 180, 0);
+				w.spawnEntity(m);
+			}
+			p.teleport(w, 4000.5, 180, 4398.5, 0, 5);
+			p.changeGameMode(GameMode.SURVIVAL);
+			p.equipStack(EquipmentSlot.MAINHAND, item("espada_fogo_3"));
+		}, p -> com.swordmasters.Agenda.repetir(24, 3, n -> {
+			var l = p.getServerWorld().getEntitiesByClass(net.minecraft.entity.mob.HuskEntity.class, p.getBoundingBox().expand(8), x -> x.isAlive());
+			for (var e : l) {
+				e.timeUntilRegen = 0;
+				if (n % l.size() == l.indexOf(e)) e.damage(p.getDamageSources().playerAttack(p), 14 + n);
+			}
+			if (n == 9) com.swordmasters.Rolamento.rolar(p, 0);
+			if (n == 10) p.damage(p.getDamageSources().mobAttack(l.get(0)), 5);
+		}), 24, 40, 60);
+		// a mesma chama, com a câmera dentro dela
+		ataque("dentro", 0, p -> {
+			ServerWorld w = p.getServer().getOverworld();
+			hora(p, 5000);
+			caixa(w, new BlockPos(3986, 179, 4386), new BlockPos(4014, 179, 4420), Blocks.SMOOTH_STONE.getDefaultState());
+			p.teleport(w, 4000.5, 180, 4400.5, 0, 5);
+		}, p -> {
+			ServerWorld w = p.getServerWorld();
+			for (String s : List.of("pilar", "cupula", "espinhos")) com.swordmasters.rede.Golpes.zona(w, s, com.swordmasters.Elemento.FOGO, new Vec3d(4000.5, 180, 4400.5), 4, 10, new Vec3d(4000.5, 180, 4400.5));
+		}, 6, 12, 17);
 		// ---------- 5.1: arena de duelo ----------
 		for (int k = 0; k < 3; k++) {
 			int q = k;

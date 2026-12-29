@@ -72,6 +72,8 @@ public class Ficha {
 	/** Em que primeiro passo está, e se desligou o cartão. */
 	public int passo;
 	public boolean semGuia;
+	/** Sem os números de dano; sem a conta de golpes. */
+	public boolean semNumeros, semGolpes;
 	/** Chefes vencidos: maior revanche e melhor tempo em ticks. E a revanche escolhida em cada pedestal. */
 	public NbtCompound chefes = new NbtCompound(), escolha = new NbtCompound();
 
@@ -236,6 +238,8 @@ public class Ficha {
 		n.put("chefes", chefes.copy());
 		n.put("escolha", escolha.copy());
 		n.putBoolean("semGuia", semGuia);
+		n.putBoolean("semNumeros", semNumeros);
+		n.putBoolean("semGolpes", semGolpes);
 		NbtCompound b = new NbtCompound();
 		bonus.forEach(b::putFloat);
 		n.put("bonus", b);
@@ -299,6 +303,8 @@ public class Ficha {
 		// quem já jogava antes do guia não volta para o começo
 		f.passo = n.contains("passo") ? n.getInt("passo") : f.nivel > 5 || !f.classe.isEmpty() ? Passos.TODOS.size() : 0;
 		f.semGuia = n.getBoolean("semGuia");
+		f.semNumeros = n.getBoolean("semNumeros");
+		f.semGolpes = n.getBoolean("semGolpes");
 		f.abates = n.getCompound("abates").copy();
 		f.ancora = n.getString("ancora");
 		f.chefes = n.getCompound("chefes").copy();

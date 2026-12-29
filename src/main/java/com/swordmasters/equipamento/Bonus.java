@@ -194,7 +194,9 @@ public final class Bonus {
 		if (alvo.getType().isIn(EntityTypeTags.UNDEAD)) mais += b(p, "danoMorto");
 		if (chefe(alvo)) mais += b(p, "danoChefe") + 6 * Encantos.nivel(p.getMainHandStack(), "cacador_chefes");
 		dano *= 1 + mais / 100;
-		return p.getRandom().nextFloat() * 100 < b(p, "critico") ? dano * 2 : dano;
+		if (p.getRandom().nextFloat() * 100 >= b(p, "critico")) return dano;
+		com.swordmasters.Numeros.tipo = com.swordmasters.Numeros.CRITICO;
+		return dano * 2;
 	}
 
 	/** Devolve false para cancelar o dano. */

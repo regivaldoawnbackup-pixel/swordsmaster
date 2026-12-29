@@ -25,6 +25,11 @@ final class Alvos {
 	/** Verdadeiro enquanto o dano vem de uma habilidade: as passivas de golpe não contam. */
 	static boolean habilidade;
 
+	public static boolean emHabilidade() {
+		return habilidade;
+	}
+
+
 	private Alvos() {}
 
 	static void ferir(PlayerEntity p, LivingEntity e, double n) {

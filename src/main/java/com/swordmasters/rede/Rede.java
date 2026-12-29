@@ -153,6 +153,12 @@ public final class Rede {
 				com.swordmasters.vila.Pedidos.agir(p, a.alvo, a.n);
 				return;
 			}
+			case "rolar" -> {
+				com.swordmasters.Rolamento.rolar(p, a.alvo);
+				return;
+			}
+			case "numeros" -> f.semNumeros = !f.semNumeros;
+			case "golpes" -> f.semGolpes = !f.semGolpes;
 			case "guia" -> f.semGuia = !f.semGuia;
 			case "dif" -> f.dif = (f.dif + 1) % com.swordmasters.nivel.Dificuldade.MODOS;
 			case "lua" -> {

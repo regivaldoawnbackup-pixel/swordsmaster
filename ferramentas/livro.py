@@ -99,11 +99,11 @@ def unidades(a,b):
 nvs(('livro.indice','Voltar ao índice','Back to index'),('livro.ir','Abrir o índice','Open the index'),('livro.teclas','Teclas','Keys'),('livro.elementos','Os 15 elementos','The 15 elements'),('livro.lugares','Onde fica cada lugar','Where each place is'))
 folha('§4§lSwordMasters§r\n§8Guia do espadachim§r\n\nEspadas elementais, classes, chefes e masmorras.\n\nClique nos títulos roxos para ir direto à página.\n','§4§lSwordMasters§r\n§8The swordsman\'s guide§r\n\nElemental swords, classes, bosses and dungeons.\n\nClick the purple titles to jump to the page.\n',vai=[['livro.ir',2],['livro.teclas',4]])
 folha('§4§lÍndice§r','§4§lIndex§r');folha('§4§lÍndice§r','§4§lIndex§r');folha('§4§lÍndice§r','§4§lIndex§r')
-TEC=[('livro.t.painel','painel'),('livro.t.missoes','missoes'),('livro.t.poder','poder'),('livro.t.super','super'),('livro.t.habilidade','habilidade'),('livro.t.segunda','segunda'),('livro.t.monarca','monarca'),('livro.t.trocar','trocar')]
-nvs(('livro.t.painel','Painel','Panel'),('livro.t.missoes','Missões','Quests'),('livro.t.poder','Poder','Power'),('livro.t.super','Superpoder','Super power'),('livro.t.habilidade','Classe principal','Main class'),('livro.t.segunda','Segunda classe','Second class'),('livro.t.monarca','Monarca','Monarch'),('livro.t.trocar','Trocar','Switch'))
+TEC=[('livro.t.painel','painel'),('livro.t.missoes','missoes'),('livro.t.poder','poder'),('livro.t.super','super'),('livro.t.habilidade','habilidade'),('livro.t.segunda','segunda'),('livro.t.monarca','monarca'),('livro.t.trocar','trocar'),('livro.t.rolar','rolar')]
+nvs(('livro.t.painel','Painel','Panel'),('livro.t.missoes','Missões','Quests'),('livro.t.poder','Poder','Power'),('livro.t.super','Superpoder','Super power'),('livro.t.habilidade','Classe principal','Main class'),('livro.t.segunda','Segunda classe','Second class'),('livro.t.monarca','Monarca','Monarch'),('livro.t.trocar','Trocar','Switch'),('livro.t.rolar','Rolar','Roll'))
 folha('§4§lTeclas§r\nMude em Opções > Controles.\n','§4§lKeys§r\nChange them in Options > Controls.\n',teclas=[[a,f'key.{M}.{b}'] for a,b in TEC],vai=[['livro.indice',2]])
 IND=[('livro.teclas',5)]
-for k in 'classes armas lendas duplo bancada minerios raridade oficina armaduras aliados nivel duelo bestiario elites masmorra lua eventos montarias vila cozinha encantos construir clas arena reino'.split():
+for k in 'combate classes armas lendas duplo bancada minerios raridade oficina armaduras aliados nivel duelo bestiario elites masmorra lua eventos montarias vila cozinha encantos construir clas arena reino'.split():
     IND.append((f'guia.{k}',capitulo(pt[f'{M}.guia.{k}'],en[f'{M}.guia.{k}'],unidades(pt[f'{M}.guia.{k}.texto'],en[f'{M}.guia.{k}.texto']))))
 _i=len(LV)+1;EL_='fogo raio gelo agua vento terra veneno luz sombra sangue astral vazio wither dragao caos'.split()
 IND.append(('livro.elementos',_i));folha('§4§lElementos§r','§4§lElements§r');folha('§4§lElementos§r','§4§lElements§r');VE=[]

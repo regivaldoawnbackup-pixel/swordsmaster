@@ -208,6 +208,12 @@ public class Monstro extends HostileEntity {
 		return d * freio;
 	}
 
+	/** O golpe como quem bateu fez, sem o ritmo da luta nem a vida acima de mil. */
+	public float medir(float v) {
+		v *= resiste / especie.fatorDano();
+		return especie.chefe() ? v / (freio * (float) Math.pow(especie.vida() / 3000, 0.4)) / (tonto > 0 ? 1.5f : 1) : v;
+	}
+
 	public void zerarRitmo() {
 		pressao = ritmoCerto();
 	}

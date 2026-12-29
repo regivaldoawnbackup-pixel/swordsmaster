@@ -92,7 +92,7 @@ public final class Missoes {
 			case "graal" -> com.swordmasters.classe.Classes.graal(f);
 			case "monarca" -> com.swordmasters.classe.Classes.venceu(f) && f.nivel >= com.swordmasters.classe.Classes.MONARCA;
 			case "mitica" -> p.getInventory().containsAny(s -> com.swordmasters.raridade.Infusao.pedra(s) instanceof com.swordmasters.raridade.Infusao.Pedra x && x.r() == 6);
-			case "infusao", "desmonte", "aparencia", "elite", "campeao", "fenda", "evento", "montaria", "bancada", "wither", "magia", "arma_classe", "arma_classe2", "traje", "arauto", "perfeito", "pet", "pet10", "pet50", "montou", "andar1", "andar5", "andar10", "comprou", "lua", "conde" -> f.fez.contains(id);
+			case "infusao", "desmonte", "aparencia", "elite", "campeao", "fenda", "evento", "montaria", "esquiva", "bancada", "wither", "magia", "arma_classe", "arma_classe2", "traje", "arauto", "perfeito", "pet", "pet10", "pet50", "montou", "andar1", "andar5", "andar10", "comprou", "lua", "conde" -> f.fez.contains(id);
 			case "ferramenta" -> p.getInventory().containsAny(s -> com.swordmasters.equipamento.Equipamentos.PASSIVAS.containsKey(s.getItem()));
 			case "peca" -> pecas(p) > 0;
 			case "conjunto" -> f.conjunto >= 1;

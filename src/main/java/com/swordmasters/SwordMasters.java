@@ -141,6 +141,8 @@ public class SwordMasters implements ModInitializer {
 		com.swordmasters.mundo.PratoItem.registrar();
 		MATERIAIS.addAll(com.swordmasters.mundo.PratoItem.TODOS);
 		com.swordmasters.mundo.Eventos.registrar(MATERIAIS);
+		Rolamento.registrar();
+		Numeros.registrar();
 		com.swordmasters.mundo.Duelo.registrar();
 		MATERIAIS.add(com.swordmasters.mundo.Duelo.luva);
 		com.swordmasters.mundo.RedeasItem.registrar();
@@ -306,6 +308,7 @@ public class SwordMasters implements ModInitializer {
 			Agenda.passar();
 			for (var p : servidor.getPlayerManager().getPlayerList()) {
 				Combate.cuidar(p, Agenda.agora());
+				Rolamento.cuidar(p);
 				Passivas.cuidar(p, Agenda.agora());
 				if (Agenda.agora() % 60 == 0) Lugares.cuidar(p);
 				Arsenal.cuidar(p);
@@ -363,6 +366,7 @@ public class SwordMasters implements ModInitializer {
 			Companheiros.esquecer(quem);
 			Arsenal.esquecer(quem);
 			Combate.esquecer(quem);
+			Rolamento.esquecer(quem);
 			Mana.esquecer(quem);
 			Niveis.esquecer(quem);
 			Bonus.esquecer(quem);
@@ -379,6 +383,7 @@ public class SwordMasters implements ModInitializer {
 		ServerLifecycleEvents.SERVER_STOPPED.register(servidor -> {
 			Agenda.limpar();
 			Combate.limpar();
+			Rolamento.limpar();
 			Niveis.limpar();
 			Estados.limpar();
 			Monarcas.limpar();

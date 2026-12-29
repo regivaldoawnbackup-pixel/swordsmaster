@@ -188,6 +188,7 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/arqueira.py',encoding='ut
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/cozinha.py',encoding='utf-8').read(),_cz:=dict(globals()));PRATOS=_cz['PRATOS'] # 4.8
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/eventos.py',encoding='utf-8').read(),dict(globals())) # 5.0
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/duelo.py',encoding='utf-8').read(),dict(globals())) # 5.1
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/combate.py',encoding='utf-8').read(),dict(globals())) # 5.2
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/vocacoes.py',encoding='utf-8').read(),dict(globals()))
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/golpes.py',encoding='utf-8').read(),dict(globals())) # à parte, para não misturar os nomes curtos
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/livro.py',encoding='utf-8').read())
