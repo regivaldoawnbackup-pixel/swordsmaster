@@ -1,6 +1,6 @@
 # SwordMasters
 
-**Elemental swords, dual blades, bosses that grow with you, an endless dungeon and a realm of its own.** Fabric, Minecraft 1.21.1. Every text is in English and Portuguese.
+**Elemental swords, dual blades, bosses that grow with you, a story campaign, your own stronghold, an endless dungeon and a realm of its own.** Fabric, Minecraft 1.21.1. Every text is in English and Portuguese.
 
 ## Weapons
 - 15 elemental swords in 5 levels, sculpted pixel by pixel in 3D, from the katanas of Fire, Lightning, Water, Wind and Blood to the Void Scythe, each with a power (right-click) and a super power (sneak + right-click)
@@ -12,7 +12,7 @@
 - Arrows take the color, the trail and the power of the elemental bow, even when they hit the ground
 - A trident you can throw, always with Loyalty
 - An orb whose blades float behind you, fly at your target and work as wings
-- 6 boss weapons that unleash the attack of their old owner
+- 8 boss weapons that unleash the attack of their old owner
 - Six rarities, from Common to Mythic, for gems, weapons, armor and artifacts, with six new ores across the three dimensions
 - Creation Bench to make jewels and fuse gems into rarer ones, and Infusion Bench to put up to 3 gems inside a weapon or armor
 - Weapon mastery: every weapon learns as you use it, up to level X, with more damage and three bonuses
@@ -26,12 +26,27 @@
 - Warrior and Assassin fight with a blade in each hand
 - Earn a second class and use both in the same fight, each with its own key, icon and cooldown
 - Every ability has its own pixel art icon
-- Level 200, 13 skills, 70 artifacts and 328 armor pieces that get much stronger at each level
+- Level 200, 13 skills, 72 artifacts and 328 armor pieces that get much stronger at each level
 - Bestiary: study each creature by defeating it and deal more damage to it, up to 10%
 - Salvage Bench: turn spare pieces into gems, jewels and ingots
 - Mirror of Looks: wear one armor with the look of another
 - 15 artifact slots beside the armor in the inventory
 - Press **K** for the panel. Every key, including one for each ability, can be changed in Controls
+
+## The campaign
+- Seven chapters, from level 5 to 110, told by Iris, a mapmaker chasing the Rust that eats forgotten blades and the memories with them
+- Four places of its own: the Forgotten Forge, the Nameless City, the Mirror where you fight your own reflection, and the Heart of Rust
+- Two endings, each with its own reward. Friends nearby play along, and nobody loses items
+
+## Your Stronghold
+- Place the Stronghold Heart and raise a base in five stages, block by block, for you or your whole clan
+- Guards, income, damage, defense and XP upgrades, with a live map
+- Win sieges to reach the Citadel. Losing one costs part of the vault, never your build
+
+## The Titan of Ages
+- A boss over 30 blocks tall, fought alone or in a group at the edge of the abyss
+- Its stone does not break: smash both fists to bring it down and expose the core
+- Its hearts make the Agebreaker and the Titan's Wrist
 
 ## The Sundered Realm
 - A dimension of floating islands, cut apart by a single sword, reached with the Rift Anchor
@@ -43,16 +58,16 @@
 - Elite monsters with their own name, one to three stars and up to three of 11 powers
 - Elemental Rifts that open near you: beat the waves and take the prize
 - A 3D trophy of each boss you beat, and another one for Nightmare
-- Over 30 new monsters in the Overworld, Nether and End, some of them out by day, and 19 bosses, each with its own attacks
+- Over 30 new monsters in the Overworld, Nether and End, some of them out by day, and 21 bosses, each with its own attacks
 - The Primordial Smith, in the Eternal Forge, with five attacks, his own arena, weapon and music
 - Rematches: beat a boss, then fight it again from level I to X for bigger rewards, with your best time saved
-- Five original battle tracks that speed up when the boss rages
+- Seven original battle tracks that speed up when the boss rages
 - Bosses built in full 3D: layered armor, spikes, chains, crystals and glowing runes, with weapons that leave trails
 - 26 original particles, one for each element, coming from monsters, weapons, armor and every hit
 - Bosses scale with your level, your health and the size of your group. Nightmare mode adds new attacks and exclusive loot
 - An endless dungeon in its own dimension, opened with a key, with treasure chests, cursed floors and a special boss every 10 floors
 - 48 structures and 9 boss arenas, all rebuilt with the blocks of the mod
-- 110 building blocks with their own creative tab: eight stones with stairs, slabs, walls and pillars that shape themselves, two woods with doors, trapdoors and fences, roof tiles in six colors, stained glass, braziers, lanterns, banners, statues and urns
+- 118 building blocks with their own creative tab: nine stones with stairs, slabs, walls and pillars that shape themselves, two woods with doors, trapdoors and fences, roof tiles in six colors, stained glass, braziers, lanterns, banners, statues and urns
 - A config file for spawns, health, damage, ores, chests, XP, elites, rifts and events
 - Every Minecraft chest can hold items from the mod, rolled per chest: village chests give simple things, Ancient Cities, Bastion treasures and End Cities give the best
 - Every village in the game becomes a bigger Village of Blades, in 8 styles, with a tavern, temple, library, market, windmill, watchtowers, guards, raids and 20 story quests
@@ -75,29 +90,32 @@ Minecraft Java 1.21.1, Fabric Loader and **Fabric API**. **JEI** is optional but
 
 # Em português
 
-**Espadas elementais, duas lâminas, bosses que crescem com você, uma masmorra sem fim e um reino só do mod.** Fabric, Minecraft 1.21.1. Todos os textos em português e inglês.
+**Espadas elementais, duas lâminas, bosses que crescem com você, uma campanha com história, uma Fortaleza sua, uma masmorra sem fim e um reino só do mod.** Fabric, Minecraft 1.21.1. Todos os textos em português e inglês.
 
 - 15 espadas elementais em 5 níveis, esculpidas em 3D pixel por pixel, com katanas de Fogo, Raio, Água, Vento e Sangue, 572 espadas de fusão e mais 160 armas em 3D
 - 20 minérios em relevo, cada um com a sua forma e o miolo que brilha no escuro, filões que se ramificam, cristais nas cavernas, geodos elementais e biomas ricos em cada elemento
-- 110 blocos de construção com aba própria: oito pedras com escada, laje, muro e pilar que se monta sozinho, duas madeiras com porta, alçapão e cerca, telhas em seis cores, vitrais, braseiros, lampiões, estandartes, estátuas e urnas
+- 118 blocos de construção com aba própria: nove pedras com escada, laje, muro e pilar que se monta sozinho, duas madeiras com porta, alçapão e cerca, telhas em seis cores, vitrais, braseiros, lampiões, estandartes, estátuas e urnas
 - 7 classes para sempre (dá para deixar no sorteio), 6 monarcas, 14 combos e luta com duas lâminas
 - No nível 100 a classe principal evolui: 14 vocações, duas para cada classe, com passiva, sétima habilidade e um brasão nas costas
 - 9 encantamentos próprios, Pilhagem e Fortuna até V, 9 pratos feitos com o que os monstros deixam, com bônus de 5 a 10 minutos, e 6 elixires de batalha
 - Segunda classe para usar na mesma luta, com tecla, ícone e recarga próprios, e um ícone em pixel art para cada habilidade
 - Golpes que fazem o que o nome diz, flechas com o poder do arco, tridente que volta para a mão e orbe com lâminas que viram asas
-- Nível 200, 13 habilidades, 70 artefatos e 328 peças de armadura
+- Nível 200, 13 habilidades, 72 artefatos e 328 peças de armadura
+- **A campanha:** sete capítulos, do nível 5 ao 110, contados por Íris, a cartógrafa que persegue a Ferrugem. Quatro lugares próprios, a luta contra o seu reflexo e dois finais com prêmios diferentes. Quem estiver perto joga junto
+- **A Fortaleza:** uma base sua ou do clã, que se ergue bloco a bloco em cinco etapas, com guardas, renda, melhorias, mapa e cercos. Perder um cerco custa parte do cofre, nunca a construção
+- **O Titã das Eras:** um chefe com mais de 30 blocos de altura, sozinho ou em grupo. A pedra dele não quebra: destrua os dois punhos para derrubá-lo e expor o núcleo
 - **O Reino Partido:** uma dimensão de ilhas cortadas por uma espada, com 4 biomas, 5 monstros, 5 estruturas, minério próprio, uma história em cinco páginas e o Rei Partido, o chefe mais forte do mod
 - Monstros de elite com nome próprio e até três poderes, e Fendas Elementais que se abrem perto de você
 - Bestiário que dá mais dano contra o que você estudou, e troféu em 3D de cada chefe vencido
 - Bancada de Desmonte para as peças repetidas e Espelho das Aparências para usar uma armadura com o visual de outra
 - Arquivo de configuração para ajustar monstros, chefes, minérios, baús, XP, elites, fendas e eventos
-- Mais de 30 monstros e 19 bosses no mundo normal, Nether, End e Reino Partido, com modo Pesadelo e 6 armas de chefe
+- Mais de 30 monstros e 21 bosses no mundo normal, Nether, End e Reino Partido, com modo Pesadelo e 8 armas de chefe
 - O Forjador Primordial, na Forja Eterna, com cinco ataques, arena, arma e música próprias
 - Revanche: vença um chefe e lute de novo do nível I ao X, com prêmio maior e o seu melhor tempo guardado
 - Seis raridades, do Comum ao Mítico, para pedras, armas, armaduras e artefatos, com seis minérios novos nas três dimensões
 - Bancada de Criação, que faz gemas e funde pedras, e Bancada de Infusão, que coloca até 3 pedras em cada arma ou armadura
 - Maestria: cada arma aprende com o uso, até o nível X
-- Cinco músicas originais nas lutas, que aceleram quando o chefe se enfurece
+- Sete músicas originais nas lutas, que aceleram quando o chefe se enfurece
 - Chefes com armaduras em 3D, correntes, cristais e runas que brilham no escuro, e 26 partículas próprias
 - Masmorra sem fim, aberta com chave e cheia de baús, 48 estruturas e 9 arenas de chefes, todas refeitas com os blocos do mod
 - Chefes e monstros com ataques em 3D: o chão mostra onde o golpe vai cair, e depois vêm espinhos, meteoros, feixes, relâmpagos, buraco negro e eclipse
