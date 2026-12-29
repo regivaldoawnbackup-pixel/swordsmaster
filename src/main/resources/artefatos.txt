@@ -69,3 +69,4 @@ art_codice_cacador
 art_coroa_partida
 art_estrela_cadente
 art_bussola_iris
+art_pulso_tita

@@ -26,6 +26,8 @@ public final class Malha {
 		private final float[] dados;
 		/** Movimento deste quadro: rotação em graus e posição em pixels. */
 		public float ax, ay, az, mx, my, mz;
+		/** Quebrado: nem ele nem o que está preso nele aparece. */
+		public boolean fora;
 		private org.joml.Vector3f meio, ponta;
 
 		private Osso(float[] dados) {
@@ -108,6 +110,7 @@ public final class Malha {
 
 	private void ramo(int n, MatrixStack p, VertexConsumer v, int luz, int sobre, int cor) {
 		Osso o = ossos[n];
+		if (o.fora) return;
 		p.push();
 		p.translate((o.px + o.mx) / 16, (o.py + o.my) / 16, (o.pz + o.mz) / 16);
 		float x = o.rx + o.ax, y = o.ry + o.ay, z = o.rz + o.az;
@@ -128,6 +131,7 @@ public final class Malha {
 			q.mx = o.mx;
 			q.my = o.my;
 			q.mz = o.mz;
+			q.fora = o.fora;
 		}
 		return b;
 	}
@@ -175,7 +179,10 @@ public final class Malha {
 	}
 
 	void parar() {
-		for (Osso o : ossos) o.ax = o.ay = o.az = o.mx = o.my = o.mz = 0;
+		for (Osso o : ossos) {
+			o.ax = o.ay = o.az = o.mx = o.my = o.mz = 0;
+			o.fora = false;
+		}
 	}
 
 	static void girar(MatrixStack p, float x, float y, float z) {

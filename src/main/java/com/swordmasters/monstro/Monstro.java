@@ -136,6 +136,38 @@ public class Monstro extends HostileEntity {
 		targetSelector.add(2, new ActiveTargetGoal<>(this, PlayerEntity.class, true));
 	}
 
+	/** Falso para quem luta do seu próprio jeito, como o Titã. */
+	protected boolean pensa(ServerWorld m) {
+		return true;
+	}
+
+	/** O dano dele é amaciado como o dos chefes, mesmo sem ser um. */
+	public boolean ritmada() {
+		return false;
+	}
+
+	protected final void tickPensar(ServerWorld m) {
+		mobTick();
+	}
+
+	protected final void corBarra(BossBar.Color c) {
+		if (barra != null) barra.setColor(c);
+	}
+
+	protected final void nomearBarra(net.minecraft.text.Text t) {
+		if (barra != null) barra.setName(t);
+	}
+
+	/** O ritmo de dano esquece os golpes velhos. */
+	protected final void acalmar() {
+		if (pressao > 0) pressao *= 59 / 60f;
+	}
+
+	protected final void lutou(PlayerEntity p) {
+		if (comecou == 0) comecou = getWorld().getTime();
+		lutaram.add(p.getUuid());
+	}
+
 	@Override
 	protected void mobTick() {
 		super.mobTick();
@@ -144,6 +176,7 @@ public class Monstro extends HostileEntity {
 		barra.setPercent(getHealth() / getMaxHealth());
 		if (!(getWorld() instanceof ServerWorld m)) return;
 		if (casa == null) casa = getPos();
+		if (!pensa(m)) return;
 		// caiu no vazio ou foi levado longe demais: volta para a arena
 		if (getY() < casa.y - 25 || getPos().subtract(casa).horizontalLength() > 70) {
 			requestTeleport(casa.x, casa.y, casa.z);
@@ -245,6 +278,7 @@ public class Monstro extends HostileEntity {
 	}
 
 	private void sofrer(float dano) {
+		if (ritmada()) return; // o Titã não tem postura: tem punhos
 		if (dano <= 0 || !(getWorld() instanceof ServerWorld m)) return;
 		calma = 100;
 		if (cura > 0) {
@@ -502,7 +536,7 @@ public class Monstro extends HostileEntity {
 			Elite.apanhou(this, fonte, tinha - getHealth(), dons);
 			return pegou;
 		}
-		if (!especie.chefe() || getWorld().isClient) return super.damage(fonte, dano * especie.fatorDano() / resiste);
+		if (!especie.chefe() && !ritmada() || getWorld().isClient) return super.damage(fonte, dano * especie.fatorDano() / resiste);
 		float antes = getHealth();
 		freio = 1;
 		if (fonte.getAttacker() instanceof PlayerEntity p) {
@@ -643,7 +677,7 @@ public class Monstro extends HostileEntity {
 	@Override
 	protected SoundEvent getHurtSound(DamageSource fonte) {
 		return switch (especie.id()) {
-			case "golem", "golem_cristal", "colosso", "guarda_cinzas", "sentinela", "tita_areia", "forjado", "armadura_vazia", "lamina_viva", "enferrujado", "colecionador", "ferrugem" -> SoundEvents.ENTITY_IRON_GOLEM_HURT;
+			case "golem", "golem_cristal", "colosso", "guarda_cinzas", "sentinela", "tita_areia", "forjado", "armadura_vazia", "lamina_viva", "enferrujado", "colecionador", "ferrugem", "tita_eras", "tita_parte" -> SoundEvents.ENTITY_IRON_GOLEM_HURT;
 			case "reflexo" -> SoundEvents.BLOCK_GLASS_HIT;
 			case "lobo_gelo", "cao_infernal", "guarda_lua" -> SoundEvents.ENTITY_WOLF_HURT;
 			case "viuva", "escorpiao", "caranguejo", "rastejante_cristal" -> SoundEvents.ENTITY_SPIDER_HURT;

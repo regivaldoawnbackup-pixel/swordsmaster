@@ -36,7 +36,7 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 		@Override
 		public void render(MatrixStack p, net.minecraft.client.render.VertexConsumerProvider v, int claridade, Monstro m, float andou, float passo, float delta, float idade, float y, float x) {
 			if (m.isInvisible()) return;
-			if (luz != null && m.squaredDistanceTo(net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < 64 * 64)
+			if (luz != null && m.squaredDistanceTo(net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < (m.especie.id().equals("tita_eras") ? 128 * 128 : 64 * 64))
 				getContextModel().malha().comoEm(Malha.de("brilho/" + m.especie.id())).desenhar(p, v.getBuffer(RenderLayer.getEntityCutoutNoCull(luz)), 15728880, getOverlay(m, 0), -1);
 			vultos(p, v, m, delta);
 			Auras.monstro(m, getContextModel().malha(), p);
@@ -76,7 +76,9 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 	@Override
 	protected void scale(Monstro m, MatrixStack p, float delta) {
 		float t = especie.escala();
-		if (m.lenta() && m.deathTime > 0) {
+		if (m instanceof com.swordmasters.monstro.Tita) { // volta para o abismo de onde saiu
+			if (m.deathTime > 0) p.translate(0, Math.pow(Math.min(1, (m.deathTime + delta) / 60), 2) * 30, 0);
+		} else if (m.lenta() && m.deathTime > 0) {
 			float f = Math.max(0, (m.deathTime + delta - 40) / 20);
 			p.translate(Math.sin(m.deathTime * 2.1) * 0.03, 0, Math.cos(m.deathTime * 2.7) * 0.03);
 			t *= Math.max(0.02f, 1 - f * f);
@@ -117,6 +119,10 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 			cena.olharX = m instanceof com.swordmasters.monstro.Montaria && mc.player != null && mc.player.getVehicle() == m && mc.options.getPerspective().isFirstPerson() ? 48 : cabecaX;
 			cena.olharY = cabecaY;
 			for (String n : especie.animacoes()) Animacao.aplicar(n, a, cena);
+			if (m instanceof com.swordmasters.monstro.Tita t) {
+				Gigante.posar(t, a, idade, especie.escala());
+				return;
+			}
 			float t = (idade - m.especialDesde) / 20;
 			if (!m.especial.isEmpty() && t >= 0 && t < (m.especial.equals("tonto") ? 4.1f : m.especial.equals("cura") ? 5.1f : 2.1f)) {
 				cena.tempo = t;

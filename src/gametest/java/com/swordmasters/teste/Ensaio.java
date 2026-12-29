@@ -526,6 +526,13 @@ public class Ensaio implements ClientModInitializer {
 		p.getServer().getOverworld().setTimeOfDay(24000 * 40 + h);
 	}
 
+	private static void titaNaArena(ServerPlayerEntity p) {
+		ServerWorld w = p.getServer().getWorld(com.swordmasters.mundo.Masmorra.MUNDO);
+		BlockPos c = new BlockPos(9000, 40, 6000);
+		com.swordmasters.mundo.Despertar.montar(w, c);
+		ator(w, "tita_eras", com.swordmasters.mundo.Despertar.pes(c), 0);
+	}
+
 	/** Uma Fortaleza num campo aberto, já erguida até a etapa pedida, com o portão no norte. */
 	private static com.swordmasters.mundo.Fortaleza.Forte fortaleza(ServerPlayerEntity p, int nivel) {
 		ServerWorld w = p.getServer().getOverworld();
@@ -863,6 +870,42 @@ public class Ensaio implements ClientModInitializer {
 			ServerWorld w = p.getServerWorld();
 			for (String s : List.of("pilar", "cupula", "espinhos")) com.swordmasters.rede.Golpes.zona(w, s, com.swordmasters.Elemento.FOGO, new Vec3d(4000.5, 180, 4400.5), 4, 10, new Vec3d(4000.5, 180, 4400.5));
 		}, 6, 12, 17);
+		// ---------- 6.5: o Titã das Eras ----------
+		for (int k = 0; k < 4; k++) {
+			int q = k;
+			cena("tita-" + k, olho, false, p -> {
+				titaNaArena(p);
+				Vec3d c = new Vec3d(9000.5, 41, 6000.5);
+				camera(p, p.getServer().getWorld(com.swordmasters.mundo.Masmorra.MUNDO), c.add(new Vec3d[]{new Vec3d(9, 4, 17), new Vec3d(0, 1.7, 12), new Vec3d(-34, 20, 22), new Vec3d(5, 2, -3)}[q]), c.add(new Vec3d[]{new Vec3d(-1, 7, -19), new Vec3d(0, 8, -21), new Vec3d(0, 3, -10), new Vec3d(-1, 7, -20)}[q]));
+			});
+		}
+		for (int k = 0; k < 5; k++) {
+			int q = k;
+			ataque("tita-golpe-" + k, 0, p -> {
+				titaNaArena(p);
+				Vec3d c = new Vec3d(9000.5, 41, 6000.5);
+				camera(p, p.getServer().getWorld(com.swordmasters.mundo.Masmorra.MUNDO), c.add(20, 11, 19), c.add(-2, 3, -10));
+			}, p -> {
+				var t = (com.swordmasters.monstro.Tita) ATORES.get(0);
+				var b = boneco(p, 0.5);
+				b.setPosition(9003.5, 41, q == 0 ? 6002.5 : 5996.5);
+				if (q < 4) AjudaChefe.soltar(t, b, q == 3, q);
+				else for (int s = -1; s <= 1; s += 2) AjudaChefe.quebrar(t, s);
+			}, q == 0 ? new int[]{10, 26, 33, 60} : q == 1 ? new int[]{22, 40, 48} : new int[]{26, 40, 80});
+		}
+		ataque("hud-tita-joga", 0, p -> {
+			hora(p, 5000);
+			ServerWorld w = p.getServer().getOverworld();
+			caixa(w, new BlockPos(3990, 179, 4690), new BlockPos(4010, 179, 4710), Blocks.GRASS_BLOCK.getDefaultState());
+			p.changeGameMode(GameMode.SURVIVAL);
+			p.setInvulnerable(true);
+			p.teleport(w, 4000.5, 180, 4700.5, 0, 0);
+			p.equipStack(EquipmentSlot.MAINHAND, item("quebra_eras"));
+			Niveis.de(p).nivel = 150;
+			Niveis.de(p).passo = 99;
+			Niveis.salvar(p);
+		}, com.swordmasters.mundo.AjudaTita::jogar, 100, 200, 300, 420, 560, 1980);
+		cena("tita-itens", olho, false, p -> vitrine(p, new String[]{"quebra_eras", "art_pulso_tita", "coracao_eras", "berrante_eras", "coracao_fortaleza", "trofeu_tita_eras"}, 3, 2.6));
 		// ---------- 6.2: a Fortaleza ----------
 		Vec3d[][] vista = {{new Vec3d(-25, 19, -35), new Vec3d(0, 3, 0)}, {new Vec3d(-27, 21, -36), new Vec3d(0, 3, 0)}, {new Vec3d(26, 24, -33), new Vec3d(-1, 2, 0)}, {new Vec3d(-28, 26, -28), new Vec3d(1, 2, 2)}, {new Vec3d(0, 16, -42), new Vec3d(0, 8, 0)},
 				{new Vec3d(-8.6, 4, -10.8), new Vec3d(-14, 1.4, -5.5)}, {new Vec3d(0, 3.4, 9.6), new Vec3d(0, 3, 15)}, {new Vec3d(-8.6, 4.4, 5.4), new Vec3d(-14, 2, 9)}, {new Vec3d(0, 3, -5.5), new Vec3d(0, 6, 9)}, {new Vec3d(-7, 9, -18), new Vec3d(8, 5, -2)}, {new Vec3d(9, 3.6, -5), new Vec3d(14, 1.4, -9)}};

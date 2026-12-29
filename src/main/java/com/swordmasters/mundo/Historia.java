@@ -424,7 +424,7 @@ public final class Historia {
 	}
 
 	private static String impede(PlayerEntity p) {
-		return p.getWorld().getDifficulty() == Difficulty.PEACEFUL ? "paz" : !p.isAlive() || p.isSpectator() || Masmorra.dentro(p) || Duelo.fase(p) >= 0 || de(p) != null || p.getWorld().getRegistryKey() == Masmorra.MUNDO ? "ocupado" : null;
+		return p.getWorld().getDifficulty() == Difficulty.PEACEFUL ? "paz" : !p.isAlive() || p.isSpectator() || Masmorra.dentro(p) || Duelo.fase(p) >= 0 || Despertar.dentro(p) || de(p) != null || p.getWorld().getRegistryKey() == Masmorra.MUNDO ? "ocupado" : null;
 	}
 
 	/** Quem está perto entra junto, mesmo em outro capítulo. */

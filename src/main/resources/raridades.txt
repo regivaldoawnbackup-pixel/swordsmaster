@@ -103,3 +103,4 @@ nucleo_forjado 4
 fio_vivo 4
 fragmento_coroa 6
 memoria_ferrugem 6
+coracao_eras 6

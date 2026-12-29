@@ -479,6 +479,18 @@ def gua_oitava(p,n,M,G):
         b=[(s*4,23),(s*9,20.6),(s*14,21.6),(s*17,26),(s*12,25.6),(s*7,27)];esculpe(p,forma(b),(1,2,3),['2c5a5a','3e8478','62b8a0','a0e8d0','e8fff4'])
     joia(p,n,G,29.6,r=5,alt=1.4,z=4)
 el('oitava',R=['6c8296','9cb4c8','cfe0ec','f4fbff','ffffff'],V=('ffcf4a','fff6d0'),M=OURO,G=['0a5a6a','1ca0b8','5ce0ee','c8fbff','ffffff'],C=(['2a1c14','4a3020','6e4a30'],['8a5418','e8bc3c','fff0a0']),lam=lam_oitava,gua=gua_oitava,pom=lambda p,n,M,G:pomoliso(p,n,M,G),ext=lambda p,n:[estrela(p,x,y,r,'ffcf4a','ffffff') for x,y,r in((-13,66,2.4),(13.4,82,2),(12.6,54,1.6))])
+def lam_eras(p,n):
+    # um pedaço do próprio Titã: laje de rocha com runas acesas e fio de ouro
+    Pe=['1c2232','343c50','4c566c','66728c','8a96b0']
+    m=forma([(-9,34),(-12,40),(-11,58),(-13.4,64),(-12.4,82),(-9,92),(-3,95),(2,93),(9,97),(12.6,86),(11.4,70),(13,62),(11.6,44),(12.4,38),(9,34)]);d=esculpe(p,m,(1,2,3,4,4),Pe,textura=lambda x,y,q:(-1 if (int(x*2)*7+int(y*2)*11)%17<3 else .7 if (int(x)*5-int(y)*3)%13<2 else 0));pinta(p,m&(d<=1.01),'d8a838',0)
+    g=forma([(-1.4,38),(-2.6,50),(.4,56),(-1.8,66),(1.6,74),(-.6,86),(1.2,88),(3.2,74),(.4,65),(2.4,55),(-.2,49),(1.4,38)]);pinta(p,g,'ffb43a',0);pinta(p,forma([(-.4,40),(-1.2,50),(1.2,56),(-.6,66),(2.4,74),(.6,82),(1.6,74),(0,66),(2,55.500),(0,49),(.6,40)]),'fff0c0',0)
+    for x,y in((-7,46),(6.4,44),(-8,60),(7,58),(-8,75),(7.4,76),(-6,86),(6.6,89)): # runas
+        pinta(p,forma([(x-1.8,y-1.8),(x-1.8,y+1.8),(x-.8,y+1.8),(x-.8,y-1.8)]),'6fe8ff',1);pinta(p,forma([(x-1.8,y+.8),(x-1.8,y+1.8),(x+1.8,y+1.8),(x+1.8,y+.8)]),'6fe8ff',1);pinta(p,forma([(x+.2,y-2),(x+.2,y-.8),(x+1.8,y-.8),(x+1.8,y-2)]),'6fe8ff',1)
+def gua_eras(p,n,M,G):
+    a=[(-15,28),(-16.4,35),(-10,38),(0,36),(10,38),(16.4,35),(15,28),(9,25),(0,23),(-9,25)];esculpe(p,forma(a),(2,3,4,5),['1c2232','343c50','4c566c','66728c','8a96b0'])
+    for s in(-1,1):esculpe(p,forma([(s*13,26),(s*18.6,24),(s*20,31),(s*17.6,39),(s*13,37)]),(3,4,5),OURO)
+    joia(p,n,G,30,r=5,alt=1.5,z=5)
+el('eras',R=['1c2232','343c50','4c566c','66728c','8a96b0'],V=('ffb43a','fff0c0'),M=OURO,G=['8a4a08','d88a18','ffb43a','ffe08a','fff8e0'],C=(['141a28','242c40','3a4660'],['8a5418','e8bc3c','fff0a0']),lam=lam_eras,gua=gua_eras,pom=lambda p,n,M,G:pomoliso(p,n,M,G),ext=lambda p,n:[caco(p,q,['343c50','4c566c','66728c']) for q in([(-16,70),(-18.6,75),(-17,66)],[(15.4,78),(18.4,82),(17,74)],[(14.6,50),(17.4,53),(16.4,47)])])
 def lam_corroida(p,n):
     # o cutelo da Ferrugem: várias espadas soldadas pelo tempo, com o fio comido
     Fe=['2a1208','5c2c14','8e4a22','c0743a','e8a860']

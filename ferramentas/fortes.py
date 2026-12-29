@@ -165,3 +165,38 @@ def _(o):
     o.mosaico(0,6,[(1,'entalhado_marmore',None),(2,'placa_marmore',None),(3,'gold_block','entalhado_aco'),(5,'tijolos_marmore','placa_aco'),(6,'tijolos_aco',None)])
     for x in(-6,6):
         for z in(-4,4):o.P('marmore',x,1,z,2);o.B('lampiao_ouro',x,3,z)
+# ---------- 6.5: a beira do abismo, onde o Titã dorme ----------
+PV['arena_tita']=dict(PV['masmorra_calabouco'],bicho='')
+@casa_('arena_tita',24)
+def _(o):
+    Ro=('rocha_partida','rocha_partida','deepslate','cobbled_deepslate');R=15
+    # a ilha: chão em anéis e o fundo que afina
+    for x in range(-19,20):
+        for z in range(-19,20):
+            d=math.hypot(x,z)+1.1*math.sin(math.atan2(z,x)*5)+.7*math.sin(math.atan2(z,x)*11+1)
+            if d>R+1.6:continue
+            fundo=int(max(1,(1-(d/(R+2))**1.7)*13+o.r_.random()*2))
+            for y in range(-fundo,0):o.B(o.r_.choice(Ro) if y<-1 else 'tijolos_partidos',x,y,z)
+            e=math.hypot(x,z);g=math.degrees(math.atan2(z,x))%45
+            q='rocha_entalhada' if e<1.6 else 'gold_block' if 3.4<=e<4.2 else 'placa_partido' if e<3.4 else 'tijolos_aco' if e<7.4 else 'amethyst_block' if e<8.3 else 'placa_aco' if e<12.6 else 'gold_block' if e<13.4 else 'tijolos_partidos'
+            if 4.2<=e<12.6 and min(g,45-g)*e*.0175<.55:q='entalhado_aco' if int(e)%2 else 'rocha_entalhada'
+            if e>11 and o.r_.random()<.14:q=o.r_.choice(('rocha_partida','cobbled_deepslate','moss_block'))
+            o.B(q,x,0,z)
+    # colunas quebradas na volta, menos na frente dele
+    for i,(a,h) in enumerate(((20,7),(50,3),(80,9),(100,9),(130,4),(160,6),(-20,2),(200,3))):
+        g=math.radians(a);x,z=round(math.cos(g)*14),round(math.sin(g)*14);o.B('entalhado_aco',x,0,z);o.P('partido',x,1,z,h);o.B('braseiro_alma' if h>5 else 'lampiao_cristal',x,h+1,z)
+    for x in(-5,5):o.bandeira('roxo','north',x,1,0,0) if 0 else None
+    # pedras que flutuam, com correntes que seguravam o gigante
+    for x,y,z,a in((-21,5,4,3),(22,9,-2,3),(-19,13,-12,2),(20,2,12,2),(-24,-4,-10,4),(24,-3,-16,4),(0,-6,22,3),(-12,17,16,2),(14,15,18,2)):
+        o.esfera('rocha_partida',x,y,z,a,a*.7,a,'cobbled_deepslate',.3);o.B('cristal_partido',x,y+max(1,round(a*.7))+1,z);o.B('amethyst_block',x,y,z)
+        for k in range(1,5):o.B('chain',x,y-round(a*.7)-k,z)
+    for s in(-1,1): # as correntes partidas
+        for i in range(9):o.B('chain[axis=x]' if i%2 else 'iron_block',s*(17+i),2+i,-8-i//2)
+    # a fenda de onde ele sai: rocha em brasa dos dois lados
+    for x in range(-23,24):
+        for z in range(-34,-17):
+            if ((x)/13)**2+((z+21)/9.5)**2<1:continue
+            d=math.hypot(x*.8,(z+22)*1.1)
+            if d>19 or o.r_.random()<.08:continue
+            y=-9-int(o.r_.random()*2)-int(max(0,d-13)*.8);o.B(o.r_.choice(Ro),x,y-3,z,x,y,z)
+            if d<14.5 and o.r_.random()<.4:o.B('brasa_viva',x,y,z)

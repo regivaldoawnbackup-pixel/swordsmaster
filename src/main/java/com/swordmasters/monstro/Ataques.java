@@ -93,7 +93,7 @@ final class Ataques {
 
 	/** Quantos ataques cada um conhece. */
 	static int quantos(String id) {
-		return id.equals("soberano_2") || id.equals("rei_partido") || id.equals("ferrugem") ? 6 : id.startsWith("guarda_") ? 4 : id.equals("forjador") ? 5 : 3;
+		return id.equals("soberano_2") || id.equals("rei_partido") || id.equals("ferrugem") ? 6 : id.startsWith("guarda_") ? 4 : id.equals("forjador") || id.equals("tita_eras") ? 5 : 3;
 	}
 
 	/** Escolhe e solta um ataque, nunca o mesmo duas vezes seguidas. Devolve qual foi. */
@@ -176,6 +176,7 @@ final class Ataques {
 					default -> laminas(c, m, l, furia);
 				}
 			}
+			case "tita_eras" -> ((Tita) c).golpe(m, l, qual, furia);
 			case "ferrugem" -> {
 				switch (qual) {
 					case 0 -> pocas(c, m, l, furia ? 4 : 3, Elemento.TERRA);

@@ -275,7 +275,7 @@ public class TesteNovidades implements FabricGameTest {
 				if (f) AjudaChefe.enfurecer(m[0]);
 			});
 			t += f ? 60 : 5;
-			int total = n.equals("soberano_2") || n.equals("rei_partido") || n.equals("ferrugem") ? 6 : n.equals("forjador") ? 5 : n.startsWith("guarda_") ? 4 : 3;
+			int total = n.equals("soberano_2") || n.equals("rei_partido") || n.equals("ferrugem") ? 6 : n.equals("forjador") || n.equals("tita_eras") ? 5 : n.startsWith("guarda_") ? 4 : 3;
 			for (int k = 0; k < total; k++) {
 				int q = k;
 				com.swordmasters.teste.Passo.em(c, t, () -> {

@@ -7,6 +7,10 @@ import java.util.List;
 
 /** Abre os ataques dos chefes para os testes. */
 public final class AjudaChefe {
+	public static void quebrar(Tita t, int lado) {
+		t.quebrarParte(lado);
+	}
+
 	public static int ataques(Monstro m) {
 		return Ataques.quantos(m.especie.id());
 	}

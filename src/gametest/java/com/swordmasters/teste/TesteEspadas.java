@@ -74,7 +74,7 @@ public class TesteEspadas implements FabricGameTest {
 		c.complete();
 	}
 
-	private static final int RECEITAS = 2452;
+	private static final int RECEITAS = 2456;
 	private static final String[] SONS = {"block.beacon.activate", "block.fire.extinguish", "block.glass.break", "block.portal.travel", "block.respawn_anchor.deplete", "entity.blaze.shoot", "entity.ender_dragon.flap", "entity.ender_dragon.growl", "entity.enderman.teleport", "entity.experience_orb.pickup", "entity.firework_rocket.large_blast", "entity.firework_rocket.twinkle", "entity.generic.explode", "entity.lightning_bolt.thunder", "entity.player.levelup", "entity.player.splash.high_speed", "entity.ravager.roar", "entity.shulker.shoot", "entity.warden.sonic_boom", "entity.wither.shoot", "entity.wither.spawn", "item.totem.use"};
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
@@ -137,7 +137,7 @@ public class TesteEspadas implements FabricGameTest {
 	public void armadurasEArtefatos(TestContext c) {
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
 		Ficha f = Niveis.de(p);
-		c.assertTrue(Equipamentos.ARMADURAS.size() == 328 && Equipamentos.FERRAMENTAS.size() == 60 && Equipamentos.ARTEFATOS.size() == 71, "faltam itens");
+		c.assertTrue(Equipamentos.ARMADURAS.size() == 328 && Equipamentos.FERRAMENTAS.size() == 60 && Equipamentos.ARTEFATOS.size() == 72, "faltam itens");
 		String[] lugar = {"botas", "calcas", "peitoral", "elmo"};
 		for (int i = 0; i < 4; i++) {
 			ItemStack s = new ItemStack(item(lugar[i] + "_terra_3"));
@@ -183,11 +183,11 @@ public class TesteEspadas implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "monstros", tickLimit = 200)
 	public void monstrosNascemEMorrem(TestContext c) {
-		c.assertTrue(Monstros.TIPOS.size() == 75, "monstros: " + Monstros.TIPOS.size());
+		c.assertTrue(Monstros.TIPOS.size() == 77, "monstros: " + Monstros.TIPOS.size());
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
 		Niveis.de(p).dif = 0; // Tranquila: a vida não cresce com o nível
 		for (var e : Monstros.TIPOS.entrySet()) {
-			if (e.getKey().equals("soldado") || e.getKey().equals("guarda_vila") || e.getKey().equals("mercador") || e.getKey().equals("caravaneiro") || e.getKey().equals("iris") || e.getKey().startsWith("montaria_") || e.getKey().startsWith("pet_")) continue; // jogadores não ferem o soldado
+			if (e.getKey().equals("soldado") || e.getKey().equals("guarda_vila") || e.getKey().equals("mercador") || e.getKey().equals("caravaneiro") || e.getKey().equals("iris") || e.getKey().equals("tita_parte") || e.getKey().startsWith("montaria_") || e.getKey().startsWith("pet_")) continue; // jogadores não ferem o soldado
 			Monstro m = c.spawnEntity(e.getValue(), new BlockPos(3, 2, 3));
 			m.setAiDisabled(true);
 			var especie = Monstros.ESPECIES.get(e.getKey());

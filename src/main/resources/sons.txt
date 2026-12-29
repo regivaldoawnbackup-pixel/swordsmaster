@@ -31,4 +31,5 @@ musica_brasa
 musica_ferrugem
 musica_forja
 musica_reino
+musica_tita
 musica_vazio

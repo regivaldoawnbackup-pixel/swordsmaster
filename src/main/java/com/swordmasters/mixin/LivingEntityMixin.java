@@ -38,7 +38,7 @@ public abstract class LivingEntityMixin {
 	@ModifyVariable(method = "damage", at = @At("HEAD"), argsOnly = true)
 	private float swordmasters$danoCausado(float dano, DamageSource fonte) {
 		dano = Niveis.danoCausado((LivingEntity) (Object) this, fonte, dano);
-		return (Object) this instanceof com.swordmasters.monstro.Monstro c && c.especie.chefe() && !c.getWorld().isClient ? c.amaciar(dano) : dano;
+		return (Object) this instanceof com.swordmasters.monstro.Monstro c && (c.especie.chefe() || c.ritmada()) && !c.getWorld().isClient ? c.amaciar(dano) : dano;
 	}
 
 	/** Última conta do dano, depois da armadura. */

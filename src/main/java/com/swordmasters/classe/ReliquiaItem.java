@@ -62,6 +62,7 @@ public class ReliquiaItem extends SwordItem {
 		por("lamina_primordial", Elemento.SUPREMO, 250, -2.5f);
 		por("lamina_partida", Elemento.VAZIO, 300, -2.5f);
 		por("oitava_lamina", Elemento.LUZ, 320, -2.4f);
+		por("quebra_eras", Elemento.TERRA, 420, -3f);
 	}
 
 	private static void por(String nome, Elemento e, int dano, float v) {
@@ -113,6 +114,16 @@ public class ReliquiaItem extends SwordItem {
 						ferir(p, x, n * 0.55);
 					}
 				});
+			}
+			case "quebra_eras" -> { // peso de titã: o chão racha embaixo do alvo e leva quem estiver perto
+				Agenda.depois(1, () -> Combate.golpear(Elemento.TERRA, p, alvo));
+				som(m, "item.mace.smash_ground_heavy", o, 0.6, 1);
+				onda(m, Elemento.TERRA, o, 4);
+				efeito(alvo, StatusEffects.SLOWNESS, 2, 3);
+				for (LivingEntity x : perto(m, o, 4.2)) if (x != alvo) {
+					ferir(p, x, n * 0.6);
+					empurrarDe(x, o, 0.5, 0.4);
+				}
 			}
 			case "oitava_lamina" -> { // cada golpe é uma memória; na quarta, todas voltam
 				int qual = GOLPES.merge(p.getUuid(), 1, Integer::sum);
@@ -242,6 +253,30 @@ public class ReliquiaItem extends SwordItem {
 						});
 					}
 				}
+			}
+			case "quebra_eras" -> { // o punho do Titã cai onde você mira, e a rachadura corre em cruz
+				Vec3d q = ponto(p, 26);
+				som(m, "entity.warden.attack_impact", o, 0.5, 1.5);
+				com.swordmasters.rede.Golpes.zona(m, "queda", Elemento.TERRA, q, 5, 18, q);
+				Agenda.depois(18, () -> {
+					if (!aqui(p, m)) return;
+					som(m, "item.mace.smash_ground_heavy", q, 0.5, 2);
+					estouro(p, m, Elemento.TERRA, q, 5, n * 2, y -> {
+						efeito(y, StatusEffects.SLOWNESS, 3, 4);
+						empurrarDe(y, q, 0.4, 0.8);
+					});
+					for (int k = 0; k < 4; k++) {
+						double g = k * Math.PI / 2;
+						Vec3d d = new Vec3d(Math.cos(g) * 2.4, 0, Math.sin(g) * 2.4);
+						com.swordmasters.rede.Golpes.linha(m, "espinhos", Elemento.TERRA, q.add(d.multiply(2)), d, 1.6, 3, 2, 5);
+						for (int i = 0; i < 5; i++) {
+							Vec3d x = q.add(d.multiply(2 + i));
+							Agenda.depois(4 + i * 2, () -> {
+								if (aqui(p, m)) for (LivingEntity y : perto(m, x, 1.9)) ferir(p, y, n * 0.6);
+							});
+						}
+					}
+				});
 			}
 			case "oitava_lamina" -> {
 				Vec3d q = ponto(p, 28);

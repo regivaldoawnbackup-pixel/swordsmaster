@@ -220,5 +220,24 @@ def ferrugem():
     for b in(32,80,112,160,192):z.poe('prato',prato(3),b,1.1,.2)
     for b in(28,76,108,156,188,220):z.poe('prato',subida(z.b*4),b,1)
     z.fecha('musica_ferrugem',dict(sino=(.85,1),bigorna=(.5,.7),corda=(1,.6),baixo=(1.2,.1),tambor=(1.55,.36),caixa=(.6,.42),chimbal=(.16,.2),metal=(1.25,.72),solo=(.85,.9),coro=(1.25,1),longa=(.85,1),prato=(.5,.7)),3.2,.27)
+# ---------- Titã: dó menor grave e lento; a terra bate duas vezes, e só depois o coro percebe o tamanho dele ----------
+def tita():
+    z=Mesa(126,48);A=['c2 g2 c3 d#3','g#1 d#2 g#2 c3','f2 c3 f3 g#3','g1 d2 g2 b2'];B=['c2 g2 c3 d#3','a#1 f2 a#2 d3','g#1 d#2 g#2 c3','g1 d2 g2 b2'];C=['f2 c3 f3 g#3','g#1 d#2 g#2 c3','d#2 a#2 d#3 g3','g1 d2 g2 b2']
+    for c in range(48): # o passo de um gigante: dois golpes e silêncio
+        if c<8 or 24<=c<32 or c%2==0:z.poe('tambor',taiko(.72),c*4,1.5);z.poe('tambor',taiko(.8),c*4+.75,1.1,.2)
+        if c>=8 and c%4==3:z.poe('bigorna',bigorna(.5),c*4+2,.7,-.3);z.poe('bigorna',bigorna(.6),c*4+3,.6,.3)
+    acordes(z,'longa',longa,['c2 g2 c3','g#1 d#2 c3','f2 c3 g#3','g1 d2 b2'],0,4,1.2);acordes(z,'longa',longa,['c2 g2 c3','g#1 d#2 c3','f2 c3 g#3','g1 d2 b2']*2,24,4,1.1)
+    ostinato(z,'corda',corda,A,'0.0.1.0.0.0.2.1.',4,4,.9,-.2);ostinato(z,'corda',corda,A,'0012001300120321',8,8,1,-.2);ostinato(z,'corda',corda,B,'0123012301230123',16,8,1,-.2);ostinato(z,'corda',corda,C,'0213021302130213',32,16,1.1,-.2)
+    graves(z,['c2','g#1','f1','g1']*2,8,'x...x.x.',1.2);graves(z,['c2','a#1','g#1','g1']*2,16,'x..x.xx.',1.2);graves(z,['c2','g#1','f1','g1']*2,24,'x.......',1.3);graves(z,['f1','g#1','d#2','g1']*4,32,'x.xxx.xo',1.2)
+    tambores(z,8,16,'X...x...X.x...x.',1,False);tambores(z,16,24,'X..xs...X.x.s.x.',1.05);tambores(z,32,48,'X.xxs.x.X.xxs.xx',1.1)
+    t='c3:3 g3:1 f3:2 d#3:2 g#3:3 g3:1 f3:2 d3:2';z.canta('metal',metal,t,16,1.2,-.25);z.canta('metal',metal,t,32,1.2,-.25);z.canta('metal',metal,t,48,1.2,-.25,0);z.canta('metal',metal,t,48,.9,.3,-12)
+    u='d#4:2 g4:2 f4:3 d4:1 c4:2 d#4:2 d4:2 b3:2';z.canta('coro',coro,u,64,1.3,-.1);z.canta('coro',coro,u,80,1.3,-.1);z.canta('solo',solo,u,80,.9,.1,12);acordes(z,'coro',coro,['c4 d#4 g4','c4 d#4 g#4','c4 f4 g#4','b3 d4 g4']*2,24,4,1.2)
+    z.canta('sino',sino,'g5:4 d#5:4 c5:4 d5:4 g5:4 g#5:4 f5:4 d5:4',96,1,.2)
+    v='g4:1.5 g#4:.5 c5:2 a#4:1 g#4:1 g4:2 f4:1.5 g4:.5 g#4:2 g4:1 d4:1 b3:2'
+    for i,b in enumerate((128,144,160,176)):
+        z.canta('metal',metal,v,b,1.2,-.25,-12);z.canta('coro',coro,v,b,1.1,.1);z.canta('solo',solo,v,b,.95,.15,12 if i%2 else 0)
+    for b in(32,64,96,128,160):z.poe('prato',prato(4),b,1.2,.2)
+    for b in(28,60,92,124,156,188):z.poe('prato',subida(z.b*4),b,1)
+    z.fecha('musica_tita',dict(tambor=(1.9,.5),bigorna=(.45,.8),corda=(.95,.6),baixo=(1.35,.1),caixa=(.6,.45),metal=(1.35,.8),solo=(.7,.9),coro=(1.5,1),longa=(1,1),sino=(.55,1),chimbal=(.12,.2),prato=(.55,.7)),3.8,.32)
 if __name__=='__main__':
-    for f in sys.argv[1:] or('aco','brasa','vazio','forja','reino','ferrugem'):globals()[f]()
+    for f in sys.argv[1:] or('aco','brasa','vazio','forja','reino','ferrugem','tita'):globals()[f]()

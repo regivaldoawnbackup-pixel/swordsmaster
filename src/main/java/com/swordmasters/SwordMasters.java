@@ -148,6 +148,8 @@ public class SwordMasters implements ModInitializer {
 		MATERIAIS.add(com.swordmasters.mundo.Duelo.luva);
 		com.swordmasters.mundo.Historia.registrar();
 		MATERIAIS.add(com.swordmasters.mundo.Historia.diario);
+		com.swordmasters.mundo.Despertar.registrar();
+		MATERIAIS.add(com.swordmasters.mundo.Despertar.berrante);
 		com.swordmasters.mundo.RedeasItem.registrar();
 		MATERIAIS.addAll(com.swordmasters.mundo.RedeasItem.TODAS);
 		for (String nome : List.of("laco_almas", "apito_almas", "ovo_dragonita")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new com.swordmasters.classe.AliadoItem(nome)));
@@ -343,6 +345,7 @@ public class SwordMasters implements ModInitializer {
 			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Duelo.passar();
 			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Historia.passar(servidor);
 			com.swordmasters.mundo.Fortaleza.passar(servidor);
+			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Despertar.passar();
 			if (Agenda.agora() % 10 == 0) com.swordmasters.vila.Ataque.passar(servidor);
 			if (Agenda.agora() % 40 == 0) servidor.getPlayerManager().getPlayerList().forEach(com.swordmasters.vila.Pedidos::cuidar);
 			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Fenda.passar(servidor);
@@ -370,6 +373,7 @@ public class SwordMasters implements ModInitializer {
 			com.swordmasters.lendario.TridenteLancado.recolher(rede.player);
 			com.swordmasters.mundo.Duelo.esquecer(rede.player);
 			com.swordmasters.mundo.Historia.esquecer(rede.player);
+			com.swordmasters.mundo.Despertar.esquecer(rede.player);
 			com.swordmasters.mundo.Fortaleza.esquecer(quem);
 			Masmorra.esquecer(rede.player);
 			Lugares.esquecer(quem);
@@ -412,6 +416,7 @@ public class SwordMasters implements ModInitializer {
 			Masmorra.limpar();
 			com.swordmasters.mundo.Duelo.limpar();
 			com.swordmasters.mundo.Historia.limpar();
+			com.swordmasters.mundo.Despertar.limpar();
 			com.swordmasters.mundo.Fortaleza.limpar();
 			com.swordmasters.vila.Ataque.limpar();
 			com.swordmasters.mundo.Fenda.limpar();

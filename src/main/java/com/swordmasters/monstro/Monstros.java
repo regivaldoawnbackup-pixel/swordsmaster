@@ -58,7 +58,7 @@ public final class Monstros {
 			ESPECIES.put(e.id(), e);
 			TIPOS.put(e.id(), t);
 			FabricDefaultAttributeRegistry.register(t, Monstro.atributos(e));
-			if (!aliado(e.id()) || e.id().equals("mercador") || e.id().equals("guarda_vila")) OVOS.add(Registry.register(Registries.ITEM, SwordMasters.id("ovo_" + e.id()), new SpawnEggItem(t, e.cor1(), e.cor2(), new Item.Settings())));
+			if (!aliado(e.id()) && !e.id().equals("tita_parte") || e.id().equals("mercador") || e.id().equals("guarda_vila")) OVOS.add(Registry.register(Registries.ITEM, SwordMasters.id("ovo_" + e.id()), new SpawnEggItem(t, e.cor1(), e.cor2(), new Item.Settings())));
 		}
 		selo("selo_mestre", "mestre", World.OVERWORLD);
 		selo("selo_colosso", "colosso", World.NETHER);
@@ -78,13 +78,15 @@ public final class Monstros {
 	}
 
 	/** Só aparecem na campanha: não nascem sozinhos em bioma nenhum. */
-	public static final java.util.Set<String> DE_HISTORIA = java.util.Set.of("enferrujado", "colecionador", "reflexo");
+	public static final java.util.Set<String> DE_HISTORIA = java.util.Set.of("enferrujado", "colecionador", "reflexo", "tita_parte");
 
 	private static Monstro criar(EntityType<Monstro> t, World m, Especie e) {
 		if (e.id().equals("pet_dragao_alado")) return new DragaoAlado(t, m, e);
 		if (e.id().startsWith("pet_")) return new Companheiro(t, m, e);
 		if (e.id().startsWith("montaria_")) return new Montaria(t, m, e);
 		if (e.id().equals("caravaneiro")) return new com.swordmasters.vila.Caravaneiro(t, m, e);
+		if (e.id().equals("tita_eras")) return new Tita(t, m, e);
+		if (e.id().equals("tita_parte")) return new ParteTita(t, m, e);
 		if (e.id().equals("iris")) return new com.swordmasters.vila.Iris(t, m, e);
 		if (e.id().equals("mercador")) return new com.swordmasters.vila.Mercador(t, m, e);
 		if (e.id().equals("guarda_vila")) return new Guarda(t, m, e);

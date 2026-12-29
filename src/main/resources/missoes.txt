@@ -71,3 +71,4 @@
 6 paginas 1 essencia*6 joia_5*1
 6 rei_partido 1 essencia*12 coracao_vida*4 cristal_mana*4
 6 historia_fim 1 essencia*8 joia_6*1 coracao_vida*2
+6 tita_eras 1 coracao_eras*1 joia_6*1 essencia*10

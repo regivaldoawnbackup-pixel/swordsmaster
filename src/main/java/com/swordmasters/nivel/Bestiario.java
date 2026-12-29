@@ -28,7 +28,7 @@ public final class Bestiario {
 
 	/** Todas as que têm página; o Soberano conta pela forma verdadeira. */
 	public static List<String> lista(boolean chefes) {
-		return Monstros.ESPECIES.values().stream().filter(e -> e.chefe() == chefes && !Monstros.aliado(e.id()) && !e.id().equals("soberano")).map(Especie::id).toList();
+		return Monstros.ESPECIES.values().stream().filter(e -> e.chefe() == chefes && !Monstros.aliado(e.id()) && !e.id().equals("tita_parte") && !e.id().equals("soberano")).map(Especie::id).toList();
 	}
 
 	public static int abates(Ficha f, String id) {

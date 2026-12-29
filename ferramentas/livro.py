@@ -104,7 +104,7 @@ TEC=[('livro.t.painel','painel'),('livro.t.missoes','missoes'),('livro.t.poder',
 nvs(('livro.t.painel','Painel','Panel'),('livro.t.missoes','Missões','Quests'),('livro.t.poder','Poder','Power'),('livro.t.super','Superpoder','Super power'),('livro.t.habilidade','Classe principal','Main class'),('livro.t.segunda','Segunda classe','Second class'),('livro.t.monarca','Monarca','Monarch'),('livro.t.trocar','Trocar','Switch'),('livro.t.rolar','Rolar','Roll'))
 folha('§4§lTeclas§r\nMude em Opções > Controles.\n','§4§lKeys§r\nChange them in Options > Controls.\n',teclas=[[a,f'key.{M}.{b}'] for a,b in TEC],vai=[['livro.indice',2]])
 IND=[('livro.teclas',_NI+2)]
-for k in 'historia combate classes talentos armas lendas duplo bancada minerios raridade oficina armaduras aliados nivel fortaleza duelo bestiario elites masmorra lua eventos montarias vila cozinha encantos construir clas arena reino'.split():
+for k in 'historia combate classes talentos armas lendas duplo bancada minerios raridade oficina armaduras aliados nivel fortaleza duelo bestiario elites masmorra lua eventos montarias vila cozinha encantos construir clas arena reino tita'.split():
     IND.append((f'guia.{k}',capitulo(pt[f'{M}.guia.{k}'],en[f'{M}.guia.{k}'],unidades(pt[f'{M}.guia.{k}.texto'],en[f'{M}.guia.{k}.texto']))))
 _i=len(LV)+1;EL_='fogo raio gelo agua vento terra veneno luz sombra sangue astral vazio wither dragao caos'.split()
 IND.append(('livro.elementos',_i));folha('§4§lElementos§r','§4§lElements§r');folha('§4§lElementos§r','§4§lElements§r');VE=[]
