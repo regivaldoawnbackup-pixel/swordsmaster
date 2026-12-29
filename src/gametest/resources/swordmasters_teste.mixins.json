@@ -1,0 +1,7 @@
+{
+  "required": true,
+  "package": "com.swordmasters.teste.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "server": ["OrigemMixin"],
+  "injectors": { "defaultRequire": 1 }
+}
