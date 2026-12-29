@@ -30,12 +30,12 @@ public final class Porte {
 	/** Cada família de arma e as classes que sabem usá-la. */
 	public static final Map<String, List<String>> FAMILIAS = Map.of(
 			"espada", List.of("guerreiro", "guardiao", "invocador"),
-			"katana", List.of("guerreiro", "assassino", "sanguinario"),
+			"katana", List.of("guerreiro", "assassino", "sanguinario", "especialista"),
 			"haste", List.of("guardiao", "sanguinario", "arcano", "arqueira"),
-			"adaga", List.of("assassino", "sanguinario", "arqueira"),
+			"adaga", List.of("assassino", "sanguinario", "arqueira", "especialista"),
 			"martelo", List.of("guerreiro", "guardiao"),
-			"cajado", List.of("arcano", "invocador"),
-			"arco", List.of("arqueira"),
+			"cajado", List.of("arcano", "invocador", "conjurador"),
+			"arco", List.of("arqueira", "especialista"),
 			"escudo", List.of("guerreiro", "guardiao"));
 	/** No jogo do próprio jogador, a ficha vem da tela; no servidor, dos dados dele. */
 	public static Function<PlayerEntity, Ficha> noCliente = p -> null;
@@ -67,7 +67,7 @@ public final class Porte {
 	/** As classes que usam este item; lista vazia quer dizer que é de todos. */
 	public static List<String> donos(Item i) {
 		if (i instanceof MagicoItem x) {
-			if (x.tipo == MagicoItem.Tipo.LIVRO) return List.of("arcano");
+			if (x.tipo == MagicoItem.Tipo.LIVRO) return List.of("arcano", "conjurador");
 			if (x.tipo == MagicoItem.Tipo.ARMA) return List.of(Magia.classeDaArma(x.nome));
 		}
 		if (i instanceof ArmaduraItem a) return a.traje ? List.of(a.grupo) : List.of();
@@ -94,6 +94,28 @@ public final class Porte {
 		List<String> d = donos(i);
 		for (int k = 0; k < d.size(); k++) t.append(k == 0 ? "" : ", ").append(Classes.nome(d.get(k)));
 		return t;
+	}
+
+	// ---------- arcos ----------
+	private static Ficha ficha(net.minecraft.entity.LivingEntity e) {
+		return e instanceof PlayerEntity p ? p.getWorld().isClient ? noCliente.apply(p) : Niveis.de(p) : null;
+	}
+
+	/** Por quanto a Velocidade de Ataque apressa a corda do arco. */
+	public static float pressa(net.minecraft.entity.LivingEntity e) {
+		Ficha f = ficha(e);
+		return f == null ? 1 : 1 + f.rende(com.swordmasters.nivel.Hab.VELOCIDADE) / 100;
+	}
+
+	/** Os ticks que a corda parece ter sido puxada. */
+	public static int puxar(net.minecraft.entity.LivingEntity e, int ticks) {
+		return Math.round(ticks * pressa(e));
+	}
+
+	/** O quanto a flecha sai mais rápida: só para quem é da linha do Especialista. */
+	public static float solta(net.minecraft.entity.LivingEntity e) {
+		Ficha f = ficha(e);
+		return f == null || !Caminhos.base(f.classe).equals("especialista") ? 1 : 1 + Math.min(0.5f, f.rende(com.swordmasters.nivel.Hab.VELOCIDADE) / 300);
 	}
 
 	/** Diz por que não funcionou; no cliente, só na tela de quem tentou. */

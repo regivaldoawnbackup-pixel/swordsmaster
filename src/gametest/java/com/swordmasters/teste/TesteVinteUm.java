@@ -65,8 +65,11 @@ public class TesteVinteUm implements FabricGameTest {
 		PlayerEntity p = jogador(c);
 		Ficha f = Niveis.de(p);
 		Rede.agir(p, new Rede.AcaoPayload("classe", 1, 0));
-		Rede.agir(p, new Rede.AcaoPayload("classe", 3, 0));
-		c.assertTrue(f.classe.equals("assassino"), "trocou de classe: " + f.classe);
+		c.assertTrue(f.classe.isEmpty(), "escolheu uma especialização sem a base");
+		Rede.agir(p, new Rede.AcaoPayload("classe", Classes.TODAS.indexOf("especialista"), 0));
+		Rede.agir(p, new Rede.AcaoPayload("classe", 0, 0));
+		c.assertTrue(f.classe.equals("especialista"), "trocou de classe: " + f.classe);
+		f.classe = "assassino";
 		f.nivel = 25;
 		f.fez.add("arauto");
 		c.assertTrue(Classes.provou(f), "provação");
@@ -88,7 +91,7 @@ public class TesteVinteUm implements FabricGameTest {
 			Rede.agir(p, new Rede.AcaoPayload("classe", -1, 0));
 			vistas.add(f.classe);
 		}
-		c.assertTrue(vistas.size() == 7 && !vistas.contains(""), "sorteio: " + vistas);
+		c.assertTrue(vistas.size() == 3 && !vistas.contains(""), "sorteio: " + vistas);
 		c.complete();
 	}
 

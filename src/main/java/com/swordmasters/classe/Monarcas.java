@@ -48,7 +48,7 @@ public final class Monarcas {
 	private Monarcas() {}
 
 	// ---------- Classe ----------
-	/** O jogador escolheu no painel. Trocar é livre; a segunda exige a provação. */
+	/** O jogador escolheu no painel: primeiro uma das três bases; a segunda classe exige a provação e pode ser qualquer uma das 7. */
 	public static void escolherClasse(PlayerEntity p, int i, boolean segunda) {
 		Ficha f = Niveis.de(p);
 		if (segunda ? !f.segunda.isEmpty() : !f.classe.isEmpty()) {
@@ -56,10 +56,12 @@ public final class Monarcas {
 			return;
 		}
 		if (i == -1) { // o destino escolhe
-			do i = p.getRandom().nextInt(Classes.LISTA.size()); while (Classes.LISTA.get(i).equals(f.classe));
+			if (!segunda) i = Classes.TODAS.indexOf(Caminhos.BASES.get(p.getRandom().nextInt(3)));
+			else do i = p.getRandom().nextInt(Classes.LISTA.size()); while (Classes.LISTA.get(i).equals(f.classe));
 		}
-		if (i < 0 || i >= Classes.LISTA.size()) return;
-		String c = Classes.LISTA.get(i);
+		if (i < 0 || i >= (segunda ? Classes.LISTA : Classes.TODAS).size()) return;
+		String c = Classes.TODAS.get(i);
+		if (!segunda && !Caminhos.ehBase(c)) return;
 		if (segunda && (!Classes.provou(f) || c.equals(f.classe))) return;
 		if (segunda) f.segunda = c;
 		else {
@@ -67,6 +69,7 @@ public final class Monarcas {
 			if (f.segunda.equals(c)) f.segunda = "";
 		}
 		f.ativa[segunda ? 1 : 0] = 0;
+		f.ajustar();
 		titulo(p, Classes.nome(c), Classes.tr("classe." + c + ".resumo"), c);
 		if (p.getWorld() instanceof ServerWorld m) {
 			onda(m, Classes.cor(c), p.getPos(), 6);
@@ -78,8 +81,10 @@ public final class Monarcas {
 	}
 
 	/** Cada classe entrega a arma dela uma vez. */
-	private static void presente(PlayerEntity p, Ficha f, String c) {
-		if (f.fez.add("kit_" + c)) p.getInventory().offerOrDrop(pilha(Magia.arma(c)));
+	static void presente(PlayerEntity p, Ficha f, String c) {
+		if (!f.fez.add("kit_" + c)) return;
+		p.getInventory().offerOrDrop(pilha(Magia.arma(c)));
+		Caminhos.presente(p, c);
 	}
 
 	static ItemStack pilha(String id) {
@@ -286,7 +291,7 @@ public final class Monarcas {
 		if (s instanceof com.swordmasters.monstro.Guarda) return com.swordmasters.monstro.Guarda.DANO;
 		if (s.dono == null) return 8;
 		Ficha f = Niveis.de(s.dono);
-		return (float) (Classes.dano(f) * 0.5 * (Classes.passiva(f, "crepusculo", 2) ? 2 : 1) * (ligado(s.dono, "eterno") ? 1.5 : 1) * (Talentos.tem(f, "vanguarda") ? 1.4 : 1));
+		return (float) (Classes.dano(f) * 0.5 * (Classes.passiva(f, "crepusculo", 2) ? 2 : 1) * (ligado(s.dono, "eterno") ? 1.5 : 1) * (Talentos.tem(f, "vanguarda") ? 1.4 : 1) * Passivas.comando(f));
 	}
 
 	public static void sumir(Soldado s) {

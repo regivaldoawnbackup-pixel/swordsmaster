@@ -200,6 +200,7 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/fortaleza.py',encoding='u
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/eras.py',encoding='utf-8').read(),dict(globals())) # 6.5
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/vocacoes.py',encoding='utf-8').read(),dict(globals()))
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/golpes.py',encoding='utf-8').read(),dict(globals())) # à parte, para não misturar os nomes curtos
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/caminhos.py',encoding='utf-8').read(),dict(globals())) # 7.3
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/porte.py',encoding='utf-8').read(),dict(globals())) # 6.9
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/posturas.py',encoding='utf-8').read(),dict(globals())) # 7.2
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/livro.py',encoding='utf-8').read())

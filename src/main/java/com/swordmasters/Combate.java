@@ -372,7 +372,7 @@ public final class Combate {
 		} else if (fonte.isIn(DamageTypeTags.IS_FIRE) || queda) {
 			if (protegido) return false;
 		} else if (fonte.getAttacker() == p && espada != null) return false;
-		if (fonte.getAttacker() != null && p.getRandom().nextFloat() < Hab.desvio(Niveis.hab(p, Hab.AGIL)) / 100f) {
+		if (fonte.getAttacker() != null && p.getRandom().nextFloat() < Niveis.de(p).rende(Hab.AGIL) / 100f) {
 			avisar(p, "esquiva");
 			return false;
 		}
@@ -413,7 +413,7 @@ public final class Combate {
 		if (p.getWorld().isClient() || fonte.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) return dano;
 		float golpe = dano;
 		if (fonte.isIn(DamageTypeTags.IS_FALL)) dano *= Math.max(0, 1 - 0.2f * Niveis.hab(p, Hab.AGIL));
-		dano *= com.swordmasters.nivel.Dificuldade.dano(p, fonte.getAttacker()) * (1 - Hab.defesa(Niveis.hab(p, Hab.DEFESA)) / 100f);
+		dano *= com.swordmasters.nivel.Dificuldade.dano(p, fonte.getAttacker()) * (1 - Niveis.de(p).rende(Hab.DEFESA) / 100f);
 		float a = Arsenal.danoRecebido(p, fonte, dano), b = com.swordmasters.equipamento.Bonus.danoRecebido(p, fonte, a);
 		float segurou = dano <= 0 ? 1 : a / dano;
 		dano = Passivas.danoRecebido(p, fonte, b);

@@ -238,10 +238,12 @@ public class Capturas implements ClientModInitializer {
 			}
 			if (t == 800) aba(mc, PainelScreen.Aba.CLASSE, null);
 			if (t == 835) foto(mc, "93-classes");
-			if (t == 837) ClientPlayNetworking.send(new Rede.AcaoPayload("classe", 2, 0));
+			if (t == 837) ClientPlayNetworking.send(new Rede.AcaoPayload("classe", com.swordmasters.classe.Classes.TODAS.indexOf("conjurador"), 0));
 			if (t == 845) servidor(mc, p -> {
 				Ficha f = Niveis.de(p);
-				exige(f.classe.equals("arcano"), "escolher classe: " + f.classe);
+				exige(f.classe.equals("conjurador"), "escolher classe: " + f.classe);
+				f.nivel = 10;
+				com.swordmasters.classe.Caminhos.evoluir(p, "arcano");
 				f.nivel = 42;
 				f.monarca = "";
 				Niveis.salvar(p);

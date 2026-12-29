@@ -87,7 +87,7 @@ public final class Arqueira {
 		if (tem) Mana.somar(p, -custo);
 		double d = Magia.danoDaArma(f, x) * 0.75 * puxou * (tem ? 1 : 0.5);
 		FlechaElemental a = new FlechaElemental(m, p, new ItemStack(net.minecraft.item.Items.ARROW), s, VENTO);
-		float v = 3.4f * puxou;
+		float v = 3.4f * puxou * Porte.solta(p);
 		a.setVelocity(p, p.getPitch(), p.getYaw(), 0, v, 0.4f);
 		a.setDamage(d / Math.max(0.5, a.getVelocity().length()));
 		a.pickupType = PersistentProjectileEntity.PickupPermission.CREATIVE_ONLY; // não vira flecha de graça
@@ -110,9 +110,12 @@ public final class Arqueira {
 
 	// ---------- passivas ----------
 	static float danoCausado(PlayerEntity p, Ficha f, LivingEntity alvo, DamageSource fonte, float n) {
-		if (!Classes.tem(f, "arqueira") && f.bonus("flecha") == 0) return n;
+		float dela = f.rende(com.swordmasters.nivel.Hab.FLECHA);
+		if (!Classes.tem(f, "arqueira") && f.bonus("flecha") == 0 && dela == 0) return n;
 		boolean flecha = fonte.getSource() instanceof PersistentProjectileEntity;
-		if (flecha) n *= 1 + f.bonus("flecha") / 100;
+		if (flecha) n *= 1 + (f.bonus("flecha") + dela) / 100;
+		if (flecha && Classes.passiva(f, "arqueira", 3) && alvo.getHealth() >= alvo.getMaxHealth()) n *= 1 + 0.5f * Classes.auge(f, "arqueira");
+		if (flecha && Classes.passiva(f, "arqueira", 4)) n *= 1 + 0.04f * Passivas.sequencia(p) * Classes.auge(f, "arqueira");
 		if (flecha && Classes.passiva(f, "arqueira", 0)) n *= 1 + 0.2f * Classes.auge(f, "arqueira");
 		if (marcado(p, alvo)) n *= 1.3f;
 		if (Vocacao.e(f, "atiradora")) n *= 1 + (float) Math.max(0, Math.min(0.5, (alvo.distanceTo(p) - 8) * 0.025));

@@ -34,9 +34,9 @@ public class SwordMastersCliente implements ClientModInitializer {
 	public static final KeyBinding PODER = new KeyBinding("key.swordmasters.poder", GLFW.GLFW_KEY_V, "key.categories.swordmasters");
 	public static final KeyBinding SUPER = new KeyBinding("key.swordmasters.super", GLFW.GLFW_KEY_H, "key.categories.swordmasters");
 	/** Uma tecla para cada habilidade, na ordem da aba Classe: teclado numérico, de 1 a 9. */
-	public static final KeyBinding[] DIRETAS = new KeyBinding[16];
+	public static final KeyBinding[] DIRETAS = new KeyBinding[18];
 	private static final int[] TECLAS = {GLFW.GLFW_KEY_KP_1, GLFW.GLFW_KEY_KP_2, GLFW.GLFW_KEY_KP_3, GLFW.GLFW_KEY_KP_4, GLFW.GLFW_KEY_KP_5, GLFW.GLFW_KEY_KP_6, GLFW.GLFW_KEY_KP_7, GLFW.GLFW_KEY_KP_8, GLFW.GLFW_KEY_KP_9,
-			GLFW.GLFW_KEY_KP_0, GLFW.GLFW_KEY_KP_DECIMAL, GLFW.GLFW_KEY_KP_DIVIDE, GLFW.GLFW_KEY_KP_MULTIPLY, GLFW.GLFW_KEY_KP_SUBTRACT, GLFW.GLFW_KEY_KP_ADD, GLFW.GLFW_KEY_KP_ENTER};
+			GLFW.GLFW_KEY_KP_0, GLFW.GLFW_KEY_KP_DECIMAL, GLFW.GLFW_KEY_KP_DIVIDE, GLFW.GLFW_KEY_KP_MULTIPLY, GLFW.GLFW_KEY_KP_SUBTRACT, GLFW.GLFW_KEY_KP_ADD, GLFW.GLFW_KEY_KP_ENTER, GLFW.GLFW_KEY_UNKNOWN, GLFW.GLFW_KEY_UNKNOWN};
 	/** Cada dono tem a sua tecla: classe principal, segunda classe e monarca. */
 	public static final KeyBinding SEGUNDA = new KeyBinding("key.swordmasters.segunda", GLFW.GLFW_KEY_Z, "key.categories.swordmasters");
 	public static final KeyBinding MONARCA = new KeyBinding("key.swordmasters.monarca", GLFW.GLFW_KEY_Y, "key.categories.swordmasters");
@@ -76,10 +76,12 @@ public class SwordMastersCliente implements ClientModInitializer {
 	public void onInitializeClient() {
 		for (net.minecraft.item.Item a : com.swordmasters.classe.Arsenal.ARCOS) {
 			net.minecraft.client.item.ModelPredicateProviderRegistry.register(a, net.minecraft.util.Identifier.ofVanilla("pull"), (s, m, e, n) ->
-					e == null || e.getActiveItem() != s ? 0 : (s.getMaxUseTime(e) - e.getItemUseTimeLeft()) / 20f);
+					e == null || e.getActiveItem() != s ? 0 : com.swordmasters.classe.Porte.puxar(e, s.getMaxUseTime(e) - e.getItemUseTimeLeft()) / 20f);
 			net.minecraft.client.item.ModelPredicateProviderRegistry.register(a, net.minecraft.util.Identifier.ofVanilla("pulling"), (s, m, e, n) -> e != null && e.isUsingItem() && e.getActiveItem() == s ? 1 : 0);
 		}
 		Brilho.registrar();
+		net.minecraft.client.item.ModelPredicateProviderRegistry.register(net.minecraft.item.Items.BOW, net.minecraft.util.Identifier.ofVanilla("pull"), (s, m, e, n) ->
+				e == null || e.getActiveItem() != s ? 0 : com.swordmasters.classe.Porte.puxar(e, s.getMaxUseTime(e) - e.getItemUseTimeLeft()) / 20f);
 		com.swordmasters.classe.Porte.noCliente = p -> p == net.minecraft.client.MinecraftClient.getInstance().player ? Estado.ficha : null;
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((s, x, tipo, l) -> Dano.dica(s, l));
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((s, x, tipo, l) -> {

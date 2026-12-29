@@ -72,7 +72,7 @@ public class MagicoItem extends Item {
 	@Override
 	public void onStoppedUsing(ItemStack s, World m, LivingEntity quem, int sobrou) {
 		if (!arco() || !(quem instanceof PlayerEntity p)) return;
-		float puxou = Arqueira.puxada(getMaxUseTime(s, quem) - sobrou);
+		float puxou = Arqueira.puxada(Porte.puxar(quem, getMaxUseTime(s, quem) - sobrou));
 		if (puxou < 0.2f) return;
 		if (m instanceof ServerWorld w) Arqueira.atirar(p, w, s, this, puxou);
 		p.incrementStat(net.minecraft.stat.Stats.USED.getOrCreateStat(this));

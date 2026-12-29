@@ -54,7 +54,7 @@ public class TesteEquilibrio implements FabricGameTest {
 		f.dif = q.nome.startsWith("pesadelo") ? 2 : q.nome.startsWith("tranquila") ? 0 : 1;
 		f.redistribuir();
 		q.pontos.forEach((h, n) -> {
-			if (!f.melhorar(h, n)) throw new IllegalStateException(q.nome + " sem pontos para " + h);
+			if (com.swordmasters.classe.Caminhos.atributos(f).contains(h) && !f.melhorar(h, n)) throw new IllegalStateException(q.nome + " sem pontos para " + h);
 		});
 		p.setStackInHand(Hand.MAIN_HAND, item(q.espada));
 		String[] peca = {"botas", "calcas", "peitoral", "elmo"};

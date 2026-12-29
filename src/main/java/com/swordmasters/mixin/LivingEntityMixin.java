@@ -41,6 +41,12 @@ public abstract class LivingEntityMixin {
 		return (Object) this instanceof com.swordmasters.monstro.Monstro c && (c.especie.chefe() || c.ritmada()) && !c.getWorld().isClient ? c.amaciar(dano, fonte) : dano;
 	}
 
+	/** O atributo Cura: tudo o que cura o jogador rende mais. */
+	@ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)
+	private float swordmasters$cura(float n) {
+		return (Object) this instanceof net.minecraft.entity.player.PlayerEntity p && !p.getWorld().isClient ? n * (1 + Niveis.de(p).rende(com.swordmasters.nivel.Hab.CURA) / 100) : n;
+	}
+
 	/** Última conta do dano, depois da armadura. */
 	@Inject(method = "modifyAppliedDamage", at = @At("RETURN"), cancellable = true)
 	private void swordmasters$pisoDoChefe(DamageSource fonte, float dano, CallbackInfoReturnable<Float> r) {

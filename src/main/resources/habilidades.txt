@@ -163,3 +163,9 @@ item_vendaval 5 0 0
 item_vendaval_2 7 0 0
 item_vendaval_3 9 0 0
 item_vendaval_4 12 0 0
+especialista 0 12 5
+especialista 1 14 9
+especialista 2 18 8
+conjurador 0 12 4
+conjurador 1 18 9
+conjurador 2 0 20

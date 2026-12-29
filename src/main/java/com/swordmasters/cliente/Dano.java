@@ -23,7 +23,7 @@ final class Dano {
 		double n = 1;
 		for (var m : s.getOrDefault(DataComponentTypes.ATTRIBUTE_MODIFIERS, AttributeModifiersComponent.DEFAULT).modifiers()) if (m.attribute().equals(EntityAttributes.GENERIC_ATTACK_DAMAGE)) n += m.modifier().value();
 		Ficha f = Estado.ficha;
-		return (int) Math.round(n * Hab.forca(f.hab(Hab.FORCA)) * (1 + f.bonus("dano") / 100));
+		return (int) Math.round(n * f.poder(false) * (1 + f.bonus("dano") / 100));
 	}
 
 	/** Uma linha na dica da arma. */

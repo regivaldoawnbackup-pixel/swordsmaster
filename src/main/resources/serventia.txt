@@ -180,3 +180,4 @@
 179 0 coracao_fortaleza
 180 0 berrante_eras
 181 1 coracao_eras
+182 0 espelho_almas

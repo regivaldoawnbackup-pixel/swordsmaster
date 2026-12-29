@@ -5,13 +5,20 @@ import net.minecraft.text.Text;
 
 import java.util.Locale;
 
-/** As 13 habilidades, de 0 a 25 pontos cada; Força vai até 50, e Vitalidade e Mana Máxima não têm limite. */
+/** Os atributos: até 100 pontos cada um; Força, Vitalidade e Mana Máxima não têm limite. Cada classe usa uma parte deles (Caminhos). */
 public enum Hab {
 	FORCA(Arvore.COMBATE, "espada_dragao"), CRITICO(Arvore.COMBATE, "laminita"), EXECUCAO(Arvore.COMBATE, "espada_sombra"), ROUBO(Arvore.COMBATE, "gema_sangue"),
 	MANA(Arvore.MAGIA, "gema_agua"), REGEN(Arvore.MAGIA, "cristal_mana"), ECONOMIA(Arvore.MAGIA, "gema_vazio"), RECARGA(Arvore.MAGIA, "gema_raio"),
 	VIDA(Arvore.DEFESA, "coracao_vida"), DEFESA(Arvore.DEFESA, "gema_terra"), AGIL(Arvore.DEFESA, "gema_vento"), CACADOR(Arvore.DEFESA, "gema_astral"),
-	/** Fica no fim para não mudar o número das outras. */
-	VELOCIDADE(Arvore.COMBATE, "adaga_vento");
+	/** Ficam no fim para não mudar o número dos outros. */
+	VELOCIDADE(Arvore.COMBATE, "adaga_vento"),
+	FURIA(Arvore.COMBATE, "gema_fogo"), SOMBRA(Arvore.COMBATE, "gema_sombra"), FLECHA(Arvore.COMBATE, "vendaval"), COMANDO(Arvore.COMBATE, "orbe_laminas"),
+	MAGIA(Arvore.MAGIA, "gema_astral"), CURA(Arvore.MAGIA, "coracao_vida"), ESPINHOS(Arvore.DEFESA, "gema_veneno");
+
+	/** Os que existiam antes de cada classe ter os seus: valem para quem ainda não escolheu. */
+	public static final java.util.List<Hab> ANTIGOS = java.util.List.of(FORCA, CRITICO, EXECUCAO, ROUBO, MANA, REGEN, ECONOMIA, RECARGA, VIDA, DEFESA, AGIL, CACADOR, VELOCIDADE);
+	/** Quanto o foco da classe rende a mais. */
+	public static final float FOCO = 1.25f;
 
 	public static final int MAX = 100;
 	/** Até 15 pontos cada um vale cheio; até 25, 1%; daí até 100 falta pouco para o teto, e ele nunca chega a 100%. */
@@ -37,7 +44,7 @@ public enum Hab {
 		return cada * Math.min(n, MEIO) + depois * Math.max(0, n - MEIO);
 	}
 
-	public static float forca(int n) {
+	public static float forca(float n) {
 		return 1 + POR_FORCA * n;
 	}
 
@@ -89,6 +96,42 @@ public enum Hab {
 		return n <= 5 ? 0 : n <= MEIO ? Math.min(20, 2 * (n - 5)) + Math.max(0, n - CHEIO) : 30 + 20f * (n - MEIO) / (MAX - MEIO);
 	}
 
+	/** Quanto n pontos rendem, na unidade do atributo; com o foco da classe, 25% a mais, sem passar do teto. */
+	public float rende(int n, boolean foco) {
+		float v = switch (this) {
+			case FORCA -> 100 * POR_FORCA * n;
+			case CRITICO -> critico(n);
+			case EXECUCAO -> execucao(n);
+			case ROUBO -> roubo(n);
+			case MANA -> 20 * n;
+			case REGEN -> 0.6f * n;
+			case ECONOMIA -> economia(n);
+			case RECARGA -> recarga(n);
+			case VIDA -> 2 * n;
+			case DEFESA -> defesa(n);
+			case AGIL -> desvio(n);
+			case CACADOR -> xp(n);
+			case VELOCIDADE -> velocidade(n);
+			case FURIA, ESPINHOS -> devagar(n, 3, 1);
+			case SOMBRA, FLECHA, MAGIA, COMANDO -> devagar(n, 4, 1.5f);
+			case CURA -> devagar(n, 2, 1);
+		};
+		if (!foco) return v;
+		float teto = switch (this) {
+			case CRITICO -> 100;
+			case ECONOMIA -> 95;
+			case RECARGA, DEFESA -> 90;
+			case AGIL -> 60;
+			default -> Float.MAX_VALUE;
+		};
+		return Math.max(v, Math.min(teto, v * FOCO));
+	}
+
+	/** O multiplicador do crítico, já com o foco. */
+	public static float forcaCritico(int n, boolean foco) {
+		return forcaCritico(n) + (foco && n > 0 ? 0.25f : 0);
+	}
+
 	public enum Arvore {
 		COMBATE(0xFFFF4D5E), MAGIA(0xFF4DA3FF), DEFESA(0xFF4DDB8A);
 
@@ -130,26 +173,23 @@ public enum Hab {
 
 	/** O que a habilidade faz com n pontos. */
 	public Text diz(int n) {
+		return diz(n, false);
+	}
+
+	public Text diz(int n, boolean foco) {
 		String k = "swordmasters.diz." + id();
+		float v = rende(n, foco);
 		return switch (this) {
-			case FORCA -> Text.translatable(k, conta(100 * POR_FORCA * n));
-			case VELOCIDADE -> Text.translatable(k, conta(velocidade(n)));
-			case EXECUCAO -> Text.translatable(k, conta(execucao(n)));
-			case CRITICO -> n > MEIO ? Text.translatable(k + ".mais", conta(forcaCritico(n) * 100)) : Text.translatable(k, conta(critico(n)));
-			case RECARGA -> Text.translatable(k, conta(recarga(n)));
-			case DEFESA -> Text.translatable(k, conta(defesa(n)));
-			case ROUBO -> Text.translatable(k, decimal(roubo(n)));
-			case MANA -> Text.translatable(k, 20 * n);
-			case REGEN -> Text.translatable(k, decimal(0.6 * n));
-			case ECONOMIA -> Text.translatable(k, conta(economia(n)));
-			case VIDA -> Text.translatable(k, 2 * n);
-			case CACADOR -> Text.translatable(k, conta(xp(n)), conta(gema(n)));
+			case CRITICO -> n > MEIO ? Text.translatable(k + ".mais", conta(forcaCritico(n, foco) * 100)) : Text.translatable(k, conta(v));
+			case ROUBO, REGEN -> Text.translatable(k, decimal(v));
+			case CACADOR -> Text.translatable(k, conta(v), conta(gema(n)));
 			case AGIL -> {
 				MutableText t = Text.translatable(k, Math.min(100, 20 * n));
 				if (n >= 3) t.append(", ").append(Text.translatable(k + ".vel", n >= 5 ? "II" : "I"));
-				if (n > 5) t.append(", ").append(Text.translatable(k + ".desvio", conta(desvio(n))));
+				if (n > 5) t.append(", ").append(Text.translatable(k + ".desvio", conta(v)));
 				yield t;
 			}
+			default -> Text.translatable(k, conta(v));
 		};
 	}
 }

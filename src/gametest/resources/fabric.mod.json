@@ -33,7 +33,8 @@
       "com.swordmasters.teste.TesteTalentos",
       "com.swordmasters.teste.TesteHistoria",
       "com.swordmasters.teste.TesteFortaleza",
-      "com.swordmasters.teste.TesteTita"
+      "com.swordmasters.teste.TesteTita",
+      "com.swordmasters.teste.TesteCaminhos"
     ],
     "main": [
       "com.swordmasters.teste.Dupla"

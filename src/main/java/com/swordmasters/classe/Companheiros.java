@@ -273,7 +273,7 @@ public final class Companheiros {
 
 	// ---------- Combate ----------
 	public static float dano(Companheiro e) {
-		return forcado > 0 || e.dono == null ? Math.max(forcado, 1) : de(e.qual).dano(nivel(e.dono, e.qual));
+		return forcado > 0 || e.dono == null ? Math.max(forcado, 1) : (float) (de(e.qual).dano(nivel(e.dono, e.qual)) * Passivas.comando(Niveis.de(e.dono)));
 	}
 
 	/** Quantas vezes mais ele aguenta que a vida que aparece. */

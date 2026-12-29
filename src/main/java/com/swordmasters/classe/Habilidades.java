@@ -60,7 +60,9 @@ public final class Habilidades {
 		}
 		double d = Classes.dano(f);
 		Talentos.preparar(p, f);
+		if (ligado(p, "eco_arcano") && Classes.passiva(f, "arcano", 3)) d *= 1 + 0.2 * Classes.auge(f, "arcano");
 		if (!(a.i() >= Vocacao.HABILIDADE ? Vocacao.usar(Vocacao.da(a.grupo()).get(a.i() - Vocacao.HABILIDADE), p, m, d) : Classes.ehMonarca(a.grupo()) ? Monarcas.usar(a.chave(), p, m, d) : usar(a.chave(), p, m, d))) return;
+		if (Classes.passiva(f, "arcano", 3)) ligar(p, "eco_arcano", 6);
 		Mana.somar(p, -custo);
 		com.swordmasters.nivel.Missoes.anotar(p, "habilidade");
 		com.swordmasters.nivel.Missoes.anotar(p, "poder"); // quem não usa espada passa pelo começo com a habilidade
@@ -80,29 +82,22 @@ public final class Habilidades {
 	/** Pelo painel: i é a tecla direta da habilidade. */
 	public static void escolher(PlayerEntity p, int i) {
 		Ficha f = Niveis.de(p);
-		int dono = daTecla(i);
-		if (dono < 0) return;
+		int[] q = Classes.daTecla(f, i);
+		if (q == null) return;
+		int dono = q[0], k = q[1];
 		List<Classes.Ativa> l = Classes.ativas(f, dono);
-		int k = i == Classes.TECLA[3] ? Classes.TECLA[1] : i - Classes.TECLA[dono];
-		if (k >= l.size() || f.nivel < l.get(k).nivel()) return;
+		if (f.nivel < l.get(k).nivel()) return;
 		f.ativa[dono] = k;
 		avisar(p, "trocou", l.get(k).nome());
-	}
-
-	private static int daTecla(int i) {
-		if (i == Classes.TECLA[3]) return 0;
-		for (int d = 0; d < 3; d++) if (i >= Classes.TECLA[d] && i < Classes.TECLA[d + 1]) return d;
-		return -1;
 	}
 
 	/** Tecla direta: escolhe e usa na mesma hora. */
 	public static void usarNa(PlayerEntity p, int i) {
 		Ficha f = Niveis.de(p);
-		int dono = daTecla(i);
-		if (dono < 0) return;
+		int[] q = Classes.daTecla(f, i);
+		if (q == null) return;
+		int dono = q[0], k = q[1];
 		List<Classes.Ativa> l = Classes.ativas(f, dono);
-		int k = i == Classes.TECLA[3] ? Classes.TECLA[1] : i - Classes.TECLA[dono];
-		if (k >= l.size()) return;
 		if (f.nivel < l.get(k).nivel()) {
 			avisar(p, "abre", l.get(k).nome(), l.get(k).nivel());
 			return;
@@ -126,7 +121,7 @@ public final class Habilidades {
 		for (int k = 1; k <= l.size(); k++) {
 			int i = (Math.max(0, f.ativa[dono]) + k) % l.size();
 			if (f.nivel < l.get(i).nivel()) continue;
-			escolher(p, Classes.tecla(dono, i));
+			escolher(p, Classes.tecla(f, dono, i));
 			return;
 		}
 	}
@@ -199,6 +194,9 @@ public final class Habilidades {
 					}
 					som(m, "entity.player.attack.strong", p.getPos(), 1.4 + i % 3 * 0.2, 1);
 				});
+			}
+			case "especialista0", "especialista1", "especialista2", "conjurador0", "conjurador1", "conjurador2" -> {
+				return Basicas.usar(qual, p, m, d);
 			}
 			case "guerreiro4", "guerreiro5", "assassino4", "assassino5" -> {
 				return Duplo.usar(qual, p, m, d);
@@ -411,7 +409,7 @@ public final class Habilidades {
 		Vec3d c = peito(e);
 		risco(m, VAZIO, de == null ? c.add(1, 5, 1) : de, c, 0.7);
 		som(m, "item.trident.throw", c, 1.6, 0.7);
-		ferir(p, e, d);
+		ferir(p, e, d * Passivas.comando(Niveis.de(p)));
 	}
 
 	private static void salto(PlayerEntity p, ServerWorld m, double d, Vec3d f) {

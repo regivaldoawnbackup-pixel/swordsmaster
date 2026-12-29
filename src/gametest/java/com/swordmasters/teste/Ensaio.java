@@ -1828,6 +1828,43 @@ public class Ensaio implements ClientModInitializer {
 				});
 			});
 		}
+		String[] telas = {":1", "guerreiro:12", "especialista:4", "conjurador:10", "guardiao:62", "arqueira:62", "#guerreiro:90", "#guardiao:90", "#arqueira:90", "#invocador:90", "#assassino:90:arcano", "#:12", "=arcano:90"};
+		for (int k = 0; k < telas.length; k++) {
+			String[] x = telas[k].replaceAll("[#=]", "").split(":", -1);
+			char aba = telas[k].charAt(0);
+			cena("tela-classe-" + k, olho, false, p -> {
+				Ficha f = Niveis.de(p);
+				f.redistribuir();
+				f.nivel = Integer.parseInt(x[1]);
+				f.classe = x[0];
+				f.segunda = x.length > 2 ? x[2] : "";
+				f.monarca = f.vocacao = "";
+				int i = 0;
+				for (var h : com.swordmasters.classe.Caminhos.atributos(f)) if (f.nivel > 50 && i++ % 3 != 1) f.melhorar(h, 5 + i * 2);
+				p.getInventory().insertStack(new ItemStack(Registries.ITEM.get(SwordMasters.id("espelho_almas"))));
+				Niveis.salvar(p);
+				MinecraftClient.getInstance().execute(() -> {
+					com.swordmasters.cliente.PainelScreen.verClasse(0, "");
+					com.swordmasters.cliente.PainelScreen.irPara(aba == '#' ? com.swordmasters.cliente.PainelScreen.Aba.HABILIDADES : aba == '=' ? com.swordmasters.cliente.PainelScreen.Aba.STATUS : com.swordmasters.cliente.PainelScreen.Aba.CLASSE, aba == '#' && !x[0].isEmpty() ? com.swordmasters.classe.Caminhos.focos(x[0]).get(1) : null);
+					MinecraftClient.getInstance().setScreen(new com.swordmasters.cliente.PainelScreen());
+				});
+			});
+		}
+		for (int k = 0; k < 6; k++) {
+			String base = com.swordmasters.classe.Caminhos.BASES.get(k / 2);
+			int q = k % 2;
+			cena("prova-eco-" + com.swordmasters.classe.Caminhos.ramos(base).get(q), olho, false, p -> {
+				heroi(p, "planicie", new int[]{12, 12}, "guerreiro", "espada_fogo", null);
+				Ficha f = Niveis.de(p);
+				f.nivel = 10;
+				f.classe = base;
+				f.segunda = f.monarca = "";
+				p.setHealth(p.getMaxHealth());
+				Niveis.salvar(p);
+				com.swordmasters.classe.Prova.esquecer(p.getUuid());
+				com.swordmasters.classe.Caminhos.provar(p, q);
+			});
+		}
 		cena("mina-dia", olho, false, p -> parede(p, false, false));
 		cena("mina-escuro", olho, false, p -> parede(p, true, false));
 		cena("mina-cristais", olho, false, p -> parede(p, true, true));

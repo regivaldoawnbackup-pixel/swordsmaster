@@ -6,6 +6,7 @@ import com.swordmasters.Mana;
 import com.swordmasters.Util;
 import com.swordmasters.monstro.Soldado;
 import com.swordmasters.nivel.Ficha;
+import com.swordmasters.nivel.Hab;
 import com.swordmasters.nivel.Niveis;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -33,12 +34,44 @@ import static com.swordmasters.Util.*;
 public final class Passivas {
 	private record Conta(int n, long ate) {}
 
-	private static final Map<UUID, Conta> FURIA = new HashMap<>(), GARRAS = new HashMap<>();
+	private static final Map<UUID, Conta> FURIA = new HashMap<>(), GARRAS = new HashMap<>(), FLECHAS = new HashMap<>(), CONTRA = new HashMap<>();
 
 	private Passivas() {}
 
 	private static boolean golpeDeEspada(DamageSource f) {
 		return !habilidade && f.isOf(DamageTypes.PLAYER_ATTACK) && f.getSource() == f.getAttacker();
+	}
+
+	// ---------- Atributos de cada classe ----------
+	/** O que Fúria, Golpe Sombrio e Magia somam ao dano. */
+	public static float atributos(PlayerEntity p, Ficha f, LivingEntity alvo) {
+		float n = 1 + f.rende(Hab.FURIA) / 100 * (1 - p.getHealth() / p.getMaxHealth());
+		if (f.hab(Hab.SOMBRA) > 0 && pelasCostas(p, alvo)) n *= 1 + f.rende(Hab.SOMBRA) / 100;
+		if (habilidade) n *= 1 + f.rende(Hab.MAGIA) / 100;
+		return n;
+	}
+
+	/** Quanto Comando fortalece lâminas, soldados e companheiros. */
+	static double comando(Ficha f) {
+		return (1 + f.rende(Hab.COMANDO) / 100) * (passiva(f, "invocador", 4) ? 1 + 0.3 * auge(f, "invocador") : 1);
+	}
+
+	private static int conta(Map<UUID, Conta> m, PlayerEntity p) {
+		Conta c = m.get(p.getUuid());
+		return c == null || c.ate <= Agenda.agora() ? 0 : c.n;
+	}
+
+	private static void somar(Map<UUID, Conta> m, PlayerEntity p, int max, int ticks) {
+		m.put(p.getUuid(), new Conta(Math.min(max, conta(m, p) + 1), Agenda.agora() + ticks));
+	}
+
+	/** Flechas seguidas que acertaram, para o Olho do Falcão. */
+	static int sequencia(PlayerEntity p) {
+		return conta(FLECHAS, p);
+	}
+
+	private static boolean cercado(PlayerEntity p) {
+		return monstros(p, 7).size() >= 3;
 	}
 
 	// ---------- Dano causado ----------
@@ -64,6 +97,16 @@ public final class Passivas {
 				desligar(p, "sede");
 			}
 		}
+		if (passiva(f, "especialista", 0) && alvo.getHealth() >= alvo.getMaxHealth()) n *= 1 + 0.3f * auge(f, "especialista");
+		if (ligado(p, "contra_salto")) {
+			n *= 1.5f;
+			desligar(p, "contra_salto");
+		}
+		if (habilidade && passiva(f, "conjurador", 1)) n *= 1.15f;
+		if (passiva(f, "guerreiro", 4) && cercado(p)) n *= 1 + 0.2f * auge(f, "guerreiro");
+		if (passiva(f, "guardiao", 4)) n *= 1 + 0.06f * conta(CONTRA, p) * auge(f, "guardiao");
+		if (passiva(f, "assassino", 4) && alvo.getHealth() < alvo.getMaxHealth() * 0.2f) n *= com.swordmasters.equipamento.Bonus.chefe(alvo) ? 1 + 0.25f * auge(f, "assassino") : 4;
+		if (passiva(f, "arqueira", 4) && fonte.getSource() instanceof net.minecraft.entity.projectile.PersistentProjectileEntity) somar(FLECHAS, p, 10, 160);
 		if (ligado(p, "eterno")) n *= 1.5f;
 		if (ligado(p, "cheia")) n *= 2;
 		if (passiva(f, "crepusculo", 1) && (p.getWorld().getRegistryKey() != net.minecraft.world.World.OVERWORLD || noite(p))) n *= 1.25f;
@@ -112,6 +155,15 @@ public final class Passivas {
 			GARRAS.put(p.getUuid(), new Conta(c != null && c.ate > Agenda.agora() ? c.n % 4 + 1 : 1, Agenda.agora() + 80));
 		}
 		if (e instanceof PlayerEntity) return;
+		if (passiva(f, "sanguinario", 3) && p.getRandom().nextFloat() < 0.35f && !Estados.ligado(p, "sangria") && p.getWorld() instanceof ServerWorld m) { // o corte continua sangrando
+			ligar(p, "sangria", 2);
+			Agenda.repetir(4, 15, i -> {
+				if (!aqui(p, m) || !vale(e)) return;
+				faisca(m, SANGUE, peito(e));
+				e.timeUntilRegen = 0;
+				ferir(p, e, Classes.dano(f) * 0.18 * auge(f, "sanguinario"));
+			});
+		}
 		if (passiva(f, "inverno", 0)) efeito(e, StatusEffects.SLOWNESS, 3, 2);
 		if (passiva(f, "cinzas", 0)) queimar(e, 5);
 		if (passiva(f, "podridao", 0)) efeito(e, StatusEffects.WITHER, 4, 2);
@@ -142,6 +194,15 @@ public final class Passivas {
 			avisar(p, "aparou");
 			return false;
 		}
+		if (fonte.getAttacker() != null && fonte.getAttacker() != p && passiva(f, "arcano", 4) && !ligado(p, "runica")) { // a barreira anula um golpe e se refaz
+			ligar(p, "runica", 20 / auge(f, "arcano"));
+			if (p.getWorld() instanceof ServerWorld m) {
+				roda(m, ASTRAL, p.getPos(), 1.1, 12, 0, 1);
+				som(m, "block.amethyst_block.break", p.getPos(), 1.2, 1.5);
+			}
+			avisar(p, "barreira");
+			return false;
+		}
 		return true;
 	}
 
@@ -152,6 +213,12 @@ public final class Passivas {
 		if (ligado(p, "escudo")) n *= 0.4f;
 		if (ligado(p, "cheia")) n *= 0.6f;
 		if (passiva(f, "inverno", 1)) n *= 0.8f;
+		if (passiva(f, "guerreiro", 4) && cercado(p)) n *= 1 - 0.1f * auge(f, "guerreiro");
+		for (PlayerEntity q : aliados(p, 8)) if (passiva(Niveis.de(q), "guardiao", 3)) { // vale para ele e para quem luta perto dele
+			n *= q == p ? 0.92f : 0.8f;
+			break;
+		}
+		if (passiva(f, "guardiao", 4) && fonte.getAttacker() != null) somar(CONTRA, p, 8, 160);
 		if (passiva(f, "guardiao", 0)) n *= 1 - 0.15f * auge(f, "guardiao");
 		if (p.getHealth() < p.getMaxHealth() * 0.3f && passiva(f, "guerreiro", 1)) n *= 1 - 0.2f * auge(f, "guerreiro");
 		if (p.timeUntilRegen <= 10 && passiva(f, "arcano", 1)) {
@@ -167,6 +234,12 @@ public final class Passivas {
 		if (!(vitima instanceof PlayerEntity p) || !(fonte.getAttacker() instanceof LivingEntity a) || a == p || a instanceof PlayerEntity || fonte.isOf(DamageTypes.THORNS)) return;
 		Ficha f = Niveis.de(p);
 		Talentos.aoSerFerido(p, a, base);
+		if (passiva(f, "invocador", 3) && !ligado(p, "escolta") && p.getWorld() instanceof ServerWorld m) {
+			ligar(p, "escolta", 1.5);
+			Agenda.depois(2, () -> {
+				if (aqui(p, m) && vale(a)) Habilidades.lamina(p, m, a, Classes.dano(f) * 0.7 * auge(f, "invocador"), p.getPos().add(0, 3, 0));
+			});
+		}
 		if (!passiva(f, "guardiao", 1)) return;
 		float volta = Math.max(1, base * 0.3f * auge(f, "guardiao"));
 		Agenda.depois(1, () -> {
@@ -197,6 +270,10 @@ public final class Passivas {
 		if (passiva(f, "guerreiro", 2)) p.heal(p.getMaxHealth() * 0.15f * auge(f, "guerreiro"));
 		if (passiva(f, "arcano", 2)) Mana.somar(p, 15 * auge(f, "arcano"));
 		if (passiva(f, "sanguinario", 2)) efeito(p, StatusEffects.REGENERATION, 4 * auge(f, "sanguinario"), 2);
+		if (passiva(f, "sanguinario", 4) && p.getHealth() < p.getMaxHealth() * 0.35f) {
+			p.heal(p.getMaxHealth() * 0.25f * auge(f, "sanguinario"));
+			roda(m, SANGUE, p.getPos(), 0.9, 10, 0, 0.8);
+		}
 		if (passiva(f, "assassino", 2)) {
 			ligar(p, "sede", 8);
 			efeito(p, StatusEffects.SPEED, 5, 1);
@@ -243,6 +320,8 @@ public final class Passivas {
 
 	public static void esquecer(UUID id) {
 		FURIA.remove(id);
+		FLECHAS.remove(id);
+		CONTRA.remove(id);
 		GARRAS.remove(id);
 		Talentos.esquecer(id);
 	}

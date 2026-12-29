@@ -35,8 +35,10 @@ public final class Classes {
 	}
 
 	public static final List<String> LISTA = List.of("guerreiro", "assassino", "arcano", "guardiao", "sanguinario", "invocador", "arqueira");
+	/** As 7 e as duas bases que só existem até a prova do nível 10. */
+	public static final List<String> TODAS = java.util.stream.Stream.concat(LISTA.stream(), java.util.stream.Stream.of("especialista", "conjurador")).toList();
 	public static final List<String> MONARCAS = List.of("crepusculo", "inverno", "cinzas", "tempestade", "podridao", "lua");
-	public static final int[] PASSIVA = {1, 10, 25, 1}, ATIVA = {1, 15, 35, 40, 5, 30}, PASSIVA_M = {50, 60, 75}, ATIVA_M = {50, 65, 80, 100};
+	public static final int[] PASSIVA = {1, 10, 25, 30, 60}, ATIVA = {1, 15, 35, 40, 5, 30}, PASSIVA_B = {1, 5}, ATIVA_B = {1, 3, 6}, PASSIVA_M = {50, 60, 75}, ATIVA_M = {50, 65, 80, 100};
 	public static final int PROVA = 25, CHAVE = 35, GRAAL = 40, MONARCA = 50, PONTOS_DOM = 10;
 	private static final float AUGE = 1.5f;
 	private static final Map<String, List<Gasto>> GASTOS = new HashMap<>();
@@ -49,6 +51,8 @@ public final class Classes {
 			Map.entry("sanguinario", Map.of("hab", 2.1f, "dano", .15f, "roubo", .02f, "vida", .05f)),
 			Map.entry("invocador", Map.of("hab", 2.3f, "recarga", .12f, "mana", .6f, "magia", .2f)),
 			Map.entry("arqueira", Map.of("hab", 2.3f, "flecha", .3f, "critico", .15f, "desvio", .06f)),
+			Map.entry("especialista", Map.of("hab", 2.3f, "critico", .15f, "dano", .15f)),
+			Map.entry("conjurador", Map.of("hab", 2.4f, "mana", .8f, "magia", .2f)),
 			Map.entry("crepusculo", Map.of("hab", .4f, "dano", .08f, "danoNoite", .1f, "mana", .4f)),
 			Map.entry("inverno", Map.of("hab", .3f, "defesa", .1f, "mana", .5f, "vida", .04f)),
 			Map.entry("cinzas", Map.of("hab", .5f, "dano", .12f, "explosao", .2f, "mana", .3f)),
@@ -97,6 +101,8 @@ public final class Classes {
 			case "guardiao" -> Elemento.LUZ;
 			case "sanguinario" -> Elemento.SANGUE;
 			case "arqueira" -> Elemento.VENTO;
+			case "especialista" -> Elemento.VENENO;
+			case "conjurador" -> Elemento.AGUA;
 			case "inverno" -> Elemento.GELO;
 			case "tempestade" -> Elemento.RAIO;
 			case "podridao" -> Elemento.VENENO;
@@ -122,11 +128,17 @@ public final class Classes {
 	}
 
 	public static boolean passiva(Ficha f, String g, int n) {
-		return ehMonarca(g) ? f.monarca.equals(g) && venceu(f) && f.nivel >= PASSIVA_M[n] : tem(f, g) && f.nivel >= PASSIVA[n];
+		return ehMonarca(g) ? f.monarca.equals(g) && venceu(f) && f.nivel >= PASSIVA_M[n] : tem(f, g) ? f.nivel >= nivelPassiva(g, n) : n == 0 && Caminhos.herda(f, g);
 	}
 
-	/** Força das passivas: 1,5 na classe principal com o Santo Graal. */
+	/** O nível em que a passiva abre. */
+	public static int nivelPassiva(String g, int n) {
+		return ehMonarca(g) ? PASSIVA_M[n] : g.equals("especialista") || g.equals("conjurador") ? PASSIVA_B[n] : n == 3 && duplo(g) ? 1 : PASSIVA[n];
+	}
+
+	/** Força das passivas: 1,5 na classe principal com o Santo Graal; metade na que veio da classe base. */
 	public static float auge(Ficha f, String c) {
+		if (!tem(f, c) && Caminhos.herda(f, c)) return .5f;
 		return graal(f) && f.classe.equals(c) ? AUGE : 1;
 	}
 
@@ -136,13 +148,17 @@ public final class Classes {
 	}
 
 	public static int passivas(String g) {
-		return duplo(g) ? 4 : 3;
+		return ehMonarca(g) ? 3 : g.equals("especialista") || g.equals("conjurador") ? 2 : 5;
 	}
 
 	/** As habilidades de uma classe ou monarca, na ordem do painel. */
 	public static List<Ativa> doGrupo(String g, boolean suprema) {
 		List<Ativa> l = new ArrayList<>();
 		boolean m = ehMonarca(g);
+		if (g.equals("especialista") || g.equals("conjurador")) {
+			for (int i = 0; i < 3; i++) l.add(new Ativa(g, i, ATIVA_B[i]));
+			return l;
+		}
 		for (int i = 0; i < 3; i++) l.add(new Ativa(g, i, m ? ATIVA_M[i] : ATIVA[i]));
 		if (!m) for (int i = 4; i < 6; i++) l.add(new Ativa(g, i, ATIVA[i]));
 		if (suprema) l.add(new Ativa(g, 3, m ? ATIVA_M[3] : GRAAL));
@@ -159,9 +175,17 @@ public final class Classes {
 	/** Primeira tecla direta de cada dono: 6 da classe principal, 5 da segunda e 4 do monarca. */
 	public static final int[] TECLA = {0, 6, 11, 15};
 
-	/** A tecla direta da k-ésima habilidade do dono; a da vocação, que veio depois, é a última de todas. */
-	public static int tecla(int dono, int k) {
-		return dono == 0 && k >= TECLA[1] ? TECLA[3] : TECLA[dono] + k;
+	/** A tecla direta da k-ésima habilidade do dono; a da vocação vem depois das outras, e as que ficaram da classe base são as últimas. */
+	public static int tecla(Ficha f, int dono, int k) {
+		if (dono > 0) return TECLA[dono] + k;
+		Ativa a = ativas(f, 0).get(k);
+		return a.i >= Vocacao.HABILIDADE ? TECLA[3] : a.grupo.equals(f.classe) ? k : TECLA[3] + 1 + a.i;
+	}
+
+	/** De quem é a tecla e em que posição a habilidade está na lista dele; null se nada responde a ela. */
+	public static int[] daTecla(Ficha f, int i) {
+		for (int d = 0; d < 3; d++) for (int k = 0; k < ativas(f, d).size(); k++) if (tecla(f, d, k) == i) return new int[]{d, k};
+		return null;
 	}
 
 	/** As habilidades de um dono só: 0 classe principal, 1 segunda classe, 2 monarca. Vazia enquanto não houver. */
@@ -170,6 +194,7 @@ public final class Classes {
 			case 0 -> {
 				if (f.classe.isEmpty()) yield List.of();
 				List<Ativa> l = doGrupo(f.classe, true);
+				if (!Caminhos.ehBase(f.classe)) for (int i = 0; i < Caminhos.HERANCA; i++) l.add(new Ativa(Caminhos.base(f.classe), i, 1));
 				Vocacao.Tipo t = Vocacao.atual(f);
 				if (t != null) l.add(new Ativa(f.classe, Vocacao.HABILIDADE + t.qual(), Vocacao.NIVEL));
 				yield l;
@@ -228,6 +253,8 @@ public final class Classes {
 			return casas == 1 ? (float) Math.floor(v + 1e-4) : Math.round(v * casas) / casas;
 		});
 		o.values().removeIf(v -> v == 0);
+		if (passiva(f, "conjurador", 0)) o.merge("regenMana", 2 * auge(f, "conjurador"), Float::sum);
+		if (passiva(f, "especialista", 1)) o.merge("desvio", 8f, Float::sum);
 		if (passiva(f, "arcano", 0)) o.merge("mana", 50 * auge(f, "arcano"), Float::sum);
 		if (Vocacao.atual(f) != null) Vocacao.atual(f).bonus().forEach((k, v) -> o.merge(k, v, Float::sum));
 		if (f.dom && DOM.containsKey(f.monarca)) DOM.get(f.monarca).forEach((k, v) -> o.merge(k, v, Float::sum));

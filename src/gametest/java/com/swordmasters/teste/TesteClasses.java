@@ -242,7 +242,10 @@ public class TesteClasses implements FabricGameTest {
 		PlayerEntity p = jogador(c);
 		Ficha f = Niveis.de(p);
 		c.assertTrue(Classes.ativas(f).isEmpty(), "habilidade sem classe");
-		Rede.agir(p, new Rede.AcaoPayload("classe", 2, 0));
+		Rede.agir(p, new Rede.AcaoPayload("classe", Classes.TODAS.indexOf("conjurador"), 0));
+		f.nivel = 10;
+		com.swordmasters.classe.Caminhos.evoluir(p, "arcano");
+		f.nivel = 1;
 		c.assertTrue(f.classe.equals("arcano") && p.getInventory().containsAny(Set.of(item("livro_magia_1"))), "classe ou presente");
 		Rede.agir(p, new Rede.AcaoPayload("classe", 0, 1));
 		c.assertTrue(f.segunda.isEmpty(), "segunda classe sem a provação");
@@ -259,7 +262,7 @@ public class TesteClasses implements FabricGameTest {
 		Rede.agir(p, new Rede.AcaoPayload("classe", 2, 1));
 		c.assertTrue(f.segunda.isEmpty(), "repetiu a mesma classe");
 		Rede.agir(p, new Rede.AcaoPayload("classe", 0, 1));
-		c.assertTrue(f.segunda.equals("guerreiro") && Classes.ativas(f).size() == 11, "segunda classe");
+		c.assertTrue(f.segunda.equals("guerreiro") && Classes.ativas(f).size() == 13, "segunda classe");
 		// monarca
 		f.monarca = "inverno";
 		f.nivel = 50;
@@ -270,7 +273,7 @@ public class TesteClasses implements FabricGameTest {
 		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
 		c.assertTrue(!Classes.venceu(f), "monarca cedo demais");
 		derrotar(c, p, "guarda_inverno");
-		c.assertTrue(Classes.venceu(f) && Classes.ativas(f).size() == 15 && Classes.passiva(f, "inverno", 0), "monarca");
+		c.assertTrue(Classes.venceu(f) && Classes.ativas(f).size() == 17 && Classes.passiva(f, "inverno", 0), "monarca");
 		Ficha copia = Ficha.ler(f.gravar());
 		c.assertTrue(copia.classe.equals("arcano") && copia.segunda.equals("guerreiro") && copia.monarca.equals("inverno") && Classes.venceu(copia), "não salvou");
 		Monarcas.esquecer(p.getUuid());
@@ -437,7 +440,7 @@ public class TesteClasses implements FabricGameTest {
 		c.assertTrue(java.util.Arrays.equals(g.ativa, f.ativa), "não salvou as escolhas");
 		// todo ícone tem desenho próprio
 		java.util.List<String> sem = new java.util.ArrayList<>();
-		for (String k : new java.util.ArrayList<String>() {{ addAll(Classes.LISTA); addAll(Classes.MONARCAS); }}) {
+		for (String k : new java.util.ArrayList<String>() {{ addAll(Classes.TODAS); addAll(Classes.MONARCAS); }}) {
 			for (Classes.Ativa a : Classes.doGrupo(k, true)) if (SwordMasters.class.getResource("/assets/swordmasters/textures/habilidade/hc_" + k + "_" + a.i() + ".png") == null) sem.add(a.chave());
 			for (int i = 0; i < Classes.passivas(k); i++) if (SwordMasters.class.getResource("/assets/swordmasters/textures/habilidade/pa_" + k + "_" + i + ".png") == null) sem.add(k + " p" + i);
 		}

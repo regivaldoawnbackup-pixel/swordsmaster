@@ -115,6 +115,7 @@ public class SwordMasters implements ModInitializer {
 		com.swordmasters.classe.FlechaElemental.registrar();
 		com.swordmasters.classe.ReliquiaItem.registrar();
 		Trindade.registrar();
+		com.swordmasters.classe.Prova.registrar();
 		com.swordmasters.classe.Vocacao.registrar();
 		com.swordmasters.lendario.TridenteLancado.registrar();
 		LuaDeSangue.registrar();
@@ -326,6 +327,7 @@ public class SwordMasters implements ModInitializer {
 					com.swordmasters.mochila.Mochilas.cuidar(p);
 					com.swordmasters.equipamento.RunaSaqueItem.cuidar(p);
 					com.swordmasters.classe.Vocacao.mostrar(p);
+					com.swordmasters.classe.Caminhos.cuidar(p);
 					Monarcas.cuidar(p);
 					Companheiros.cuidar(p);
 				}
@@ -365,6 +367,7 @@ public class SwordMasters implements ModInitializer {
 			Combate.aoMorrer(morto, fonte);
 			Niveis.anotarGolpe(morto, fonte);
 			Niveis.aoMorrer(morto, fonte);
+			com.swordmasters.classe.Prova.morreu(morto);
 			com.swordmasters.mundo.Historia.matou(morto, fonte);
 			saqueDeChefe(morto, fonte);
 			if (morto instanceof PlayerEntity) Mana.esquecer(morto.getUuid());
@@ -387,6 +390,7 @@ public class SwordMasters implements ModInitializer {
 			Niveis.esquecer(quem);
 			Bonus.esquecer(quem);
 			Estados.esquecer(quem);
+			com.swordmasters.classe.Prova.esquecer(quem);
 			com.swordmasters.classe.Combos.esquecer(quem);
 			com.swordmasters.classe.Vocacao.esquecer(quem);
 			Passivas.esquecer(quem);
@@ -404,6 +408,7 @@ public class SwordMasters implements ModInitializer {
 			Estados.limpar();
 			Monarcas.limpar();
 			Companheiros.limpar();
+			com.swordmasters.classe.Prova.limpar();
 			com.swordmasters.classe.Vocacao.limpar();
 			Arsenal.limpar();
 			com.swordmasters.classe.Talentos.limpar();

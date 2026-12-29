@@ -141,7 +141,7 @@ public final class Arma3D {
 		p.multiply(net.minecraft.util.math.RotationAxis.POSITIVE_Z.rotationDegrees(-45));
 		malha(m, s, p, vcp, luz, sobre);
 		float puxa = 0;
-		if (quem != null && quem.isUsingItem() && quem.getActiveItem() == s) puxa = net.minecraft.item.BowItem.getPullProgress(s.getMaxUseTime(quem) - quem.getItemUseTimeLeft());
+		if (quem != null && quem.isUsingItem() && quem.getActiveItem() == s) puxa = net.minecraft.item.BowItem.getPullProgress(com.swordmasters.classe.Porte.puxar(quem, s.getMaxUseTime(quem) - quem.getItemUseTimeLeft()));
 		Corda c = corda(m.malha.substring(5));
 		float meio = (c.baixo + c.cima) / 2, x = c.x + puxa * 6.5f;
 		VertexConsumer v = vcp.getBuffer(RenderLayer.getEntityCutoutNoCull(BRANCO));

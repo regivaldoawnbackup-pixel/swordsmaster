@@ -66,7 +66,7 @@ public final class Dificuldade {
 	public static float empenho(PlayerEntity p) {
 		Ficha f = Niveis.de(p);
 		int certo = Math.round(Math.min(f.nivel, 100) * 0.42f + Math.max(0, f.nivel - 100) * 0.3f);
-		return (float) Math.max(0.9, Math.pow(Hab.forca(f.hab(Hab.FORCA)) / Hab.forca(certo), 0.4));
+		return (float) Math.max(0.9, Math.pow(f.poder(true) / Hab.forca(certo), 0.4));
 	}
 
 	/** Quanto o chefe aguenta a mais por causa da força que se espera deste nível. */

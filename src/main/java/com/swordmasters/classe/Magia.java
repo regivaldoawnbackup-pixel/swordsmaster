@@ -80,6 +80,8 @@ public final class Magia {
 			case "sanguinario" -> "ceifa_rubra";
 			case "invocador" -> "orbe_laminas";
 			case "arqueira" -> "vendaval";
+			case "especialista" -> "adaga_vento";
+			case "conjurador" -> "cajado_agua";
 			default -> "livro_magia_1";
 		};
 	}
@@ -115,7 +117,7 @@ public final class Magia {
 	}
 
 	private static double magico(Ficha f) {
-		return (Classes.tem(f, "arcano") ? 1.3 : 1) * (1 + f.bonus("magia") / 100);
+		return (Classes.tem(f, "arcano") ? 1.3 : Classes.tem(f, "conjurador") ? 1.1 : 1) * (1 + f.bonus("magia") / 100);
 	}
 
 	// ---------- Usar ----------
@@ -150,7 +152,7 @@ public final class Magia {
 				return true;
 			}
 			case LIVRO -> {
-				if (!Classes.tem(f, "arcano")) {
+				if (!Classes.tem(f, "arcano") && !Classes.tem(f, "conjurador")) {
 					avisar(p, "so_arcano");
 					return false;
 				}

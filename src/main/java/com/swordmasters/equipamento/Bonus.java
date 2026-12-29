@@ -219,8 +219,9 @@ public final class Bonus {
 		if (fonte.isIn(DamageTypeTags.IS_PROJECTILE)) dano *= 1 - b(p, "projetil") / 100;
 		dano *= 1 - b(p, "defesa") / 100;
 		if (fonte.getAttacker() instanceof LivingEntity a && chefe(a)) dano *= 1 - b(p, "defesaChefe") / 100;
-		if (b(p, "espinhos") > 0 && !devolvendo && fonte.getAttacker() instanceof LivingEntity a && a != p) {
-			float volta = Math.max(1, Math.round(antes * b(p, "espinhos") / 100));
+		float espinhos = b(p, "espinhos") + Niveis.de(p).rende(com.swordmasters.nivel.Hab.ESPINHOS);
+		if (espinhos > 0 && !devolvendo && fonte.getAttacker() instanceof LivingEntity a && a != p) {
+			float volta = Math.max(1, Math.round(antes * espinhos / 100));
 			Agenda.depois(1, () -> {
 				if (!a.isAlive() || !p.isAlive()) return;
 				devolvendo = true;

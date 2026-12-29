@@ -143,6 +143,34 @@ public class Ficha {
 		return hab[h.ordinal()];
 	}
 
+	/** Quanto o atributo rende agora, com o foco da classe. */
+	public float rende(Hab h) {
+		return h.rende(hab(h), com.swordmasters.classe.Caminhos.foco(this, h));
+	}
+
+	/** Por quanto os pontos multiplicam o dano: Força em tudo, Mana nas magias das classes de magia, e um pouco da Vitalidade no Guardião. */
+	public float poder(boolean magia) {
+		float n = hab(Hab.FORCA) * (com.swordmasters.classe.Caminhos.foco(this, Hab.FORCA) ? Hab.FOCO : 1);
+		if (magia && com.swordmasters.classe.Caminhos.mago(this)) n += hab(Hab.MANA);
+		if (com.swordmasters.classe.Caminhos.foco(this, Hab.VIDA)) n += 0.4f * hab(Hab.VIDA);
+		return Hab.forca(n);
+	}
+
+	/** Pontos que voltaram porque a classe não usa mais aquele atributo; o jogador é avisado e isto zera. */
+	public int devolvidos;
+
+	/** Devolve os pontos postos em atributos que esta classe não tem. */
+	public int ajustar() {
+		var pode = com.swordmasters.classe.Caminhos.atributos(this);
+		int n = 0;
+		for (Hab h : Hab.values()) if (hab[h.ordinal()] > 0 && !pode.contains(h)) {
+			n += hab[h.ordinal()];
+			hab[h.ordinal()] = 0;
+		}
+		devolvidos += n;
+		return n;
+	}
+
 	public int gastos() {
 		int s = 0;
 		for (int n : hab) s += n;
@@ -155,7 +183,7 @@ public class Ficha {
 
 	/** Só melhora se couber e houver pontos. */
 	public boolean melhorar(Hab h, int n) {
-		if (n < 1 || n > pontos() || hab(h) + n > h.limite()) return false;
+		if (n < 1 || n > pontos() || hab(h) + n > h.limite() || !com.swordmasters.classe.Caminhos.atributos(this).contains(h)) return false;
 		hab[h.ordinal()] += n;
 		return true;
 	}
@@ -176,19 +204,19 @@ public class Ficha {
 	}
 
 	public int manaMax() {
-		return 100 + 20 * (hab(Hab.MANA) + frutoMana) + (int) bonus("mana");
+		return 100 + Math.round(rende(Hab.MANA)) + 20 * frutoMana + (int) bonus("mana");
 	}
 
 	public double manaPorSegundo() {
-		return 2 + 0.6 * hab(Hab.REGEN) + bonus("regenMana");
+		return 2 + rende(Hab.REGEN) + bonus("regenMana");
 	}
 
 	public float fatorCusto() {
-		return Math.max(0.05f, (1 - Hab.economia(hab(Hab.ECONOMIA)) / 100f) * (1 - bonus("custo") / 100));
+		return Math.max(0.05f, (1 - rende(Hab.ECONOMIA) / 100f) * (1 - bonus("custo") / 100));
 	}
 
 	public float fatorRecarga() {
-		return Math.max(0.1f, (1 - Hab.recarga(hab(Hab.RECARGA)) / 100f) * (1 - bonus("recarga") / 100));
+		return Math.max(0.1f, (1 - rende(Hab.RECARGA) / 100f) * (1 - bonus("recarga") / 100));
 	}
 
 	public NbtCompound gravar() {
@@ -201,6 +229,7 @@ public class Ficha {
 		n.putBoolean("barra", barra);
 		n.putInt("efeitos", efeitos);
 		for (Hab h : Hab.values()) if (hab(h) > 0) n.putInt("hab_" + h.id(), hab(h));
+		n.putInt("devolvidos", devolvidos);
 		n.putString("classe", classe);
 		n.putString("vocacao", vocacao);
 		n.putBoolean("semBrasao", semBrasao);
@@ -309,6 +338,8 @@ public class Ficha {
 		if (!f.pets.containsKey(f.petAtivo)) f.petAtivo = "";
 		if (n.getIntArray("fenda").length == 2) f.fenda = n.getIntArray("fenda");
 		for (Hab h : Hab.values()) f.hab[h.ordinal()] = Math.max(0, Math.min(h.limite(), n.getInt("hab_" + h.id())));
+		f.devolvidos = n.getInt("devolvidos");
+		f.ajustar();
 		n.getList("feitas", NbtElement.STRING_TYPE).forEach(e -> f.feitas.add(e.asString()));
 		n.getList("fez", NbtElement.STRING_TYPE).forEach(e -> f.fez.add(e.asString()));
 		n.getList("artefatos", NbtElement.STRING_TYPE).forEach(e -> f.artefatos.add(e.asString()));
