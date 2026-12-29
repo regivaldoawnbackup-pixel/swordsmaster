@@ -909,7 +909,7 @@ public class Ensaio implements ClientModInitializer {
 			ataque("hud-fis-mao-" + k, 0, p -> {
 				heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "espada_agua_5", null);
 				if (fora) p.changeGameMode(GameMode.SURVIVAL);
-			}, p -> Agenda.repetir(30, 1, i -> {
+			}, p -> com.swordmasters.Agenda.repetir(30, 1, i -> {
 				if (fora && i == 0) p.setVelocity(0, 0.6, 0);
 				if (fora && i == 0) p.velocityModified = true;
 				if (!fora && i < 10) p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), p.getYaw() + 14, p.getPitch());
