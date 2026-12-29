@@ -48,6 +48,25 @@ loom {
 			programArgs '--width', '1920', '--height', '1080'
 			runDir 'build/ensaio'
 		}
+		// um servidor e dois jogos abertos ao mesmo tempo
+		duplaServidor {
+			server()
+			name 'Dupla Servidor'
+			source sourceSets.gametest
+			vmArg '-Dswordmasters.dupla=servidor'
+			runDir 'build/dupla/servidor'
+		}
+		for (q in ['Ana', 'Bento']) {
+			"dupla${q}" {
+				client()
+				name "Dupla ${q}"
+				source sourceSets.gametest
+				vmArg "-Dswordmasters.dupla=${q.toLowerCase()}"
+				vmArg '-Xmx2G'
+				programArgs '--width', '960', '--height', '540', '--username', q, '--quickPlayMultiplayer', 'localhost:25565'
+				runDir "build/dupla/${q.toLowerCase()}"
+			}
+		}
 	}
 }
 

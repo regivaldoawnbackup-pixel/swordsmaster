@@ -1,0 +1,241 @@
+package com.swordmasters.teste;
+
+import com.swordmasters.Agenda;
+import com.swordmasters.SwordMasters;
+import com.swordmasters.monstro.Monstro;
+import com.swordmasters.mundo.Duelo;
+import com.swordmasters.mundo.Eventos;
+import com.swordmasters.mundo.Masmorra;
+import com.swordmasters.mundo.RedeasItem;
+import com.swordmasters.nivel.Niveis;
+import com.swordmasters.vila.Clas;
+import net.fabricmc.api.ModInitializer;
+import net.fabricmc.fabric.api.event.lifecycle.v1.ServerTickEvents;
+import net.minecraft.entity.EquipmentSlot;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.server.MinecraftServer;
+import net.minecraft.server.network.ServerPlayerEntity;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.text.Text;
+import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.Vec3d;
+import net.minecraft.world.World;
+
+/** O roteiro de um servidor com dois jogos abertos de verdade, Ana e Bento. Só roda com -Dswordmasters.dupla=servidor. */
+public class Dupla implements ModInitializer {
+	private int t = -1;
+	private final float[] x = new float[4];
+	private Vec3d de;
+	private Monstro chefe;
+
+	@Override
+	public void onInitialize() {
+		if (!"servidor".equals(System.getProperty("swordmasters.dupla"))) return;
+		ServerTickEvents.END_SERVER_TICK.register(s -> {
+			ServerPlayerEntity a = s.getPlayerManager().getPlayer("Ana"), b = s.getPlayerManager().getPlayer("Bento");
+			if (t < 0) {
+				if (a == null || b == null || a.age < 200 || b.age < 200) return;
+				System.out.println("DUPLA os dois entraram");
+			}
+			t++;
+			try {
+				passo(s, a, b);
+			} catch (Throwable e) {
+				System.out.println("DUPLA falhou no tick " + t + ": " + e);
+				e.printStackTrace();
+				fim(s);
+			}
+		});
+	}
+
+	private static void certo(String o, boolean v, Object... n) {
+		System.out.println("DUPLA " + (v ? "certo " : "ERRADO ") + o + " " + java.util.Arrays.toString(n));
+	}
+
+	/** Uma ordem para um dos jogos, pela conversa. */
+	private static void manda(ServerPlayerEntity p, String o) {
+		if (p != null) p.sendMessage(Text.literal("DUPLA " + o), false);
+	}
+
+	private static Item item(String n) {
+		return Registries.ITEM.get(SwordMasters.id(n));
+	}
+
+	private static int moedas(ServerPlayerEntity p) {
+		return p.getInventory().count(item("moeda_alma"));
+	}
+
+	private void fim(MinecraftServer s) {
+		s.getPlayerManager().getPlayerList().forEach(p -> manda(p, "sair"));
+		t = 1_000_000;
+		Agenda.depois(60, () -> s.stop(false));
+	}
+
+	private void passo(MinecraftServer s, ServerPlayerEntity a, ServerPlayerEntity b) {
+		ServerWorld m = s.getOverworld();
+		switch (t) {
+			case 1 -> {
+				m.setTimeOfDay(3000);
+				com.swordmasters.Config.trocar("eventos", 0);
+				m.getGameRules().get(net.minecraft.world.GameRules.DO_MOB_SPAWNING).set(false, s);
+				m.getGameRules().get(net.minecraft.world.GameRules.DO_DAYLIGHT_CYCLE).set(false, s);
+				int y = m.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, 0, 0);
+				for (ServerPlayerEntity p : new ServerPlayerEntity[]{a, b}) {
+					p.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
+					p.teleport(m, p == a ? 0.5 : 4.5, y, 0.5, p == a ? -90 : 90, 0);
+					Niveis.de(p).nivel = 80;
+					Niveis.de(p).classe = p == a ? "guerreiro" : "arqueira";
+					Niveis.salvar(p);
+					p.giveItemStack(new ItemStack(item("moeda_alma"), 40));
+					for (var q : new Object[][]{{EquipmentSlot.HEAD, "elmo"}, {EquipmentSlot.CHEST, "peitoral"}, {EquipmentSlot.LEGS, "calcas"}, {EquipmentSlot.FEET, "botas"}})
+						p.equipStack((EquipmentSlot) q[0], new ItemStack(item("traje_" + q[1] + "_" + Niveis.de(p).classe)));
+					p.getInventory().selectedSlot = 0;
+				}
+				a.equipStack(EquipmentSlot.MAINHAND, new ItemStack(item("espada_fogo_3")));
+				b.equipStack(EquipmentSlot.MAINHAND, new ItemStack(item("vendaval_3")));
+			}
+			case 60 -> {
+				manda(a, "foto 1-ana-ve-bento");
+				manda(b, "foto 1-bento-ve-ana");
+			}
+			// ---- clã, pelos pacotes do painel
+			case 100 -> manda(a, "pede criar Dupla");
+			case 120 -> manda(a, "pede convidar Bento");
+			case 140 -> manda(b, "pede entrar " + (Clas.de(a) == null ? "?" : Clas.de(a).getName()));
+			case 170 -> {
+				certo("clã com os dois", Clas.de(a) != null && Clas.de(a) == Clas.de(b));
+				x[0] = b.getHealth();
+				manda(a, "ataca 1");
+			}
+			case 230 -> {
+				manda(a, "ataca 0");
+				certo("amigos de clã não se ferem", b.getHealth() >= x[0], x[0], b.getHealth());
+				Duelo.abrir(a, "Bento");
+			}
+			case 270 -> manda(a, "foto 2-ana-tela-do-duelo");
+			case 290 -> manda(a, "pede duelo:desafiar 10 Bento");
+			case 310 -> {
+				manda(a, "fecha");
+				Duelo.abrir(b, "");
+			}
+			case 350 -> manda(b, "foto 2-bento-recebe-convite");
+			case 370 -> manda(b, "comando duelo aceitar");
+			case 390 -> {
+				manda(b, "fecha");
+				certo("o duelo começou", Duelo.fase(a) == Duelo.CONTAGEM && Duelo.fase(b) == Duelo.CONTAGEM && moedas(a) == 30 && moedas(b) == 30, Duelo.fase(a), moedas(a), moedas(b));
+			}
+			case 450 -> {
+				manda(a, "foto 3-ana-na-jaula");
+				manda(b, "foto 3-bento-na-jaula");
+			}
+			case 520 -> {
+				certo("a luta abriu", Duelo.fase(a) == Duelo.LUTA, Duelo.fase(a));
+				Vec3d q = b.getPos();
+				a.teleport(a.getServerWorld(), q.x - 2.2, q.y, q.z, -90, 0);
+				x[1] = b.getHealth();
+			}
+			case 540 -> manda(a, "ataca 1");
+			case 600 -> {
+				certo("os golpes chegam no rival", b.getHealth() < x[1] || Duelo.fase(a) != Duelo.LUTA, x[1], b.getHealth());
+				manda(a, "foto 4-ana-lutando");
+				manda(b, "foto 4-bento-lutando");
+			}
+			case 640 -> manda(b, "habilidade 0");
+			case 900 -> {
+				manda(a, "ataca 0");
+				if (Duelo.fase(a) == Duelo.LUTA) {
+					certo("a luta ainda corre", true, a.getHealth(), b.getHealth());
+					b.setHealth(1);
+					b.timeUntilRegen = 0;
+					b.damage(a.getDamageSources().playerAttack(a), 100);
+				}
+			}
+			case 920 -> {
+				certo("a vencedora levou a aposta", moedas(a) == 50 && moedas(b) == 30, moedas(a), moedas(b));
+				manda(a, "foto 5-ana-venceu");
+				manda(b, "foto 5-bento-perdeu");
+			}
+			case 1060 -> certo("os dois voltaram", a.getServerWorld() == m && b.getServerWorld() == m && a.isAlive() && b.isAlive() && a.distanceTo(b) < 12, a.getPos(), b.getPos());
+			// ---- montaria: um anda, o outro vê
+			case 1100 -> {
+				de = a.getPos();
+				RedeasItem.chamar(a, m, "lobo");
+			}
+			case 1130 -> manda(a, "anda 1");
+			case 1160 -> {
+				manda(a, "anda 0");
+			}
+			case 1190 -> {
+				certo("a montaria andou", a.hasVehicle() && a.getPos().distanceTo(de) > 5, a.getPos().distanceTo(de));
+				b.teleport(m, a.getX() + 5, a.getY(), a.getZ() + 3, 0, 0);
+			}
+			case 1220 -> {
+				manda(b, "olha Ana");
+				manda(b, "onde Ana " + a.getX() + " " + a.getZ());
+			}
+			case 1240 -> manda(b, "foto 6-bento-ve-ana-no-lobo");
+			case 1270 -> a.stopRiding();
+			// ---- chefe em dupla: os dois ganham XP
+			case 1300 -> {
+				Eventos.comecar(m, Eventos.Tipo.ECLIPSE, a);
+				BlockPos q = a.getBlockPos().add(8, 0, 8);
+				chefe = Eventos.sombra(m, new BlockPos(q.getX(), m.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, q.getX(), q.getZ()), q.getZ()), "mestre");
+				a.setInvulnerable(true);
+				b.setInvulnerable(true);
+				x[2] = Niveis.de(a).nivel * 100000f + Niveis.de(a).xp;
+				x[3] = Niveis.de(b).nivel * 100000f + Niveis.de(b).xp;
+			}
+			case 1380 -> {
+				manda(a, "olha chefe");
+				manda(b, "olha chefe");
+			}
+			case 1400 -> {
+				manda(a, "foto 7-ana-eclipse");
+				manda(b, "foto 7-bento-eclipse");
+			}
+			case 1440 -> {
+				for (ServerPlayerEntity p : new ServerPlayerEntity[]{a, b}) {
+					chefe.timeUntilRegen = 0;
+					chefe.damage(p.getDamageSources().playerAttack(p), p == a ? 50 : 9_000_000);
+				}
+			}
+			case 1540 -> {
+				certo("os dois ganharam XP do chefe", Niveis.de(a).nivel * 100000f + Niveis.de(a).xp > x[2] && Niveis.de(b).nivel * 100000f + Niveis.de(b).xp > x[3], chefe.isAlive());
+				Eventos.acabar(m, true);
+				a.setInvulnerable(false);
+				b.setInvulnerable(false);
+				a.setHealth(a.getMaxHealth());
+				b.setHealth(b.getMaxHealth());
+				a.giveItemStack(new ItemStack(Masmorra.chave));
+				b.giveItemStack(new ItemStack(Masmorra.chave));
+				Vec3d q = a.getPos();
+				b.teleport(m, q.x + 2, q.y, q.z, 0, 0);
+			}
+			case 1570 -> manda(a, "acao masmorra 1 0");
+			case 1660 -> {
+				certo("os dois na masmorra", Masmorra.dentro(a) && Masmorra.dentro(b), Masmorra.dentro(a), Masmorra.dentro(b));
+				manda(a, "foto 8-ana-masmorra");
+				manda(b, "foto 8-bento-masmorra");
+			}
+			case 1700 -> {
+				manda(a, "acao masmorra 0 2");
+				manda(b, "acao masmorra 0 2");
+			}
+			case 1760 -> {
+				certo("saíram da masmorra", a.getServerWorld().getRegistryKey() == World.OVERWORLD && b.getServerWorld().getRegistryKey() == World.OVERWORLD);
+				Duelo.comecar(a, b, 5);
+			}
+			// ---- quem cai da internet no meio do duelo perde, e o outro volta
+			case 1900 -> manda(b, "sair");
+			case 1960 -> certo("Bento saiu e a Ana venceu", b == null && Duelo.fase(a) == Duelo.FIM, Duelo.fase(a), moedas(a));
+			case 2080 -> {
+				certo("a Ana voltou para casa", a.getServerWorld() == m && Duelo.fase(a) == -1);
+				System.out.println("DUPLA terminou");
+				fim(s);
+			}
+			default -> {}
+		}
+	}
+}

@@ -2,7 +2,7 @@ name: build
 on: [push, workflow_dispatch]
 jobs:
   build:
-    if: ${{ !contains(github.event.head_commit.message, '[ensaio]') }}
+    if: ${{ !contains(github.event.head_commit.message, '[ensaio]') && !contains(github.event.head_commit.message, '[dupla]') }}
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
@@ -65,3 +65,39 @@ jobs:
           cd build/ensaio/screenshots; for n in $(ls f_*_000.png 2>/dev/null | sed 's/_000.png//'); do ffmpeg -v error -framerate 20 -i "${n}_%03d.png" -vf scale=1280:-2 -c:v libx264 -crf 24 -pix_fmt yuv420p "$n.mp4" < /dev/null || true; done; rm -f f_*.png; cd ../../..
           for f in build/ensaio/screenshots/*.mp4; do [ -f "$f" ] || continue; echo "IMAGEM $(basename $f)"; base64 -w 2000 "$f" > /tmp/b; for v in 1 2; do awk '{print "B64 " NR " " $0}' /tmp/b; done; done
           for f in build/ensaio/screenshots/*.png; do echo "IMAGEM $(basename $f)"; convert "$f" -quality 88 jpg:- | base64 -w 2000 > /tmp/b; for v in 1 2; do awk '{print "B64 " NR " " $0}' /tmp/b; done; done
+  # Um servidor e dois jogos de verdade ao mesmo tempo: só roda quando a mensagem do commit tem [dupla]
+  dupla:
+    if: ${{ contains(github.event.head_commit.message, '[dupla]') }}
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-java@v5
+        with:
+          distribution: microsoft
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          gradle-version: 9.8.2
+      - run: gradle gametestClasses --stacktrace
+      - name: Ana e Bento
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq xvfb libgl1-mesa-dri libglx-mesa0 imagemagick > /dev/null
+          for i in 1 2 3 4 5 6; do gradle downloadAssets > baixa.log 2>&1 && break; sleep 20; done
+          printf '[general]\ndrivers=null\n' > $HOME/.alsoftrc
+          mkdir -p build/dupla/servidor build/dupla/ana build/dupla/bento
+          echo 'eula=true' > build/dupla/servidor/eula.txt
+          printf 'online-mode=false\nlevel-type=minecraft\\:flat\nspawn-protection=0\nview-distance=4\nsimulation-distance=4\ndifficulty=normal\nmax-tick-time=-1\nenforce-secure-profile=false\nallow-flight=true\n' > build/dupla/servidor/server.properties
+          for q in ana bento; do printf 'onboardAccessibility:false\nskipMultiplayerWarning:true\njoinedFirstServer:true\ntutorialStep:none\nrenderDistance:4\nsimulationDistance:5\nmaxFps:30\nfov:0.0\nlang:pt_br\npauseOnLostFocus:false\n' > build/dupla/$q/options.txt; done
+          timeout 1500 gradle runDuplaServidor > servidor.log 2>&1 &
+          for i in $(seq 90); do grep -q 'Done (' servidor.log && break; sleep 3; done
+          export LIBGL_ALWAYS_SOFTWARE=1
+          timeout 1200 xvfb-run -a -s '-screen 0 960x540x24' gradle runDuplaAna > ana.log 2>&1 &
+          sleep 25
+          timeout 1200 xvfb-run -a -s '-screen 0 960x540x24' gradle runDuplaBento > bento.log 2>&1 &
+          for i in $(seq 380); do grep -qE 'DUPLA (terminou|falhou)' servidor.log && break; sleep 3; done
+          sleep 15
+          for l in servidor ana bento; do echo "=== $l"; grep -E 'DUPLA|Exception|Caused|at com.sword|error:|Done \(|joined the game|left the game|Disconnect' $l.log | head -90; tail -4 $l.log; done
+          for f in build/dupla/*/screenshots/*.png; do echo "IMAGEM $(basename $f)"; convert "$f" -quality 88 jpg:- | base64 -w 2000 > /tmp/b; for v in 1 2; do awk '{print "B64 " NR " " $0}' /tmp/b; done; done
+          pkill -f swordmasters.dupla || true
+          grep -q 'DUPLA terminou' servidor.log
+          if grep -hE 'DUPLA (ERRADO|falhou)' servidor.log ana.log bento.log; then exit 1; fi
