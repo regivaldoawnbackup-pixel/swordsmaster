@@ -2,6 +2,7 @@ package com.swordmasters.cliente;
 
 import com.swordmasters.SwordMasters;
 import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.render.LightmapTextureManager;
 import net.minecraft.client.render.VertexConsumer;
 import net.minecraft.client.util.math.MatrixStack;
 import net.minecraft.util.math.RotationAxis;
@@ -96,11 +97,14 @@ public final class Malha {
 	/** Desenha os quadriláteros do osso onde a matriz estiver. Coordenadas em pixels. */
 	public static void desenhar(Osso o, MatrixStack.Entry m, VertexConsumer v, int luz, int sobre, int cor) {
 		float[] q = o.dados;
-		for (int i = 0; i < q.length; i += TAM)
+		for (int i = 0; i < q.length; i += TAM) {
+			// nas espadas em pixel, u de 2 para cima marca o que brilha no escuro
+			boolean aceso = q[i + 3] >= 1.99f;
 			for (int k = 0; k < 4; k++) {
 				int j = i + k * 5;
-				v.vertex(m, q[j] / 16, q[j + 1] / 16, q[j + 2] / 16).color(cor).texture(q[j + 3], q[j + 4]).overlay(sobre).light(luz).normal(m, q[i + 20], q[i + 21], q[i + 22]);
+				v.vertex(m, q[j] / 16, q[j + 1] / 16, q[j + 2] / 16).color(cor).texture(aceso ? q[j + 3] - 2 : q[j + 3], q[j + 4]).overlay(sobre).light(aceso ? LightmapTextureManager.MAX_LIGHT_COORDINATE : luz).normal(m, q[i + 20], q[i + 21], q[i + 22]);
 			}
+		}
 	}
 
 	/** Desenha tudo com a hierarquia e o movimento dos ossos. */
