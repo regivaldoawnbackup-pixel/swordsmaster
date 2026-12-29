@@ -216,7 +216,7 @@ public final class Arma3D {
 				Malha.girar(p, 0, -90 * l, 25 * l);
 				p.scale(0.68f, 0.68f, 0.68f);
 				// a espada gira um pouco no próprio eixo, para mostrar a face da lâmina e não só o fio
-				if (s.getItem() instanceof EspadaItem || s.getItem() instanceof com.swordmasters.classe.ReliquiaItem) p.multiply(new org.joml.Quaternionf().rotationAxis((float) Math.toRadians(-34 * l), 0.70710677f, 0.70710677f, 0));
+				if (s.getItem() instanceof EspadaItem || s.getItem() instanceof com.swordmasters.classe.ReliquiaItem) p.multiply(new org.joml.Quaternionf().rotationAxis((float) Math.toRadians(30 * l), 0.70710677f, 0.70710677f, 0));
 			}
 			case THIRD_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND -> {
 				p.translate(0, 7.29f / 16, -0.08f / 16);
