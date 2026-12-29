@@ -1,5 +1,6 @@
 # 6.2: a Fortaleza em cinco etapas; cada planta põe só o que muda. Executado por casas.py antes de gravar plantas.json. O portão fica no norte (z=-20).
 for _i in range(1,6):PV[f'fortaleza_{_i}']=dict(PV['masmorra_calabouco'],bicho='')
+_CN|={'bancada_fusao','bancada_criacao','bancada_infusao','bancada_desmonte','espelho_aparencias','mesa_arcana','lapidadora'}
 FT,FA='telha_azul','aco'
 def _rua(o,x0,z0,x1,z1):
     for x in range(min(x0,x1),max(x0,x1)+1):
