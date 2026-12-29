@@ -849,7 +849,7 @@ public class Ensaio implements ClientModInitializer {
 			ServerWorld w = p.getServer().getOverworld();
 			com.swordmasters.mundo.Eventos.cair(w, new BlockPos(4000, 180, 4406));
 			com.swordmasters.Agenda.depois(8, () -> com.swordmasters.mundo.Eventos.cair(w, new BlockPos(3991, 180, 4412)));
-			com.swordmasters.Agenda.depois(120, () -> com.swordmasters.mundo.Eventos.acabar(w, false));
+			com.swordmasters.Agenda.depois(74, () -> com.swordmasters.mundo.Eventos.acabar(w, false));
 		}, 20, 30, 37, 70);
 		for (int k = 0; k < 2; k++) {
 			int q = k;
