@@ -55,11 +55,11 @@ public class Monstro extends HostileEntity {
 	/** Os pedaços do Dividido não rendem nada. */
 	public boolean semSaque;
 	/** Na campanha, para onde ele vai enquanto ninguém chega perto. */
-	public LivingEntity rumo;
+	public java.util.function.Supplier<Vec3d> rumo;
 
 	@Override
 	public boolean canTarget(LivingEntity e) {
-		return (rumo == null || rumo.isRemoved() || squaredDistanceTo(e) < 16) && super.canTarget(e);
+		return (rumo == null || squaredDistanceTo(e) < 16) && super.canTarget(e);
 	}
 
 	public int elite() {

@@ -98,6 +98,7 @@ public final class Bonus {
 		juntar(soma, Magia.bonus(p, f), 1);
 		juntar(soma, com.swordmasters.classe.Talentos.bonus(f), 1);
 		juntar(soma, com.swordmasters.classe.Companheiros.bonus(p), 1);
+		juntar(soma, com.swordmasters.mundo.Fortaleza.bonus(p), 1);
 		var prato = com.swordmasters.mundo.PratoItem.de(p);
 		if (prato != null) juntar(soma, prato.bonus, 1);
 		Encantos.contar(p, soma);

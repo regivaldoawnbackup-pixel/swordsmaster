@@ -127,7 +127,7 @@ public class TesteHistoria implements FabricGameTest {
 		Monstro e = c.spawnEntity(Monstros.TIPOS.get("enferrujado"), new BlockPos(6, 1, 6));
 		p.setPosition(e.getPos().add(8, 0, 0));
 		c.assertTrue(e.canTarget(p), "sem rumo ele olha para qualquer um");
-		e.rumo = i;
+		e.rumo = i::getPos;
 		c.assertTrue(!e.canTarget(p), "com rumo ele ignora quem está longe");
 		p.setPosition(e.getPos().add(2, 0, 0));
 		c.assertTrue(e.canTarget(p), "e briga com quem chega perto");

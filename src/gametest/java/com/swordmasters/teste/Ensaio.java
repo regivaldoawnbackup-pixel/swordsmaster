@@ -526,6 +526,20 @@ public class Ensaio implements ClientModInitializer {
 		p.getServer().getOverworld().setTimeOfDay(24000 * 40 + h);
 	}
 
+	/** Uma Fortaleza num campo aberto, já erguida até a etapa pedida, com o portão no norte. */
+	private static com.swordmasters.mundo.Fortaleza.Forte fortaleza(ServerPlayerEntity p, int nivel) {
+		ServerWorld w = p.getServer().getOverworld();
+		BlockPos o = new BlockPos(5000, 150, 5000);
+		caixa(w, o.add(-21, 0, -24), o.add(21, 27, 21), Blocks.AIR.getDefaultState());
+		caixa(w, o.add(-34, -2, -44), o.add(34, -1, 34), Blocks.GRASS_BLOCK.getDefaultState());
+		p.changeGameMode(GameMode.CREATIVE);
+		p.setYaw(0);
+		p.teleport(w, 5000.5, 150, 4998.5, 0, 0);
+		var f = com.swordmasters.mundo.AjudaFortaleza.erguer(w, o, p, nivel);
+		if (f == null) throw new IllegalStateException("a fortaleza não nasceu");
+		return f;
+	}
+
 	private void cena(String n, Perspective o, boolean golpe, Consumer<ServerPlayerEntity> c) {
 		cenas.add(new Cena(n, o, c, golpe, null, null, 0));
 	}
@@ -849,6 +863,62 @@ public class Ensaio implements ClientModInitializer {
 			ServerWorld w = p.getServerWorld();
 			for (String s : List.of("pilar", "cupula", "espinhos")) com.swordmasters.rede.Golpes.zona(w, s, com.swordmasters.Elemento.FOGO, new Vec3d(4000.5, 180, 4400.5), 4, 10, new Vec3d(4000.5, 180, 4400.5));
 		}, 6, 12, 17);
+		// ---------- 6.2: a Fortaleza ----------
+		Vec3d[][] vista = {{new Vec3d(-25, 19, -35), new Vec3d(0, 3, 0)}, {new Vec3d(-27, 21, -36), new Vec3d(0, 3, 0)}, {new Vec3d(26, 24, -33), new Vec3d(-1, 2, 0)}, {new Vec3d(-28, 26, -28), new Vec3d(1, 2, 2)}, {new Vec3d(0, 16, -42), new Vec3d(0, 8, 0)},
+				{new Vec3d(-8.6, 4, -10.8), new Vec3d(-14, 1.4, -5.5)}, {new Vec3d(0, 3.4, 9.6), new Vec3d(0, 3, 15)}, {new Vec3d(-8.6, 4.4, 5.4), new Vec3d(-14, 2, 9)}, {new Vec3d(0, 3, -5.5), new Vec3d(0, 6, 9)}, {new Vec3d(-7, 9, -18), new Vec3d(8, 5, -2)}, {new Vec3d(9, 3.6, -5), new Vec3d(14, 1.4, -9)}};
+		for (int k = 0; k < vista.length; k++) {
+			int q = k;
+			cena("fort-" + k, olho, false, p -> {
+				hora(p, 4200);
+				var f = fortaleza(p, Math.min(5, q + 1));
+				camera(p, p.getServer().getOverworld(), new Vec3d(5000.5, 150, 5000.5).add(vista[q][0]), new Vec3d(5000.5, 150, 5000.5).add(vista[q][1]));
+			});
+		}
+		for (int k = 0; k < 5; k++) {
+			int q = k;
+			cena("tela-fort-" + k, olho, false, p -> {
+				hora(p, 4200);
+				var f = fortaleza(p, new int[]{0, 1, 3, 4, 5}[q]);
+				p.changeGameMode(GameMode.SURVIVAL);
+				p.getInventory().clear();
+				for (String s : List.of("cobblestone", "stone_bricks", "iron_ingot", "gold_ingot", "oak_log", "diamond")) for (int i = 0; i < 3; i++) p.giveItemStack(new ItemStack(Registries.ITEM.get(net.minecraft.util.Identifier.ofVanilla(s)), 64));
+				p.giveItemStack(item("moeda_alma").copyWithCount(60));
+				p.giveItemStack(item("joia_2").copyWithCount(2));
+				if (q > 1) {
+					f.obras[0] = 1;
+					f.obras[1] = 2;
+					f.obras[2] = q > 3 ? 3 : 0;
+				}
+				if (q == 2) com.swordmasters.mundo.AjudaFortaleza.dias(p.getServer().getOverworld(), f, 4);
+				com.swordmasters.cliente.FortalezaScreen.irPara(q == 2 ? 2 : q == 3 ? 1 : 0);
+				com.swordmasters.Agenda.depois(8, () -> com.swordmasters.mundo.Fortaleza.abrir(p, f.c));
+			});
+		}
+		ataque("hud-fort-obra", 0, p -> {
+			hora(p, 4200);
+			fortaleza(p, 1);
+			camera(p, p.getServer().getOverworld(), new Vec3d(4974, 170, 4964), new Vec3d(5000.5, 153, 5000.5));
+		}, p -> {
+			p.changeGameMode(GameMode.CREATIVE);
+			p.getAbilities().flying = true;
+			p.sendAbilitiesUpdate();
+			var v = p.getPos();
+			p.setPosition(5000.5, 150, 4998.5);
+			com.swordmasters.mundo.Fortaleza.agir(p, com.swordmasters.mundo.Fortaleza.ERGUER, 0);
+			p.setPosition(v);
+			p.getServer().getTickManager().setTickRate(20);
+		}, 60, 130, 200, 300);
+		ataque("hud-fort-cerco", 0, p -> {
+			hora(p, 13500);
+			fortaleza(p, 3);
+			ServerWorld w = p.getServer().getOverworld();
+			caixa(w, new BlockPos(4980, 149, 4960), new BlockPos(5021, 149, 4980), Blocks.GRASS_BLOCK.getDefaultState());
+			p.changeGameMode(GameMode.SURVIVAL);
+			p.setInvulnerable(true);
+			p.equipStack(EquipmentSlot.MAINHAND, item("oitava_lamina"));
+			Niveis.de(p).nivel = 60;
+			p.teleport(w, 5000.5, 150, 5006.5, 180, 0);
+		}, p -> com.swordmasters.mundo.AjudaFortaleza.cerco(p, com.swordmasters.mundo.Fortaleza.da(p)), 60, 420, 600, 800, 1575);
 		// ---------- 6.0: a campanha ----------
 		for (String l : List.of("forja", "cidade", "espelho", "coracao")) for (int k = 0; k < 2; k++) {
 			int q = k;

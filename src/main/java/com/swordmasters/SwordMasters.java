@@ -210,6 +210,9 @@ public class SwordMasters implements ModInitializer {
 	private static void oficina() {
 		RARIDADES.add(bloco("bancada_desmonte", new com.swordmasters.oficina.OficinaBlock(false, AbstractBlock.Settings.create().mapColor(MapColor.OAK_TAN).strength(2.5f, 1200).requiresTool().sounds(BlockSoundGroup.STONE).luminance(s -> 6).nonOpaque())));
 		RARIDADES.add(bloco("espelho_aparencias", new com.swordmasters.oficina.OficinaBlock(true, AbstractBlock.Settings.create().mapColor(MapColor.PURPLE).strength(2f, 6).sounds(BlockSoundGroup.GLASS).luminance(s -> 8).nonOpaque())));
+		Block coracao = new com.swordmasters.mundo.CoracaoBlock(AbstractBlock.Settings.create().mapColor(MapColor.DIAMOND_BLUE).strength(6, 3_600_000).requiresTool().sounds(BlockSoundGroup.AMETHYST_BLOCK).luminance(s -> 13).nonOpaque().pistonBehavior(net.minecraft.block.piston.PistonBehavior.BLOCK));
+		RARIDADES.add(bloco("coracao_fortaleza", coracao));
+		com.swordmasters.mundo.Fortaleza.registrar(coracao);
 	}
 
 	private static Item bloco(String nome, Block b) {
@@ -339,6 +342,7 @@ public class SwordMasters implements ModInitializer {
 			if (Agenda.agora() % 10 == 0) Masmorra.passar();
 			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Duelo.passar();
 			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Historia.passar(servidor);
+			com.swordmasters.mundo.Fortaleza.passar(servidor);
 			if (Agenda.agora() % 10 == 0) com.swordmasters.vila.Ataque.passar(servidor);
 			if (Agenda.agora() % 40 == 0) servidor.getPlayerManager().getPlayerList().forEach(com.swordmasters.vila.Pedidos::cuidar);
 			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Fenda.passar(servidor);
@@ -366,6 +370,7 @@ public class SwordMasters implements ModInitializer {
 			com.swordmasters.lendario.TridenteLancado.recolher(rede.player);
 			com.swordmasters.mundo.Duelo.esquecer(rede.player);
 			com.swordmasters.mundo.Historia.esquecer(rede.player);
+			com.swordmasters.mundo.Fortaleza.esquecer(quem);
 			Masmorra.esquecer(rede.player);
 			Lugares.esquecer(quem);
 			Trindade.esquecer(quem);
@@ -407,6 +412,7 @@ public class SwordMasters implements ModInitializer {
 			Masmorra.limpar();
 			com.swordmasters.mundo.Duelo.limpar();
 			com.swordmasters.mundo.Historia.limpar();
+			com.swordmasters.mundo.Fortaleza.limpar();
 			com.swordmasters.vila.Ataque.limpar();
 			com.swordmasters.mundo.Fenda.limpar();
 			com.swordmasters.mundo.Reino.limpar();

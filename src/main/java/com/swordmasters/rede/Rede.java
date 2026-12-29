@@ -157,6 +157,10 @@ public final class Rede {
 				com.swordmasters.Rolamento.rolar(p, a.alvo);
 				return;
 			}
+			case "forte" -> {
+				com.swordmasters.mundo.Fortaleza.agir(p, a.alvo, a.n);
+				return;
+			}
 			case "historia" -> {
 				com.swordmasters.mundo.Historia.agir(p, a.alvo);
 				return;

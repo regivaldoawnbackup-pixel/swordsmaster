@@ -770,7 +770,7 @@ public final class Historia {
 		}
 		boolean tocou = false;
 		for (Monstro e : s.vivos) {
-			e.rumo = s.iris;
+			e.rumo = s.iris::getPos;
 			if (e.getTarget() == null) e.getNavigation().startMovingTo(s.iris, 1.15);
 			if (e.squaredDistanceTo(s.iris) > (e == s.chefe ? 9 : 5.5)) continue;
 			s.memoria -= e == s.chefe ? 2.2f : 1.1f;

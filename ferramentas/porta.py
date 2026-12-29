@@ -192,6 +192,7 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/duelo.py',encoding='utf-8
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/combate.py',encoding='utf-8').read(),dict(globals())) # 5.2
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/talentos.py',encoding='utf-8').read(),dict(globals())) # 5.5
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/historia.py',encoding='utf-8').read(),dict(globals())) # 6.0
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/fortaleza.py',encoding='utf-8').read(),dict(globals())) # 6.2
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/vocacoes.py',encoding='utf-8').read(),dict(globals()))
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/golpes.py',encoding='utf-8').read(),dict(globals())) # à parte, para não misturar os nomes curtos
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/livro.py',encoding='utf-8').read())
