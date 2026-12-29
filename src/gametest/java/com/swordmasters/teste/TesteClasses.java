@@ -372,6 +372,7 @@ public class TesteClasses implements FabricGameTest {
 		c.assertTrue(f.bonus("flecha") >= 13 + 29, "bônus de flecha: " + f.bonus("flecha"));
 		arrumar(c, p);
 		p.setPitch(0);
+		e.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.RESISTANCE, 9999, 3)); // dois críticos seguidos matariam o alvo
 		int mana = Mana.de(p);
 		ItemStack s = p.getMainHandStack();
 		c.assertTrue(s.use(c.getWorld(), p, Hand.MAIN_HAND).getResult().isAccepted() && p.isUsingItem(), "não puxou");
