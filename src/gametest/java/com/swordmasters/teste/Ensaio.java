@@ -870,6 +870,13 @@ public class Ensaio implements ClientModInitializer {
 			ServerWorld w = p.getServerWorld();
 			for (String s : List.of("pilar", "cupula", "espinhos")) com.swordmasters.rede.Golpes.zona(w, s, com.swordmasters.Elemento.FOGO, new Vec3d(4000.5, 180, 4400.5), 4, 10, new Vec3d(4000.5, 180, 4400.5));
 		}, 6, 12, 17);
+		for (int k = 0; k < 6; k++) {
+			String n = k == 0 ? "espada_gelo" : k == 1 ? "espada_fogo" : "espada_fogo_" + k, t = k == 0 ? null : k == 1 ? "espada_terra" : "espada_terra_" + k;
+			cena("est-mao-" + k, olho, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, null));
+			cena("est-heroi-" + k, Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, null));
+			if (t != null) cena("est-dupla-" + k, Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "cerejeira", new int[]{9, 9}, "guerreiro", t, n));
+		}
+		cena("est-todas", olho, false, p -> vitrine(p, new String[]{"espada_fogo", "espada_fogo_2", "espada_fogo_3", "espada_fogo_4", "espada_fogo_5"}, 5, 2.4));
 		// ---------- 6.5: o Titã das Eras ----------
 		for (int k = 0; k < 4; k++) {
 			int q = k;
