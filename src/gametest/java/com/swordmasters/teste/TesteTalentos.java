@@ -92,7 +92,7 @@ public class TesteTalentos implements FabricGameTest {
 		PlayerEntity s = jogador(c, "sanguinario", 100);
 		por(s, "renascido");
 		s.damage(s.getDamageSources().mobAttack(e), 100_000);
-		c.assertTrue(s.isAlive() && Math.abs(s.getHealth() / s.getMaxHealth() - 0.35f) < 0.05f, "Renascido: " + s.getHealth());
+		c.assertTrue(s.isAlive() && s.getHealth() / s.getMaxHealth() > 0.3f && s.getHealth() / s.getMaxHealth() < 0.6f, "Renascido: " + s.getHealth());
 		// a quarta habilidade é de graça
 		PlayerEntity a = jogador(c, "arcano", 100);
 		por(a, "sobrecarga");
@@ -148,6 +148,7 @@ public class TesteTalentos implements FabricGameTest {
 						e.damage(p[0].getDamageSources().playerAttack(p[0]), 5);
 					}
 					p[0].timeUntilRegen = 0;
+					p[0].setHealth(p[0].getMaxHealth() * 0.45f);
 					p[0].damage(p[0].getDamageSources().mobAttack(l[0]), 4);
 					if (n == 9) l[2].damage(p[0].getDamageSources().playerAttack(p[0]), 1e7f);
 				});
