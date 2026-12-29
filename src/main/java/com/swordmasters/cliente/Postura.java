@@ -3,7 +3,6 @@ package com.swordmasters.cliente;
 import com.swordmasters.EspadaItem;
 import com.swordmasters.Elemento;
 import net.minecraft.client.MinecraftClient;
-import net.minecraft.client.model.ModelPart;
 import net.minecraft.client.network.AbstractClientPlayerEntity;
 import net.minecraft.client.render.VertexConsumerProvider;
 import net.minecraft.client.render.entity.feature.FeatureRenderer;
@@ -29,20 +28,19 @@ import java.util.Map;
  * O corpo de quem luta: guarda com as duas mãos, corrida com a lâmina para trás e uma sequência de golpes em que o tronco,
  * as pernas e os braços trabalham juntos. As katanas ficam na bainha, na cintura: o primeiro golpe já é o saque,
  * e depois de alguns segundos sem lutar elas voltam. Tudo aqui é desenho; quem manda no dano continua sendo o servidor.
+ * Aqui ficam as poses da arma; quem dobra joelho e cotovelo e anda é Corpo.
  * As posições são em pixels do modelo do jogador: x para a esquerda dele, y para baixo, z para trás.
  */
 public final class Postura {
 	/** Onde está o punho direito, para onde vão a ponta e o fio, quanto o tronco gira e inclina e onde estão as pernas (em graus). */
-	private record Pose(float t, Vector3f mao, Quaternionf giro, float tronco, float inclina, float direita, float esquerda) {}
+	record Pose(float t, Vector3f mao, Quaternionf giro, float tronco, float inclina, float direita, float esquerda) {}
 
 	private static final class Luta {
 		Item item;
 		boolean batia, vale;
 		int antes, vez = -1;
 		float inicio = -1000, usou = -1000, visto = -2000;
-		long quando;
 		Pose agora, de;
-		final Quaternionf braco = new Quaternionf();
 	}
 
 	/** Quanto dura um golpe e quantos tiques sem lutar até guardar a katana. */
@@ -54,6 +52,8 @@ public final class Postura {
 	private static final Pose PESADA = q(0, -4.5f, 10, -5, -0.30f, 0.42f, -0.86f, 0.1f, 0.86f, 0.42f, 18, 7, 22, -22);
 	private static final Pose HASTE = q(0, -5.4f, 11, -2, 0.36f, -0.20f, -0.91f, 0, 0.91f, -0.20f, 30, 5, 22, -22);
 	private static final Pose CORRIDA = q(0, -8, 10.6f, 2.5f, -0.30f, 0.20f, 0.93f, 0, 0.93f, -0.20f, 16, 14, 0, 0);
+	/** Uma lâmina em cada mão. */
+	private static final Pose DUPLA = q(0, -6.2f, 8.4f, -6.4f, 0.34f, -0.58f, -0.74f, 0, 0.78f, -0.62f, 8, 6, 22, -22);
 	private static final Pose[] SAQUE = {
 			q(0.10f, 4.6f, 8.8f, -6.8f, 0.10f, 0.40f, 0.91f, 0, -0.91f, 0.40f, -36, 10, 14, -26),
 			q(0.24f, 1, 7.4f, -8.4f, 0.80f, 0.10f, 0.45f, 0, -0.35f, -0.90f, -30, 12, -24, 24),
@@ -113,6 +113,7 @@ public final class Postura {
 	// ---------- a cada tique: quem bateu, quem guardou ----------
 
 	static void passo(MinecraftClient mc) {
+		Corpo.passo(mc);
 		if (mc.world == null) {
 			LUTAS.clear();
 			return;
@@ -172,114 +173,94 @@ public final class Postura {
 				&& !e.isUsingItem() && !e.hasVehicle() && !e.isClimbing() && !e.isSpectator() && !RolamentoCliente.rola(e);
 	}
 
-	/** Chamado depois que o jogo já posou o modelo. "idade" é zero quando ele desenha só o braço, em primeira pessoa. */
-	public static void posa(AbstractClientPlayerEntity e, PlayerEntityModel<?> m, float anda, float idade) {
+	/** O que a arma pede do corpo neste quadro; null se não há guarda (outra arma, usando item, katana guardada). */
+	static Pose arma(AbstractClientPlayerEntity e, float delta, float dt, boolean corre, boolean dupla) {
 		Luta l = LUTAS.get(e.getId());
-		if (l == null) return;
+		if (l == null) return null;
 		l.vale = false;
-		if (idade == 0 || !pode(e)) return;
+		if (!pode(e)) return null;
 		Item i = e.getMainHandStack().getItem();
-		float delta = MathHelper.clamp(idade - e.age, 0, 1), agora = e.age + delta, g = guardada(e, delta), u = (agora - l.inicio) / DURA, baixo = e.isInSneakingPose() ? 3.2f : 0;
-		boolean livre = e.getOffHandStack().isEmpty();
-		if (g >= 1) { // na bainha: anda normal, com a mão esquerda descansando na boca dela
+		float g = guardada(e, delta), u = (e.age + delta - l.inicio) / DURA;
+		if (g >= 1) {
 			l.agora = BAINHA;
-			if (livre) aponta(m.leftArm, new Vector3f(7.0f, 12 + baixo, -1.2f), 0.9f);
-			copia(m);
-			return;
+			return null;
 		}
-		Elemento.Estilo s = estilo(i);
-		boolean haste = s == Elemento.Estilo.LANCA || s == Elemento.Estilo.TRIDENTE;
-		Pose parada = g > 0 ? BAINHA : e.isSprinting() && anda > 0.4f ? CORRIDA : haste ? HASTE : s == Elemento.Estilo.MONTANTE || s == Elemento.Estilo.FOICE ? PESADA : GUARDA;
-		long t = System.nanoTime();
-		float dt = Math.min(0.1f, (t - l.quando) / 1e9f);
-		l.quando = t;
+		boolean haste = haste(i);
+		Pose parada = g > 0 ? BAINHA : corre ? CORRIDA : haste ? HASTE : pesada(i) ? PESADA : dupla ? DUPLA : GUARDA;
 		if (l.agora == null) l.agora = parada;
-		boolean ataca = u >= 0 && u < 1;
-		if (ataca) {
+		if (u >= 0 && u < 1) {
 			if (l.visto != l.inicio) {
 				l.visto = l.inicio;
 				l.de = l.agora;
 			}
-			Pose[] k = l.vez == 0 ? SAQUE : haste ? ESTOCADAS[(l.vez - 1) % 2] : CORTES[(l.vez - 1) % 3];
-			int n = 0;
-			while (n < k.length && k[n].t <= u) n++;
-			Pose a = n == 0 ? l.de : k[n - 1], b = n == k.length ? parada : k[n];
-			float ta = n == 0 ? 0 : a.t, tb = n == k.length ? 1 : b.t, x = MathHelper.clamp((u - ta) / (tb - ta), 0, 1);
-			if (n == 0 || n == k.length) x = x * x * (3 - 2 * x);
-			l.agora = entre(a, b, x);
+			l.agora = golpe(l.vez == 0 ? SAQUE : haste ? ESTOCADAS[(l.vez - 1) % 2] : CORTES[(l.vez - 1) % 3], l.de, parada, u);
 		} else l.agora = entre(l.agora, parada, 1 - (float) Math.exp(-dt * 13));
-		Pose p = l.agora;
-		float r = MathHelper.RADIANS_PER_DEGREE, giro = p.tronco * r, cai = p.inclina * r, cs = MathHelper.cos(giro) * 5, sn = MathHelper.sin(giro) * 5, quieto = ataca ? Math.max(0.55f, 1 - anda) : 1 - Math.min(1, anda * 2.5f);
-		m.body.yaw = giro;
-		m.rightArm.pivotX = -cs;
-		m.rightArm.pivotZ = sn;
-		m.leftArm.pivotX = cs;
-		m.leftArm.pivotZ = -sn;
-		if (baixo == 0) { // o quadril recua quando o tronco se inclina
-			m.body.pitch = cai;
-			m.rightLeg.pivotZ = m.leftLeg.pivotZ = 12 * MathHelper.sin(cai);
-			m.rightLeg.pivotY = m.leftLeg.pivotY = 12 * MathHelper.cos(cai);
-		}
-		m.rightLeg.pitch = MathHelper.lerp(quieto, m.rightLeg.pitch, p.direita * r);
-		m.leftLeg.pitch = MathHelper.lerp(quieto, m.leftLeg.pitch, p.esquerda * r);
-		Vector3f mao = new Vector3f(p.mao).add(0, baixo + (ataca ? 0 : MathHelper.sin(idade * 0.08f) * 0.28f), 0);
-		Vector3f punho = aponta(m.rightArm, mao, 1);
-		if (livre) { // a outra mão segue o cabo: abaixo da direita nas espadas, à frente nas hastes
-			float raiz = MathHelper.SQUARE_ROOT_OF_TWO / 2;
-			Vector3f ponta = p.giro.transform(new Vector3f(raiz, raiz, 0));
-			boolean uma = l.vez == 0 && ataca || s == Elemento.Estilo.ADAGA || parada == CORRIDA && !ataca;
-			if (g > 0 || l.vez == 0 && ataca && u < 0.5f) aponta(m.leftArm, new Vector3f(6.8f, 11.8f + baixo, -2.4f), 1);
-			else if (uma) aponta(m.leftArm, new Vector3f(7.4f, 10 + baixo, ataca ? 5 : -1), 0.8f);
-			else aponta(m.leftArm, new Vector3f(punho).add(ponta.mul(haste || s == Elemento.Estilo.FOICE ? 8 : -2.8f)), 1);
-		}
-		copia(m);
-		l.braco.rotationZYX(m.rightArm.roll, m.rightArm.yaw, m.rightArm.pitch);
 		l.vale = true;
+		return l.agora;
 	}
 
-	/** Vira o braço para o alvo e devolve onde a mão ficou. */
-	private static Vector3f aponta(ModelPart b, Vector3f alvo, float k) {
-		Vector3f d = new Vector3f(alvo).sub(b.pivotX, b.pivotY, b.pivotZ).normalize();
-		float cai = -(float) Math.acos(MathHelper.clamp(d.y, -1, 1)), vira = (float) MathHelper.atan2(-d.x, -d.z);
-		if (d.z > 0) { // para trás: o braço recua, em vez de dar a volta
-			cai = -cai;
-			vira = (float) MathHelper.atan2(d.x, d.z);
-		}
-		if (k >= 1) {
-			b.pitch = cai;
-			b.yaw = vira;
-			b.roll = 0;
-		} else {
-			Quaternionf q = new Quaternionf().rotationZYX(b.roll, b.yaw, b.pitch).slerp(new Quaternionf().rotationZYX(0, vira, cai), k);
-			Vector3f a = q.getEulerAnglesZYX(new Vector3f());
-			b.pitch = a.x;
-			b.yaw = a.y;
-			b.roll = a.z;
-		}
-		return d.mul(10).add(b.pivotX, b.pivotY, b.pivotZ);
+	private static Pose golpe(Pose[] k, Pose de, Pose fim, float u) {
+		int n = 0;
+		while (n < k.length && k[n].t <= u) n++;
+		Pose a = n == 0 ? de : k[n - 1], b = n == k.length ? fim : k[n];
+		float ta = n == 0 ? 0 : a.t, tb = n == k.length ? 1 : b.t, x = MathHelper.clamp((u - ta) / (tb - ta), 0, 1);
+		if (n == 0 || n == k.length) x = x * x * (3 - 2 * x);
+		return entre(a, b, x);
 	}
 
-	/** As mangas e a jaqueta acompanham. */
-	private static void copia(PlayerEntityModel<?> m) {
-		m.leftPants.copyTransform(m.leftLeg);
-		m.rightPants.copyTransform(m.rightLeg);
-		m.leftSleeve.copyTransform(m.leftArm);
-		m.rightSleeve.copyTransform(m.rightArm);
-		m.jacket.copyTransform(m.body);
+	/** A segunda arma: em guarda do outro lado, ou no corte dela, tudo espelhado. */
+	static Pose segunda(AbstractClientPlayerEntity e, float delta, boolean corre) {
+		float s = e.preferredHand == Hand.OFF_HAND ? e.getHandSwingProgress(delta) : 0;
+		Pose p = s > 0 ? golpe(CORTES[0], DUPLA, DUPLA, s) : corre ? CORRIDA : DUPLA;
+		return new Pose(0, new Vector3f(-p.mao.x, p.mao.y, p.mao.z), Pegada.espelhado(p.giro, true), -p.tronco, p.inclina, p.direita, p.esquerda);
+	}
+
+	/** 0 parado; de 0 a 1 durante o golpe. */
+	static float golpeando(Entity e, float delta) {
+		Luta l = LUTAS.get(e.getId());
+		float u = l == null ? 0 : (e.age + delta - l.inicio) / DURA;
+		return u > 0 && u < 1 ? u : 0;
+	}
+
+	static boolean haste(Item i) {
+		Elemento.Estilo s = estilo(i);
+		return s == Elemento.Estilo.LANCA || s == Elemento.Estilo.TRIDENTE;
+	}
+
+	static boolean foice(Item i) {
+		return estilo(i) == Elemento.Estilo.FOICE;
+	}
+
+	static boolean pesada(Item i) {
+		return estilo(i) == Elemento.Estilo.MONTANTE || foice(i);
+	}
+
+	/** Uma mão só: a outra fica livre para o equilíbrio. */
+	static boolean umaMao(AbstractClientPlayerEntity e, float delta, boolean corre) {
+		Luta l = LUTAS.get(e.getId());
+		boolean ataca = golpeando(e, delta) > 0;
+		return l != null && l.vez == 0 && ataca || estilo(e.getMainHandStack().getItem()) == Elemento.Estilo.ADAGA || corre && !ataca;
+	}
+
+	/** Durante o saque, a mão esquerda ainda segura a bainha. */
+	static boolean naBoca(AbstractClientPlayerEntity e, float delta) {
+		Luta l = LUTAS.get(e.getId());
+		float u = golpeando(e, delta);
+		return guardada(e, delta) > 0 || l != null && l.vez == 0 && u > 0 && u < 0.5f;
 	}
 
 	/** Este jogador está posado agora? Então a arma também segue a pose. */
-	static boolean vale(Entity e) {
-		Luta l = e == null ? null : LUTAS.get(e.getId());
-		return l != null && l.vale && l.agora != null;
+	static boolean vale(Entity e, boolean esquerda) {
+		Corpo.Feito c = e == null ? null : Corpo.de(e);
+		return c != null && c.vale && (esquerda ? c.armaE : c.armaD) != null;
 	}
 
-	/** A matriz vem do punho; desfaz o giro do braço e põe a arma no rumo da pose. */
-	static void mao(MatrixStack p, Entity e) {
-		Luta l = LUTAS.get(e.getId());
+	/** A matriz vem do punho; desfaz o giro do braço, já com o cotovelo, e põe a arma no rumo da pose. */
+	static void mao(MatrixStack p, Entity e, boolean esquerda) {
 		p.translate(0, -0.115f, 0.1125f);
-		Quaternionf r = new Quaternionf(l.braco).rotateX(-MathHelper.HALF_PI).rotateY(MathHelper.PI);
-		p.multiply(r.conjugate().mul(l.agora.giro));
+		Corpo.Feito c = Corpo.de(e);
+		Quaternionf r = new Quaternionf(esquerda ? c.bracoE.giro : c.bracoD.giro).rotateX((esquerda ? c.bracoE.dobra : c.bracoD.dobra) - MathHelper.HALF_PI).rotateY(MathHelper.PI);
+		p.multiply(r.conjugate().mul(esquerda ? c.armaE : c.armaD));
 	}
 
 	// ---------- a bainha na cintura ----------

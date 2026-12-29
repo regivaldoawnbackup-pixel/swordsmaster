@@ -33,7 +33,9 @@ class ArmaduraRenderer implements ArmorRenderer {
 			p.push();
 			parte.rotate(p);
 			p.translate(-o.px / 16, -o.py / 16, -o.pz / 16);
-			Malha.desenhar(o, p.peek(), v, luz, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, -1);
+			float dobra = Dobravel.dobra(parte);
+			if (Math.abs(dobra) < 0.01f) Malha.desenhar(o, p.peek(), v, luz, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, -1);
+			else Malha.dobrado(o, p.peek(), v, luz, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, dobra, Dobravel.junta(parte));
 			p.pop();
 		}
 	}

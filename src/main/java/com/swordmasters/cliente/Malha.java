@@ -109,6 +109,19 @@ public final class Malha {
 		}
 	}
 
+	/** O mesmo, com a peça dobrada no joelho ou no cotovelo: cada ponto gira conforme a altura dele. */
+	static void dobrado(Osso o, MatrixStack.Entry m, VertexConsumer v, int luz, int sobre, float dobra, float junta) {
+		float[] q = o.dados;
+		for (int i = 0; i < q.length; i += TAM) {
+			int l = i < o.acesos ? net.minecraft.client.render.LightmapTextureManager.MAX_LIGHT_COORDINATE : luz;
+			for (int k = 0; k < 4; k++) {
+				int j = i + k * 5;
+				float y = q[j + 1] - o.py, z = q[j + 2] - o.pz, g = Corpo.dobraEm(y, junta, dobra), s = (float) Math.sin(g), c = (float) Math.cos(g), h = y - junta, ny = q[i + 21], nz = q[i + 22];
+				v.vertex(m, q[j] / 16, (o.py + junta + h * c - z * s) / 16, (o.pz + h * s + z * c) / 16).color(-1).texture(q[j + 3], q[j + 4]).overlay(sobre).light(l).normal(m, q[i + 20], ny * c - nz * s, ny * s + nz * c);
+			}
+		}
+	}
+
 	/** Desenha tudo com a hierarquia e o movimento dos ossos. */
 	public void desenhar(MatrixStack p, VertexConsumer v, int luz, int sobre, int cor) {
 		for (int i = 0; i < ossos.length; i++) if (ossos[i].pai < 0) ramo(i, p, v, luz, sobre, cor);

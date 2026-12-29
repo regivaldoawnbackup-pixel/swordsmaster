@@ -1238,6 +1238,7 @@ public class PainelScreen extends Screen {
 			y = opcao(y, "barra", tr(f.barra ? "ligada" : "desligada"), f.barra ? VERDE : CINZA, () -> SwordMastersCliente.pedir("barra", 0, 0));
 			if (f.passo < com.swordmasters.nivel.Passos.TODOS.size()) y = opcao(y, "guia", tr(f.semGuia ? "desligada" : "ligada"), f.semGuia ? CINZA : VERDE, () -> SwordMastersCliente.pedir("guia", 0, 0));
 			y = opcao(y, "esgrima", tr(f.semEsgrima ? "desligada" : "ligada"), f.semEsgrima ? CINZA : VERDE, () -> SwordMastersCliente.pedir("esgrima", 0, 0));
+			y = opcao(y, "corpo", tr(f.semCorpo ? "desligada" : "ligada"), f.semCorpo ? CINZA : VERDE, () -> SwordMastersCliente.pedir("corpo", 0, 0));
 			y = opcao(y, "numeros", tr(f.semNumeros ? "desligada" : "ligada"), f.semNumeros ? CINZA : VERDE, () -> SwordMastersCliente.pedir("numeros", 0, 0));
 			y = opcao(y, "golpes", tr(f.semGolpes ? "desligada" : "ligada"), f.semGolpes ? CINZA : VERDE, () -> SwordMastersCliente.pedir("golpes", 0, 0));
 			y = opcao(y, "dif", tr("op.dif." + f.dif), f.dif == 2 ? 0xFFFF5555 : f.dif == 0 ? VERDE : OURO, () -> SwordMastersCliente.pedir("dif", 0, 0));

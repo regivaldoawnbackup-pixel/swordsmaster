@@ -566,6 +566,25 @@ public class Ensaio implements ClientModInitializer {
 		});
 	}
 
+	private static final Vec3d PALCO = new Vec3d(5000.5, 180, 4300.5);
+
+	/** Um palco de grama visto de lado; as figuras existem só no jogo de quem vê. */
+	private void corpo(String n, int filme, double longe, double alto, Runnable poe, int... fotos) {
+		cenas.add(new Cena("ataque-corpo-" + n, Perspective.FIRST_PERSON, p -> {
+			hora(p, 5000);
+			ServerWorld w = p.getServer().getOverworld();
+			BlockPos c = BlockPos.ofFloored(PALCO);
+			for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) w.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
+			caixa(w, c.add(-14, -1, -8), c.add(14, -1, 14), Blocks.GRASS_BLOCK.getDefaultState());
+			camera(p, w, PALCO.add(0, 1.3 + alto, -longe), PALCO.add(0, 0.95, 0));
+		}, false, p -> MinecraftClient.getInstance().execute(() -> {
+			com.swordmasters.cliente.Figuras.limpa();
+			poe.run();
+			com.swordmasters.cliente.Figuras.comeca();
+			if (n.equals("anda")) com.swordmasters.Agenda.depois(20, () -> MinecraftClient.getInstance().execute(() -> diz(com.swordmasters.cliente.Figuras.ver(0).joelho() > 15, "o joelho dobra andando: " + com.swordmasters.cliente.Figuras.ver(0).joelho())));
+		}), fotos, filme));
+	}
+
 	/** Um ataque de verdade contra um alvo de mentira, com fotos em vários momentos ou um filme de tantos ticks. */
 	private void ataque(String n, int filme, Consumer<ServerPlayerEntity> monta, Consumer<ServerPlayerEntity> solta, int... fotos) {
 		cenas.add(new Cena("ataque-" + n, Perspective.FIRST_PERSON, monta, false, solta, fotos, filme));
@@ -976,6 +995,96 @@ public class Ensaio implements ClientModInitializer {
 				}
 			});
 		}
+		// ---------- 7.1: o corpo articulado ----------
+		corpo("anda", 0, 4, 0, () -> {
+			String[][] q = {{null, null}, {"dragao_5", "espada_dragao_5"}, {"guerreiro", "espada_agua_5"}, {"minecraft:iron", "minecraft:torch"}};
+			for (int k = 0; k < 4; k++) {
+				double x0 = PALCO.x - 7 + k * 2.3;
+				com.swordmasters.cliente.Figuras.nova(q[k][0], q[k][1], null, x0, PALCO.y, PALCO.z, -90, (f, t) -> {
+					if (t == 1) f.bate(false);
+					f.x = x0 + t * 0.216;
+				});
+			}
+		}, 16, 18, 20, 22, 24);
+		corpo("corre", 0, 4, 0, () -> {
+			String[][] q = {{null, null}, {"dragao_5", "espada_dragao_5"}, {"guerreiro", "espada_agua_5"}, {"assassino", "espada_astral_5"}};
+			for (int k = 0; k < 4; k++) {
+				double x0 = PALCO.x - 9 + k * 2.3;
+				com.swordmasters.cliente.Figuras.nova(q[k][0], q[k][1], null, x0, PALCO.y, PALCO.z, -90, (f, t) -> {
+					if (t == 1) f.bate(false);
+					f.e.setSprinting(true);
+					f.x = x0 + t * 0.28;
+				});
+			}
+		}, 18, 20, 22, 24, 26, 28);
+		corpo("lados", 0, 4.6, 1, () -> {
+			// de costas, para a esquerda, para a direita e agachado, todos olhando para a câmera de lado
+			double[][] v = {{0, 0.16}, {0.12, 0}, {-0.12, 0}, {0, -0.065}};
+			for (int k = 0; k < 4; k++) {
+				double[] d = v[k];
+				double x0 = PALCO.x + 3.6 - k * 2.4 - d[0] * 18, z0 = PALCO.z - d[1] * 18;
+				com.swordmasters.cliente.Figuras.nova(k == 1 ? null : "guerreiro", k == 1 ? null : "espada_dragao_5", null, x0, PALCO.y, z0, 180, (f, t) -> {
+					if (d[1] < 0) f.agacha(true);
+					f.x = x0 + d[0] * t;
+					f.z = z0 + d[1] * t;
+				});
+			}
+		}, 16, 18, 20, 22);
+		corpo("pula", 0, 4.6, 0, () -> {
+			for (int k = 0; k < 4; k++) {
+				int n = k;
+				com.swordmasters.cliente.Figuras.nova(k == 0 ? null : k == 2 ? "dragao_5" : "guerreiro", k == 0 ? null : k == 3 ? "espada_luz_5" : "espada_dragao_5", null, PALCO.x + 3.8 - k * 2.5, PALCO.y, PALCO.z, -130, (f, t) -> {
+					double h = 0, s = 0.42;
+					if (n < 3) {
+						int u = t - 8;
+						for (int i = 0; i < u; i++) {
+							h += s;
+							s = (s - 0.08) * 0.98;
+						}
+						if (n == 2 && u > 0) h += 0.9 * Math.min(1, u / 6.0) * 2; // de mais alto
+						if (u > 0 && h < 0) h = 0;
+						f.chao = h <= 0;
+						f.y = PALCO.y + Math.max(0, h);
+					} else {
+						if (t == 8) f.rola(-90);
+						if (t == 20) f.agacha(true);
+					}
+				});
+			}
+		}, 5, 9, 11, 14, 17, 19, 20, 21, 22, 23, 24, 28);
+		corpo("luta", 0, 4.4, 0, () -> {
+			String[][] q = {{"espada_dragao_5", null}, {"espada_astral_5", null}, {"espada_fogo_5", "espada_agua_5"}, {"adaga_vazio_2", "adaga_fogo_2"}};
+			for (int k = 0; k < 4; k++) com.swordmasters.cliente.Figuras.nova(k % 2 == 0 ? "guerreiro" : null, q[k][0], q[k][1], PALCO.x + 3.9 - k * 2.6, PALCO.y, PALCO.z, 150, (f, t) -> {
+				if (t % 12 == 3) f.bate(q[(int) Math.round((PALCO.x + 3.9 - f.x) / 2.6)][1] != null && t % 24 == 15);
+			});
+		}, 2, 5, 7, 9, 11, 17, 19, 21, 29, 31, 33, 41, 43, 45, 58);
+		corpo("soco", 0, 4.4, 0, () -> {
+			String[][] q = {{null, null}, {"minecraft:iron_pickaxe", null}, {"minecraft:diamond_block", "minecraft:torch"}, {"minecraft:bow", null}};
+			for (int k = 0; k < 4; k++) com.swordmasters.cliente.Figuras.nova(k % 2 == 0 ? null : "minecraft:iron", q[k][0], q[k][1], PALCO.x + 3.9 - k * 2.6, PALCO.y, PALCO.z, 150, (f, t) -> {
+				if (t == 5) f.bate(false);
+			});
+		}, 3, 7, 9, 20);
+		corpo("filme", 220, 4.6, 0, () -> com.swordmasters.cliente.Figuras.nova("guerreiro", "espada_agua_5", null, PALCO.x, PALCO.y, PALCO.z, 180, (f, t) -> {
+			// uma volta andando, uma correndo com um pulo, a luta e o rolamento
+			double v = t < 15 ? 0 : t < 70 ? 0.2 : t < 125 ? 0.28 : 0;
+			f.e.setSprinting(t >= 70 && t < 125);
+			double r = 2.6;
+			if (v > 0) {
+				f.olha += (float) Math.toDegrees(v / r);
+				f.x -= Math.sin(Math.toRadians(f.olha)) * v;
+				f.z += Math.cos(Math.toRadians(f.olha)) * v;
+			} else if (t >= 125) f.olha += net.minecraft.util.math.MathHelper.wrapDegrees(150 - f.olha) * 0.25f;
+			double h = 0, s = 0.42;
+			for (int i = 0; i < t - 95; i++) {
+				h += s;
+				s = (s - 0.08) * 0.98;
+			}
+			f.chao = t <= 95 || h <= 0;
+			f.y = PALCO.y + (t <= 95 ? 0 : Math.max(0, h));
+			if (t >= 135 && t < 186 && (t - 135) % 12 == 0) f.bate(false);
+			if (t == 200) f.rola((int) f.olha + 90);
+			if (t >= 200 && t < 206) f.x += 0.3;
+		}));
 		// ---------- 6.9: o dano na hora da lâmina, o passo à frente e a mira que trava ----------
 		for (int v = 0; v < 2; v++) {
 			boolean fora = v == 0;

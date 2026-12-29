@@ -3,6 +3,7 @@ pt[f'key.{M}.rolar'],en[f'key.{M}.rolar']='Rolar (desviar)','Roll (dodge)'
 pt[f'key.{M}.mirar'],en[f'key.{M}.mirar']='Travar a mira','Lock on'
 nvs(('mira_nada','Nenhum inimigo à vista','No enemy in sight'),('op.tecla_mirar','Tecla de travar a mira','Lock-on key'),('op.tecla_mirar.diz','A câmera acompanha o inimigo. Puxe o mouse para passar ao do lado.','The camera follows the enemy. Flick the mouse to switch to the next one.'),
  ('op.esgrima','Golpe com peso','Weighty strikes'),('op.esgrima.diz','O corpo avança e o dano sai quando a lâmina acerta. Desligado, o dano sai no clique.','Your body steps in and damage lands when the blade connects. Off, damage lands on click.'),
+ ('op.corpo','Corpo articulado','Jointed body'),('op.corpo.diz','Joelhos, cotovelos e passadas de verdade em todos os jogadores. Desligado, o corpo volta ao do Minecraft.','Real knees, elbows and footsteps on every player. Off, bodies go back to plain Minecraft.'),
  ('esquiva_perfeita','Esquiva perfeita!','Perfect dodge!'),('golpes','golpes','hits'),('golpes.dano','%s de dano','%s damage'),
  ('op.tecla_rolar','Tecla de rolar','Roll key'),('op.tecla_rolar.diz','Rola para o lado em que você anda. Por um instante, nenhum golpe acerta.','Rolls the way you are moving. For an instant, no hit lands.'),
  ('op.numeros','Números de dano','Damage numbers'),('op.numeros.diz','Mostra quanto cada golpe seu tirou, em cima de quem apanhou.','Shows how much each of your hits took, above whoever was hit.'),

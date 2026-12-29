@@ -173,6 +173,7 @@ public final class Rede {
 			case "talento" -> com.swordmasters.classe.Talentos.aprender(p, a.alvo);
 			case "talento_zera" -> com.swordmasters.classe.Talentos.zerar(p);
 			case "esgrima" -> f.semEsgrima = !f.semEsgrima;
+			case "corpo" -> f.semCorpo = !f.semCorpo;
 			case "numeros" -> f.semNumeros = !f.semNumeros;
 			case "golpes" -> f.semGolpes = !f.semGolpes;
 			case "guia" -> f.semGuia = !f.semGuia;

@@ -122,8 +122,8 @@ public final class Pegada {
 
 	/** A matriz vem do punho: x para fora, y para a frente e z para cima, com o braço 18 graus adiantado. */
 	static void terceira(MatrixStack p, LivingEntity e, ItemStack s, boolean esquerda) {
-		if (!esquerda && Postura.vale(e)) {
-			Postura.mao(p, e);
+		if (Postura.vale(e, esquerda)) {
+			Postura.mao(p, e, esquerda);
 			encaixa(p, s.getItem(), false);
 			return;
 		}
@@ -142,7 +142,7 @@ public final class Pegada {
 	 * O mesmo giro na outra mão. O modelo não é simétrico pela diagonal, então não basta trocar sinais:
 	 * espelha ponta e fio e monta o giro de novo.
 	 */
-	private static Quaternionf espelhado(Quaternionf g, boolean esquerda) {
+	static Quaternionf espelhado(Quaternionf g, boolean esquerda) {
 		if (!esquerda) return g;
 		Vector3f ponta = g.transform(new Vector3f(RAIZ, RAIZ, 0)), fio = g.transform(new Vector3f(RAIZ, -RAIZ, 0));
 		ponta.x = -ponta.x;

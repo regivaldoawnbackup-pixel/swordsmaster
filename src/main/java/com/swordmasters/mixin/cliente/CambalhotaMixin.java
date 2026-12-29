@@ -14,6 +14,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 public abstract class CambalhotaMixin {
 	@Inject(method = "setupTransforms(Lnet/minecraft/client/network/AbstractClientPlayerEntity;Lnet/minecraft/client/util/math/MatrixStack;FFFF)V", at = @At("TAIL"))
 	private void swordmasters$cambalhota(AbstractClientPlayerEntity e, MatrixStack p, float idade, float corpo, float delta, float escala, CallbackInfo c) {
+		com.swordmasters.cliente.Corpo.calcula(e, p, idade, corpo, delta);
 		RolamentoCliente.girar(e, p, corpo, delta);
 	}
 }

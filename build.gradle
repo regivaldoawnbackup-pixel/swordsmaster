@@ -20,6 +20,7 @@ sourceSets {
 }
 
 loom {
+	accessWidenerPath = file('src/main/resources/swordmasters.accesswidener')
 	mods {
 		swordmasters { sourceSet sourceSets.main }
 		swordmasters_teste { sourceSet sourceSets.gametest }

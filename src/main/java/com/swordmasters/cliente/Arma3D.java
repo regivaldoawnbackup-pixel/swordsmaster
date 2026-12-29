@@ -229,7 +229,7 @@ public final class Arma3D {
 			return true;
 		}
 		boolean pega = segura && !mira && Pegada.segura(s.getItem());
-		if (viva && !mira && !(pega && modo.isFirstPerson()) && (esquerda || !Postura.vale(quem))) Fisica.balanca(p, quem, s, esquerda, modo.isFirstPerson());
+		if (viva && !mira && !(pega && modo.isFirstPerson()) && !Postura.vale(quem, esquerda)) Fisica.balanca(p, quem, s, esquerda, modo.isFirstPerson());
 		if (pega) {
 			if (modo.isFirstPerson()) Pegada.primeira(p, vcp, quem, s, esquerda, luz);
 			else Pegada.terceira(p, quem, s, esquerda);

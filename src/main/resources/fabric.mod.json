@@ -30,6 +30,7 @@
   "suggests": {
     "jei": ">=19"
   },
+  "accessWidener": "swordmasters.accesswidener",
   "mixins": [
     "swordmasters.mixins.json"
   ]
