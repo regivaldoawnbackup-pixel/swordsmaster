@@ -105,9 +105,10 @@ public class Montaria extends Soldado {
 		} else if (qual.equals("cervo") && v.y < -0.09) setVelocity(v.x, -0.09, v.z); // segurando o pulo, o cervo plana
 	}
 
+	/** O jogo não pensa pelo bicho enquanto alguém o conduz; por isso a ajuda da montaria fica aqui, e não no mobTick. */
 	@Override
-	protected void mobTick() {
-		super.mobTick();
+	public void tick() {
+		super.tick();
 		if (isRemoved() || !(getWorld() instanceof ServerWorld m)) return;
 		if (!(getControllingPassenger() instanceof PlayerEntity p)) {
 			if (++sozinha > ESPERA) Monarcas.sumir(this);

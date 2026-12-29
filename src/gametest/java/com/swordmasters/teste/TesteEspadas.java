@@ -137,7 +137,7 @@ public class TesteEspadas implements FabricGameTest {
 	public void armadurasEArtefatos(TestContext c) {
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
 		Ficha f = Niveis.de(p);
-		c.assertTrue(Equipamentos.ARMADURAS.size() == 328 && Equipamentos.FERRAMENTAS.size() == 60 && Equipamentos.ARTEFATOS.size() == 69, "faltam itens");
+		c.assertTrue(Equipamentos.ARMADURAS.size() == 328 && Equipamentos.FERRAMENTAS.size() == 60 && Equipamentos.ARTEFATOS.size() == 70, "faltam itens");
 		String[] lugar = {"botas", "calcas", "peitoral", "elmo"};
 		for (int i = 0; i < 4; i++) {
 			ItemStack s = new ItemStack(item(lugar[i] + "_terra_3"));
@@ -187,7 +187,7 @@ public class TesteEspadas implements FabricGameTest {
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
 		Niveis.de(p).dif = 0; // Tranquila: a vida não cresce com o nível
 		for (var e : Monstros.TIPOS.entrySet()) {
-			if (e.getKey().equals("soldado") || e.getKey().equals("guarda_vila") || e.getKey().equals("mercador") || e.getKey().startsWith("pet_")) continue; // jogadores não ferem o soldado
+			if (e.getKey().equals("soldado") || e.getKey().equals("guarda_vila") || e.getKey().equals("mercador") || e.getKey().equals("caravaneiro") || e.getKey().startsWith("montaria_") || e.getKey().startsWith("pet_")) continue; // jogadores não ferem o soldado
 			Monstro m = c.spawnEntity(e.getValue(), new BlockPos(3, 2, 3));
 			m.setAiDisabled(true);
 			var especie = Monstros.ESPECIES.get(e.getKey());

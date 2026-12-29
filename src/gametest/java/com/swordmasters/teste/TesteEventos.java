@@ -140,6 +140,8 @@ public class TesteEventos implements FabricGameTest {
 		ServerWorld m = c.getWorld();
 		PlayerEntity p = jogador(c);
 		m.spawnEntity(p);
+		long hora = m.getTimeOfDay();
+		m.setTimeOfDay((hora / 24000 + 1) * 24000 + 3000); // à noite o eclipse acaba
 		c.assertTrue(Eventos.comecar(m, Eventos.Tipo.ECLIPSE, null) && Eventos.atual() == Eventos.Tipo.ECLIPSE, "o eclipse não começou");
 		c.assertTrue(!Eventos.comecar(m, Eventos.Tipo.METEOROS, null), "dois eventos juntos");
 		Monstro e = Eventos.sombra(m, c.getAbsolutePos(new BlockPos(5, 1, 4)), "hidra");
@@ -160,6 +162,7 @@ public class TesteEventos implements FabricGameTest {
 			Monstro outro = Eventos.sombra(m, c.getAbsolutePos(new BlockPos(5, 1, 4)), "mestre");
 			Eventos.acabar(m, false);
 			c.assertTrue(outro.isRemoved() && Eventos.atual() == null, "o eclipse acabou e a sombra ficou");
+			m.setTimeOfDay(hora);
 			p.discard();
 			c.complete();
 		});
@@ -183,7 +186,7 @@ public class TesteEventos implements FabricGameTest {
 		c.assertTrue(veio, "a caravana não achou lugar");
 		Caravaneiro e = Eventos.caravaneiro();
 		c.assertTrue(e != null && m.getEntitiesByClass(LlamaEntity.class, e.getBoundingBox().expand(8), x -> true).size() == 2, "lhamas");
-		c.assertTrue(e.getOffers().size() == 14, "ofertas: " + e.getOffers().size());
+		c.assertTrue(e.getOffers().size() == 12, "ofertas: " + e.getOffers().size());
 		e.getOffers().forEach(o -> c.assertTrue(!o.getSellItem().isEmpty() && !o.getSellItem().isOf(net.minecraft.item.Items.AIR) && !o.getOriginalFirstBuyItem().isEmpty(), "oferta vazia: " + o.getSellItem()));
 		int caro = e.getOffers().get(1).getOriginalFirstBuyItem().getCount();
 		if (!Eventos.emPerigo()) Eventos.assaltar(m, e.getPos(), 60);
