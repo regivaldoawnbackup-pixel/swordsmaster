@@ -1231,4 +1231,5 @@ def chao_(nome,b):
     if b not in a['blocos']:a['blocos'].append(b)
     ar=a['blocos'].index('air');a['ops']+=[v for (x,z),k in g.items() if k==ar for v in(a['blocos'].index(b),x,0,z,x,0,z)]
 chao_('lobo_gelo','packed_ice');chao_('brasalume','crimson_nylium');chao_('rastejante_cristal',f'{M}:chao_cristal')
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/fortes.py',encoding='utf-8').read())
 json.dump(PV,open(R+'plantas.json','w'),separators=(',',':'))

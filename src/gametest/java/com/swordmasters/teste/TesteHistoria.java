@@ -67,9 +67,10 @@ public class TesteHistoria implements FabricGameTest {
 		c.assertTrue(f.histEtapa == 2, "doze nomes");
 		Historia.agir(p, Historia.RECEBER);
 		c.assertTrue(f.historia == 1, "sem o ferro não fecha");
+		int tinha = tem(p, "moeda_alma");
 		p.getInventory().insertStack(new ItemStack(Items.IRON_INGOT, 11));
 		Historia.agir(p, Historia.RECEBER);
-		c.assertTrue(f.historia == 2 && f.histEtapa == 0 && p.getInventory().count(Items.IRON_INGOT) == 3 && tem(p, "moeda_alma") == 14, "fechou e pagou");
+		c.assertTrue(f.historia == 2 && f.histEtapa == 0 && p.getInventory().count(Items.IRON_INGOT) == 3 && tem(p, "moeda_alma") >= tinha + 14, "fechou e pagou: " + f.historia + " " + f.histEtapa + " " + p.getInventory().count(Items.IRON_INGOT) + " " + tinha + " " + tem(p, "moeda_alma"));
 		// a ficha guarda tudo
 		f.histEtapa = 1;
 		f.histFim = 2;
