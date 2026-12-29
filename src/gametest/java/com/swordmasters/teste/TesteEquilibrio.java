@@ -29,9 +29,9 @@ import java.util.Map;
 /** Mede quanto tempo cada chefe dura e quantos golpes o jogador aguenta em cada fase do mod. */
 public class TesteEquilibrio implements FabricGameTest {
 	/** Pontos = nível + nível/5. */
-	private record Perfil(String nome, int nivel, String espada, String armadura, Map<Hab, Integer> pontos, List<String> artefatos) {}
+	record Perfil(String nome, int nivel, String espada, String armadura, Map<Hab, Integer> pontos, List<String> artefatos) {}
 
-	private static final List<Perfil> PERFIS = List.of(
+	static final List<Perfil> PERFIS = List.of(
 			new Perfil("nivel 10", 10, "espada_fogo", "fogo_1", Map.of(Hab.FORCA, 6, Hab.VIDA, 4, Hab.CRITICO, 2), List.of()),
 			new Perfil("nivel 30", 30, "espada_fogo_3", "fogo_2", Map.of(Hab.FORCA, 16, Hab.VIDA, 10, Hab.CRITICO, 5, Hab.DEFESA, 5), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro")),
 			new Perfil("nivel 50", 50, "espada_fogo_4", "fogo_3", Map.of(Hab.FORCA, 24, Hab.VIDA, 14, Hab.CRITICO, 10, Hab.DEFESA, 8, Hab.VELOCIDADE, 4), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali")),
@@ -47,7 +47,7 @@ public class TesteEquilibrio implements FabricGameTest {
 		return new ItemStack(i);
 	}
 
-	private static void vestir(PlayerEntity p, Perfil q) {
+	static void vestir(PlayerEntity p, Perfil q) {
 		Ficha f = Niveis.de(p);
 		f.nivel = q.nivel;
 		f.classe = "guerreiro";
