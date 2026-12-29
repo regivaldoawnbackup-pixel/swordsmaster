@@ -165,7 +165,7 @@ public final class Fisica {
 		MinecraftClient mc = MinecraftClient.getInstance();
 		Vec3d cam = mc.gameRenderer.getCamera().getPos();
 		Matrix4f x = p.peek().getPositionMatrix();
-		float g = 0.36f / 16 / MathHelper.SQUARE_ROOT_OF_TWO, escala = x.getScale(new Vector3f()).x;
+		float g = -1.5f / 16 / MathHelper.SQUARE_ROOT_OF_TWO, escala = x.getScale(new Vector3f()).x;
 		Vector3f o = x.transformPosition(new Vector3f(g, g, 0.5f));
 		int fios = Math.min(2, i.nivel - 1);
 		Cordao[] l = CORDOES.computeIfAbsent(new Chave(e.getId(), esquerda, dentro), k -> new Cordao[]{new Cordao(), new Cordao()});

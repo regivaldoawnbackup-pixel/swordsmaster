@@ -156,6 +156,7 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/montarias.py',encoding='u
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/historia_bichos.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/tita.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/chefes3d.py',encoding='utf-8').read())
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/empunha.py',encoding='utf-8').read()) # 7.0: a arma do tamanho da mão de cada um
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/particulas.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/tres.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/raridade.py',encoding='utf-8').read())

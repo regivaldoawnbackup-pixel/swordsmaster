@@ -167,7 +167,7 @@ public final class Arma3D {
 		Modelo m = modelo(s.getItem());
 		if (m == NENHUM) return;
 		p.push();
-		p.scale(1.1f, 1.1f, 1.1f);
+		p.scale(1.2f, 1.2f, 1.2f);
 		float g = 7.3f / MathHelper.SQUARE_ROOT_OF_TWO / 16;
 		p.translate(-g, -g, -0.5f);
 		if (comEspada) malha(m, s, p, vcp, luz, net.minecraft.client.render.OverlayTexture.DEFAULT_UV);

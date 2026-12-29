@@ -7,6 +7,7 @@ import numpy as np
 from PIL import Image
 AQUI=os.path.dirname(os.path.abspath(__file__));sys.dont_write_bytecode=True;sys.path.insert(0,AQUI+'/forja')
 import arsenal as A
+A.ENCORPA=True
 AS=AQUI+'/../src/main/resources/assets/swordmasters/'
 ELS=list(A.ADG)
 def compacta(nome,Q,ac):

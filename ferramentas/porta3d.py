@@ -118,6 +118,7 @@ for i in mats:
 # ---------- monstros ----------
 # As armas planas da addon viram as espadas 3D do mod, dentro da malha e da textura do próprio monstro
 LAMINA=dict(arauto='luz+astral',cavaleiro_fogo='fogo',cavaleiro_gelo='gelo',cavaleiro_veneno='veneno',conde='sangue',espectro='vazio',farao='luz+agua',gargula='terra+fogo',guarda_crepusculo='vazio+sombra',guarda_inverno='gelo',guarda_podridao='vazio+terra',guarda_tempestade='raio',mestre='caos',necromante='vazio+veneno',samurai='sangue',soberano='vazio',soberano_2='supremo',soldado='sombra')
+EMPUNHA={} # o que cada um segura e onde: o tamanho certo para a mão sai em empunha.py, com as armaduras já no lugar
 LAMINA2={'lamina0':'fogo','lamina1':'vento','lamina2':'sangue','arma_e':'vazio'}
 def monstro3d(n,tex,g):
     g=json.loads(json.dumps(g));A=[]
@@ -140,6 +141,7 @@ def monstro3d(n,tex,g):
         d=[(q[k]+q[k+1])/800*r for q in V for k in range(0,20,5)];d0,d1=min(d),max(d)
         # o cabo fica na mão, a lâmina sobe e a parte curva olha para trás, como na addon
         olha=-1 if e.startswith(('vazio','carrasco','rustica')) else 1;esc=c['size'][1]/(d1-d0);ox,oy,oz=c['origin'][0],c['origin'][1],c['origin'][2]+c['size'][2]/2;Q=[]
+        EMPUNHA.setdefault(n,[]).append((osso,e,ox,oy,oz,esc,d0,d1,len(next(l for l in L if l[0]==osso)[4]),len(V)))
         for q in V:
             f=[]
             for k in range(0,20,5):

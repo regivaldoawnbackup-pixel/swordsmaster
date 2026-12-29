@@ -1063,7 +1063,7 @@ public class Ensaio implements ClientModInitializer {
 			cena("ataque-hud-lisa-mao-" + k, olho, false, p -> heroi(p, k_(n) ? "cerejeira" : "planicie", new int[]{9, 9}, "guerreiro", n, null));
 		}
 		for (String n : new String[]{"espada_fogo_5", "espada_luz_5", "espada_dragao_5", "espada_vazio_5", "espada_astral_5"}) cena("lisa-heroi-" + n, Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, n.endsWith("fogo_5") ? "espada_agua_5" : null));
-		for (String n : new String[]{"cavaleiro_fogo", "cavaleiro_gelo", "conde", "carrasco", "espantalho", "senhor_brasas", "ferrugem", "rei_partido", "mestre", "colecionador"}) cena("lisa-bicho-" + n, olho, false, p -> {
+		for (String n : new String[]{"cavaleiro_fogo", "cavaleiro_gelo", "conde", "carrasco", "espantalho", "senhor_brasas", "ferrugem", "rei_partido", "mestre", "colecionador", "arauto", "guarda_inverno", "guarda_tempestade", "guarda_crepusculo", "soberano", "soberano_2"}) cena("lisa-bicho-" + n, olho, false, p -> {
 			hora(p, 5000);
 			ServerWorld w = p.getServer().getOverworld();
 			BlockPos c = new BlockPos(4300, 180, 4300);

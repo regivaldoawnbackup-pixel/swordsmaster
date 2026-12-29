@@ -811,10 +811,24 @@ def trindade():
     return p
 # ---------- para o jogo ----------
 LONGAS=('vazio','wither','astral','foice_estelar','carrasco','rustica');RETOS=('arco','vendaval','escudo','orbita');SOLTO=CORDAO=True
+def guarda_em(e):
+    """onde o cabo acaba e a guarda começa; None para quem não tem guarda"""
+    return 26.6 if e in KAT else {'sombra':23,'partida':23,'lamina_partida':23,'caos':23.4,'supremo':22,'adaga':17.8,'kunai':21.8,'lamina_brasas':18.2,'oitava_lamina':19.6,'quebra_eras':18.4,'eras':18.4,'presa_hidra':16.4}.get(e,24)
+ENCORPA=False # nas armas do jogador, o cabo é mais comprido e mais grosso; nas dos monstros, empunha.py cuida disso
+_HASTES=('vazio','wither','astral','foice_estelar','martelo','cajado','guerra','maca','ceifa')
+def encorpa(q,e):
+    """estica o cabo para baixo, com a guarda parada, e engrossa; o pomo acompanha sem se deformar"""
+    if e in RETOS:return q
+    sv=lambda a,b,x:(lambda t:t*t*(3-2*t))(np.clip((x-a)/(b-a),0,1));q=q.copy();x,y,z=(q[...,i].copy() for i in range(3));r=np.hypot(x,z)
+    if e in _HASTES:k=1+.28*(1-sv(3.0,4.6,r))*(1-sv(50,62,y));q[...,0]=x*k;q[...,2]=z*k;return q
+    yg=guarda_em(e);yp=2. if e in KAT else 3.5;L,R=1.34,1.30
+    w=(1-sv(yg-2.2,yg+1.,y))*(1-sv(3.8,6.2,r)*sv(yp+3,yp+8,y));cabo_=np.where(y>yp,yg+(y-yg)*L,yg+(yp-yg)*L+(y-yp)*R)
+    q[...,0]=x*(1+(R-1)*w);q[...,2]=z*(1+(R-1)*w);q[...,1]=y*(1-w)+cabo_*w;return q
 _pr={}
 def pronta(e,n=5,par=None):
-    k=(e,n,par)
-    if k not in _pr:_pr[k]=faz(e,n,par).pronto()
+    k=(e,n,par,ENCORPA)
+    if k not in _pr:
+        v=faz(e,n,par).pronto();_pr[k]=(encorpa(v[0],e),*v[1:]) if ENCORPA and not e.startswith('bainha_') else v
     return _pr[k]
 def no_jogo(e,n=5,par=None):
     """na diagonal do item (arcos e escudos de pé): quads, textura e quantos quads acendem (são os primeiros)"""

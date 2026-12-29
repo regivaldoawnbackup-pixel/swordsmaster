@@ -99,16 +99,22 @@ public final class Pegada {
 		return i instanceof EspadaItem e && (e.tipo == com.swordmasters.Elemento.WITHER || e.tipo == com.swordmasters.Elemento.ASTRAL);
 	}
 
-	/** Em que altura do cabo a mão fecha, em pixels do modelo. */
-	private static float altura(Item i) {
-		return foice(i) ? 10 : haste(i) ? 9 : 3.8f;
+	/** Em que altura do cabo a mão fecha, em pixels do modelo. De perto ela desce um pouco, para sobrar cabo até a guarda. */
+	private static float altura(Item i, boolean olho) {
+		if (haste(i)) return foice(i) ? 10 : 9;
+		boolean curto = i instanceof ReliquiaItem && switch (Registries.ITEM.getId(i).getPath()) {
+			case "presa_hidra", "lamina_brasas", "oitava_lamina", "quebra_eras" -> true;
+			default -> false;
+		};
+		return (olho ? 2.7f : 3.1f) - (curto ? 1.3f : 0);
 	}
 
 	/** Põe o ponto da pegada na origem; a foice é virada, para a lâmina ir na frente. */
-	static void encaixa(MatrixStack p, Item i, float t) {
+	static void encaixa(MatrixStack p, Item i, boolean olho) {
+		float t = olho ? haste(i) ? 0.66f : 0.78f : haste(i) ? 1.12f : 1.2f;
 		if (foice(i)) p.multiply(new Quaternionf().rotationAxis(MathHelper.PI, RAIZ, RAIZ, 0));
 		p.scale(t, t, t);
-		float g = altura(i) * RAIZ / 16;
+		float g = altura(i, olho) * RAIZ / 16;
 		p.translate(-g, -g, -0.5f);
 	}
 
@@ -118,7 +124,7 @@ public final class Pegada {
 	static void terceira(MatrixStack p, LivingEntity e, ItemStack s, boolean esquerda) {
 		if (!esquerda && Postura.vale(e)) {
 			Postura.mao(p, e);
-			encaixa(p, s.getItem(), haste(s.getItem()) ? 1.05f : 1.1f);
+			encaixa(p, s.getItem(), false);
 			return;
 		}
 		float d = MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(true), l = esquerda ? -1 : 1, golpe = 0;
@@ -129,7 +135,7 @@ public final class Pegada {
 		p.translate(0, -0.115f, 0.1125f);
 		Quaternionf g = new Quaternionf().rotationAxis((float) Math.toRadians(22), ponta).mul(giro(ponta, fio));
 		p.multiply(espelhado(g, esquerda));
-		encaixa(p, s.getItem(), haste(s.getItem()) ? 1.05f : 1.1f);
+		encaixa(p, s.getItem(), false);
 	}
 
 	/**
@@ -223,7 +229,7 @@ public final class Pegada {
 		p.translate(onde.x * l, onde.y, onde.z);
 		if (quem != null && Fisica.noMundo(p)) Fisica.balanca(p, quem, s, esquerda, true);
 		p.multiply(espelhado(giro, esquerda));
-		encaixa(p, i, haste(i) ? 0.62f : 0.72f);
+		encaixa(p, i, true);
 	}
 
 	/** O braço do jogador, com a pele dele, do cotovelo fora da tela até o cabo da arma. */
