@@ -329,6 +329,8 @@ public final class Arqueira {
 		if (alvo) {
 			Set<LivingEntity> l = new HashSet<>(perto(p, 34));
 			l.removeIf(e -> !marcado(p, e));
+			LivingEntity mira = l.isEmpty() ? alvo(p, 34, 0.7) : null;
+			if (mira != null) l.add(mira); // sem marca viva, vale quem estiver na mira
 			for (LivingEntity e : l) {
 				MARCAS.remove(e.getUuid());
 				e.timeUntilRegen = 0;

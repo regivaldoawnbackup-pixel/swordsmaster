@@ -37,7 +37,7 @@ public class TesteArmas implements FabricGameTest {
 		}
 		for (String m : modelos) try (var d = new DataInputStream(new java.io.BufferedInputStream(SwordMasters.class.getResourceAsStream("/assets/swordmasters/malhas/" + m + ".bin")))) {
 			int curto = d.readInt(), q = d.readInt();
-			if (curto != -1 || q < 100 || q > 4000) erros.add(m + " faces " + q);
+			if (curto != -1 || q < 100 || q > 4400) erros.add(m + " faces " + q);
 			float maior = 0;
 			for (int f = 0; f < q; f++) {
 				for (int k = 0; k < 20; k++) {

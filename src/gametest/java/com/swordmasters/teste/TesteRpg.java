@@ -151,6 +151,7 @@ public class TesteRpg implements FabricGameTest {
 			int[] s = Fenda.estado(m, q);
 			if (s == null) return;
 			if (s[0] == Fenda.ONDA) ondas.add(s[1]);
+			p.setInvulnerable(true); // um golpe de sorte do elite não pode encerrar a fenda
 			for (Monstro e : m.getEntitiesByClass(Monstro.class, new net.minecraft.util.math.Box(q, q).expand(24), LivingEntity::isAlive)) {
 				elites[0] = Math.max(elites[0], e.elite());
 				e.timeUntilRegen = 0;
