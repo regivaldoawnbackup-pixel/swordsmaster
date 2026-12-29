@@ -333,7 +333,7 @@ public final class Corpo {
 	}
 
 	private static void gira(ModelPart p, Quaternionf g) {
-		Vector3f a = g.getEulerAnglesZYX(new Vector3f());
+		Vector3f a = com.swordmasters.Giros.angulos(g);
 		p.setAngles(a.x, a.y, a.z);
 	}
 }

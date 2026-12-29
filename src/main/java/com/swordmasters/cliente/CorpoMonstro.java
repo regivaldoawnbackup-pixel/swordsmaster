@@ -291,19 +291,28 @@ final class CorpoMonstro {
 		Quaternionf alvoArma = new Quaternionf(desfaz).mul(aponta(q.giro));
 		Vector3f balanco = new Vector3f(bal * s, 0.4f * respira + bal * MathHelper.cos(2 * MathHelper.TAU * v.fase), bal * s);
 		Corpo.Membro d = new Corpo.Membro();
-		Corpo.alcanca(d, pivo(bd), dentro(ponto(bd, new Vector3f(q.mao).add(balanco), -1, u), c, desfaz), lon * 0.42f, lon * 0.58f, -1, new Vector3f(-0.75f, 0.55f, 0.6f), arma.px - bd.px);
+		Vector3f cabo = desfaz.transform(q.giro.transform(new Vector3f(RAIZ, RAIZ, 0))), vai = dentro(ponto(bd, new Vector3f(q.mao).add(balanco), -1, u), c, desfaz);
+		boolean duas = maoE != null && (q.modo == 'c' || q.modo == 'h');
+		for (int i = 0; i < 4; i++) {
+			Corpo.alcanca(d, pivo(bd), vai, lon * 0.42f, lon * 0.58f, -1, new Vector3f(-0.75f, 0.55f, 0.6f), arma.px - bd.px);
+			if (!duas) break;
+			if (i == 0) { // a mão escorrega pelo cabo, não pula
+				float s0 = pega(cabo, d.ponta, pivo(be), lon, q.modo == 'c' ? -7.5f : 8);
+				v.pega = v.pega == 99 ? s0 : mais(1 - (float) Math.exp(-v.dt * 0.6f), v.pega, s0);
+			}
+			// se a outra mão não chega ao cabo, esta traz a arma para mais perto
+			Vector3f falta = pivo(be).sub(new Vector3f(cabo).mul(v.pega).add(d.ponta));
+			float longe = falta.length() - lon * 0.98f;
+			if (longe <= 0.05f) break;
+			vai = new Vector3f(d.ponta).add(falta.normalize(longe * 1.15f));
+		}
 		gira(bd, d.giro, w);
 		dobra(bd, d.dobra, lon * 0.42f, macio);
 		gira(arma, new Quaternionf(d.giro).rotateX(d.dobra).conjugate().mul(alvoArma), w);
-		Vector3f cabo = desfaz.transform(q.giro.transform(new Vector3f(RAIZ, RAIZ, 0)));
 		fecha(maoD, d, cabo, lon * 0.42f, w);
 		Corpo.Membro e = new Corpo.Membro();
 		Malha.Osso outra = a.osso("arma_e");
 		Vector3f alvo;
-		if (maoE != null && (q.modo == 'c' || q.modo == 'h')) { // a mão escorrega pelo cabo, não pula
-			float ali = pega(cabo, d.ponta, pivo(be), lon, q.modo == 'c' ? -7.5f : 8);
-			v.pega = v.pega == 99 ? ali : mais(1 - (float) Math.exp(-v.dt * 0.6f), v.pega, ali);
-		}
 		switch (q.modo) {
 			case 'c', 'h' -> alvo = new Vector3f(cabo).mul(maoE != null ? v.pega : (q.modo == 'c' ? -3.4f : 9) * u).add(d.ponta);
 			case 'e' -> alvo = dentro(ponto(be, new Vector3f(-q.mao.x, q.mao.y, q.mao.z).add(-balanco.x, balanco.y, -balanco.z), 1, u), c, desfaz);
@@ -359,7 +368,7 @@ final class CorpoMonstro {
 	/** Leva o osso até este giro; com peso menor, fica entre ele e a animação antiga. */
 	private static void gira(Malha.Osso o, Quaternionf g, float w) {
 		if (w < 0.995f) g = new Quaternionf().rotationZYX((o.rz + o.az) * MathHelper.RADIANS_PER_DEGREE, (o.ry + o.ay) * MathHelper.RADIANS_PER_DEGREE, (o.rx + o.ax) * MathHelper.RADIANS_PER_DEGREE).slerp(g, w);
-		Vector3f a = g.getEulerAnglesZYX(new Vector3f()).mul(MathHelper.DEGREES_PER_RADIAN);
+		Vector3f a = com.swordmasters.Giros.angulos(g).mul(MathHelper.DEGREES_PER_RADIAN);
 		o.ax = a.x - o.rx;
 		o.ay = a.y - o.ry;
 		o.az = a.z - o.rz;

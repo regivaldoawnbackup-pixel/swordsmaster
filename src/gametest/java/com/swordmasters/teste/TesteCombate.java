@@ -135,4 +135,18 @@ public class TesteCombate implements FabricGameTest {
 		e.discard();
 		c.complete();
 	}
+
+	/** Os ângulos que vão para os ossos têm de refazer o mesmo giro: é o que põe as duas mãos no cabo. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+	public void giros(TestContext c) {
+		var r = net.minecraft.util.math.random.Random.create(7);
+		for (int i = 0; i < 2000; i++) {
+			var g = new org.joml.Quaternionf(r.nextFloat() - 0.5f, r.nextFloat() - 0.5f, r.nextFloat() - 0.5f, r.nextFloat() - 0.5f).normalize();
+			var a = com.swordmasters.Giros.angulos(g);
+			var v = new org.joml.Vector3f(1, 2, 3);
+			float erro = g.transform(new org.joml.Vector3f(v)).distance(new org.joml.Quaternionf().rotationZYX(a.z, a.y, a.x).transform(v));
+			c.assertTrue(erro < 0.02f, "giro " + g + " errou " + erro);
+		}
+		c.complete();
+	}
 }
