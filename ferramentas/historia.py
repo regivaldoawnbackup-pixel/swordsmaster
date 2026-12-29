@@ -7,7 +7,7 @@ ARTE['desenha'](dict(
 item_novo('diario_iris','Diário de Íris',"Iris's Journal")
 receita('diario_iris',['CPC',' B ','CPC'],{'C':IV('copper_ingot'),'P':IV('paper'),'B':IV('book')})
 raro('memoria_ferrugem',6,'Memória Enferrujada','Rusted Memory','Cai da Ferrugem, no último capítulo da campanha','Drops from The Rust, in the last chapter of the campaign')
-_q,_pal=FORJA.no_jogo(FORJA.faz('oitava'));_q=[[v*(1.14 if k<20 and k%5<2 else 1) for k,v in enumerate(q)] for q in _q];compacta('arma/oitava_lamina',_q);png(_pal,'textures/arma/oitava_lamina.png');png(FORJA.icone(FORJA.desenho('oitava'),64,4,'oitava_lamina'),'textures/item/oitava_lamina.png')
+arma_lisa('oitava_lamina','oitava_lamina')
 item_novo('oitava_lamina','Oitava Lâmina','The Eighth Blade','handheld')
 nvs(('reliquia.oitava_lamina.golpe','A cada 4 golpes, as lâminas esquecidas voltam e cortam todos em volta','Every 4 hits, the forgotten blades return and cut everyone around'),('reliquia.oitava_lamina.poder','Oito espadas caem ao redor de onde você mira, e a última cai no meio','Eight swords fall around the spot you aim at, and the last one falls in the middle'))
 item_novo('art_bussola_iris','Bússola de Íris',"Iris's Compass");acresc('artefatos.txt','art_bussola_iris')

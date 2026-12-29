@@ -145,6 +145,7 @@ AR21=dict(presa_hidra=(.3,8,'Presa da Hidra','Hydra Fang','Cada golpe morde trê
  lamina_brasas=(.37,11,'Lâmina das Brasas','Ember Blade','Incendeia o alvo e quem estiver perto','Sets the target and nearby enemies on fire','Chuva de meteoros onde você mira','Meteor rain where you aim'),foice_estelar=(.37,16,'Foice Estelar','Star Scythe','Corta em volta e derruba uma estrela','Slashes around and drops a star','Buraco negro que puxa os inimigos e explode','Black hole that pulls enemies and explodes'),
  lamina_primordial=(.4,14,'Lâmina Primordial','Primordial Blade','Cada golpe queima, joga longe ou rouba vida, como a Trindade','Each hit burns, throws back or steals life, like the Trinity','Sete lâminas gigantes caem onde você mira','Seven giant blades fall where you aim'))
 for n,(es,cabo,a,b,c,d,e,f) in AR21.items():
+    if n in LISAS.ARMA:arma_lisa(n,n);item_novo(n,a,b,'handheld');nv(f'reliquia.{n}.golpe',c,d);nv(f'reliquia.{n}.poder',e,f);continue
     r_=subprocess.run(['rsvg-convert','-w','576','-h','576'],input=f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 72 72">{ARMA21[n]}</svg>'.encode(),capture_output=True);im=ARTE['artefato'](Image.open(io.BytesIO(r_.stdout)).convert('RGBA'),72)
     a_=np.asarray(im);ys,xs=np.nonzero(a_[...,3]);x0,x1,y0,y1=xs.min(),xs.max()+1,ys.min(),ys.max()+1;a_=a_[y0:y1,x0:x1];on=a_[...,3]>0;dt=ARTE['_nd'].distance_transform_edt(np.pad(on,1))[1:-1,1:-1]
     t=np.where(on,np.clip(np.round(1+dt*.8),1,6),0).astype(int)[::-1];Hh,Ww=t.shape;Q=malha_voxel(t,es,36.5-x0,cabo)

@@ -27,6 +27,17 @@ final class GuiaCliente {
 		passo = capitulo = -1;
 	}
 
+	private static float desce = 4;
+
+	/** Com a interface grande, o cartão desce para não ficar em cima da barra de vida do chefe. */
+	private static float topo(DrawContext c) {
+		int n = ((com.swordmasters.mixin.cliente.BarrasAccessor) MinecraftClient.getInstance().inGameHud.getBossBarHud()).swordmasters$barras().size();
+		float alvo = n == 0 || c.getScaledWindowWidth() / 2f - 96 > 4 + L ? 4 : 6 + Math.min(19 * n, c.getScaledWindowHeight() / 3);
+		desce += (alvo - desce) * 0.25f;
+		if (Math.abs(alvo - desce) < 0.6f) desce = alvo;
+		return desce;
+	}
+
 	private static ItemStack item(String id) {
 		return id.isEmpty() ? ItemStack.EMPTY : new ItemStack(Registries.ITEM.get(Identifier.of(id)));
 	}
@@ -63,7 +74,7 @@ final class GuiaCliente {
 		float alvo = aberto ? 31 + Desenho.altura(como, L - 34, 0.75f) + (conta ? 9 : 0) : 19;
 		alta += (alvo - alta) * 0.25f;
 		if (Math.abs(alvo - alta) < 0.6f) alta = alvo;
-		float entra = 1 - (float) Math.pow(1 - Math.min(1, t / 260f), 2), x0 = 4 - (L + 10) * (1 - entra), y0 = 4;
+		float entra = 1 - (float) Math.pow(1 - Math.min(1, t / 260f), 2), x0 = 4 - (L + 10) * (1 - entra), y0 = topo(c);
 		Desenho d = new Desenho(c);
 		ItemStack s = item(k.icone());
 		Text titulo = com.swordmasters.mundo.Historia.tr(k.id());
@@ -125,7 +136,7 @@ final class GuiaCliente {
 		float alvo = !aberto ? 19 : 31 + Desenho.altura(como, L - 34, 0.75f) + (x.meta() > 1 && !feito ? 9 : 0) + (receita ? 42 : 0) + (x.id().equals("pedra") && !feito ? 9 : 0);
 		altura += (alvo - altura) * 0.25f;
 		if (Math.abs(alvo - altura) < 0.6f) altura = alvo;
-		float x0 = 4 - (L + 10) * (1 - entra), y0 = 4;
+		float x0 = 4 - (L + 10) * (1 - entra), y0 = topo(c);
 		int cor = feito ? VERDE : OURO;
 		Desenho d = new Desenho(c);
 		c.getMatrices().push();

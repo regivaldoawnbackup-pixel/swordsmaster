@@ -439,6 +439,10 @@ public class Ensaio implements ClientModInitializer {
 		p.teleport(w, x + 0.5, y == -999 ? c.getY() + 1 : y, z + 0.5, yaw + 12, -4);
 	}
 
+	private static boolean k_(String n) {
+		return n.contains("vento") || n.contains("sangue") || n.contains("raio") || n.contains("agua") || n.contains("fogo");
+	}
+
 	/** Voando em cima da vila com as asas do orbe. */
 	private static void asas(ServerPlayerEntity p, String estilo, float vira) {
 		ServerWorld w = p.getServer().getOverworld();
@@ -870,6 +874,36 @@ public class Ensaio implements ClientModInitializer {
 			ServerWorld w = p.getServerWorld();
 			for (String s : List.of("pilar", "cupula", "espinhos")) com.swordmasters.rede.Golpes.zona(w, s, com.swordmasters.Elemento.FOGO, new Vec3d(4000.5, 180, 4400.5), 4, 10, new Vec3d(4000.5, 180, 4400.5));
 		}, 6, 12, 17);
+		// ---------- 6.6: as espadas lisas ----------
+		String[] lisas = {"espada_fogo_5", "espada_raio_5", "espada_agua_5", "espada_vento_5", "espada_sangue_5", "espada_luz_5", "espada_terra_5", "espada_dragao_5", "espada_gelo_5", "espada_veneno_5", "espada_sombra_5", "espada_caos_5", "espada_supremo_5", "espada_vazio_5", "espada_wither_5", "espada_astral_5"};
+		String[][] fileiras = {java.util.Arrays.copyOfRange(lisas, 0, 6), java.util.Arrays.copyOfRange(lisas, 6, 11), java.util.Arrays.copyOfRange(lisas, 11, 16), {"lamina_brasas", "lamina_primordial", "lamina_partida", "oitava_lamina", "quebra_eras"}, {"espada_fogo_5_gelo", "espada_vento_5_sangue", "espada_gelo_5_fogo", "espada_terra_5_raio", "espada_sombra_5_luz"}, {"espada_luz", "espada_luz_2", "espada_luz_3", "espada_luz_4", "espada_luz_5"}};
+		for (int k = 0; k < fileiras.length; k++) {
+			String[] q = fileiras[k];
+			cena("lisa-fila-" + k, olho, false, p -> {
+				vitrine(p, new String[0], 5, 2.4);
+				var s = p.getServer();
+				for (int i = 0; i < q.length; i++) {
+					item(q[i]);
+					s.getCommandManager().executeWithPrefix(s.getCommandSource().withSilent(), String.format(Locale.ROOT, "execute in minecraft:overworld run summon item_display %.2f %.2f %.2f {item:{id:'swordmasters:%s',count:1},item_display:'fixed',brightness:{sky:15,block:15},Rotation:[20f,0f],transformation:{left_rotation:[0f,0f,0.3827f,0.9239f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[4f,4f,4f]}}", p.getX() + (q.length - 1) * 1.15 - i * 2.3, p.getY() + 1.7, p.getZ() + 6, q[i]));
+				}
+			});
+		}
+		for (int k = 0; k < lisas.length; k++) {
+			String n = lisas[k];
+			cena("ataque-hud-lisa-mao-" + k, olho, false, p -> heroi(p, k_(n) ? "cerejeira" : "planicie", new int[]{9, 9}, "guerreiro", n, null));
+		}
+		for (String n : new String[]{"espada_fogo_5", "espada_luz_5", "espada_dragao_5", "espada_vazio_5", "espada_astral_5"}) cena("lisa-heroi-" + n, Perspective.THIRD_PERSON_BACK, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, n.endsWith("fogo_5") ? "espada_agua_5" : null));
+		for (String n : new String[]{"cavaleiro_fogo", "cavaleiro_gelo", "conde", "carrasco", "espantalho", "senhor_brasas", "ferrugem", "rei_partido", "mestre", "colecionador"}) cena("lisa-bicho-" + n, olho, false, p -> {
+			hora(p, 5000);
+			ServerWorld w = p.getServer().getOverworld();
+			BlockPos c = new BlockPos(4300, 180, 4300);
+			w.getChunk(c);
+			caixa(w, c.add(-14, -1, -14), c.add(14, -1, 14), Blocks.SMOOTH_STONE.getDefaultState());
+			for (var e : w.getEntitiesByClass(Monstro.class, new net.minecraft.util.math.Box(c).expand(30), e -> true)) e.discard();
+			Monstro m = ator(w, n, Vec3d.ofBottomCenter(c), 0);
+			double h = m.getHeight();
+			camera(p, w, m.getPos().add(h * 0.75, h * 0.7, h * 1.5 + 1), m.getPos().add(0, h * 0.55, 0));
+		});
 		// ---------- 6.5: o Titã das Eras ----------
 		for (int k = 0; k < 4; k++) {
 			int q = k;

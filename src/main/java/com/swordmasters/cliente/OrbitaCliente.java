@@ -54,7 +54,7 @@ final class OrbitaCliente {
 				p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-t * 4 + k * 120));
 				p.translate(0, 0, eu ? 1.9 : 1.35);
 				p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(18));
-				p.scale(0.95f, 0.95f, 0.95f);
+				p.scale(0.74f, 0.74f, 0.74f);
 				p.translate(-0.5, -0.35, -0.5);
 				var v = c.consumers().getBuffer(RenderLayer.getEntityCutoutNoCull(SwordMasters.id("textures/arma/" + cor + "_5.png")));
 				for (Malha.Osso o : Malha.de("espada/" + cor + "_5").ossos) Malha.desenhar(o, p.peek(), v, WorldRenderer.getLightmapCoordinates(mc.world, e.getBlockPos().up()), OverlayTexture.DEFAULT_UV, -1);

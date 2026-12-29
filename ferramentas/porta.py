@@ -167,6 +167,7 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/minerios.py',encoding='ut
 # armas, ferramentas e armas de classe remodeladas na 3.3 (arquivo do dono do mod)
 import zipfile
 for _n in(_z:=zipfile.ZipFile(os.path.dirname(os.path.abspath(__file__))+'/../arte/armas_3_3.zip')).namelist():
+    if _n.split('/')[-1].rsplit('.',1)[0] in LISAS.ARMA:continue # estas foram refeitas na 6.6
     _p=R+'assets/swordmasters/'+_n;os.makedirs(os.path.dirname(_p),exist_ok=True);open(_p,'wb').write(_z.read(_n))
 # o graveto comum não serve mais: todo equipamento leva o Graveto Divino
 _gr=0;_obra={l.split()[0] for l in CONS} # escada, porta e estandarte continuam com graveto comum

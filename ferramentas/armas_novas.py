@@ -56,9 +56,7 @@ for e in('fogo','vento','sangue'):
     # as três katanas cruzadas, com a escolhida na frente
     o=Image.new('RGBA',(64,64));ordem=[q for q in('vento','sangue','fogo') if q!=e]+[e]
     for n,q in enumerate(ordem):
-        s=FORJA.icone(frente_espada(q))
-        if n==0:s=s.transpose(Image.FLIP_LEFT_RIGHT)
-        if n==1:s=girado(katana_frente(q+'_5',altura=62),64,0,q,0)
+        s=LISAS.icone(q,5,rola=(38,-2,-45)[n])
         o.alpha_composite(s)
     png(o,f'textures/item/{i}.png')
 tags['trindade']=[f'{M}:trindade_{e}' for e in('fogo','vento','sangue')]
