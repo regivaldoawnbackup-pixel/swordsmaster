@@ -975,9 +975,13 @@ public class Ensaio implements ClientModInitializer {
 		// ---------- 6.8: a katana na bainha, o saque e os golpes de corpo inteiro ----------
 		for (String n : new String[]{"espada_agua_5", "espada_sangue_5", "espada_dragao_5", "espada_astral_5"}) for (Perspective v : new Perspective[]{Perspective.THIRD_PERSON_FRONT, Perspective.THIRD_PERSON_BACK}) {
 			if (v == Perspective.THIRD_PERSON_BACK && !n.endsWith("agua_5")) continue;
-			cenas.add(new Cena("ataque-hud-saque-" + n + (v == Perspective.THIRD_PERSON_BACK ? "-costas" : ""), v, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, null), false, p -> com.swordmasters.Agenda.repetir(60, 1, i -> {
+			cenas.add(new Cena("ataque-hud-saque-" + n + (v == Perspective.THIRD_PERSON_BACK ? "-costas" : ""), v, p -> {
+				heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, null);
+				if (v == Perspective.THIRD_PERSON_BACK) p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), p.getYaw() + 150, 8);
+			}, false, p -> com.swordmasters.Agenda.repetir(60, 1, i -> {
+				if (i == 0 && v == Perspective.THIRD_PERSON_FRONT) p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), p.getYaw() + 48, 2);
 				if (i == 3 || i == 15 || i == 27 || i == 39) p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
-			}), new int[]{1, 5, 7, 9, 11, 17, 19, 21, 29, 31, 33, 41, 43, 45, 58}, 0));
+			}), new int[]{2, 5, 7, 9, 11, 17, 19, 21, 29, 31, 33, 41, 43, 45, 58}, 0));
 		}
 		ataque("hud-saque-olho", 0, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "espada_agua_5", null), p -> com.swordmasters.Agenda.repetir(40, 1, i -> {
 			if (i == 3 || i == 15 || i == 27) p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);

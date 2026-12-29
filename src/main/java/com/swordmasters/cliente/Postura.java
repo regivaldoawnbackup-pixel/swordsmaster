@@ -48,14 +48,14 @@ public final class Postura {
 	/** Quanto dura um golpe e quantos tiques sem lutar até guardar a katana. */
 	private static final float DURA = 10, GUARDA_EM = 120, GUARDANDO = 14;
 	/** Como a espada fica na cintura: a boca da bainha, a ponta para trás e o fio para cima. */
-	private static final Vector3f CINTURA = new Vector3f(4.9f, 10.2f, -1.6f), PONTA = new Vector3f(0.13f, 0.46f, 0.88f), FIO = new Vector3f(0, -0.88f, 0.46f);
-	private static final Pose BAINHA = new Pose(0, new Vector3f(3.9f, 8.6f, -5), Pegada.giro(PONTA, FIO), -24, 6, 10, -16);
+	private static final Vector3f CINTURA = new Vector3f(5.7f, 10.4f, -3.0f), PONTA = new Vector3f(0.10f, 0.40f, 0.91f), FIO = new Vector3f(0, -0.91f, 0.40f);
+	private static final Pose BAINHA = new Pose(0, new Vector3f(5.0f, 8.6f, -6.6f), Pegada.giro(PONTA, FIO), -24, 6, 10, -16);
 	private static final Pose GUARDA = q(0, -1.6f, 8.6f, -8, 0.16f, -0.60f, -0.78f, 0, 0.78f, -0.60f, 14, 4, 20, -20);
 	private static final Pose PESADA = q(0, -4.5f, 10, -5, -0.30f, 0.42f, -0.86f, 0.1f, 0.86f, 0.42f, 18, 7, 22, -22);
 	private static final Pose HASTE = q(0, -5.4f, 11, -2, 0.36f, -0.20f, -0.91f, 0, 0.91f, -0.20f, 30, 5, 22, -22);
 	private static final Pose CORRIDA = q(0, -8, 10.6f, 2.5f, -0.30f, 0.20f, 0.93f, 0, 0.93f, -0.20f, 16, 14, 0, 0);
 	private static final Pose[] SAQUE = {
-			q(0.10f, 3.4f, 9, -5.4f, 0.13f, 0.46f, 0.88f, 0, -0.88f, 0.46f, -36, 10, 14, -26),
+			q(0.10f, 4.6f, 8.8f, -6.8f, 0.10f, 0.40f, 0.91f, 0, -0.91f, 0.40f, -36, 10, 14, -26),
 			q(0.24f, 1, 7.4f, -8.4f, 0.80f, 0.10f, 0.45f, 0, -0.35f, -0.90f, -30, 12, -24, 24),
 			q(0.40f, -5, 4.6f, -9, -0.20f, -0.10f, -0.97f, -0.97f, -0.10f, 0.2f, 14, 10, -34, 30),
 			q(0.54f, -10, 3.4f, -5, -0.92f, -0.22f, 0.30f, -0.30f, 0, -0.95f, 42, 6, -34, 30),
@@ -99,7 +99,10 @@ public final class Postura {
 	}
 
 	static boolean katana(Item i) {
-		return i instanceof EspadaItem e && Fisica.katana(e.tipo);
+		return i instanceof EspadaItem e && switch (e.tipo) {
+			case FOGO, RAIO, AGUA, VENTO, SANGUE -> true;
+			default -> false;
+		};
 	}
 
 	private static Elemento.Estilo estilo(Item i) {
@@ -174,7 +177,7 @@ public final class Postura {
 		boolean livre = e.getOffHandStack().isEmpty();
 		if (g >= 1) { // na bainha: anda normal, com a mão esquerda descansando na boca dela
 			l.agora = BAINHA;
-			if (livre) aponta(m.leftArm, new Vector3f(6.4f, 11.6f + baixo, -4.6f), 0.85f);
+			if (livre) aponta(m.leftArm, new Vector3f(7.0f, 12 + baixo, -1.2f), 0.9f);
 			copia(m);
 			return;
 		}
@@ -219,7 +222,7 @@ public final class Postura {
 			float raiz = MathHelper.SQUARE_ROOT_OF_TWO / 2;
 			Vector3f ponta = p.giro.transform(new Vector3f(raiz, raiz, 0));
 			boolean uma = l.vez == 0 && ataca || s == Elemento.Estilo.ADAGA || parada == CORRIDA && !ataca;
-			if (g > 0 || l.vez == 0 && ataca && u < 0.5f) aponta(m.leftArm, new Vector3f(6.4f, 11.6f + baixo, -4.6f), 1);
+			if (g > 0 || l.vez == 0 && ataca && u < 0.5f) aponta(m.leftArm, new Vector3f(6.8f, 11.8f + baixo, -2.4f), 1);
 			else if (uma) aponta(m.leftArm, new Vector3f(7.4f, 10 + baixo, ataca ? 5 : -1), 0.8f);
 			else aponta(m.leftArm, new Vector3f(punho).add(ponta.mul(haste || s == Elemento.Estilo.FOICE ? 8 : -2.8f)), 1);
 		}
@@ -232,6 +235,10 @@ public final class Postura {
 	private static Vector3f aponta(ModelPart b, Vector3f alvo, float k) {
 		Vector3f d = new Vector3f(alvo).sub(b.pivotX, b.pivotY, b.pivotZ).normalize();
 		float cai = -(float) Math.acos(MathHelper.clamp(d.y, -1, 1)), vira = (float) MathHelper.atan2(-d.x, -d.z);
+		if (d.z > 0) { // para trás: o braço recua, em vez de dar a volta
+			cai = -cai;
+			vira = (float) MathHelper.atan2(d.x, d.z);
+		}
 		if (k >= 1) {
 			b.pitch = cai;
 			b.yaw = vira;
