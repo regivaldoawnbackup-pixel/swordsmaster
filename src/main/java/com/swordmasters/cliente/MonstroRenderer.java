@@ -87,6 +87,7 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 	static class Modelo extends EntityModel<Monstro> {
 		private final Especie especie;
 		private final Animacao.Cena cena = new Animacao.Cena();
+		private boolean sombra;
 
 		Modelo(Especie e) {
 			super(RenderLayer::getEntityCutoutNoCull);
@@ -103,6 +104,7 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 
 		@Override
 		public void setAngles(Monstro m, float andou, float passo, float idade, float cabecaY, float cabecaX) {
+			sombra = m.sombra();
 			Malha a = malha();
 			a.parar();
 			cena.tempo = idade / 20;
@@ -122,7 +124,7 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 
 		@Override
 		public void render(MatrixStack p, VertexConsumer v, int luz, int sobre, int cor) {
-			malha().desenhar(p, v, luz, sobre, cor);
+			malha().desenhar(p, v, luz, sobre, sombra ? net.minecraft.util.math.ColorHelper.Argb.mixColor(cor, 0xFF4A3A66) : cor);
 		}
 	}
 }

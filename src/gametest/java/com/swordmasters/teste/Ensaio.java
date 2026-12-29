@@ -529,6 +529,13 @@ public class Ensaio implements ClientModInitializer {
 		cenas.add(new Cena(n, o, c, golpe, null, null, 0));
 	}
 
+	private static void teclaAndar(boolean anda, boolean pula) {
+		MinecraftClient.getInstance().execute(() -> {
+			MinecraftClient.getInstance().options.forwardKey.setPressed(anda);
+			MinecraftClient.getInstance().options.jumpKey.setPressed(pula);
+		});
+	}
+
 	/** Um ataque de verdade contra um alvo de mentira, com fotos em vários momentos ou um filme de tantos ticks. */
 	private void ataque(String n, int filme, Consumer<ServerPlayerEntity> monta, Consumer<ServerPlayerEntity> solta, int... fotos) {
 		cenas.add(new Cena("ataque-" + n, Perspective.FIRST_PERSON, monta, false, solta, fotos, filme));
@@ -770,6 +777,97 @@ public class Ensaio implements ClientModInitializer {
 					}));
 				}
 				com.swordmasters.Agenda.depois(100, () -> MinecraftClient.getInstance().execute(() -> MinecraftClient.getInstance().options.useKey.setPressed(false)));
+			});
+		}
+		// ---------- 5.0: montarias e eventos ----------
+		cena("ev-itens", olho, false, p -> vitrine(p, new String[]{"redeas_lobo", "redeas_cavalo", "redeas_cervo", "ampulheta_celeste", "ferro_celeste", "meteorito", "art_estrela_cadente", "barra_rubranio"}, 4, 2.6));
+		for (String q : List.of("lobo", "cavalo", "cervo")) {
+			for (int k = 0; k < 2; k++) {
+				int lado = k;
+				cena("mont-" + q + "-" + k, k == 0 ? Perspective.THIRD_PERSON_FRONT : Perspective.THIRD_PERSON_BACK, false, p -> {
+					heroi(p, "planicie", new int[]{9, 9}, "arqueira", "vendaval_3", null);
+					ServerWorld w = p.getServer().getOverworld();
+					caixa(w, new BlockPos(3980, 179, 4380), new BlockPos(4020, 179, 4420), Blocks.GRASS_BLOCK.getDefaultState());
+					p.teleport(w, 4000.5, 180, 4400.5, lado == 0 ? 35 : -30, lado == 0 ? 5 : 12);
+					com.swordmasters.Agenda.depois(5, () -> com.swordmasters.mundo.RedeasItem.chamar(p, w, q));
+				});
+			}
+			ataque("mont-" + q, 0, p -> {
+				ServerWorld w = p.getServer().getOverworld();
+				caixa(w, new BlockPos(3990, 179, 4380), new BlockPos(4010, 179, 4480), Blocks.GRASS_BLOCK.getDefaultState());
+				hora(p, 5000);
+				p.changeGameMode(GameMode.CREATIVE);
+				p.teleport(w, 4000.5, 180, 4384.5, 0, 0);
+				com.swordmasters.Agenda.depois(4, () -> com.swordmasters.mundo.RedeasItem.chamar(p, w, q));
+			}, p -> {
+				Vec3d de = p.getPos();
+				double[] alto = {0};
+				teclaAndar(true, false);
+				com.swordmasters.Agenda.depois(40, () -> {
+					System.out.println("MONTARIA " + q + " andou " + String.format("%.1f", p.getPos().distanceTo(de)) + " blocos em 2 s, montado " + p.hasVehicle());
+					teclaAndar(true, true);
+				});
+				com.swordmasters.Agenda.repetir(80, 1, n -> alto[0] = Math.max(alto[0], p.getY() - de.y));
+				com.swordmasters.Agenda.depois(79, () -> {
+					System.out.println("MONTARIA " + q + " pulou " + String.format("%.1f", alto[0]) + " blocos");
+					teclaAndar(false, false);
+				});
+			}, 10, 30, 56);
+		}
+		ataque("meteoro", 0, p -> {
+			ServerWorld w = p.getServer().getOverworld();
+			hora(p, 15000);
+			caixa(w, new BlockPos(3980, 174, 4390), new BlockPos(4020, 179, 4430), Blocks.GRASS_BLOCK.getDefaultState());
+			p.teleport(w, 4000.5, 181, 4394, 0, 12);
+			for (var x : com.swordmasters.mundo.Eventos.Tipo.values()) if (com.swordmasters.mundo.Eventos.atual() != null) com.swordmasters.mundo.Eventos.acabar(w, false);
+			com.swordmasters.mundo.Eventos.comecar(w, com.swordmasters.mundo.Eventos.Tipo.METEOROS, p);
+		}, p -> {
+			ServerWorld w = p.getServer().getOverworld();
+			com.swordmasters.mundo.Eventos.cair(w, new BlockPos(4000, 180, 4406));
+			com.swordmasters.Agenda.depois(8, () -> com.swordmasters.mundo.Eventos.cair(w, new BlockPos(3991, 180, 4412)));
+			com.swordmasters.Agenda.depois(120, () -> com.swordmasters.mundo.Eventos.acabar(w, false));
+		}, 20, 30, 37, 70);
+		for (int k = 0; k < 2; k++) {
+			int q = k;
+			cena("ev-eclipse-" + k, olho, false, p -> {
+				heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "machado_guerra", null);
+				ServerWorld w = p.getServer().getOverworld();
+				p.changeGameMode(GameMode.SPECTATOR);
+				hora(p, 3000);
+				if (com.swordmasters.mundo.Eventos.atual() != null) com.swordmasters.mundo.Eventos.acabar(w, false);
+				com.swordmasters.mundo.Eventos.comecar(w, com.swordmasters.mundo.Eventos.Tipo.ECLIPSE, p);
+				caixa(w, new BlockPos(3980, 179, 4380), new BlockPos(4020, 179, 4420), Blocks.GRASS_BLOCK.getDefaultState());
+				if (q == 1) {
+					p.teleport(w, 4000.5, 181, 4392.5, 0, -6);
+					var s = com.swordmasters.mundo.Eventos.sombra(w, new BlockPos(4000, 180, 4403), "mestre");
+					if (s != null) {
+						s.setAiDisabled(true);
+						s.refreshPositionAndAngles(4000.5, 180, 4403.5, 180, 0);
+						s.setBodyYaw(180);
+						s.setHeadYaw(180);
+					}
+				} else p.teleport(w, 4000.5, 181, 4400.5, -90, -38);
+			});
+		}
+		for (int k = 0; k < 2; k++) {
+			int q = k;
+			cena((k == 1 ? "tela-" : "") + "ev-caravana", olho, false, p -> {
+				ServerWorld w = p.getServer().getOverworld();
+				hora(p, 3000);
+				heroi(p, "planicie", new int[]{9, 9}, "arqueira", "vendaval_3", null);
+				hora(p, 3000);
+				caixa(w, new BlockPos(3960, 179, 4360), new BlockPos(4040, 179, 4440), Blocks.GRASS_BLOCK.getDefaultState());
+				if (com.swordmasters.mundo.Eventos.atual() != null) com.swordmasters.mundo.Eventos.acabar(w, false);
+				p.teleport(w, 4000.5, 180, 4400.5, 0, 0);
+				com.swordmasters.Agenda.depois(4, () -> {
+					boolean foi = com.swordmasters.mundo.Eventos.comecar(w, com.swordmasters.mundo.Eventos.Tipo.CARAVANA, p);
+					var e = com.swordmasters.mundo.Eventos.caravaneiro();
+					System.out.println("CENA caravana " + foi);
+					if (e == null) return;
+					for (Monstro x : w.getEntitiesByClass(Monstro.class, e.getBoundingBox().expand(24), x -> !Monstros.aliado(x.especie.id()))) x.discard();
+					p.teleport(w, e.getX(), 180, e.getZ() - 6.5, 0, 8);
+					if (q == 1) com.swordmasters.Agenda.depois(30, () -> e.interact(p, net.minecraft.util.Hand.MAIN_HAND));
+				});
 			});
 		}
 		cena("arq-itens", olho, false, p -> vitrine(p, new String[]{"vendaval", "vendaval_2", "vendaval_3", "vendaval_4", "traje_elmo_arqueira", "traje_peitoral_arqueira", "traje_calcas_arqueira", "traje_botas_arqueira"}, 4, 2.6));
@@ -1206,6 +1304,7 @@ public class Ensaio implements ClientModInitializer {
 				servidor(mc, p -> {
 					var r = p.getServer().getOverworld().getGameRules();
 					r.get(GameRules.DO_MOB_SPAWNING).set(false, p.getServer());
+					com.swordmasters.Config.trocar("eventos", 0);
 					r.get(GameRules.DO_DAYLIGHT_CYCLE).set(false, p.getServer());
 					r.get(GameRules.DO_WEATHER_CYCLE).set(false, p.getServer());
 					p.getServer().getOverworld().setWeather(999999, 0, false, false);

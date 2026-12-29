@@ -170,3 +170,7 @@
 169 1 elixir_sombras
 170 1 elixir_escamas
 171 1 elixir_pureza
+172 1 meteorito
+173 1 ferro_celeste
+174 0 ampulheta_celeste
+175 0 redeas_lobo redeas_cavalo redeas_cervo

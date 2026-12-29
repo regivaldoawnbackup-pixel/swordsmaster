@@ -74,12 +74,14 @@ public final class Monstros {
 
 	/** Soldado e companheiros: lutam pelo jogador. */
 	public static boolean aliado(String id) {
-		return id.equals("soldado") || id.equals("mercador") || id.equals("guarda_vila") || id.startsWith("pet_");
+		return id.equals("soldado") || id.equals("mercador") || id.equals("guarda_vila") || id.equals("caravaneiro") || id.startsWith("pet_") || id.startsWith("montaria_");
 	}
 
 	private static Monstro criar(EntityType<Monstro> t, World m, Especie e) {
 		if (e.id().equals("pet_dragao_alado")) return new DragaoAlado(t, m, e);
 		if (e.id().startsWith("pet_")) return new Companheiro(t, m, e);
+		if (e.id().startsWith("montaria_")) return new Montaria(t, m, e);
+		if (e.id().equals("caravaneiro")) return new com.swordmasters.vila.Caravaneiro(t, m, e);
 		if (e.id().equals("mercador")) return new com.swordmasters.vila.Mercador(t, m, e);
 		if (e.id().equals("guarda_vila")) return new Guarda(t, m, e);
 		return e.id().equals("soldado") ? new Soldado(t, m, e) : new Monstro(t, m, e);

@@ -64,3 +64,7 @@ rastejante_cristal 220 17 0.32 1.5 1.2 1 0 0 0 0.3 60 140 #3c4a6a #8ff4ff olhar,
 forjado 420 24 0.22 1.7 2.9 1.05 1 0 0 0.9 90 200 #3a3034 #ff7a1c olhar,golem_parado,golem_andar,golem_atacar nucleo_forjado*1*2,gema_fogo*0*2
 lamina_viva 160 16 0.38 0.9 1.9 1 1 0 0 0.1 55 130 #e4eaf6 #8a4af0 olhar,flutuar,atacar fio_vivo*1*2,gema_vento*0*2
 rei_partido 17000 46 0.31 2.6 5 1.55 1 0 1 1.0 8000 8000 #6a4ab8 #7a7c8c olhar,humano_parado,humano_andar,atacar,halo_so fragmento_coroa*2*3,lamina_partida*-2*1,gema_vazio*18*32,gema_astral*14*28,essencia*6*10
+montaria_lobo 400 14 0.36 1.4 1.7 1.15 0 0 0 1 0 0 #6d7c94 #9fdcff olhar,humano_parado,humano_andar,atacar -
+montaria_cavalo 600 14 0.31 1.5 1.9 1.1 0 0 0 1 0 0 #4a3226 #c4ccd8 olhar,humano_parado,humano_andar,atacar -
+montaria_cervo 400 14 0.33 1.4 2.0 1.1 0 0 0 1 0 0 #cedcf0 #d8a83c olhar,humano_parado,humano_andar,atacar -
+caravaneiro 400 2 0.28 0.8 2.1 1 0 0 0 1 0 0 #b8542a #e8c060 olhar,humano_parado,humano_andar,atacar -

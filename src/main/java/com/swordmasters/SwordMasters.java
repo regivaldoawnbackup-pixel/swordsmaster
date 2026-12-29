@@ -140,6 +140,9 @@ public class SwordMasters implements ModInitializer {
 		MATERIAIS.addAll(com.swordmasters.mundo.ItemMundo.COMIDAS);
 		com.swordmasters.mundo.PratoItem.registrar();
 		MATERIAIS.addAll(com.swordmasters.mundo.PratoItem.TODOS);
+		com.swordmasters.mundo.Eventos.registrar(MATERIAIS);
+		com.swordmasters.mundo.RedeasItem.registrar();
+		MATERIAIS.addAll(com.swordmasters.mundo.RedeasItem.TODAS);
 		for (String nome : List.of("laco_almas", "apito_almas", "ovo_dragonita")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new com.swordmasters.classe.AliadoItem(nome)));
 		Equipamentos.registrar();
 		Monstros.registrar();
@@ -323,6 +326,7 @@ public class SwordMasters implements ModInitializer {
 			Arsenal.passar(Agenda.agora());
 			com.swordmasters.mundo.Dia.passar(servidor.getOverworld(), Agenda.agora());
 			if (Agenda.agora() % 40 == 0) LuaDeSangue.passar(servidor, Agenda.agora());
+			if (Agenda.agora() % 20 == 0) com.swordmasters.mundo.Eventos.passar(servidor);
 			if (Agenda.agora() % 100 == 0) Loja.passar(servidor);
 			if (Agenda.agora() % 10 == 0) Masmorra.passar();
 			if (Agenda.agora() % 10 == 0) com.swordmasters.vila.Ataque.passar(servidor);
@@ -336,6 +340,7 @@ public class SwordMasters implements ModInitializer {
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((vitima, fonte, base, dano, bloqueado) -> {
 			Combate.aoSerFerido(vitima, fonte);
 			Passivas.aoSerFerido(vitima, fonte, base);
+			if (vitima instanceof PlayerEntity p && dano >= 5 && fonte.getAttacker() instanceof com.swordmasters.monstro.Monstro c && c.especie.chefe()) com.swordmasters.monstro.Montaria.derrubar(p);
 			Niveis.anotarGolpe(vitima, fonte);
 		});
 		ServerLivingEntityEvents.AFTER_DEATH.register((morto, fonte) -> {
@@ -380,6 +385,7 @@ public class SwordMasters implements ModInitializer {
 			Trindade.limpar();
 			com.swordmasters.lendario.TridenteLancado.limpar();
 			LuaDeSangue.limpar();
+			com.swordmasters.mundo.Eventos.limpar();
 			Loja.limpar();
 			Clas.limpar();
 			Masmorra.limpar();

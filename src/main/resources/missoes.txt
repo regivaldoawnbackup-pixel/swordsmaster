@@ -36,6 +36,8 @@
 3 graal 1 essencia*1 moeda_alma*8
 3 campeao 1 joia_3*2 moeda_alma*8
 3 bestiario 1 joia_4*1 moeda_alma*10
+3 evento 1 joia_3*1 moeda_alma*8
+3 montaria 1 joia_3*1 moeda_alma*6
 4 andar5 1 chave_masmorra*2 essencia*1 moeda_alma*10
 4 monarca 1 essencia*1 moeda_alma*12
 4 conde 1 moeda_alma*35

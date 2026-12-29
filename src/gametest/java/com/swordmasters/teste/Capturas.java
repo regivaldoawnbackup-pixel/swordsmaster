@@ -189,6 +189,7 @@ public class Capturas implements ClientModInitializer {
 					var w = p.getServerWorld();
 					w.setTimeOfDay(6000);
 					w.getGameRules().get(GameRules.DO_MOB_SPAWNING).set(false, w.getServer());
+					com.swordmasters.Config.trocar("eventos", 0);
 					for (var q : net.minecraft.util.math.BlockPos.iterate(-24, 200, -24, 24, 200, 24)) w.setBlockState(q, net.minecraft.block.Blocks.SMOOTH_STONE.getDefaultState());
 					p.teleport(w, 0.5, 201, 0.5, 0, 5);
 					p.setInvulnerable(true);

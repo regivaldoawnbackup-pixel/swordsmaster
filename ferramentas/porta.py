@@ -152,6 +152,7 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/novidades.py',encoding='u
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/dois.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/mundo21.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/reino_bichos.py',encoding='utf-8').read())
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/montarias.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/chefes3d.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/particulas.py',encoding='utf-8').read())
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/tres.py',encoding='utf-8').read())
@@ -185,6 +186,7 @@ nvs(('cl.dica1','%s usa, Shift + %s troca','%s uses, Shift + %s switches'),('cl.
 for _o,_a in((pt,'\nAs duas classes lutam juntas: R usa a habilidade da principal e Z a da segunda, cada uma com o seu ícone e a sua recarga. Y usa o poder do monarca.\nG troca a habilidade da principal, Shift + G a da segunda e Ctrl + G a do monarca.'),(en,'\nBoth classes fight together: R uses the ability of the main one and Z the one of the second, each with its own icon and cooldown. Y uses the power of the monarch.\nG switches the ability of the main class, Shift + G of the second and Ctrl + G of the monarch.')):_o[f'{M}.guia.classes.texto']+=_a
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/arqueira.py',encoding='utf-8').read(),dict(globals())) # 4.9
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/cozinha.py',encoding='utf-8').read(),_cz:=dict(globals()));PRATOS=_cz['PRATOS'] # 4.8
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/eventos.py',encoding='utf-8').read(),dict(globals())) # 5.0
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/vocacoes.py',encoding='utf-8').read(),dict(globals()))
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/golpes.py',encoding='utf-8').read(),dict(globals())) # à parte, para não misturar os nomes curtos
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/livro.py',encoding='utf-8').read())

@@ -416,6 +416,7 @@ public final class Combate {
 		float a = Arsenal.danoRecebido(p, fonte, dano), b = com.swordmasters.equipamento.Bonus.danoRecebido(p, fonte, a);
 		float segurou = dano <= 0 ? 1 : a / dano;
 		dano = Passivas.danoRecebido(p, fonte, b);
+		if (p.getVehicle() instanceof com.swordmasters.monstro.Montaria c && c.qual.equals("cavalo")) dano *= 0.75f;
 		com.swordmasters.nivel.Dificuldade.anotarGolpe(golpe, b <= 0 ? 0 : segurou * dano / b);
 		EspadaItem e = EspadaItem.naMao(p);
 		if (e == null) return dano;

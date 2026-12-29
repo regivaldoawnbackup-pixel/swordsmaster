@@ -50,6 +50,8 @@ public class Monstro extends HostileEntity {
 	/** 0 é um monstro comum; de 1 a 3, um elite com esse tanto de dons. */
 	private int elite;
 	private java.util.List<Elite.Dom> dons = java.util.List.of();
+	/** A sombra que o Eclipse traz: menos vida, sem revanche nem Pesadelo, e prêmio próprio. */
+	private static final net.minecraft.entity.data.TrackedData<Boolean> SOMBRA = net.minecraft.entity.data.DataTracker.registerData(Monstro.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
 	/** Os pedaços do Dividido não rendem nada. */
 	public boolean semSaque;
 
@@ -59,6 +61,27 @@ public class Monstro extends HostileEntity {
 
 	public java.util.List<Elite.Dom> dons() {
 		return dons;
+	}
+
+	@Override
+	protected void initDataTracker(net.minecraft.entity.data.DataTracker.Builder b) {
+		super.initDataTracker(b);
+		b.add(SOMBRA, false);
+	}
+
+	public boolean sombra() {
+		return dataTracker.get(SOMBRA);
+	}
+
+	public void tornarSombra() {
+		decidiu = true;
+		resiste *= 0.4f;
+		vestirSombra();
+	}
+
+	private void vestirSombra() {
+		dataTracker.set(SOMBRA, true);
+		if (barra != null) barra.setName(net.minecraft.text.Text.translatable("swordmasters.ev.sombra", getType().getName()).withColor(0xB08CFF));
 	}
 
 	void vestirElite(int grau, java.util.List<Elite.Dom> l) {
@@ -376,6 +399,7 @@ public class Monstro extends HostileEntity {
 		if (decidiu) n.putBoolean("pesadelo", pesadelo);
 		if (ultimaForca) n.putBoolean("ultimaForca", true);
 		if (semSaque) n.putBoolean("semSaque", true);
+		if (sombra()) n.putBoolean("sombra", true);
 		if (elite > 0) {
 			n.putInt("elite", elite);
 			n.putString("dons", String.join(" ", dons.stream().map(Enum::name).toList()));
@@ -394,6 +418,7 @@ public class Monstro extends HostileEntity {
 		if (n.contains("resiste")) resiste = n.getFloat("resiste");
 		ultimaForca = n.getBoolean("ultimaForca");
 		semSaque = n.getBoolean("semSaque");
+		if (n.getBoolean("sombra")) vestirSombra();
 		if (n.getInt("elite") > 0) try {
 			vestirElite(Math.min(3, n.getInt("elite")), java.util.Arrays.stream(n.getString("dons").split(" ")).map(Elite.Dom::valueOf).toList());
 		} catch (IllegalArgumentException e) {
@@ -486,6 +511,14 @@ public class Monstro extends HostileEntity {
 	protected void dropLoot(DamageSource fonte, boolean porJogador) {
 		if (!porJogador || semSaque) return;
 		PlayerEntity p = fonte.getAttacker() instanceof PlayerEntity a ? a : null;
+		if (sombra()) {
+			premiado = p != null && p.squaredDistanceTo(this) < 6400 ? p : null;
+			soltar("moeda_alma", 10 + random.nextInt(8));
+			soltar("essencia", 1);
+			soltar("elixir_vida", 2);
+			if (random.nextInt(3) == 0) soltar("ferro_celeste", 2);
+			return;
+		}
 		// cada nível de Pilhagem rende 25% a mais; o saque dos chefes cai perto de quem venceu
 		float vezes = p == null ? 1 : 1 + 0.25f * com.swordmasters.equipamento.Bonus.pilhagem(p);
 		if (pesadelo) vezes *= 2;

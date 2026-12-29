@@ -154,6 +154,8 @@ public final class Niveis {
 		if (morto instanceof Monstro x && x.semSaque) xp = 0;
 		xp *= com.swordmasters.mundo.LuaDeSangue.xp(m) * com.swordmasters.monstro.Elite.xp(morto);
 		if (luta == null || xp == 0) return;
+		boolean sombra = morto instanceof Monstro s && s.sombra();
+		if (sombra) xp = Math.max(1, xp * 2 / 5);
 		boolean chefe = Bonus.chefe(morto) || xp >= CHEFE && !(morto instanceof Monstro x && x.elite() > 0);
 		PlayerEntity ultimo = null;
 		long quando = -1;
@@ -165,10 +167,12 @@ public final class Niveis {
 			if (chefe) {
 				darXp(p, xp);
 				Companheiros.ganharJunto(p, xp);
-				Missoes.anotar(p, id.getPath());
-				com.swordmasters.vila.Pedidos.derrotou(p, morto);
-				Monarcas.derrotou(p, id.getPath());
-				if (morto instanceof Monstro x) Bestiario.derrotou(p, x);
+				if (!sombra) {
+					Missoes.anotar(p, id.getPath());
+					com.swordmasters.vila.Pedidos.derrotou(p, morto);
+					Monarcas.derrotou(p, id.getPath());
+					if (morto instanceof Monstro x) Bestiario.derrotou(p, x);
+				}
 			}
 			if (e.getValue() > quando) {
 				quando = e.getValue();

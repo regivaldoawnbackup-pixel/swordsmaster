@@ -15,6 +15,10 @@ public final class Estado {
 	public static boolean lua;
 	private static float luaSuave;
 	private static long luaAntes;
+	/** Sol encoberto, e quanto do escuro já chegou. */
+	public static boolean eclipse;
+	private static float eclipseSuave;
+	private static long eclipseAntes;
 	static int xpGanho;
 	static long xpQuando;
 
@@ -27,6 +31,14 @@ public final class Estado {
 		luaAntes = t;
 		luaSuave += ((lua ? 1 : 0) - luaSuave) * Math.min(1, dt);
 		return luaSuave < 0.01f ? 0 : luaSuave;
+	}
+
+	public static float eclipse() {
+		long t = agora();
+		float dt = Math.min(0.1f, (t - eclipseAntes) / 1000f);
+		eclipseAntes = t;
+		eclipseSuave += ((eclipse ? 1 : 0) - eclipseSuave) * Math.min(1, dt * 0.8f);
+		return eclipseSuave < 0.01f ? 0 : eclipseSuave;
 	}
 
 	static long agora() {
@@ -84,7 +96,8 @@ public final class Estado {
 		ficha = new Ficha();
 		iniciada = false;
 		mana = 100;
-		lua = false;
+		lua = eclipse = false;
+		eclipseSuave = 0;
 		luaSuave = 0;
 		poderAte = superAte = 0;
 		java.util.Arrays.fill(habAte, 0);

@@ -1077,12 +1077,12 @@ final class Ataques {
 			despertar(m, c.casa(), c.revanche);
 			return;
 		}
-		com.swordmasters.mundo.Revanche.venceu(c, m, c.lutadores(m), c.durou(m));
+		if (!c.sombra()) com.swordmasters.mundo.Revanche.venceu(c, m, c.lutadores(m), c.durou(m));
 		PlayerEntity p = f.getAttacker() instanceof PlayerEntity a ? a : m.getClosestPlayer(c, 80);
 		com.swordmasters.Titulo.perto(m, pos, 80, Text.translatable("swordmasters.chefe.vitoria").formatted(net.minecraft.util.Formatting.GOLD), Text.translatable("swordmasters.chefe.derrotado", nome(c)), 3);
 		Util.som(m, "+vitoria", pos, 1, 3);
 		Util.onda(m, Elemento.LUZ, pos, 14);
-		if (p == null || !c.especie.id().equals("mestre") || c.getRandom().nextFloat() >= 0.1f) return;
+		if (p == null || c.sombra() || !c.especie.id().equals("mestre") || c.getRandom().nextFloat() >= 0.1f) return;
 		c.dropStack(new net.minecraft.item.ItemStack(com.swordmasters.lendario.Trindade.ITENS.get(0)));
 		m.getServer().getPlayerManager().broadcast(Text.translatable("swordmasters.chefe.trindade", p.getName()).formatted(net.minecraft.util.Formatting.GOLD), false);
 		Util.som(m, "block.beacon.activate", pos, 1.4, 3);

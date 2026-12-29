@@ -107,7 +107,7 @@ public final class Hud {
 			mana = mana < 0 ? alvo : perto(mana, alvo, 0.016f, 9);
 			int x = w / 2 + 10, y = h - 49;
 			if (p.getAir() < p.getMaxAir() || p.isSubmergedInWater()) y -= 10;
-			if (p.getVehicle() instanceof LivingEntity v && !(v instanceof com.swordmasters.monstro.DragaoAlado)) y -= 10 * Math.max(0, (int) Math.ceil(v.getMaxHealth() / 20) - 1);
+			if (p.getVehicle() instanceof LivingEntity v && !(v instanceof com.swordmasters.monstro.DragaoAlado) && !(v instanceof com.swordmasters.monstro.Montaria)) y -= 10 * Math.max(0, (int) Math.ceil(v.getMaxHealth() / 20) - 1);
 			barraPixel(c, x, y + 1, 74, mana, mana, 0xFF9CC5FF, 0xFF2F7BFF, 0xFF1D4FC0);
 			new Desenho(c).pixels(FRASCO, x + 72, y, 1, AZUL);
 			numero(c, Estado.mana + "/" + f.manaMax(), x + 36, y + 1.8f);

@@ -34,6 +34,10 @@ _dois=('Para o nível II: a pedra do elemento + ela + 1 barra de netherite, na b
 _const=('Bloco de construção.','Building block.')
 # regra, para que serve (pt, en), como conseguir (pt, en); a primeira que servir vale
 _SV=[
+ (r'ferro_celeste',('Faz as Rédeas do Cavalo de Guerra, a Ampulheta Celeste e a Estrela Cadente, e leva 4 barras de Dourânio a 2 de Rubrânio.','Makes the War Horse Reins, the Celestial Hourglass and the Shooting Star, and turns 4 Dorium ingots into 2 Rubrium ones.'),('Quebre os meteoritos que caem na Chuva de Meteoros, com picareta de diamante. O Caravaneiro também vende.','Break the meteorites that fall in the Meteor Shower, with a diamond pickaxe. The Caravan Master also sells it.')),
+ (r'meteorito',('Quebre com picareta de diamante para pegar Ferro Celeste. Com Toque Suave, vira um bloco que brilha.','Break it with a diamond pickaxe to get Celestial Iron. With Silk Touch, it is a glowing block.'),('Cai na Chuva de Meteoros, à noite, no mundo normal.','Falls in the Meteor Shower, at night, in the Overworld.')),
+ (r'ampulheta_celeste',('Chama um evento: Chuva de Meteoros (noite), Eclipse ou Caravana (dia). Agachado troca qual.','Calls an event: Meteor Shower (night), Eclipse or Caravan (day). Sneaking switches which.')),
+ (r'redeas_[a-z]+',('Botão direito chama a montaria e já põe você em cima; usar de novo guarda.','Right-click calls the mount with you on it; using it again dismisses it.')),
  (r'espada_supremo.*',('A espada mais forte do mod. '+_pod[0]+_cam[0],'The strongest sword in the mod. '+_pod[1]+_cam[1])),
  (r'espada_(wither|dragao)(_.*)?',(_pod[0]+'Já começa mais forte que as elementais. '+_cam[0],_pod[1]+'Starts out stronger than the elemental ones. '+_cam[1])),
  (r'espada_[a-z]+',('Arma elemental, nível I. '+_pod[0]+'Para o nível II: uma pedra de fusão do elemento + ela + 1 barra de netherite, na Bancada de Fusão ou na de ferraria.','Elemental weapon, level I. '+_pod[1]+'For level II: a fusion stone of its element + this + 1 netherite ingot, in the Fusion Bench or the smithing table.')),

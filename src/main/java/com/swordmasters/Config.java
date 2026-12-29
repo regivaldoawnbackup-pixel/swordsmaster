@@ -42,6 +42,7 @@ public final class Config {
 		op("xp", 1, 10, "Experiencia do SwordMasters ganha", "SwordMasters experience earned");
 		op("elites", 1, 10, "Chance de um monstro nascer elite (0 desliga)", "Chance of a monster spawning as an elite (0 turns off)");
 		op("fendas", 1, 10, "Frequencia das Fendas (0 desliga)", "How often Rifts open (0 turns off)");
+		op("eventos", 1, 10, "Frequencia da Chuva de Meteoros, do Eclipse e da Caravana (0 desliga)", "How often the Meteor Shower, the Eclipse and the Caravan come (0 turns off)");
 		for (String k : OPCOES.keySet()) VALE.put(k, OPCOES.get(k).padrao);
 	}
 
@@ -114,6 +115,10 @@ public final class Config {
 				var p = c.getSource().getPlayerOrThrow();
 				Elemento[] l = {Elemento.FOGO, Elemento.GELO, Elemento.VENENO, Elemento.SOMBRA, Elemento.LUZ, Elemento.SANGUE};
 				return com.swordmasters.mundo.Fenda.abrir(p.getServerWorld(), p, l[p.getRandom().nextInt(l.length)]) ? 1 : 0;
+			}));
+			for (com.swordmasters.mundo.Eventos.Tipo t : com.swordmasters.mundo.Eventos.Tipo.values()) raiz.then(CommandManager.literal(t.id()).executes(c -> {
+				var p = c.getSource().getPlayerOrThrow();
+				return com.swordmasters.mundo.Eventos.comecar(p.getServer().getOverworld(), t, p) ? 1 : 0;
 			}));
 			d.register(raiz);
 		});
