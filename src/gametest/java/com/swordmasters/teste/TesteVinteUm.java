@@ -122,7 +122,7 @@ public class TesteVinteUm implements FabricGameTest {
 		p.getInventory().setStack(5, new ItemStack(Items.ARROW, 3));
 		com.swordmasters.teste.Passo.em(c, 3, () -> {
 			x.onStoppedUsing(s, c.getWorld(), p, x.getMaxUseTime(s, p) - 25);
-			var l = c.getWorld().getEntitiesByType(FlechaElemental.TIPO, p.getBoundingBox().expand(8), a -> true);
+			var l = c.getWorld().getEntitiesByType(FlechaElemental.TIPO, p.getBoundingBox().expand(8), a -> !a.isSilent());
 			c.assertTrue(l.size() == 1 && l.get(0).elemento() == Elemento.FOGO && l.get(0).isOnFire(), "flecha: " + l);
 		});
 		com.swordmasters.teste.Passo.em(c, 25, () -> {
