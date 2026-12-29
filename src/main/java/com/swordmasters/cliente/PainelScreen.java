@@ -378,12 +378,12 @@ public class PainelScreen extends Screen {
 		d.barra(sx + 7, y + 29, sw - 14, 5, cresce("r:mana", (float) Estado.mana / f.manaMax()), 0xFF8CC2FF, 0xFF2467E8);
 		y += 43;
 		String[][] linhas = {
-				{"st.dano", "+" + Math.round(6 * f.hab(Hab.FORCA) + f.bonus("dano")) + "%"}, {"st.critico", Math.round(4 * f.hab(Hab.CRITICO) + f.bonus("critico")) + "%"},
-				{"st.execucao", "+" + 10 * f.hab(Hab.EXECUCAO) + "%"}, {"st.roubo", decimal(0.4 * f.hab(Hab.ROUBO) + f.bonus("roubo"))},
+				{"st.dano", "+" + Math.round(100 * Hab.POR_FORCA * f.hab(Hab.FORCA) + f.bonus("dano")) + "%"}, {"st.critico", Math.round(Hab.critico(f.hab(Hab.CRITICO)) + f.bonus("critico")) + "%"},
+				{"st.execucao", "+" + Hab.conta(Hab.execucao(f.hab(Hab.EXECUCAO))) + "%"}, {"st.roubo", decimal(Hab.roubo(f.hab(Hab.ROUBO)) + f.bonus("roubo"))},
 				{"st.regen", decimal(f.manaPorSegundo())}, {"st.custo", "-" + Math.round(100 * (1 - f.fatorCusto())) + "%"},
 				{"st.recarga", "-" + Math.round(100 * (1 - f.fatorRecarga())) + "%"}, {"st.defesa", "-" + Math.round(100 * (1 - (1 - Hab.defesa(f.hab(Hab.DEFESA)) / 100f) * (1 - f.bonus("defesa") / 100))) + "%"},
-				{"st.desvio", Math.round(Hab.desvio(f.hab(Hab.AGIL)) + f.bonus("desvio")) + "%"}, {"st.xp", "+" + Math.round(10 * f.hab(Hab.CACADOR) + f.bonus("xp")) + "%"},
-				{"st.velataque", "+" + 3 * f.hab(Hab.VELOCIDADE) + "%"}, {"st.frutos", "" + f.frutoVida}, {"st.cristais", "" + f.frutoMana}};
+				{"st.desvio", Math.round(Hab.desvio(f.hab(Hab.AGIL)) + f.bonus("desvio")) + "%"}, {"st.xp", "+" + Math.round(Hab.xp(f.hab(Hab.CACADOR)) + f.bonus("xp")) + "%"},
+				{"st.velataque", "+" + Hab.conta(Hab.velocidade(f.hab(Hab.VELOCIDADE))) + "%"}, {"st.frutos", "" + f.frutoVida}, {"st.cristais", "" + f.frutoMana}};
 		c().draw();
 		float altura = ch - 43 - 37, passo = Math.min(11, (altura - 8) / linhas.length), e = Math.min(0.8f, passo / 9.5f);
 		cartao(sx, y, sw, passo * linhas.length + 8, 0, OURO);
@@ -404,7 +404,7 @@ public class PainelScreen extends Screen {
 			d.texto(tr("st.arma"), sx + 32, ay + 6, 0.6f, CINZA);
 			Text n = p.getMainHandStack().getName();
 			d.texto(n, sx + 32, ay + 13, Math.min(0.85f, (sw - 38) / Math.max(1, Desenho.largura(n, 1))), BRANCO);
-			d.texto(tr("st.dano").append(" " + (1 + Math.round(arma.getMaterial().getAttackDamage()))), sx + 32, ay + 22, 0.7f, OURO);
+			d.texto(tr("st.dano").append(" " + (1 + Math.round(arma.getMaterial().getAttackDamage())) + " → " + Dano.comForca(p.getMainHandStack())), sx + 32, ay + 22, 0.7f, OURO);
 		}
 	}
 

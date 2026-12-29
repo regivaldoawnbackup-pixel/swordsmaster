@@ -276,7 +276,7 @@ public class TesteEquilibrio implements FabricGameTest {
 	/** Agilidade alta já travou o jogo: toda habilidade tem de responder em todo nível. */
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
 	public void habilidadesEmTodoNivel(TestContext c) {
-		for (Hab h : Hab.values()) for (int n = 0; n <= Math.min(60, h.limite()); n++) h.diz(n).getString();
+		for (Hab h : Hab.values()) for (int n = 0; n <= 100; n++) h.diz(n).getString();
 		c.assertTrue(Hab.desvio(5) == 0 && Hab.desvio(6) == 2 && Hab.desvio(15) == 20 && Hab.desvio(25) == 30, "desvio");
 		c.complete();
 	}

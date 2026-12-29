@@ -103,7 +103,7 @@ public final class Niveis {
 	public static void darXp(PlayerEntity p, double base) {
 		Ficha f = de(p);
 		if (f.nivel >= Ficha.NIVEL_MAX) return;
-		f.xp += (int) Math.round(base * (1 + 0.1 * f.hab(Hab.CACADOR) + f.bonus("xp") / 100) * (f.minutosTurbo() > 0 ? 2 : 1) * Dificuldade.xp(p) * com.swordmasters.Config.de("xp"));
+		f.xp += (int) Math.round(base * (1 + Hab.xp(f.hab(Hab.CACADOR)) / 100 + f.bonus("xp") / 100) * (f.minutosTurbo() > 0 ? 2 : 1) * Dificuldade.xp(p) * com.swordmasters.Config.de("xp"));
 		int antes = f.nivel;
 		while (f.nivel < Ficha.NIVEL_MAX && f.xp >= Ficha.custo(f.nivel)) f.xp -= Ficha.custo(f.nivel++);
 		if (f.nivel >= Ficha.NIVEL_MAX) f.xp = 0;
@@ -195,7 +195,7 @@ public final class Niveis {
 		Bonus.aoDerrotar(ultimo, morto);
 		Passivas.aoDerrotar(ultimo, morto);
 		com.swordmasters.classe.Maestria.aprender(ultimo, chefe ? 60 : morto instanceof Monstro ? 3 : 1);
-		if (ultimo.getRandom().nextFloat() < 0.04f * hab(ultimo, Hab.CACADOR))
+		for (float sorte = Hab.gema(hab(ultimo, Hab.CACADOR)) / 100; sorte > 0; sorte--) if (ultimo.getRandom().nextFloat() < sorte)
 			morto.dropStack(new ItemStack(Registries.ITEM.get(SwordMasters.id("gema_" + GEMAS.get(ultimo.getRandom().nextInt(GEMAS.size()))))));
 	}
 
@@ -207,11 +207,11 @@ public final class Niveis {
 		Ficha f = de(p);
 		if (com.swordmasters.classe.Alvos.emHabilidade()) com.swordmasters.Numeros.tipo = com.swordmasters.Numeros.HABILIDADE;
 		dano = Arsenal.flecha(p, fonte.getSource(), alvo, dano);
-		dano = (com.swordmasters.classe.Arqueira.seco ? dano : Passivas.danoCausado(p, alvo, fonte, Bonus.danoCausado(p, alvo, dano))) * (1 + 0.06f * f.hab(Hab.FORCA));
-		if (alvo.getHealth() < alvo.getMaxHealth() * 0.3f) dano *= 1 + 0.1f * f.hab(Hab.EXECUCAO);
+		dano = (com.swordmasters.classe.Arqueira.seco ? dano : Passivas.danoCausado(p, alvo, fonte, Bonus.danoCausado(p, alvo, dano))) * Hab.forca(f.hab(Hab.FORCA));
+		if (alvo.getHealth() < alvo.getMaxHealth() * 0.3f) dano *= 1 + Hab.execucao(f.hab(Hab.EXECUCAO)) / 100;
 		dano *= com.swordmasters.classe.Maestria.dano(p) * Bestiario.dano(f, alvo);
-		if (p.getRandom().nextFloat() < 0.04f * f.hab(Hab.CRITICO) || com.swordmasters.classe.Maestria.afiou(p)) {
-			dano *= 2;
+		if (p.getRandom().nextFloat() * 100 < Hab.critico(f.hab(Hab.CRITICO)) || com.swordmasters.classe.Maestria.afiou(p)) {
+			dano *= Hab.forcaCritico(f.hab(Hab.CRITICO));
 			com.swordmasters.Numeros.tipo = com.swordmasters.Numeros.CRITICO;
 			m.spawnParticles(ParticleTypes.CRIT, alvo.getX(), alvo.getBodyY(0.6), alvo.getZ(), 14, 0.3, 0.3, 0.3, 0.4);
 			m.playSound(null, alvo.getX(), alvo.getY(), alvo.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, SoundCategory.PLAYERS, 1, 1.3f);
@@ -226,7 +226,7 @@ public final class Niveis {
 		int n = hab(p, Hab.ROUBO);
 		if (n == 0 || Agenda.agora() - CURA.getOrDefault(p.getUuid(), -99L) < 8) return;
 		CURA.put(p.getUuid(), Agenda.agora());
-		p.heal(0.4f * n);
+		p.heal(Hab.roubo(n));
 	}
 
 	/** Corações extras e velocidade. */
@@ -242,7 +242,7 @@ public final class Niveis {
 			if (p.getHealth() > p.getMaxHealth()) p.setHealth(p.getMaxHealth());
 		}
 		var golpe = p.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_SPEED);
-		double rapido = 0.03 * f.hab(Hab.VELOCIDADE);
+		double rapido = Hab.velocidade(f.hab(Hab.VELOCIDADE)) / 100;
 		if (golpe != null) {
 			var tem = golpe.getModifier(GOLPE_RAPIDO);
 			if (rapido == 0 && tem != null) golpe.removeModifier(GOLPE_RAPIDO);

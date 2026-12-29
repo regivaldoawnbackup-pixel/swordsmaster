@@ -62,6 +62,13 @@ public final class Dificuldade {
 		return 1;
 	}
 
+	/** A Força deste jogador comparada com a que se espera no nível dele. */
+	public static float empenho(PlayerEntity p) {
+		Ficha f = Niveis.de(p);
+		int certo = Math.round(Math.min(f.nivel, 100) * 0.42f + Math.max(0, f.nivel - 100) * 0.3f);
+		return (float) Math.max(0.8, Math.pow(Hab.forca(f.hab(Hab.FORCA)) / Hab.forca(certo), 0.4));
+	}
+
 	/** Quanto o chefe aguenta a mais por causa da força que se espera deste nível. */
 	public static double couraca(PlayerEntity p, Monstro c) {
 		Ficha f = Niveis.de(p);

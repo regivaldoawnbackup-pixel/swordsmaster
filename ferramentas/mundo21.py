@@ -4,18 +4,18 @@ exec(open(LOC+'bichos.py',encoding='utf-8').read());exec(open(LOC+'lugares21.py'
 _g=dict(ARTE);exec(open(LOC+'arte21.py',encoding='utf-8').read(),_g);ITEM21,ART21,ARMA21=_g['ITEM21'],_g['ART21'],_g['ARMA21']
 ARTE['desenha']({**ITEM21,**{'art_'+k:v for k,v in ART21.items()}})
 # ---------- força: cada nível vale bem mais que o anterior ----------
-_f=(1.2,1.6,2.1,2.8,3.7);_l=[]
+_f=(1.2,1.6,2.1,2.8,3.7);_l=[];MAIS=1.3 # 7.1: todas as armas batem 30% mais
 _b1={l.split()[0].split('_')[1]:int(l.split()[1]) for l in open(R+'espadas.txt') if len(l.split()[0].split('_'))==2}
 for l in open(R+'espadas.txt').read().split('\n'):
     c=l.split(' ')
     if len(c)>2:
-        n=c[0].split('_');k=int(n[2])-1 if len(n)>2 else 0;b=_b1[n[1]];c[1]=str(round(b*(1.1+.45*k) if n[1]=='supremo' else b*_f[k]))
+        n=c[0].split('_');k=int(n[2])-1 if len(n)>2 else 0;b=_b1[n[1]];c[1]=str(round(MAIS*(b*(1.1+.45*k) if n[1]=='supremo' else b*_f[k])))
     _l.append(' '.join(c))
 open(R+'espadas.txt','w').write('\n'.join(_l));_l=[]
 for l in open(R+'armas.txt').read().split('\n'):
     c=l.split(' ')
-    if len(c)>2 and c[0].startswith('adaga_'):c[1]=str(round(int(c[1])*((1.4 if c[0].endswith('_2') else 1.2) if 'supremo' in c[0] else 2.1 if c[0].endswith('_2') else 1.5)))
-    elif len(c)>2:c[1]=str(round(int(c[1])*(1.35 if c[0].endswith('_2') and 'supremo' not in c[0] else 1.15)))
+    if len(c)>2 and c[0].startswith('adaga_'):c[1]=str(round(MAIS*int(c[1])*((1.4 if c[0].endswith('_2') else 1.2) if 'supremo' in c[0] else 2.1 if c[0].endswith('_2') else 1.5)))
+    elif len(c)>2:c[1]=str(round(MAIS*int(c[1])*(1.35 if c[0].endswith('_2') and 'supremo' not in c[0] else 1.15)))
     _l.append(' '.join(c))
 open(R+'armas.txt','w').write('\n'.join(_l))
 # os chefes acompanham as espadas novas

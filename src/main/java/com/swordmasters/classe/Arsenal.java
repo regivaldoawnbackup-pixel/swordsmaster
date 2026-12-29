@@ -223,7 +223,7 @@ public final class Arsenal {
 		ArcoItem arco = tiro == null ? null : FLECHAS.remove(tiro);
 		if (arco == null) return n;
 		Elemento k = sorteado(arco.tipo, p);
-		n *= arco.dado.forca * (1 + 0.01f * Niveis.de(p).nivel);
+		n *= 1.3f * arco.dado.forca * (1 + 0.01f * Niveis.de(p).nivel);
 		if (k == LUZ && mortoVivo(alvo)) n *= 1.6f;
 		if (k == SOMBRA && p.getRandom().nextFloat() < 0.3f) n *= 2;
 		float fim = n;

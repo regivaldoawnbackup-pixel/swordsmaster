@@ -13,37 +13,80 @@ public enum Hab {
 	/** Fica no fim para não mudar o número das outras. */
 	VELOCIDADE(Arvore.COMBATE, "adaga_vento");
 
-	public static final int MAX = 25;
-	/** Acima de 15, os bônus que não podem chegar a 100% crescem 1% por ponto. */
-	private static final int CHEIO = 15;
+	public static final int MAX = 100;
+	/** Até 15 pontos cada um vale cheio; até 25, 1%; daí até 100 falta pouco para o teto, e ele nunca chega a 100%. */
+	private static final int CHEIO = 15, MEIO = 25;
+	/** Quanto cada ponto de Força soma ao dano. */
+	public static final float POR_FORCA = 0.08f;
 
 	public boolean semLimite() {
-		return this == VIDA || this == MANA;
+		return this == VIDA || this == MANA || this == FORCA;
 	}
 
 	public int limite() {
-		return semLimite() ? 1_000_000 : this == FORCA ? 50 : MAX;
+		return semLimite() ? 1_000_000 : MAX;
 	}
 
-	private static int porCento(int n, int cada) {
-		return cada * Math.min(n, CHEIO) + Math.max(0, n - CHEIO);
+	private static float porCento(int n, int cada, float teto) {
+		float meio = cada * CHEIO + MEIO - CHEIO;
+		return n <= MEIO ? cada * Math.min(n, CHEIO) + Math.max(0, n - CHEIO) : meio + (teto - meio) * (n - MEIO) / (MAX - MEIO);
 	}
 
-	public static int defesa(int n) {
-		return porCento(n, 4);
+	/** Cheio até 25 pontos, mais devagar depois. */
+	private static float devagar(int n, float cada, float depois) {
+		return cada * Math.min(n, MEIO) + depois * Math.max(0, n - MEIO);
 	}
 
-	public static int recarga(int n) {
-		return porCento(n, 4);
+	public static float forca(int n) {
+		return 1 + POR_FORCA * n;
 	}
 
-	public static int economia(int n) {
-		return porCento(n, 5);
+	public static float defesa(int n) {
+		return porCento(n, 4, 85);
+	}
+
+	public static float recarga(int n) {
+		return porCento(n, 4, 85);
+	}
+
+	public static float economia(int n) {
+		return porCento(n, 5, 95);
+	}
+
+	/** Chance de crítico, em %; depois de 25 pontos é o crítico que fica mais forte. */
+	public static float critico(int n) {
+		return Math.min(100, 4 * n);
+	}
+
+	/** Por quanto o crítico multiplica o dano. */
+	public static float forcaCritico(int n) {
+		return 2 + 0.02f * Math.max(0, n - MEIO);
+	}
+
+	public static float execucao(int n) {
+		return devagar(n, 10, 4);
+	}
+
+	public static float roubo(int n) {
+		return devagar(n, 0.4f, 0.2f);
+	}
+
+	public static float velocidade(int n) {
+		return devagar(n, 3, 1);
+	}
+
+	public static float xp(int n) {
+		return devagar(n, 10, 4);
+	}
+
+	/** Chance de gema extra; acima de 100% pode vir a segunda. */
+	public static float gema(int n) {
+		return devagar(n, 4, 1);
 	}
 
 	/** Chance de desviar, a partir de 6 pontos de Agilidade. */
-	public static int desvio(int n) {
-		return n <= 5 ? 0 : Math.min(20, 2 * (n - 5)) + Math.max(0, n - CHEIO);
+	public static float desvio(int n) {
+		return n <= 5 ? 0 : n <= MEIO ? Math.min(20, 2 * (n - 5)) + Math.max(0, n - CHEIO) : 30 + 20f * (n - MEIO) / (MAX - MEIO);
 	}
 
 	public enum Arvore {
@@ -80,26 +123,31 @@ public enum Hab {
 		return String.format(Locale.ROOT, "%.1f", v);
 	}
 
+	/** Sem casa decimal quando o número é inteiro. */
+	public static String conta(float v) {
+		return Math.abs(v - Math.round(v)) < 0.05f ? "" + Math.round(v) : decimal(v);
+	}
+
 	/** O que a habilidade faz com n pontos. */
 	public Text diz(int n) {
 		String k = "swordmasters.diz." + id();
 		return switch (this) {
-			case FORCA -> Text.translatable(k, 6 * n);
-			case VELOCIDADE -> Text.translatable(k, 3 * n);
-			case EXECUCAO -> Text.translatable(k, 10 * n);
-			case CRITICO -> Text.translatable(k, 4 * n);
-			case RECARGA -> Text.translatable(k, recarga(n));
-			case DEFESA -> Text.translatable(k, defesa(n));
-			case ROUBO -> Text.translatable(k, decimal(0.4 * n));
+			case FORCA -> Text.translatable(k, conta(100 * POR_FORCA * n));
+			case VELOCIDADE -> Text.translatable(k, conta(velocidade(n)));
+			case EXECUCAO -> Text.translatable(k, conta(execucao(n)));
+			case CRITICO -> n > MEIO ? Text.translatable(k + ".mais", conta(forcaCritico(n) * 100)) : Text.translatable(k, conta(critico(n)));
+			case RECARGA -> Text.translatable(k, conta(recarga(n)));
+			case DEFESA -> Text.translatable(k, conta(defesa(n)));
+			case ROUBO -> Text.translatable(k, decimal(roubo(n)));
 			case MANA -> Text.translatable(k, 20 * n);
 			case REGEN -> Text.translatable(k, decimal(0.6 * n));
-			case ECONOMIA -> Text.translatable(k, economia(n));
+			case ECONOMIA -> Text.translatable(k, conta(economia(n)));
 			case VIDA -> Text.translatable(k, 2 * n);
-			case CACADOR -> Text.translatable(k, 10 * n, 4 * n);
+			case CACADOR -> Text.translatable(k, conta(xp(n)), conta(gema(n)));
 			case AGIL -> {
 				MutableText t = Text.translatable(k, Math.min(100, 20 * n));
 				if (n >= 3) t.append(", ").append(Text.translatable(k + ".vel", n >= 5 ? "II" : "I"));
-				if (n > 5) t.append(", ").append(Text.translatable(k + ".desvio", desvio(n)));
+				if (n > 5) t.append(", ").append(Text.translatable(k + ".desvio", conta(desvio(n))));
 				yield t;
 			}
 		};

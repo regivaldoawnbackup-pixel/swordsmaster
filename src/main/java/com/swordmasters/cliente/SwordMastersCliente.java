@@ -81,6 +81,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 		}
 		Brilho.registrar();
 		com.swordmasters.classe.Porte.noCliente = p -> p == net.minecraft.client.MinecraftClient.getInstance().player ? Estado.ficha : null;
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((s, x, tipo, l) -> Dano.dica(s, l));
 		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((s, x, tipo, l) -> {
 			if (com.swordmasters.classe.Porte.donos(s.getItem()).isEmpty()) return;
 			boolean minha = com.swordmasters.classe.Porte.pode(Estado.ficha, s.getItem());

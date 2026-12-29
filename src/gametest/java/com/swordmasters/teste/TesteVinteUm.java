@@ -97,8 +97,8 @@ public class TesteVinteUm implements FabricGameTest {
 		PlayerEntity p = jogador(c);
 		Ficha f = Niveis.de(p);
 		f.nivel = 200;
-		c.assertTrue(Hab.FORCA.limite() == 50 && Hab.CRITICO.limite() == 25, "limites");
-		c.assertTrue(f.melhorar(Hab.FORCA, 50) && !f.melhorar(Hab.FORCA, 1) && f.hab(Hab.FORCA) == 50, "força: " + f.hab(Hab.FORCA));
+		c.assertTrue(Hab.FORCA.semLimite() && Hab.VIDA.semLimite() && Hab.MANA.semLimite() && Hab.CRITICO.limite() == 100, "limites");
+		c.assertTrue(f.melhorar(Hab.FORCA, 130) && !f.melhorar(Hab.CRITICO, 101) && f.melhorar(Hab.CRITICO, 100) && !f.melhorar(Hab.CRITICO, 1) && f.hab(Hab.FORCA) == 130, "força: " + f.hab(Hab.FORCA));
 		double antes = 0;
 		for (int i = 1; i <= 5; i++) {
 			p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("espada_fogo" + (i > 1 ? "_" + i : ""))));
@@ -108,6 +108,46 @@ public class TesteVinteUm implements FabricGameTest {
 			antes = n;
 		}
 		c.complete();
+	}
+
+	/** Os pontos de Força têm de aparecer no dano de verdade, no monstro comum e no chefe. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "forcaDeVerdade", tickLimit = 900)
+	public void forcaDeVerdade(TestContext c) {
+		PlayerEntity p = jogador(c);
+		Ficha f = Niveis.de(p);
+		f.nivel = 100;
+		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("espada_dragao_5")));
+		int[] pontos = {0, 42, 120};
+		double[][] tirou = new double[2][3];
+		int t = 4;
+		for (int k = 0; k < 2; k++) for (int i = 0; i < 3; i++) {
+			int q = k, n = i;
+			LivingEntity[] e = {null};
+			com.swordmasters.teste.Passo.em(c, t, () -> {
+				f.redistribuir();
+				if (pontos[n] > 0) c.assertTrue(f.melhorar(Hab.FORCA, pontos[n]), "pontos");
+				LivingEntity x = q == 0 ? c.spawnEntity(net.minecraft.entity.EntityType.IRON_GOLEM, new BlockPos(5, 1, 4)) : c.spawnEntity(com.swordmasters.monstro.Monstros.TIPOS.get("mestre"), new BlockPos(5, 1, 4));
+				((net.minecraft.entity.mob.MobEntity) x).setAiDisabled(true);
+				if (q == 0) x.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(100000);
+				x.setHealth(x.getMaxHealth());
+				e[0] = x;
+			});
+			for (int g = 1; g <= 5; g++) com.swordmasters.teste.Passo.em(c, t + g * 20, () -> {
+				float antes = e[0].getHealth();
+				e[0].timeUntilRegen = 0;
+				p.attack(e[0]);
+				tirou[q][n] += antes - e[0].getHealth();
+				e[0].setHealth(e[0].getMaxHealth());
+			});
+			com.swordmasters.teste.Passo.em(c, t + 105, () -> e[0].discard());
+			t += 110;
+		}
+		com.swordmasters.teste.Passo.em(c, t, () -> {
+			System.out.println("CERTO força no dano: monstro " + java.util.Arrays.toString(tirou[0]) + " chefe " + java.util.Arrays.toString(tirou[1]));
+			c.assertTrue(tirou[0][1] > tirou[0][0] * 3.6 && tirou[0][2] > tirou[0][1] * 2.0, "monstro: " + java.util.Arrays.toString(tirou[0]));
+			c.assertTrue(tirou[1][1] > tirou[1][0] * 1.5 && tirou[1][2] > tirou[1][1] * 1.5, "chefe: " + java.util.Arrays.toString(tirou[1]));
+			c.complete();
+		});
 	}
 
 	/** Cada arco solta a flecha do seu elemento, e ela faz efeito mesmo errando o alvo. */

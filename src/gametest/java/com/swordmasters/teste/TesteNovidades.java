@@ -608,9 +608,9 @@ public class TesteNovidades implements FabricGameTest {
 		c.assertTrue(f.nivel == 200, "nível máximo: " + f.nivel);
 		for (Hab h : Hab.values()) f.melhorar(h, 99);
 		for (Hab h : Hab.values()) c.assertTrue(f.hab(h) <= h.limite(), "limite de " + h);
-		// vida e mana não têm limite; as outras param em 25
+		// força, vida e mana não têm limite; as outras param em 100
 		f.redistribuir();
-		c.assertTrue(f.melhorar(Hab.VIDA, 100) && f.melhorar(Hab.MANA, 60) && !f.melhorar(Hab.FORCA, 51) && f.melhorar(Hab.VELOCIDADE, 25), "pontos");
+		c.assertTrue(f.melhorar(Hab.VIDA, 100) && f.melhorar(Hab.MANA, 60) && !f.melhorar(Hab.DEFESA, 101) && f.melhorar(Hab.VELOCIDADE, 25), "pontos");
 		f.frutoVida = 400;
 		f.frutoMana = 100;
 		Niveis.aplicarCorpo(p);

@@ -184,11 +184,11 @@ public class Ficha {
 	}
 
 	public float fatorCusto() {
-		return Math.max(0.15f, (1 - Hab.economia(hab(Hab.ECONOMIA)) / 100f) * (1 - bonus("custo") / 100));
+		return Math.max(0.05f, (1 - Hab.economia(hab(Hab.ECONOMIA)) / 100f) * (1 - bonus("custo") / 100));
 	}
 
 	public float fatorRecarga() {
-		return Math.max(0.2f, (1 - Hab.recarga(hab(Hab.RECARGA)) / 100f) * (1 - bonus("recarga") / 100));
+		return Math.max(0.1f, (1 - Hab.recarga(hab(Hab.RECARGA)) / 100f) * (1 - bonus("recarga") / 100));
 	}
 
 	public NbtCompound gravar() {

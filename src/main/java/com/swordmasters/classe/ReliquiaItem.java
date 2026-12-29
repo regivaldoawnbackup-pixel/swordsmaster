@@ -55,14 +55,14 @@ public class ReliquiaItem extends SwordItem {
 	}
 
 	public static void registrar() {
-		por("presa_hidra", Elemento.VENENO, 70, -1.7f);
-		por("punho_tita", Elemento.TERRA, 190, -3.1f);
-		por("lamina_brasas", Elemento.FOGO, 160, -2.6f);
-		por("foice_estelar", Elemento.ASTRAL, 170, -2.7f);
-		por("lamina_primordial", Elemento.SUPREMO, 250, -2.5f);
-		por("lamina_partida", Elemento.VAZIO, 300, -2.5f);
-		por("oitava_lamina", Elemento.LUZ, 320, -2.4f);
-		por("quebra_eras", Elemento.TERRA, 420, -3f);
+		por("presa_hidra", Elemento.VENENO, 91, -1.7f);
+		por("punho_tita", Elemento.TERRA, 247, -3.1f);
+		por("lamina_brasas", Elemento.FOGO, 208, -2.6f);
+		por("foice_estelar", Elemento.ASTRAL, 221, -2.7f);
+		por("lamina_primordial", Elemento.SUPREMO, 325, -2.5f);
+		por("lamina_partida", Elemento.VAZIO, 390, -2.5f);
+		por("oitava_lamina", Elemento.LUZ, 416, -2.4f);
+		por("quebra_eras", Elemento.TERRA, 546, -3f);
 	}
 
 	private static void por(String nome, Elemento e, int dano, float v) {

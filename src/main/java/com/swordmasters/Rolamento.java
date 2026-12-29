@@ -82,7 +82,7 @@ public final class Rolamento {
 
 	/** Agilidade encurta a espera. */
 	private static int recarga(Ficha f) {
-		return Math.max(26, Math.round((RECARGA - f.hab(Hab.AGIL)) * (1 - f.bonus("folegoRolo") / 100)));
+		return Math.max(26, Math.round((RECARGA - Math.min(25, f.hab(Hab.AGIL)) - 0.16f * Math.max(0, f.hab(Hab.AGIL) - 25)) * (1 - f.bonus("folegoRolo") / 100)));
 	}
 
 	/** O jogo já saiu andando; aqui se confere o fôlego e vale a proteção. */

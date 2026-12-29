@@ -22,7 +22,7 @@ import java.util.Set;
 /** Trindade das Lâminas: três katanas numa só. O botão direito troca; agachado, solta o poder. */
 public class TrindadeItem extends EspadaItem {
 	public TrindadeItem(Elemento tipo) {
-		super(tipo, 4, tipo == Elemento.VENTO ? Elemento.SANGUE : Elemento.VENTO, new Material(0, 70, 25, () -> Ingredient.EMPTY, 9), Rarity.EPIC);
+		super(tipo, 4, tipo == Elemento.VENTO ? Elemento.SANGUE : Elemento.VENTO, new Material(0, 91, 25, () -> Ingredient.EMPTY, 9), Rarity.EPIC);
 	}
 
 	@Override
