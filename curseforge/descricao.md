@@ -3,8 +3,11 @@
 **Elemental swords, dual blades, bosses that grow with you, a story campaign, your own stronghold, an endless dungeon and a realm of its own.** Fabric, Minecraft 1.21.1. Every text is in English and Portuguese.
 
 ## Weapons
-- 15 elemental blades in 5 levels, remade from scratch with a realistic, layered look: folded steel, polished edges and wrapped grips. Katanas of Fire, Lightning, Water, Wind and Blood, royal, elven and arcane swords, a scythe, a trident and a spear, each with a power (right-click) and a super power (sneak + right-click)
+- 15 elemental blades in 5 levels, redrawn in pixel art, each with its own silhouette and veins, runes and gems that glow in the dark. Katanas of Fire, Lightning, Water, Wind and Blood, greatswords, a scythe, a trident and a spear, each with a power (right-click) and a super power (sneak + right-click)
 - Swords with weight: your arm holds the grip in first person, each click swings differently, the blade sways as you turn, and dropped swords stick in the ground. Particles have volume, fall and bounce
+- Sheathed katanas: the first strike is the draw, and after the fight they go back to your hip. Two-handed guard and full-body attack chains
+- Weighty strikes: your body steps in, and damage lands when the blade reaches the enemy. B locks the camera on it, and a flick of the mouse switches to the next one
+- Each class uses only its own weapons; your second class adds its set to yours
 - 572 fusion swords, made at the Fusion Table: the blade mixes both elements
 - 160 more elemental weapons with 3D models: daggers, hammers, bows, staffs and shields
 - Dodge roll with two charges: roll at the last moment for a perfect dodge and a stronger counterattack
@@ -97,6 +100,8 @@ Made by **mno_sett** with the help of AI.
 
 - 15 lâminas elementais em 5 níveis, redesenhadas em pixel art, com silhueta própria e veios, runas e joias que acendem no escuro. Katanas de Fogo, Raio, Água, Vento e Sangue, montantes, foice, tridente e lança, mais 572 espadas de fusão e 160 adagas, martelos, cajados, arcos e escudos
 - Katanas na bainha: o primeiro golpe é o saque, e depois da luta elas voltam para a cintura. Guarda com as duas mãos e sequências de golpes com o corpo todo
+- Golpe com peso: o corpo avança, e o dano sai quando a lâmina chega no inimigo. A tecla B trava a câmera nele, e um puxão no mouse passa para o do lado
+- Cada classe usa só as armas dela; com a segunda classe, você soma as das duas
 - Espadas com peso: seu braço segura o cabo em primeira pessoa, cada clique dá um golpe diferente, a lâmina balança quando você vira, e a espada largada finca no chão. As partículas têm volume, caem e quicam
 - 20 minérios em relevo, cada um com a sua forma e o miolo que brilha no escuro, filões que se ramificam, cristais nas cavernas, geodos elementais e biomas ricos em cada elemento
 - 118 blocos de construção com aba própria: nove pedras com escada, laje, muro e pilar que se monta sozinho, duas madeiras com porta, alçapão e cerca, telhas em seis cores, vitrais, braseiros, lampiões, estandartes, estátuas e urnas

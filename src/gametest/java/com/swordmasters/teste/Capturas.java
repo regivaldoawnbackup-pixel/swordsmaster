@@ -836,7 +836,7 @@ public class Capturas implements ClientModInitializer {
 	private static String[] guardou = {"", ""};
 
 	/** Desde a 6.9, cada classe usa só as armas dela; estas provas são da arma, então a classe sai por um instante. */
-	private void semClasse(MinecraftClient mc, boolean tira) {
+	private static void semClasse(MinecraftClient mc, boolean tira) {
 		servidor(mc, p -> {
 			var f = Niveis.de(p);
 			if (tira) guardou = new String[]{f.classe, f.segunda};
