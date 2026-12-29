@@ -20,7 +20,7 @@ public class TesteTita implements FabricGameTest {
 		e.damage(p.getDamageSources().playerAttack(p), d);
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "tita", tickLimit = 3000)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "tita", tickLimit = 11900)
 	public void partes(TestContext c) {
 		c.assertTrue(Planta.de("arena_tita").ops.length > 0, "a arena");
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
@@ -34,8 +34,6 @@ public class TesteTita implements FabricGameTest {
 		Tita t = (Tita) Monstros.TIPOS.get("tita_eras").create(c.getWorld());
 		t.refreshPositionAndAngles(o.x, o.y - Tita.CHAO, o.z - 10, 0, 0);
 		c.getWorld().spawnEntity(t);
-		int[] quando = {0, 0};
-		float[] vida = {0};
 		Passo.em(c, 10, () -> {
 			c.assertTrue(t.parte(-1) != null && t.parte(1) != null, "os dois punhos nasceram");
 			for (int k = -1; k <= 1; k += 2) c.assertTrue(t.parte(k).getPos().distanceTo(t.getPos().add(t.punho(k, 0))) < 1.5, "o punho está na mão");
@@ -43,46 +41,36 @@ public class TesteTita implements FabricGameTest {
 			golpe(p, t, 9999);
 			c.assertTrue(t.getHealth() == v, "a pedra não quebra");
 		});
-		// golpes de quem está no nível 130, num ritmo comum
-		for (int i = 0; i < 120; i++) Passo.em(c, 20 + i * 13, () -> {
-			for (int k = 0; k < 2; k++) {
-				ParteTita x = t.parte(k == 0 ? -1 : 1);
-				if (t.quebrado(k == 0 ? -1 : 1) || k == 1 && quando[0] == 0) continue;
-				golpe(p, x, 260);
-				if (t.quebrado(k == 0 ? -1 : 1)) quando[k] = (int) c.getTick();
-			}
-		});
-		int fim = 20 + 120 * 13;
-		Passo.em(c, fim - 1, () -> {
-			System.out.println("TITA punhos em " + (quando[0] - 20) + " e " + (quando[1] - quando[0]) + " ticks");
-			c.assertTrue(quando[0] > 100 && quando[1] > 0, "quanto cada punho aguenta: " + quando[0] + " " + quando[1]);
-		});
-		boolean[] viu = {false};
-		for (int i = 60; i < fim + 500; i++) Passo.em(c, i, () -> {
-			if (!t.exposto() || viu[0]) return;
-			viu[0] = true;
-			c.assertTrue(t.quebrado(-1) && t.quebrado(1), "só com os dois quebrados");
-			vida[0] = t.getHealth();
-			golpe(p, t, 260);
-			c.assertTrue(t.getHealth() < vida[0], "o núcleo sente");
-			c.runAtTick(c.getTick() + 5, () -> {
+		// uma luta inteira, com golpes de quem está no nível 130 num ritmo comum: dois punhos, núcleo, e de novo
+		long[] punho = {0}; // quando o primeiro quebrou
+		int[] visto = {0};
+		for (int i = 0; i < 900; i++) Passo.em(c, 20 + i * 13, () -> {
+			if (t.isDead()) return;
+			p.setHealth(1000);
+			p.setPosition(o.add(0, 0, 10));
+			if (t.exposto()) {
+				c.assertTrue(t.quebrado(-1) && t.quebrado(1), "só com os dois quebrados");
+				if (t.parte(0) == null) return;
 				float v = t.getHealth();
-				c.assertTrue(t.parte(0) != null, "o alvo do núcleo está na beira da arena");
 				golpe(p, t.parte(0), 260);
+				float v2 = t.getHealth();
+				c.assertTrue(v2 < v, "bater no núcleo fere o Titã");
 				golpe(p, t, 260);
-				c.assertTrue(t.getHealth() < v && t.getHealth() > v - 1.6f * (vida[0] - v), "bater no núcleo fere o Titã, uma vez só por golpe: " + vida[0] + " " + v + " " + t.getHealth());
-			});
-			System.out.println("TITA golpe no núcleo tira " + (vida[0] - t.getHealth()) + " de " + t.getMaxHealth());
-			c.runAtTick(c.getTick() + Tita.EXPOSTO + 20, () -> {
-				c.assertTrue(!t.quebrado(-1) && !t.quebrado(1) && t.parte(1).isAlive(), "os braços voltam");
-				float v = t.getHealth();
-				golpe(p, t, 9999);
-				c.assertTrue(t.getHealth() == v, "e o núcleo se fecha");
-				t.kill();
-				c.assertTrue(t.isDead() && t.parte(1).isRemoved(), "caiu inteiro");
-				p.discard();
-				c.complete();
-			});
+				c.assertTrue(t.getHealth() == v2, "o golpe em área vale uma vez só");
+				if (t.ciclo() != visto[0]) System.out.println("TITA ciclo " + t.ciclo() + " no tick " + c.getTick() + ", o golpe tira " + (v - v2) + " de " + v);
+				visto[0] = t.ciclo();
+			} else for (int k = -1; k <= 1; k += 2) if (t.parte(k) != null && !t.quebrado(k) && t.parte(k).isAlive()) {
+				golpe(p, t.parte(k), 260);
+				if (t.quebrado(k) && punho[0] == 0) punho[0] = c.getTick();
+				break;
+			}
+			if (!t.isDead()) return;
+			System.out.println("TITA primeiro punho em " + punho[0] / 20 + " s; caiu em " + c.getTick() / 20 + " s, com " + t.ciclo() + " ciclos");
+			c.assertTrue(punho[0] > 160 && punho[0] < 900, "quanto o punho aguenta: " + punho[0]);
+			c.assertTrue(t.ciclo() >= 2 && t.ciclo() <= 5, "ciclos: " + t.ciclo());
+			c.assertTrue(t.parte(-1).isRemoved() && t.parte(0).isRemoved(), "caiu inteiro");
+			p.discard();
+			c.complete();
 		});
 	}
 }

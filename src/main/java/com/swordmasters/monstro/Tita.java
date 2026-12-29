@@ -345,7 +345,7 @@ public class Tita extends Monstro {
 		x.dono = this;
 		x.lado = lado;
 		int nivel = l.stream().mapToInt(p -> Niveis.de(p).nivel).max().orElse(100);
-		x.resiste = (float) (Math.pow(Dificuldade.forca(nivel), 0.75) * (1 + 0.6 * Math.max(0, l.size() - 1)));
+		x.resiste = (float) (0.25 * Math.pow(Dificuldade.forca(nivel), 0.75) * (1 + 0.6 * Math.max(0, l.size() - 1)));
 		x.setCustomName(Text.translatable("swordmasters.tt.punho" + (lado < 0 ? "D" : "E")).formatted(Formatting.GOLD));
 		levar(x);
 		m.spawnEntity(x);

@@ -286,7 +286,9 @@ public class Dupla implements ModInitializer {
 				BlockPos c = new BlockPos(3000, 120, 3000);
 				for (BlockPos q : BlockPos.iterate(c.add(-24, -1, -24), c.add(24, -1, 24))) m.setBlockState(q, net.minecraft.block.Blocks.GRASS_BLOCK.getDefaultState(), 2);
 				Vec3d antes = a.getPos();
+				a.changeGameMode(net.minecraft.world.GameMode.CREATIVE); // no criativo a obra não cobra
 				var f = com.swordmasters.mundo.AjudaFortaleza.erguer(m, c, a, 2);
+				a.changeGameMode(net.minecraft.world.GameMode.SURVIVAL);
 				a.teleport(m, antes.x, antes.y, antes.z, 0, 0);
 				b.teleport(m, antes.x + 2, antes.y, antes.z, 0, 0);
 				certo("a Fortaleza da Ana é também do Bento", f != null && f.nivel == 2 && com.swordmasters.mundo.Fortaleza.da(b) == f);

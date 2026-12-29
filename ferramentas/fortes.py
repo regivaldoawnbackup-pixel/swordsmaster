@@ -159,6 +159,7 @@ def _(o):
     for x in(-3,3):o.B('braseiro',x,1,14);o.B('estatua_lamina[facing=north]',x,1,15);o.pendura('lampiao_ouro',x,7,12,1)
     for x in(-4,4):o.B('bookshelf',x,9,10,x,11,15);
     o.B('enchanting_table',0,9,12);o.B('blue_bed[facing=south,part=foot]',2,9,14);o.B('blue_bed[facing=south,part=head]',2,9,15);o.B('ladder[facing=north]',-3,1,15,-3,8,15) if False else None
+    o.B('tijolos_aco',5,1,10,5,8,10) # a torre abriu este pedaço da parede, e a escada precisa dela
     for i in range(8):o.B('ladder[facing=west]',4,1+i,10)
     o.B('air',4,9,10,4,11,10);o.B('lampiao_ouro',-3,9,10);o.pendura('lampiao_ouro',0,12,12,0)
     # o pátio ganha mármore e luz
