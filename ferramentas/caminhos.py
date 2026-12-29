@@ -34,7 +34,7 @@ for k,a,b,c,d in (('furia','Fúria','Rage','até +%s%% de dano, quanto menos vid
  ('flecha','Pontaria','Marksmanship','+%s%% de dano das flechas','+%s%% arrow damage'),('comando','Comando','Command','lâminas, soldados e companheiros causam +%s%% de dano','blades, soldiers and companions deal +%s%% damage'),
  ('magia','Poder Mágico','Magic Power','habilidades e magias causam +%s%% de dano','abilities and spells deal +%s%% damage'),('cura','Vigor','Vigor','tudo que cura você rende +%s%%','everything that heals you gives +%s%%'),
  ('espinhos','Espinhos','Thorns','devolve %s%% do dano recebido','returns %s%% of the damage taken')):nvs((f'hab.{k}',a,b),(f'diz.{k}',c,d))
-nvs(('foco_classe','Foco da classe: rende 25%% a mais','Class focus: gives 25%% more'),('foco_de','Foco do %s','%s focus'),
+nvs(('foco_classe','Foco da classe: +25%%','Class focus: +25%%'),('foco_de','Foco do %s','%s focus'),
  ('diz.velocidade.arco','. Puxa o arco %s%% mais rápido e a flecha voa %s%% mais veloz','. Draws the bow %s%% faster and arrows fly %s%% quicker'),
  ('diz.mana.mago','. Habilidades e magias: +%s%% de dano','. Abilities and spells: +%s%% damage'),('diz.vida.guardiao','. E +%s%% de dano','. And +%s%% damage'),
  ('aviso.devolvidos','Os atributos agora são da sua classe: %s pontos voltaram para você. Aperte %s para usar.','Attributes now belong to your class: %s points came back to you. Press %s to spend them.'))

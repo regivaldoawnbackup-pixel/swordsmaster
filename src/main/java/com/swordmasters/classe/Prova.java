@@ -49,6 +49,18 @@ public final class Prova {
 		});
 	}
 
+	public static boolean ehEco(net.minecraft.entity.Entity e) {
+		return e.getCommandTags().contains(MARCA);
+	}
+
+	/** A prova é só dos dois: ninguém de fora fere o Eco, e o Eco não fere mais ninguém. */
+	public static boolean podeFerir(LivingEntity vitima, net.minecraft.entity.damage.DamageSource fonte) {
+		if (fonte.isIn(net.minecraft.registry.tag.DamageTypeTags.BYPASSES_INVULNERABILITY)) return true;
+		if (ehEco(vitima)) for (Luta l : LUTAS.values()) if (l.eco == vitima) return fonte.getAttacker() == l.quem;
+		if (fonte.getAttacker() != null && ehEco(fonte.getAttacker())) for (Luta l : LUTAS.values()) if (l.eco == fonte.getAttacker()) return vitima == l.quem;
+		return true;
+	}
+
 	public static boolean lutando(PlayerEntity p) {
 		return LUTAS.containsKey(p.getUuid());
 	}

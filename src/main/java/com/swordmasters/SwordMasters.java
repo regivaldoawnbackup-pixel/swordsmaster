@@ -355,6 +355,7 @@ public class SwordMasters implements ModInitializer {
 			if (Agenda.agora() % 5 == 0) com.swordmasters.mundo.Reino.passar(servidor);
 			Niveis.passar(servidor, Agenda.agora());
 		});
+		ServerLivingEntityEvents.ALLOW_DAMAGE.register((vitima, fonte, dano) -> com.swordmasters.classe.Prova.podeFerir(vitima, fonte));
 		ServerLivingEntityEvents.ALLOW_DAMAGE.register(Combate::podeFerir);
 		ServerLivingEntityEvents.ALLOW_DEATH.register((vitima, fonte, dano) -> !(vitima instanceof PlayerEntity p) || Passivas.podeMorrer(p, fonte) && Combate.podeMorrer(vitima, fonte) && Bonus.podeMorrer(p, fonte) && Masmorra.podeMorrer(p));
 		ServerLivingEntityEvents.AFTER_DAMAGE.register((vitima, fonte, base, dano, bloqueado) -> {

@@ -58,6 +58,7 @@ public abstract class LivingEntityMixin {
 	@Inject(method = "canTarget(Lnet/minecraft/entity/LivingEntity;)Z", at = @At("HEAD"), cancellable = true)
 	private void swordmasters$golem(LivingEntity alvo, CallbackInfoReturnable<Boolean> r) {
 		if (alvo instanceof com.swordmasters.monstro.Soldado && (Object) this instanceof net.minecraft.entity.passive.GolemEntity) r.setReturnValue(false);
+		if (com.swordmasters.classe.Prova.ehEco(alvo)) r.setReturnValue(false); // a prova é só do jogador
 	}
 
 	/** O escudo elemental tem a própria conta, no Arsenal. */

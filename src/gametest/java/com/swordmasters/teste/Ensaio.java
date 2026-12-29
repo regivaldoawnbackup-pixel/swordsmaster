@@ -1833,6 +1833,7 @@ public class Ensaio implements ClientModInitializer {
 			String[] x = telas[k].replaceAll("[#=]", "").split(":", -1);
 			char aba = telas[k].charAt(0);
 			cena("tela-classe-" + k, olho, false, p -> {
+				p.changeGameMode(GameMode.CREATIVE); // espectador só mostra a cabeça
 				Ficha f = Niveis.de(p);
 				f.redistribuir();
 				f.nivel = Integer.parseInt(x[1]);
