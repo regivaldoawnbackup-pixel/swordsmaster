@@ -44,7 +44,8 @@ public class TesteFortaleza implements FabricGameTest {
 	private static boolean cabe(ServerWorld m, BlockPos q) {
 		for (int k = 0; k < 2; k++) {
 			BlockState s = m.getBlockState(q.up(k));
-			if (!(s.getBlock() instanceof DoorBlock) && !s.getCollisionShape(m, q.up(k)).isEmpty()) return false;
+			var f = s.getCollisionShape(m, q.up(k));
+			if (!(s.getBlock() instanceof DoorBlock) && !f.isEmpty() && f.getMax(Direction.Axis.Y) > 0.1) return false; // tapete não segura ninguém
 		}
 		return true;
 	}

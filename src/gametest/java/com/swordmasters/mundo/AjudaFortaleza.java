@@ -41,6 +41,7 @@ public final class AjudaFortaleza {
 	public static void cerco(ServerPlayerEntity p, Fortaleza.Forte f) {
 		p.getServer().getTickManager().setTickRate(20);
 		int antes = f.vitorias;
+		f.cerco = -9; // no dia em que nasce, a Fortaleza ainda não pode chamar um cerco
 		Fortaleza.agir(p, Fortaleza.CERCAR, 0);
 		certo("o cerco começou", Fortaleza.estado(f) != null);
 		int[] mais = {0, 100};

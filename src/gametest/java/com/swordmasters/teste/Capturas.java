@@ -937,7 +937,7 @@ public class Capturas implements ClientModInitializer {
 	private static final int VINTE = 590;
 	private static final java.util.List<String> CHEFES21 = java.util.List.of("hidra", "tita_areia", "senhor_brasas", "devorador"), BICHOS21 = java.util.List.of("javali_runico", "yeti", "espantalho", "cogumelao", "mariposa", "salamandra", "carrasco", "brasalume", "sentinela", "arraia", "cavaleiro_estelar");
 	private static double alto;
-	private static int manaAntes;
+	private static int manaAntes, tiqueAntes;
 
 	/** Novidades da 2.1: asas do orbe, flechas, armas de chefe, monstros e chefes. */
 	private static void vinte(MinecraftClient mc, int q) {
@@ -963,13 +963,16 @@ public class Capturas implements ClientModInitializer {
 			mc.player.setVelocity(0, 0.9, 0);
 			alto = mc.player.getY();
 		}
-		if (q == 40) servidor(mc, p -> manaAntes = com.swordmasters.Mana.de(p));
+		if (q == 40) servidor(mc, p -> {
+			manaAntes = com.swordmasters.Mana.de(p);
+			tiqueAntes = p.getServer().getTicks();
+		});
 		if (q == 62) {
 			foto(mc, "T1-asas");
 			exige(mc.player.getY() > alto + 1, "voando: " + (mc.player.getY() - alto));
 		}
 		if (q == 80) servidor(mc, p -> {
-			int d = manaAntes - com.swordmasters.Mana.de(p);
+			int n = p.getServer().getTicks() - tiqueAntes, d = Math.round((manaAntes - com.swordmasters.Mana.de(p)) * 40f / Math.max(1, n)); // máquina lenta não anda no mesmo passo
 			exige(d >= 8 && d <= 15, "mana de 2 s de voo no nível I: " + d);
 			p.getInventory().setStack(20, item("orbe_laminas_4"));
 		});
