@@ -81,6 +81,8 @@ public class Dupla implements ModInitializer {
 
 	private void passo(MinecraftServer s, ServerPlayerEntity a, ServerPlayerEntity b) {
 		ServerWorld m = s.getOverworld();
+		// os slimes do mundo plano nascem antes de o teste começar
+		if (t < 1290 && t % 20 == 1 && a != null) for (var e : m.getEntitiesByClass(net.minecraft.entity.mob.MobEntity.class, a.getBoundingBox().expand(90), e -> e instanceof net.minecraft.entity.mob.Monster && !(e instanceof Monstro x && com.swordmasters.monstro.Monstros.aliado(x.especie.id())))) e.discard();
 		switch (t) {
 			case 1 -> {
 				m.setTimeOfDay(3000);
@@ -319,7 +321,7 @@ public class Dupla implements ModInitializer {
 				com.swordmasters.monstro.AjudaChefe.quebrar(x, -1);
 				com.swordmasters.monstro.AjudaChefe.quebrar(x, 1);
 				Vec3d q = x.getPos();
-				a.teleport(a.getServerWorld(), q.x, q.y + Tita.CHAO, q.z + 7.2, 180, 0);
+				a.teleport(a.getServerWorld(), q.x, q.y + Tita.CHAO, q.z + 13, 180, 0);
 				b.teleport(b.getServerWorld(), q.x + 5, q.y + Tita.CHAO, q.z + 18, 165, -10);
 			}
 			case 2510 -> {
@@ -328,7 +330,7 @@ public class Dupla implements ModInitializer {
 			}
 			case 2540 -> {
 				Tita x = Despertar.tita(a);
-				certo("a Ana acertou o núcleo clicando nele", x.getHealth() < x.getMaxHealth(), x.getHealth(), x.getMaxHealth());
+				certo("a Ana acertou o núcleo clicando nele", x.getHealth() < x.getMaxHealth(), x.getHealth(), x.getMaxHealth(), x.parte(0));
 				for (ServerPlayerEntity p : new ServerPlayerEntity[]{b, a}) {
 					x.timeUntilRegen = 0;
 					x.damage(p.getDamageSources().playerAttack(p), 1e7f);

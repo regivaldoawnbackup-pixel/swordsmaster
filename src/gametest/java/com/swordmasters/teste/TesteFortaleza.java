@@ -105,7 +105,8 @@ public class TesteFortaleza implements FabricGameTest {
 			c.assertTrue(v.contains(f.em(0, 1, -2)), "do portão ao coração na etapa " + k + ": " + v.size());
 			if (k >= 2) c.assertTrue(v.contains(f.em(8, 7, -18)), "escada até o caminho da ronda na etapa " + k);
 			if (k >= 3) c.assertTrue(v.contains(f.em(-12, 1, -8)) && v.contains(f.em(11, 1, -8)), "a oficina e o tesouro têm porta na etapa " + k);
-			if (k >= 4) c.assertTrue(v.contains(f.em(-11, 1, 8)) && v.contains(f.em(8, 1, 6)), "o templo e o estábulo na etapa " + k);
+			if (k >= 4) c.assertTrue(v.contains(f.em(-12, 1, 8)), "a porta do templo na etapa " + k);
+			if (k >= 4) c.assertTrue(v.contains(f.em(8, 1, 6)), "o estábulo na etapa " + k);
 			if (k == 5) c.assertTrue(v.contains(f.em(0, 1, 11)) && v.contains(f.em(0, 9, 11)), "o trono e o quarto de cima");
 		}
 		BlockPos b = f.em(-14, 1, -11);

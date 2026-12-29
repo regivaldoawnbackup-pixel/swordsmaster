@@ -65,6 +65,13 @@ public class TesteTita implements FabricGameTest {
 			vida[0] = t.getHealth();
 			golpe(p, t, 260);
 			c.assertTrue(t.getHealth() < vida[0], "o núcleo sente");
+			c.runAtTick(c.getTick() + 5, () -> {
+				float v = t.getHealth();
+				c.assertTrue(t.parte(0) != null, "o alvo do núcleo está na beira da arena");
+				golpe(p, t.parte(0), 260);
+				golpe(p, t, 260);
+				c.assertTrue(t.getHealth() < v && t.getHealth() > v - 1.6f * (vida[0] - v), "bater no núcleo fere o Titã, uma vez só por golpe: " + vida[0] + " " + v + " " + t.getHealth());
+			});
 			System.out.println("TITA golpe no núcleo tira " + (vida[0] - t.getHealth()) + " de " + t.getMaxHealth());
 			c.runAtTick(c.getTick() + Tita.EXPOSTO + 20, () -> {
 				c.assertTrue(!t.quebrado(-1) && !t.quebrado(1) && t.parte(1).isAlive(), "os braços voltam");

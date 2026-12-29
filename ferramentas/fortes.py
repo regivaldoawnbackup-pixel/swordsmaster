@@ -117,8 +117,8 @@ def _(o):
 @casa_('fortaleza_4',21)
 def _(o):
     """o templo das lâminas e o estábulo"""
-    _salao(o,-15,-7,4,12,6,'marmore','birch','smooth_quartz',FT,'vitral_ambar',(-7,8,'east'),teto=True)
-    o.B('placa_marmore',-14,0,5,-8,0,11);o.B('blue_carpet',-13,1,8,-8,1,8)
+    _salao(o,-15,-7,4,12,6,'marmore','birch','smooth_quartz',FT,'vitral_ambar',(-7,6,'east'),teto=True)
+    o.B('placa_marmore',-14,0,5,-8,0,11);o.B('blue_carpet',-13,1,8,-10,1,8);o.B('blue_carpet',-10,1,6,-8,1,6);o.B('blue_carpet',-10,1,7)
     for z in(6,10):o.P('marmore',-11,1,z,5)
     o.B('entalhado_marmore',-14,1,7,-14,1,9);o.B('estatua_lamina[facing=east]',-14,2,8);o.B('gold_block',-15,3,7,-15,5,7);o.B('gold_block',-15,3,9,-15,5,9);o.B('sea_lantern',-15,3,8,-15,5,8)
     for z in(5,11):o.B('braseiro',-14,1,z);o.B('enchanting_table' if z==5 else 'bookshelf',-9,1,z);o.B('bookshelf',-10,1,z,-10,2,z);o.B('candle[candles=3,lit=true]',-12,1,z)
@@ -131,7 +131,7 @@ def _(o):
     for z in(8,):o.B('spruce_fence',9,1,z,14,2,z)
     for z in(5,7,9,11):o.B('hay_block',14,1,z);o.B('hay_block',14,2,z) if z in(5,11) else None
     for z in(6,10):o.B('water_cauldron[level=3]',14,1,z);o.B('spruce_fence',9,1,z-1);o.B('spruce_fence',9,1,z+1);o.pendura('lampiao_ouro',11,5,z,0)
-    _rua(o,-6,7,-3,8);_rua(o,3,7,6,8);_rua(o,-3,4,3,7)
+    _rua(o,-6,5,-3,6);_rua(o,3,7,6,8);_rua(o,-3,4,3,7)
     for x in(-5,5):o.B('muro_aco',x,1,14);o.B('spruce_fence',x,2,14,x,3,14);o.B('lampiao_ouro',x,4,14)
 @casa_('fortaleza_5',21)
 def _(o):

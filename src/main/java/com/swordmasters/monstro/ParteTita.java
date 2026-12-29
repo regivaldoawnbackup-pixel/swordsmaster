@@ -6,7 +6,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.world.World;
 
-/** Um punho do Titã: invisível, no lugar onde o modelo mostra a mão. Quebrar os dois abre o núcleo. */
+/** Um punho do Titã (lado -1 ou 1): invisível, no lugar onde o modelo mostra a mão. Quebrar os dois abre o núcleo (lado 0). */
 public class ParteTita extends Monstro {
 	public Tita dono;
 	public int lado;
@@ -48,6 +48,7 @@ public class ParteTita extends Monstro {
 
 	@Override
 	public boolean damage(DamageSource f, float dano) {
+		if (lado == 0) return dono != null && dono.damage(f, dano); // o núcleo é o próprio Titã
 		if (!super.damage(f, dano)) return false;
 		if (dono != null && f.getAttacker() instanceof PlayerEntity p) dono.sentir(p);
 		return true;
@@ -55,7 +56,7 @@ public class ParteTita extends Monstro {
 
 	@Override
 	public void onDeath(DamageSource f) {
-		if (!dead && dono != null) dono.quebrarParte(lado);
+		if (!dead && dono != null && lado != 0) dono.quebrarParte(lado);
 		dead = true;
 		discard();
 	}

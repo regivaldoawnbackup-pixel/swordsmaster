@@ -46,6 +46,9 @@ public class Tita extends Monstro {
 	/** Quando a pose atual começou, na idade desta cópia dele. */
 	private int desde;
 	private final ParteTita[] punhos = new ParteTita[2];
+	/** O alvo do núcleo, na beira da arena enquanto ele está caído: o jogo não acha com a mira um bicho cujos pés estão 13 blocos abaixo. */
+	private ParteTita nucleo;
+	private int ferido = -1;
 	private int pausa = 100, ultima, ciclo, quebradosEm;
 	private boolean metade, terco;
 	/** Ângulos que o cliente achou no último quadro: x e z do ombro, x do cotovelo, para cada braço. */
@@ -187,7 +190,12 @@ public class Tita extends Monstro {
 			if (!quebrado(lado) && p != CAIDO && (punhos[i] == null || punhos[i].isRemoved())) nascerPunho(m, i, lado, l);
 		}
 		if (age % 10 == 0) nomearBarra(p == CAIDO ? Text.translatable("swordmasters.tt.barra.nucleo", getType().getName(), Math.max(0, Math.round((EXPOSTO - t) / 20))) : Text.translatable("swordmasters.tt.barra", getType().getName(), inteiro(-1), inteiro(1)));
+		if (!exposto() && nucleo != null) {
+			nucleo.discard();
+			nucleo = null;
+		}
 		if (p == CAIDO) {
+			if (exposto() && (nucleo == null || nucleo.isRemoved())) nascerNucleo(m);
 			corBarra(BossBar.Color.YELLOW);
 			if (t % 8 == 0) m.spawnParticles(com.swordmasters.Po.de("brasa", 0xFFD75A, 1.8f), getX(), getY() + CHAO + 2.5, getZ() + 7, 14, 2.4, 1.6, 1.2, 0.12);
 			if (t >= EXPOSTO) levantar(m, l);
@@ -344,15 +352,24 @@ public class Tita extends Monstro {
 		punhos[i] = x;
 	}
 
-	/** Põe a parte onde o modelo mostra a mão. */
+	private void nascerNucleo(ServerWorld m) {
+		if (!(Monstros.TIPOS.get("tita_parte").create(m) instanceof ParteTita x)) return;
+		x.dono = this;
+		x.setCustomName(Text.translatable("swordmasters.tt.nucleo").formatted(Formatting.GOLD));
+		levar(x);
+		m.spawnEntity(x);
+		nucleo = x;
+	}
+
+	/** Põe a parte onde o modelo mostra a mão, ou o rosto e o peito dele na beira da arena. */
 	void levar(ParteTita x) {
-		Vec3d q = getPos().add(punho(x.lado, 0));
+		Vec3d q = getPos().add(x.lado == 0 ? new Vec3d(0, CHAO, 8.5) : punho(x.lado, 0));
 		x.setPosition(q.x, q.y, q.z);
 		x.setVelocity(Vec3d.ZERO);
 	}
 
 	public ParteTita parte(int lado) {
-		return punhos[lado < 0 ? 0 : 1];
+		return lado == 0 ? nucleo : punhos[lado < 0 ? 0 : 1];
 	}
 
 	void sentir(PlayerEntity p) {
@@ -405,7 +422,10 @@ public class Tita extends Monstro {
 			}
 			return false;
 		}
-		return super.damage(f, dano);
+		// um golpe em área pega o corpo e o núcleo; vale um só
+		if (ferido == age || !super.damage(f, dano)) return false;
+		ferido = age;
+		return true;
 	}
 
 	@Override
@@ -415,6 +435,7 @@ public class Tita extends Monstro {
 		if (!vivia || getWorld().isClient) return;
 		posar(MORRE, 0, 0, 0);
 		for (ParteTita x : punhos) if (x != null) x.discard();
+		if (nucleo != null) nucleo.discard();
 	}
 
 	@Override
@@ -433,6 +454,7 @@ public class Tita extends Monstro {
 	@Override
 	public void remove(RemovalReason r) {
 		for (ParteTita x : punhos) if (x != null) x.discard();
+		if (nucleo != null) nucleo.discard();
 		super.remove(r);
 	}
 
