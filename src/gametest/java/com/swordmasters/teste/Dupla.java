@@ -121,10 +121,13 @@ public class Dupla implements ModInitializer {
 				Duelo.abrir(b, "");
 			}
 			case 350 -> manda(b, "foto 2-bento-recebe-convite");
-			case 370 -> manda(b, "comando duelo aceitar");
+			case 370 -> {
+				x[0] = moedas(a) + moedas(b);
+				manda(b, "comando duelo aceitar");
+			}
 			case 390 -> {
 				manda(b, "fecha");
-				certo("o duelo começou", Duelo.fase(a) == Duelo.CONTAGEM && Duelo.fase(b) == Duelo.CONTAGEM && moedas(a) == 30 && moedas(b) == 30, Duelo.fase(a), moedas(a), moedas(b));
+				certo("o duelo começou", Duelo.fase(a) == Duelo.CONTAGEM && Duelo.fase(b) == Duelo.CONTAGEM && moedas(a) + moedas(b) == x[0] - 20, Duelo.fase(a), x[0], moedas(a), moedas(b));
 			}
 			case 450 -> {
 				manda(a, "foto 3-ana-na-jaula");
@@ -145,15 +148,12 @@ public class Dupla implements ModInitializer {
 			case 640 -> manda(b, "habilidade 0");
 			case 900 -> {
 				manda(a, "ataca 0");
-				if (Duelo.fase(a) == Duelo.LUTA) {
-					certo("a luta ainda corre", true, a.getHealth(), b.getHealth());
-					b.setHealth(1);
-					b.timeUntilRegen = 0;
-					b.damage(a.getDamageSources().playerAttack(a), 100);
-				}
+				certo("a luta ainda corre", Duelo.fase(a) == Duelo.LUTA, a.getHealth(), b.getHealth());
+				x[0] = moedas(a);
+				manda(b, "comando duelo desistir");
 			}
 			case 920 -> {
-				certo("a vencedora levou a aposta", moedas(a) == 50 && moedas(b) == 30, moedas(a), moedas(b));
+				certo("quem desiste perde e a vencedora leva a aposta", moedas(a) - x[0] >= 20 && Duelo.nota(s, a.getUuid()).vitorias == 1 && Duelo.nota(s, b.getUuid()).derrotas == 1, x[0], moedas(a));
 				manda(a, "foto 5-ana-venceu");
 				manda(b, "foto 5-bento-perdeu");
 			}
