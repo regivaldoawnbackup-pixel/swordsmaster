@@ -16,9 +16,9 @@ QUEM=dict(arauto='luz+astral',armadura_vazia='sombra+luz',cavaleiro_estelar='ast
 OUTRO=dict(lamina0='fogo',lamina1='vento',lamina2='sangue',arma_e='vazio')
 def nova(e,_f={}):
     if e not in _f:
-        if e[0]=='*':p=reliquia(e[1:])
-        else:a,_,b=e.partition('+');p=espada(a,5,b or None)
-        Q=p.malha(PX,lambda x,y,z:(x,y,z));_f[e]=(Q,p)
+        if e[0]=='*':p=reliquia3(e[1:])
+        else:a,_,b=e.partition('+');p=espada3(a,5,b or None)
+        _f[e]=p.pronto(lambda s,u,z:((s+u)*PX,(s-u)*PX,z*PX*2**.5))
     return _f[e]
 def encaixa(Q,ref,olha):
     """mesma altura, mesmo punho e mesmo lado do fio da espada antiga"""
@@ -28,11 +28,11 @@ def encaixa(Q,ref,olha):
 def monstro(n,e):
     O=le(antigo(f'malhas/monstro/{n}.bin'));im=Image.open(io.BytesIO(antigo(f'textures/entity/{n}.png'))).convert('RGBA');bb=antigo(f'malhas/brilho/{n}.bin');B=le(bb) if bb else None;lu=Image.open(io.BytesIO(antigo(f'textures/entity/brilho/{n}.png'))).convert('RGBA') if B else None
     B=B or [[a,c,[]] for a,c,_ in O]
-    alvo=[o for o in O if o[2] and (o[0].startswith('arma') or o[0].startswith('lamina'))];tipos=[OUTRO.get(o[0],e) for o in alvo];us=list(dict.fromkeys(tipos));W,H=im.size;larg=sum(nova(t)[1].N for t in us);W2=max(W,larg);H2=H+max(nova(t)[1].N for t in us)
+    alvo=[o for o in O if o[2] and (o[0].startswith('arma') or o[0].startswith('lamina'))];tipos=[OUTRO.get(o[0],e) for o in alvo];us=list(dict.fromkeys(tipos));W,H=im.size;larg=sum(nova(t)[1].width for t in us);W2=max(W,larg);H2=H+max(nova(t)[1].height for t in us)
     T,Lz=Image.new('RGBA',(W2,H2)),Image.new('RGBA',(W2,H2));T.paste(im);x=0;px={}
     if lu:Lz.paste(lu)
     for t in us:
-        p=nova(t)[1];a=p.imagem();T.paste(a,(x,H));k=np.asarray(a).copy();k[~p.luz[::-1]]=0;Lz.paste(Image.fromarray(k),(x,H));px[t]=x;x+=p.N
+        a=nova(t)[1];T.paste(a,(x,H));Lz.paste(a,(x,H));px[t]=x;x+=a.width # só as faces acesas são desenhadas na camada de brilho
     for L in(O,B or []):
         for o in L:
             for q in o[2]:
@@ -40,7 +40,7 @@ def monstro(n,e):
     for o,t in zip(alvo,tipos):
         Q,p=nova(t);g,nn=encaixa(Q,o[2],-1 if t.startswith('vazio') else 1);nv=[];ac=[]
         for a,m in zip(g,nn):
-            on=a[0,3]>=1.99;a=a.copy();a[:,3]-=2*on;a[:,3]=(a[:,3]*p.N+px[t])/W2;a[:,4]=(a[:,4]*p.N+H)/H2;q=list(map(float,a.reshape(-1)))+list(map(float,m));nv.append(q);on and ac.append(q)
+            on=a[0,3]>=1.99;a=a.copy();a[:,3]-=2*on;a[:,3]=(a[:,3]*p.width+px[t])/W2;a[:,4]=(a[:,4]*p.height+H)/H2;q=list(map(float,a.reshape(-1)))+list(map(float,m));nv.append(q);on and ac.append(q)
         o[2]=nv
         if B:next(b for b in B if b[0]==o[0])[2]=ac
     escreve(AS+f'malhas/monstro/{n}.bin',O);T.save(AS+f'textures/entity/{n}.png',optimize=True)

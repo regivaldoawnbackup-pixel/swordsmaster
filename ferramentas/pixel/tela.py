@@ -1,4 +1,4 @@
-# 6.8: motor das armas em pixel. Cada arma é um desenho na diagonal, em camadas; a malha 3D e o ícone saem dele.
+# 6.8: motor das armas em pixel. Cada arma é um desenho na diagonal, em camadas; o ícone sai dele; o modelo da mão é o de solido.py.
 # S corre pelo eixo da arma (do cabo à ponta) e U atravessa: U>0 é o lado do fio. Uma unidade = um passo na diagonal.
 import struct,random
 import numpy as np
@@ -68,43 +68,6 @@ class Tela:
             for a,b in((1,0),(-1,0),(0,1),(0,-1)):q[x+a,y+b]=(255,226,140,255)
             q[x,y]=(255,250,215,255)
         return o
-    def malha(t,px,ponha,costas=None):
-        """quads [4*(x,y,z,u,v)+normal]; ponha(x,y,z) leva do desenho para o item. u+2 marca o que brilha no escuro."""
-        N=t.N;H=t.alt;Z=lambda a:ALT[int(a)];Q=[];feito=np.zeros((N,N),bool);chave=H*2+t.luz
-        def q(v,uv,lz):
-            v=[np.array(ponha(*p),float) for p in v];n=np.cross(v[1]-v[0],v[2]-v[0]);n/=np.linalg.norm(n) or 1
-            Q.append([k for p,(a,b) in zip(v,uv) for k in(*p,a/N+2*lz,1-b/N)]+list(n))
-        for j in range(N):
-            for i in range(N):
-                if not H[j,i] or feito[j,i]:continue
-                a=chave[j,i];i1=i;j1=j
-                while i1+1<N and chave[j,i1+1]==a and not feito[j,i1+1]:i1+=1
-                while j1+1<N and (chave[j1+1,i:i1+1]==a).all() and not feito[j1+1,i:i1+1].any():j1+=1
-                feito[j:j1+1,i:i1+1]=1;x0,x1,y0,y1,z,lz=i*px,(i1+1)*px,j*px,(j1+1)*px,Z(H[j,i]),int(t.luz[j,i]);b=-z if costas is None else -costas
-                T=[(i,j1+1),(i,j),(i1+1,j),(i1+1,j1+1)];q([(x0,y1,z),(x0,y0,z),(x1,y0,z),(x1,y1,z)],T,lz);q([(x1,y1,b),(x1,y0,b),(x0,y0,b),(x0,y1,b)],[T[3],T[2],T[1],T[0]],lz)
-        def lados(dj,di):
-            P=np.pad(H,1);V=P[1+dj:1+dj+N,1+di:1+di+N];ao=dj==0 # ao longo de j quando o vizinho é lateral
-            for a in range(N):
-                k=0
-                while k<N:
-                    c=(k,a) if ao else(a,k);h,v,lz=int(H[c]),int(V[c]),int(t.luz[c])
-                    if not h or v>=h:k+=1;continue
-                    f=k
-                    while f+1<N:
-                        d=(f+1,a) if ao else(a,f+1)
-                        if (int(H[d]),int(V[d]),int(t.luz[d]))!=(h,v,lz):break
-                        f+=1
-                    z1,z0=Z(h),(Z(v) if v else None);fx=[(-z1 if costas is None else -costas,z1)] if not v else [(z0,z1)]+([(-z1,-z0)] if costas is None else [])
-                    for A,B in fx:
-                        if ao:
-                            x=(a+(di>0))*px;y0,y1=k*px,(f+1)*px;p=[(x,y1,B),(x,y0,B),(x,y0,A),(x,y1,A)];uv=[(a+.5,f+1),(a+.5,k),(a+.5,k),(a+.5,f+1)]
-                            if di<0:p=p[::-1];uv=uv[::-1]
-                        else:
-                            y=(a+(dj>0))*px;x0,x1=k*px,(f+1)*px;p=[(x0,y,A),(x0,y,B),(x1,y,B),(x1,y,A)];uv=[(k,a+.5),(k,a+.5),(f+1,a+.5),(f+1,a+.5)]
-                            if dj<0:p=p[::-1];uv=uv[::-1]
-                        q(p,uv,lz)
-                    k=f+1
-        lados(0,1);lados(0,-1);lados(1,0);lados(-1,0);return Q
 def grava(p,Q):
     b=bytearray(struct.pack('>ii',-1,len(Q)))
     for q in Q:
