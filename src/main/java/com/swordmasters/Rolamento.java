@@ -158,6 +158,7 @@ public final class Rolamento {
 		}
 		com.swordmasters.classe.Talentos.esquivou(p);
 		com.swordmasters.nivel.Missoes.anotar(p, "esquiva");
+		if (!com.swordmasters.classe.Porte.sabe(Niveis.de(p), "escudo")) com.swordmasters.nivel.Missoes.anotar(p, "perfeito");
 		avisar(p, e, f, true);
 		return true;
 	}

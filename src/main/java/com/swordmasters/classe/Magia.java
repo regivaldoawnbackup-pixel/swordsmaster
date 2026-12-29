@@ -100,7 +100,7 @@ public final class Magia {
 		int livro = 0;
 		for (int i = 0; i < p.getInventory().size(); i++) {
 			if (!(p.getInventory().getStack(i).getItem() instanceof MagicoItem x)) continue;
-			if (x.tipo == MagicoItem.Tipo.LIVRO) livro = Math.max(livro, x.nivel);
+			if (x.tipo == MagicoItem.Tipo.LIVRO && Porte.pode(f, x)) livro = Math.max(livro, x.nivel);
 			if (x.tipo == MagicoItem.Tipo.ARMA && Classes.tem(f, classeDaArma(x.nome))) melhor.merge(x.nome, x.nivel, Math::max);
 		}
 		if (livro > 0) {

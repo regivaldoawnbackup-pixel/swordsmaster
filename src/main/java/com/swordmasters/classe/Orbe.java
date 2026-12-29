@@ -78,6 +78,7 @@ public final class Orbe {
 	public static int guardado(PlayerEntity p) {
 		MagicoItem x = naMao(p);
 		int n = x == null ? 0 : x.nivel;
+		if (x == null && !Porte.pode(p, new net.minecraft.item.ItemStack(net.minecraft.registry.Registries.ITEM.get(SwordMasters.id("orbe_laminas"))))) return 0;
 		for (int i = 0; i < p.getInventory().size(); i++) if (p.getInventory().getStack(i).getItem() instanceof MagicoItem o && o.nome.equals("orbe_laminas")) n = Math.max(n, o.nivel);
 		return n;
 	}

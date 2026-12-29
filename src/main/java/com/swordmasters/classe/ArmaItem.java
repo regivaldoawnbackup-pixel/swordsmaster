@@ -61,7 +61,7 @@ public class ArmaItem extends Item {
 	}
 
 	public static ArmaItem naMao(PlayerEntity p) {
-		return p.getMainHandStack().getItem() instanceof ArmaItem x ? x : null;
+		return p.getMainHandStack().getItem() instanceof ArmaItem x && Porte.pode(p, p.getMainHandStack()) ? x : null;
 	}
 
 	public int dano() {

@@ -63,6 +63,8 @@ public final class Habilidades {
 		if (!(a.i() >= Vocacao.HABILIDADE ? Vocacao.usar(Vocacao.da(a.grupo()).get(a.i() - Vocacao.HABILIDADE), p, m, d) : Classes.ehMonarca(a.grupo()) ? Monarcas.usar(a.chave(), p, m, d) : usar(a.chave(), p, m, d))) return;
 		Mana.somar(p, -custo);
 		com.swordmasters.nivel.Missoes.anotar(p, "habilidade");
+		com.swordmasters.nivel.Missoes.anotar(p, "poder"); // quem não usa espada passa pelo começo com a habilidade
+		if (!Porte.sabe(f, "cajado")) com.swordmasters.nivel.Missoes.anotar(p, "magia");
 		ligar(p, "r:" + a.chave(), espera(f, a) / 20.0 * Talentos.usou(p, f));
 		som(m, "+poder_" + Classes.cor(a.grupo()).id(), p.getPos(), a.i() == 3 ? 0.75 : 1.25, a.i() == 3 ? 1.6 : 0.8);
 		com.swordmasters.rede.Simbolos.lancar(p, Classes.cor(a.grupo()), "hc_" + a.grupo() + "_" + a.i(), a.i() == 3 ? 4 : 2.2);

@@ -153,6 +153,11 @@ public final class Rede {
 				com.swordmasters.vila.Pedidos.agir(p, a.alvo, a.n);
 				return;
 			}
+			case "golpe" -> { // o golpe começou (0) ou passou no vazio (1); o dano vem depois, no pacote de ataque do jogo
+				if (a.alvo == 0) p.swingHand(net.minecraft.util.Hand.MAIN_HAND, false);
+				else p.resetLastAttackedTicks();
+				return;
+			}
 			case "rolar" -> {
 				com.swordmasters.Rolamento.rolar(p, a.alvo);
 				return;
@@ -167,6 +172,7 @@ public final class Rede {
 			}
 			case "talento" -> com.swordmasters.classe.Talentos.aprender(p, a.alvo);
 			case "talento_zera" -> com.swordmasters.classe.Talentos.zerar(p);
+			case "esgrima" -> f.semEsgrima = !f.semEsgrima;
 			case "numeros" -> f.semNumeros = !f.semNumeros;
 			case "golpes" -> f.semGolpes = !f.semGolpes;
 			case "guia" -> f.semGuia = !f.semGuia;
@@ -204,6 +210,10 @@ public final class Rede {
 		var s = p.getMainHandStack();
 		var i = s.getItem();
 		if (!p.isAlive() || p.isSpectator() || !(i instanceof EspadaItem || i instanceof MagicoItem || i instanceof com.swordmasters.classe.ArmaItem || i instanceof com.swordmasters.classe.ReliquiaItem || i instanceof com.swordmasters.lendario.TrindadeItem)) return;
+		if (!com.swordmasters.classe.Porte.pode(p, s)) {
+			com.swordmasters.classe.Porte.avisar(p, s);
+			return;
+		}
 		if (i instanceof EspadaItem e && e.tridente()) {
 			e.poder(p.getWorld(), p, forte);
 			p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);

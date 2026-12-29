@@ -89,8 +89,8 @@ public final class Arsenal {
 
 	// ---------- Escudos ----------
 	private static EquipmentSlot lugar(PlayerEntity p) {
-		if (p.getOffHandStack().getItem() instanceof EscudoItem) return EquipmentSlot.OFFHAND;
-		return p.getMainHandStack().getItem() instanceof EscudoItem ? EquipmentSlot.MAINHAND : null;
+		if (p.getOffHandStack().getItem() instanceof EscudoItem && Porte.pode(p, p.getOffHandStack())) return EquipmentSlot.OFFHAND;
+		return p.getMainHandStack().getItem() instanceof EscudoItem && Porte.pode(p, p.getMainHandStack()) ? EquipmentSlot.MAINHAND : null;
 	}
 
 	/** Serve também para o desenho: escudo na mão e agachado, ou botão direito. */

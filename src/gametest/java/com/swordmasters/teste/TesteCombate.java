@@ -51,6 +51,74 @@ public class TesteCombate implements FabricGameTest {
 		});
 	}
 
+	/** 6.9: começar o golpe não gasta a recarga, senão o dano, que vem depois, sairia fraco. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "esgrima", tickLimit = 80)
+	public void esgrima(TestContext c) {
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		p.setPosition(c.getAbsolutePos(new BlockPos(2, 1, 4)).toBottomCenterPos());
+		c.getWorld().spawnEntity(p);
+		Passo.em(c, 40, () -> {
+			c.assertTrue(p.getAttackCooldownProgress(0) >= 1, "a recarga encheu: " + p.getAttackCooldownProgress(0));
+			com.swordmasters.rede.Rede.agir(p, new com.swordmasters.rede.Rede.AcaoPayload("golpe", 0, 0));
+			c.assertTrue(p.handSwinging && p.getAttackCooldownProgress(0) >= 1, "o começo do golpe não gasta a recarga");
+			com.swordmasters.rede.Rede.agir(p, new com.swordmasters.rede.Rede.AcaoPayload("golpe", 1, 0));
+			c.assertTrue(p.getAttackCooldownProgress(0) < 0.5f, "golpe no vazio gasta");
+			boolean antes = Niveis.de(p).semEsgrima;
+			com.swordmasters.rede.Rede.agir(p, new com.swordmasters.rede.Rede.AcaoPayload("esgrima", 0, 0));
+			c.assertTrue(Niveis.de(p).semEsgrima != antes, "a opção troca");
+			p.discard();
+			c.complete();
+		});
+	}
+
+	private static net.minecraft.item.ItemStack item(String n) {
+		var i = net.minecraft.registry.Registries.ITEM.get(com.swordmasters.SwordMasters.id(n));
+		if (i == net.minecraft.item.Items.AIR) throw new IllegalStateException("não existe: " + n);
+		return new net.minecraft.item.ItemStack(i);
+	}
+
+	/** 6.9: só valem as armas das duas classes do jogador. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "porte", tickLimit = 40)
+	public void porte(TestContext c) {
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		p.setPosition(c.getAbsolutePos(new BlockPos(2, 1, 4)).toBottomCenterPos());
+		var e = c.spawnEntity(EntityType.HUSK, new BlockPos(3, 1, 4));
+		e.setAiDisabled(true);
+		var f = Niveis.de(p);
+		f.classe = f.segunda = "";
+		String[] armas = {"espada_luz", "espada_fogo_5", "espada_vazio", "adaga_fogo", "martelo_terra", "cajado_agua", "arco_luz", "escudo_dragao", "espada_supremo_5", "trindade_fogo", "kunai_sombria", "livro_magia_1", "quebra_eras"};
+		for (String a : armas) c.assertTrue(com.swordmasters.classe.Porte.pode(p, item(a)), "sem classe, tudo vale: " + a);
+		String[] guerreiro = {"espada_luz", "espada_fogo_5", "martelo_terra", "escudo_dragao", "espada_supremo_5", "trindade_fogo", "quebra_eras", "martelo_guerra"};
+		f.classe = "guerreiro";
+		for (String a : armas) c.assertTrue(com.swordmasters.classe.Porte.pode(p, item(a)) == java.util.List.of(guerreiro).contains(a), "guerreiro e " + a);
+		var ataque = net.fabricmc.fabric.api.event.player.AttackEntityCallback.EVENT.invoker();
+		var uso = net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.invoker();
+		var mao = net.minecraft.util.Hand.MAIN_HAND;
+		p.setStackInHand(mao, item("cajado_agua"));
+		c.assertTrue(ataque.interact(p, c.getWorld(), mao, e, null) == net.minecraft.util.ActionResult.FAIL, "cajado na mão do guerreiro não bate");
+		c.assertTrue(uso.interact(p, c.getWorld(), mao).getResult() == net.minecraft.util.ActionResult.FAIL, "nem solta magia");
+		c.assertTrue(com.swordmasters.classe.MagicoItem.naMao(p) == null, "nem conta como arma na mão");
+		f.segunda = "arcano";
+		c.assertTrue(ataque.interact(p, c.getWorld(), mao, e, null) == net.minecraft.util.ActionResult.PASS && uso.interact(p, c.getWorld(), mao).getResult() == net.minecraft.util.ActionResult.PASS, "com a segunda classe, vale");
+		p.setStackInHand(mao, item("adaga_fogo"));
+		p.setStackInHand(net.minecraft.util.Hand.OFF_HAND, item("espada_fogo"));
+		c.assertTrue(!com.swordmasters.classe.Duplo.tem(p), "duas lâminas pedem as duas permitidas");
+		p.setStackInHand(mao, item("espada_luz"));
+		c.assertTrue(com.swordmasters.classe.Duplo.tem(p), "duas espadas, sim");
+		p.equipStack(net.minecraft.entity.EquipmentSlot.HEAD, item("traje_elmo_assassino"));
+		p.equipStack(net.minecraft.entity.EquipmentSlot.CHEST, item("traje_peitoral_guerreiro"));
+		com.swordmasters.classe.Porte.conferirTraje(p);
+		c.assertTrue(p.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD).isEmpty() && !p.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST).isEmpty(), "traje de outra classe sai; o da sua fica");
+		c.assertTrue(p.getInventory().containsAny(s -> s.isOf(item("traje_elmo_assassino").getItem())), "e volta para a mochila");
+		for (String k : com.swordmasters.classe.Classes.LISTA) {
+			c.assertTrue(com.swordmasters.classe.Porte.FAMILIAS.values().stream().filter(l -> l.contains(k)).count() >= 2, "poucas armas: " + k);
+			c.assertTrue(com.swordmasters.classe.Porte.donos(item("traje_elmo_" + k).getItem()).equals(java.util.List.of(k)), "traje de " + k);
+		}
+		f.classe = f.segunda = "";
+		p.discard();
+		c.complete();
+	}
+
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "numeros", tickLimit = 60)
 	public void numeros(TestContext c) {
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);

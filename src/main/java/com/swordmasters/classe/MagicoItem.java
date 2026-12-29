@@ -51,7 +51,7 @@ public class MagicoItem extends Item {
 	}
 
 	public static MagicoItem naMao(PlayerEntity p) {
-		return p.getMainHandStack().getItem() instanceof MagicoItem x && x.tipo.ordinal() <= Tipo.ARMA.ordinal() ? x : null;
+		return p.getMainHandStack().getItem() instanceof MagicoItem x && x.tipo.ordinal() <= Tipo.ARMA.ordinal() && Porte.pode(p, p.getMainHandStack()) ? x : null;
 	}
 
 	/** O Arco do Vendaval puxa a corda como um arco de verdade. */

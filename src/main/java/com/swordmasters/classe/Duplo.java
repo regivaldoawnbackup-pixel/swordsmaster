@@ -48,7 +48,7 @@ public final class Duplo {
 	}
 
 	public static boolean tem(PlayerEntity p) {
-		return lamina(p.getMainHandStack()) && lamina(p.getOffHandStack()) && sabe(Niveis.de(p));
+		return lamina(p.getMainHandStack()) && lamina(p.getOffHandStack()) && Porte.pode(p, p.getMainHandStack()) && Porte.pode(p, p.getOffHandStack()) && sabe(Niveis.de(p));
 	}
 
 	private static double dano(ItemStack s) {

@@ -555,6 +555,10 @@ public class Ensaio implements ClientModInitializer {
 		cenas.add(new Cena(n, o, c, golpe, null, null, 0));
 	}
 
+	private static void diz(boolean ok, String o) {
+		System.out.println((ok ? "CENA CERTO " : "CENA ERRADO ") + o);
+	}
+
 	private static void teclaAndar(boolean anda, boolean pula) {
 		MinecraftClient.getInstance().execute(() -> {
 			MinecraftClient.getInstance().options.forwardKey.setPressed(anda);
@@ -971,6 +975,55 @@ public class Ensaio implements ClientModInitializer {
 					s.getCommandManager().executeWithPrefix(s.getCommandSource().withSilent(), String.format(Locale.ROOT, "execute in minecraft:overworld run summon item_display %.2f %.2f %.2f {item:{id:'swordmasters:%s',count:1},item_display:'fixed',brightness:{sky:15,block:15},Rotation:[20f,0f],transformation:{left_rotation:[0f,0f,0.3827f,0.9239f],right_rotation:[0f,0f,0f,1f],translation:[0f,0f,0f],scale:[4f,4f,4f]}}", p.getX() + (q.length - 1) * 1.15 - i * 2.3, p.getY() + 1.7, p.getZ() + 6, q[i]));
 				}
 			});
+		}
+		// ---------- 6.9: o dano na hora da lâmina, o passo à frente e a mira que trava ----------
+		for (int v = 0; v < 2; v++) {
+			boolean fora = v == 0;
+			LivingEntity[] h = new LivingEntity[2];
+			double[] n = new double[3];
+			cenas.add(new Cena("ataque-hud-esgrima-" + v, fora ? Perspective.THIRD_PERSON_BACK : Perspective.FIRST_PERSON, p -> {
+				heroi(p, "planicie", new int[]{9, 9}, "guerreiro", fora ? "espada_dragao_5" : "espada_agua_5", null);
+				ServerWorld w = p.getServer().getOverworld();
+				BlockPos c = new BlockPos(4800, 180, 4300 + (fora ? 0 : 64));
+				for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) w.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
+				caixa(w, c.add(-14, -1, -14), c.add(14, -1, 14), Blocks.GRASS_BLOCK.getDefaultState());
+				p.changeGameMode(GameMode.SURVIVAL);
+				p.teleport(w, c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 28, 0);
+				for (int k = 0; k < 2; k++) {
+					var e = net.minecraft.entity.EntityType.HUSK.create(w);
+					e.setAiDisabled(true);
+					e.setPersistent();
+					e.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(1000);
+					e.setHealth(1000);
+					e.refreshPositionAndAngles(c.getX() + 0.5 + k * 4.5, c.getY(), c.getZ() + 4.4 + k * 1.5, 180, 0);
+					w.spawnEntity(e);
+					h[k] = e;
+				}
+			}, false, p -> com.swordmasters.Agenda.repetir(60, 1, i -> {
+				var mc = MinecraftClient.getInstance();
+				if (i == 2) mc.execute(() -> net.minecraft.client.option.KeyBinding.onKeyPressed(com.swordmasters.cliente.SwordMastersCliente.MIRAR.getDefaultKey()));
+				if (i == 14) mc.execute(() -> diz(com.swordmasters.cliente.Mira.alvo() != null && com.swordmasters.cliente.Mira.alvo().getId() == h[0].getId() && Math.abs(net.minecraft.util.math.MathHelper.wrapDegrees(mc.player.getYaw())) < 4, "a mira travou e virou a câmera: " + com.swordmasters.cliente.Mira.alvo() + " giro " + mc.player.getYaw()));
+				if (i == 16) {
+					n[0] = p.getZ();
+					n[1] = h[0].getHealth();
+					mc.execute(() -> net.minecraft.client.option.KeyBinding.onKeyPressed(mc.options.attackKey.getDefaultKey()));
+				}
+				if (i == 18) diz(h[0].getHealth() == n[1], "no clique ainda não há dano: " + h[0].getHealth());
+				if (i == 26) {
+					diz(h[0].getHealth() < n[1], "a lâmina acertou: " + (n[1] - h[0].getHealth()));
+					diz(p.getZ() - n[0] > 0.5 && p.getZ() - n[0] < 2.2, "o passo à frente: " + (p.getZ() - n[0]));
+					n[2] = h[0].getHealth();
+					for (int k = 0; k < 2; k++) mc.execute(() -> net.minecraft.client.option.KeyBinding.onKeyPressed(mc.options.attackKey.getDefaultKey()));
+				}
+				if (i == 42) {
+					diz(h[0].getHealth() < n[2], "o golpe seguinte, guardado, saiu: " + (n[2] - h[0].getHealth()));
+					h[0].kill();
+				}
+				if (i == 58) mc.execute(() -> {
+					diz(com.swordmasters.cliente.Mira.alvo() != null && com.swordmasters.cliente.Mira.alvo().getId() == h[1].getId(), "morto o primeiro, a mira passa ao segundo: " + com.swordmasters.cliente.Mira.alvo());
+					net.minecraft.client.option.KeyBinding.onKeyPressed(com.swordmasters.cliente.SwordMastersCliente.MIRAR.getDefaultKey());
+				});
+			}), new int[]{1, 15, 17, 19, 20, 21, 23, 30, 32, 57, 62}, 62));
 		}
 		// ---------- 6.8: a katana na bainha, o saque e os golpes de corpo inteiro ----------
 		for (String n : new String[]{"espada_agua_5", "espada_sangue_5", "espada_dragao_5", "espada_astral_5"}) for (Perspective v : new Perspective[]{Perspective.THIRD_PERSON_FRONT, Perspective.THIRD_PERSON_BACK}) {

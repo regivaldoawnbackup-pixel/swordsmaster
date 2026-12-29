@@ -97,6 +97,7 @@ public class SwordMasters implements ModInitializer {
 		for (var a : List.of(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR, net.minecraft.entity.attribute.EntityAttributes.GENERIC_ARMOR_TOUGHNESS))
 			if (a.value() instanceof com.swordmasters.mixin.LimiteAccessor x) x.swordmasters$maximo(1024);
 		Sons.registrar();
+		com.swordmasters.classe.Porte.registrar();
 		blocos();
 		raridades();
 		oficina();

@@ -255,7 +255,9 @@ public final class Niveis {
 
 	public static void passar(MinecraftServer servidor, long tick) {
 		if (tick % 40 == 0) servidor.getPlayerManager().getPlayerList().forEach(p -> {
-			if (p.isAlive()) aplicarCorpo(p);
+			if (!p.isAlive()) return;
+			aplicarCorpo(p);
+			com.swordmasters.classe.Porte.conferirTraje(p);
 		});
 		if (tick % 200 == 0) LUTARAM.values().removeIf(l -> l.values().stream().allMatch(t -> tick - t > VALE_LUTA));
 	}

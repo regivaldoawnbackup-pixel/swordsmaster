@@ -1230,12 +1230,14 @@ public class PainelScreen extends Screen {
 			y = tecla(y, "tecla_poder", SwordMastersCliente.PODER);
 			y = tecla(y, "tecla_super", SwordMastersCliente.SUPER);
 			y = tecla(y, "tecla_rolar", SwordMastersCliente.ROLAR);
+			y = tecla(y, "tecla_mirar", SwordMastersCliente.MIRAR);
 			y = tecla(y, "tecla_missoes", SwordMastersCliente.MISSOES);
 			y = opcao(y, "controles", tr("op.abrir"), OURO, () -> {
 				if (client != null) client.setScreen(new net.minecraft.client.gui.screen.option.KeybindsScreen(this, client.options));
 			});
 			y = opcao(y, "barra", tr(f.barra ? "ligada" : "desligada"), f.barra ? VERDE : CINZA, () -> SwordMastersCliente.pedir("barra", 0, 0));
 			if (f.passo < com.swordmasters.nivel.Passos.TODOS.size()) y = opcao(y, "guia", tr(f.semGuia ? "desligada" : "ligada"), f.semGuia ? CINZA : VERDE, () -> SwordMastersCliente.pedir("guia", 0, 0));
+			y = opcao(y, "esgrima", tr(f.semEsgrima ? "desligada" : "ligada"), f.semEsgrima ? CINZA : VERDE, () -> SwordMastersCliente.pedir("esgrima", 0, 0));
 			y = opcao(y, "numeros", tr(f.semNumeros ? "desligada" : "ligada"), f.semNumeros ? CINZA : VERDE, () -> SwordMastersCliente.pedir("numeros", 0, 0));
 			y = opcao(y, "golpes", tr(f.semGolpes ? "desligada" : "ligada"), f.semGolpes ? CINZA : VERDE, () -> SwordMastersCliente.pedir("golpes", 0, 0));
 			y = opcao(y, "dif", tr("op.dif." + f.dif), f.dif == 2 ? 0xFFFF5555 : f.dif == 0 ? VERDE : OURO, () -> SwordMastersCliente.pedir("dif", 0, 0));

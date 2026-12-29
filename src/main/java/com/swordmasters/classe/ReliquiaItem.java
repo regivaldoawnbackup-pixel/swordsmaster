@@ -70,6 +70,10 @@ public class ReliquiaItem extends SwordItem {
 		ITENS.add(Registry.register(Registries.ITEM, SwordMasters.id(nome), new ReliquiaItem(nome, e, dano, v, m)));
 	}
 
+	String nome() {
+		return nome;
+	}
+
 	private double forca(PlayerEntity p) {
 		return dano * (1 + 0.01 * Niveis.de(p).nivel);
 	}
@@ -173,7 +177,7 @@ public class ReliquiaItem extends SwordItem {
 	}
 
 	public static ReliquiaItem naMao(PlayerEntity p) {
-		return p.getMainHandStack().getItem() instanceof ReliquiaItem r ? r : null;
+		return p.getMainHandStack().getItem() instanceof ReliquiaItem r && Porte.pode(p, p.getMainHandStack()) ? r : null;
 	}
 
 	public int falta(PlayerEntity p) {

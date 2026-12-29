@@ -41,6 +41,8 @@ public class SwordMastersCliente implements ClientModInitializer {
 	public static final KeyBinding SEGUNDA = new KeyBinding("key.swordmasters.segunda", GLFW.GLFW_KEY_Z, "key.categories.swordmasters");
 	public static final KeyBinding MONARCA = new KeyBinding("key.swordmasters.monarca", GLFW.GLFW_KEY_Y, "key.categories.swordmasters");
 	public static final KeyBinding ROLAR = new KeyBinding("key.swordmasters.rolar", GLFW.GLFW_KEY_LEFT_ALT, "key.categories.swordmasters");
+	/** Trava a câmera no inimigo. */
+	public static final KeyBinding MIRAR = new KeyBinding("key.swordmasters.mirar", GLFW.GLFW_KEY_B, "key.categories.swordmasters");
 	public static final KeyBinding[] DONOS = {HABILIDADE, SEGUNDA, MONARCA};
 
 	static {
@@ -78,6 +80,12 @@ public class SwordMastersCliente implements ClientModInitializer {
 			net.minecraft.client.item.ModelPredicateProviderRegistry.register(a, net.minecraft.util.Identifier.ofVanilla("pulling"), (s, m, e, n) -> e != null && e.isUsingItem() && e.getActiveItem() == s ? 1 : 0);
 		}
 		Brilho.registrar();
+		com.swordmasters.classe.Porte.noCliente = p -> p == net.minecraft.client.MinecraftClient.getInstance().player ? Estado.ficha : null;
+		net.fabricmc.fabric.api.client.item.v1.ItemTooltipCallback.EVENT.register((s, x, tipo, l) -> {
+			if (com.swordmasters.classe.Porte.donos(s.getItem()).isEmpty()) return;
+			boolean minha = com.swordmasters.classe.Porte.pode(Estado.ficha, s.getItem());
+			l.add(Math.min(1, l.size()), Text.translatable("swordmasters.dica.classes", com.swordmasters.classe.Porte.nomes(s.getItem())).formatted(minha ? net.minecraft.util.Formatting.GREEN : net.minecraft.util.Formatting.RED));
+		});
 		HandledScreens.register(Fusao.TELA, FusaoScreen::new);
 		HandledScreens.register(com.swordmasters.raridade.MesaScreenHandler.CRIACAO, MesaScreen::new);
 		HandledScreens.register(com.swordmasters.raridade.MesaScreenHandler.INFUSAO, MesaScreen::new);
@@ -112,7 +120,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 				Animacao.limpar();
 			}
 		});
-		for (KeyBinding k : new KeyBinding[]{PAINEL, HABILIDADE, SEGUNDA, MONARCA, TROCAR, PODER, SUPER, ROLAR, MISSOES}) KeyBindingHelper.registerKeyBinding(k);
+		for (KeyBinding k : new KeyBinding[]{PAINEL, HABILIDADE, SEGUNDA, MONARCA, TROCAR, PODER, SUPER, ROLAR, MIRAR, MISSOES}) KeyBindingHelper.registerKeyBinding(k);
 		for (KeyBinding k : DIRETAS) KeyBindingHelper.registerKeyBinding(k);
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			while (PAINEL.wasPressed()) if (mc.player != null && mc.currentScreen == null) abrirPainel(mc);
@@ -150,11 +158,15 @@ public class SwordMastersCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.classe.Orbe.Voo.ID, (o, x) -> x.client().execute(() -> OrbeCliente.novo(o)));
 		net.fabricmc.fabric.api.event.client.player.ClientPreAttackCallback.EVENT.register((mc, p, cliques) -> {
 			OrbeCliente.atacar(p);
-			return false;
+			return Esgrima.clique(mc, p, cliques);
 		});
 		Centelha.registrar();
 		Fisica.registrar();
+		ClientTickEvents.END_CLIENT_TICK.register(Mira::passo);
+		ClientTickEvents.END_CLIENT_TICK.register(Esgrima::passo);
 		ClientTickEvents.END_CLIENT_TICK.register(Postura::passo);
+		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.START.register(c -> Mira.girar(c.tickCounter().getTickDelta(true)));
+		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(Mira::desenhar);
 		ClientTickEvents.END_CLIENT_TICK.register(Auras::jogadores);
 		EntityRendererRegistry.register(com.swordmasters.lendario.TridenteLancado.TIPO, TridenteRenderer::new);
 		EntityRendererRegistry.register(com.swordmasters.classe.FlechaElemental.TIPO, FlechaRenderer::new);
@@ -196,6 +208,8 @@ public class SwordMastersCliente implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((rede, mc) -> mc.execute(() -> {
 			Estado.limpar();
 			RolamentoCliente.limpar();
+			Esgrima.limpar();
+			Mira.limpar();
 			NumerosCliente.limpar();
 			Magico.limpar();
 			OrbitaCliente.limpar();

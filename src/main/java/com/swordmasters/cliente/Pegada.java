@@ -95,7 +95,7 @@ public final class Pegada {
 		return i instanceof EspadaItem e ? e.tipo == com.swordmasters.Elemento.VAZIO : Registries.ITEM.getId(i).getPath().equals("foice_estelar");
 	}
 
-	private static boolean estocada(Item i) {
+	static boolean estocada(Item i) {
 		return i instanceof EspadaItem e && (e.tipo == com.swordmasters.Elemento.WITHER || e.tipo == com.swordmasters.Elemento.ASTRAL);
 	}
 

@@ -56,7 +56,7 @@ public class EspadaItem extends SwordItem {
 	}
 
 	public static EspadaItem naMao(PlayerEntity p) {
-		return de(p.getMainHandStack());
+		return com.swordmasters.classe.Porte.pode(p, p.getMainHandStack()) ? de(p.getMainHandStack()) : null;
 	}
 
 	/** Passivas ativas: a do elemento e, na Espada do Vazio, várias de uma vez. */
