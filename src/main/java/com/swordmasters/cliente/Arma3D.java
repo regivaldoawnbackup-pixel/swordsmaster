@@ -18,6 +18,7 @@ import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.Registries;
 import net.minecraft.util.Identifier;
+import net.minecraft.util.math.MathHelper;
 
 import java.io.IOException;
 import java.util.HashMap;
@@ -155,6 +156,25 @@ public final class Arma3D {
 		p.pop();
 	}
 
+	/** A bainha usa o mesmo desenho da espada: basta desenhar as duas no mesmo lugar. */
+	private static void bainha(Modelo m, ItemStack s, MatrixStack p, VertexConsumerProvider vcp, int luz) {
+		String n = m.malha.substring(m.malha.indexOf('/') + 1);
+		malha(new Modelo("bainha/" + n, SwordMasters.id("textures/bainha/" + n + ".png")), ItemStack.EMPTY, p, vcp, luz, net.minecraft.client.render.OverlayTexture.DEFAULT_UV);
+	}
+
+	/** Na cintura do jogador, com a boca da bainha na origem. */
+	static void naCintura(ItemStack s, boolean comEspada, MatrixStack p, VertexConsumerProvider vcp, int luz) {
+		Modelo m = modelo(s.getItem());
+		if (m == NENHUM) return;
+		p.push();
+		p.scale(1.1f, 1.1f, 1.1f);
+		float g = 7.3f / MathHelper.SQUARE_ROOT_OF_TWO / 16;
+		p.translate(-g, -g, -0.5f);
+		if (comEspada) malha(m, s, p, vcp, luz, net.minecraft.client.render.OverlayTexture.DEFAULT_UV);
+		bainha(m, s, p, vcp, luz);
+		p.pop();
+	}
+
 	/** Só o modelo, sem a posição da mão. */
 	static Malha malhaDe(Item i) {
 		Modelo m = modelo(i);
@@ -204,8 +224,12 @@ public final class Arma3D {
 		// o tridente erguido para o arremesso aponta para a frente (o modelo é feito na diagonal: 45 graus a mais)
 		boolean mira = quem != null && s.getItem() instanceof EspadaItem e && e.tridente() && quem.isUsingItem() && quem.getActiveItem() == s;
 		boolean segura = modo.isFirstPerson() || modo == ModelTransformationMode.THIRD_PERSON_RIGHT_HAND || modo == ModelTransformationMode.THIRD_PERSON_LEFT_HAND, viva = segura && quem != null && Fisica.espada(s.getItem()) && Fisica.noMundo(p);
+		if (segura && !modo.isFirstPerson() && quem != null && Postura.naBainha(quem, s.getItem())) { // está na cintura
+			p.pop();
+			return true;
+		}
 		boolean pega = segura && !mira && Pegada.segura(s.getItem());
-		if (viva && !mira && !(pega && modo.isFirstPerson())) Fisica.balanca(p, quem, s, esquerda, modo.isFirstPerson());
+		if (viva && !mira && !(pega && modo.isFirstPerson()) && (esquerda || !Postura.vale(quem))) Fisica.balanca(p, quem, s, esquerda, modo.isFirstPerson());
 		if (pega) {
 			if (modo.isFirstPerson()) Pegada.primeira(p, vcp, quem, s, esquerda, luz);
 			else Pegada.terceira(p, quem, s, esquerda);
@@ -245,6 +269,11 @@ public final class Arma3D {
 		}
 		if (!pega) p.translate(-0.5f, -0.5f, -0.5f);
 		malha(m, s, p, vcp, luz, sobre);
+		if (modo.isFirstPerson() && Postura.naBainha(quem, s.getItem())) {
+			bainha(m, s, p, vcp, luz);
+			p.pop();
+			return true;
+		}
 		if (viva) {
 			Fisica.solta(p, quem, s, esquerda, modo.isFirstPerson(), Malha.de(m.malha));
 			Fisica.cordao(p, vcp, quem, s, esquerda, modo.isFirstPerson(), luz);

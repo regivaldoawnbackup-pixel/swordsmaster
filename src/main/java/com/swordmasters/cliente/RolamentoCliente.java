@@ -83,6 +83,10 @@ public final class RolamentoCliente {
 		return -1;
 	}
 
+	static boolean rola(Entity e) {
+		return quanto(e, 0) >= 0;
+	}
+
 	/** Chamado depois de o corpo do jogador já estar virado para o lado dele. */
 	public static void girar(Entity e, MatrixStack p, float corpo, float delta) {
 		float t = quanto(e, delta);

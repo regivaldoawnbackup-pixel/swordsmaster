@@ -45,6 +45,8 @@ public final class Pegada {
 	private static final Vector3f COTOVELO = new Vector3f(0.66f, -0.86f, -0.28f);
 
 	private static final Quadro PARADA = q(0, 0.44f, -0.36f, -0.78f, -0.16f, 0.88f, -0.44f, -0.6f, -0.1f, -0.7f), LANCA = q(0, 0.42f, -0.34f, -0.70f, -0.16f, 0.62f, -0.77f, -0.6f, -0.1f, -0.7f);
+	/** Na bainha: só o cabo e a guarda aparecem no canto, com a lâmina para trás. */
+	private static final Quadro GUARDADA = q(0, 0.30f, -0.50f, -0.74f, -0.52f, -0.34f, 0.78f, -0.1f, 0.92f, 0.36f);
 	private static final Quadro[][] CORTES = {
 			{ // de cima da direita para baixo da esquerda
 					q(0.12f, 0.58f, -0.14f, -0.70f, 0.42f, 0.88f, 0.22f, -0.7f, 0.1f, -0.7f),
@@ -75,7 +77,7 @@ public final class Pegada {
 	}
 
 	/** O giro que leva o modelo a apontar para "ponta" com o fio virado para "fio". */
-	private static Quaternionf giro(Vector3f ponta, Vector3f fio) {
+	static Quaternionf giro(Vector3f ponta, Vector3f fio) {
 		Vector3f a = new Vector3f(ponta).normalize(), f = new Vector3f(fio).sub(new Vector3f(a).mul(a.dot(fio))).normalize();
 		return new Matrix3f(f, a, new Vector3f(f).cross(a)).mul(DIAGONAL).getNormalizedRotation(new Quaternionf());
 	}
@@ -103,7 +105,7 @@ public final class Pegada {
 	}
 
 	/** Põe o ponto da pegada na origem; a foice é virada, para a lâmina ir na frente. */
-	private static void encaixa(MatrixStack p, Item i, float t) {
+	static void encaixa(MatrixStack p, Item i, float t) {
 		if (foice(i)) p.multiply(new Quaternionf().rotationAxis(MathHelper.PI, RAIZ, RAIZ, 0));
 		p.scale(t, t, t);
 		float g = altura(i) * RAIZ / 16;
@@ -114,6 +116,11 @@ public final class Pegada {
 
 	/** A matriz vem do punho: x para fora, y para a frente e z para cima, com o braço 18 graus adiantado. */
 	static void terceira(MatrixStack p, LivingEntity e, ItemStack s, boolean esquerda) {
+		if (!esquerda && Postura.vale(e)) {
+			Postura.mao(p, e);
+			encaixa(p, s.getItem(), haste(s.getItem()) ? 1.05f : 1.1f);
+			return;
+		}
 		float d = MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(true), l = esquerda ? -1 : 1, golpe = 0;
 		if (e != null && e.handSwinging && (e.getMainArm() == net.minecraft.util.Arm.LEFT == esquerda) == (e.preferredHand != Hand.OFF_HAND)) golpe = MathHelper.sin(MathHelper.sqrt(e.getHandSwingProgress(d)) * MathHelper.PI);
 		// o pulso quebra no golpe: a lâmina desce junto com o braço
@@ -164,6 +171,8 @@ public final class Pegada {
 		Item i = s.getItem();
 		float d = mc.getRenderTickCounter().getTickDelta(true), l = esquerda ? -1 : 1;
 		Quadro base = estocada(i) ? LANCA : PARADA;
+		float dentro = quem == null || !Postura.katana(i) ? 0 : suave(Postura.guardada(quem, d));
+		if (dentro > 0) base = new Quadro(0, new Vector3f(base.onde).lerp(GUARDADA.onde, dentro), new Quaternionf(base.giro).slerp(GUARDADA.giro, dentro));
 		Vector3f onde = new Vector3f(base.onde);
 		Quaternionf giro = new Quaternionf(base.giro);
 		if (quem instanceof AbstractClientPlayerEntity e) {
@@ -179,7 +188,7 @@ public final class Pegada {
 			}
 			// um golpe novo só interrompe o anterior depois que a lâmina já passou
 			if (bate > 0 && (g.antes == 0 || bate < g.antes) && u > 0.5f) {
-				g.vez = agora - g.inicio > 30 ? 0 : (g.vez + 1) % CORTES.length;
+				g.vez = dentro > 0.4f ? 1 : agora - g.inicio > 30 ? 0 : (g.vez + 1) % CORTES.length;
 				if (u >= 1) {
 					g.onde.set(base.onde);
 					g.giro.set(base.giro);

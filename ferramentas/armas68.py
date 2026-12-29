@@ -15,7 +15,7 @@ def compacta(nome,Q,ac):
     open(AS+f'malhas/{nome}.bin','wb').write(struct.pack('>ii',-1,len(Q))+d.tobytes()+struct.pack('>i',ac))
 def grava(x):
     malha,tex,e,n,par,icones=x
-    if malha:q,im,ac=A.no_jogo(e,n,par);compacta(malha,q,ac);im.convert('RGB').save(AS+f'textures/arma/{tex}.png',optimize=True)
+    if malha:q,im,ac=A.no_jogo(e,n,par);compacta(malha,q,ac);im.convert('RGB').save(AS+f'textures/{tex if "/" in tex else "arma/"+tex}.png',optimize=True)
     for nome,br in icones:A.icone(e,n,par,br,nome).save(AS+f'textures/item/{nome}.png',optimize=True)
     return len(q) if malha else 0
 def lista():
@@ -35,6 +35,8 @@ def lista():
         for v in(1,2,3,4):k=i+(f'_{v}' if v>1 else '');L[k]=(f'arma/{k}',k,t,v,'vento',[(k,0)])
     for v in(1,2,3,4):L[f'orbe{v}']=(f'arma/lamina_orbe_{v}',f'lamina_orbe_{v}','orbita',v,'gelo',[])
     for i in('lamina_brasas','lamina_primordial','lamina_partida','oitava_lamina','quebra_eras','foice_estelar','presa_hidra'):L[i]=(f'arma/{i}',i,i,5,None,[(i,2)])
+    for a,x in list(L.items()): # cada katana tem a sua bainha
+        if x[0].startswith('espada/') and x[2] in A.KAT:L['b_'+a]=(f'bainha/{a}',f'bainha/{a}','bainha_'+x[2],x[3],x[4],[])
     return list(L.values())
 def trindade():
     for e in('fogo','vento','sangue'): # as três katanas cruzadas, com a escolhida na frente
@@ -43,6 +45,7 @@ def trindade():
         o.save(AS+f'textures/item/trindade_{e}.png')
 def principal():
     L=lista()
+    for d in('malhas/bainha','textures/bainha'):os.makedirs(AS+d,exist_ok=True)
     with Pool() as p:n=p.map(grava,L,4)
     trindade();c=json.load(open(AS+'cordas.json'))
     for e in ELS:

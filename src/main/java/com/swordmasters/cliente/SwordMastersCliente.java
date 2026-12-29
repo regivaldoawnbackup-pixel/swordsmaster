@@ -154,6 +154,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 		});
 		Centelha.registrar();
 		Fisica.registrar();
+		ClientTickEvents.END_CLIENT_TICK.register(Postura::passo);
 		ClientTickEvents.END_CLIENT_TICK.register(Auras::jogadores);
 		EntityRendererRegistry.register(com.swordmasters.lendario.TridenteLancado.TIPO, TridenteRenderer::new);
 		EntityRendererRegistry.register(com.swordmasters.classe.FlechaElemental.TIPO, FlechaRenderer::new);
@@ -167,7 +168,10 @@ public class SwordMastersCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.classe.Vocacao.Brasao.ID, (o, x) -> x.client().execute(() -> BrasaoRenderer.QUEM.put(o.quem(), o.qual())));
 		net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.DISCONNECT.register((r, mc) -> BrasaoRenderer.QUEM.clear());
 		net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback.EVENT.register((t, r, h, c) -> {
-			if (r instanceof net.minecraft.client.render.entity.PlayerEntityRenderer q) h.register(new BrasaoRenderer(q));
+			if (r instanceof net.minecraft.client.render.entity.PlayerEntityRenderer q) {
+				h.register(new BrasaoRenderer(q));
+				h.register(new Postura.Cintura(q));
+			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.vila.Loja.Abrir.ID, (o, x) -> x.client().execute(() -> LojaScreen.abrir(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.vila.Pedidos.Conversa.ID, (o, x) -> x.client().execute(() -> ConversaScreen.abrir(o)));

@@ -171,7 +171,22 @@ def tsuba(p,c,e):
         return o
     p.placa(q,[(0,.55),(.7,1.05)],pin);p.move(i,lambda v:np.stack([v[:,0],28.6+v[:,2],-v[:,1]],1))
     p.torno([(29.3,2.9),(29.9,2.9)],c['E'],12,chato=.8);p.torno([(26.6,2.2),(27.8,2.5)],c['E'],12,chato=.95)
-def bainha(*a):pass
+def bainha(e,n,b=None):
+    """a bainha de cada katana: laca na cor do elemento, boca e ponta de metal, cordão enrolado. Mesma curva da lâmina, no mesmo lugar."""
+    p=Peca();c=cores(e,n,b);K=KAT[e];M=c['M'];L=99*TAM[n-1]*K.get('comp',1);cen=curvo(L,30.5,K['k']*TAM[n-1]);R=c['R'];RB=c['RB'];r=3.15+.05*n
+    laca=mistura(['08090d','10121a','1a1d28','2c303e','525a70','9aa4ba'],[R[0],R[0],R[0],R[1],R[2],R[3]],.42 if n>1 else .15);T=np.linspace(.034,1.02,16);cam=[(cen(t)[0]-.05,cen(t)[1]) for t in T]
+    def pinta(g,v,k,S):
+        o=tom(laca,k*.62+.03);br=np.abs(np.cos(g-2.2)-.92)<.05;o[br]=tom(laca,.86)[br] if False else tom(laca,np.full(v.shape,.80))[br]
+        z=(v>12)&(v<27);q=z&(np.mod(v,2.6)<1.7);o[z]=tom(laca,.04)[None] if False else tom(laca,np.full(v.shape,.05))[z];o[q]=tom(mistura(c['C'],RB,.55),k*.8+.1)[q] # cordão
+        if n>2: # faixas finas perto da ponta
+            for y in(S-16,S-20,S-24)[:n-2]:q=np.abs(v-y)<.6;o[q]=tom(RB,k+.1)[q]
+        return o
+    p.tubo(cam,r,laca,10,.60,pinta)
+    def aro(t0,t1,g,pal):p.tubo([cen(t) for t in np.linspace(t0,t1,3)],r+g,pal,10,.62)
+    aro(.030,.062,.45,M);aro(.965,1.03,.40,M);aro(.30,.315,.35,M)
+    if n>1:p.placa([(cen(.105)[0]-r-2.0,cen(.10)[1]-2),(cen(.105)[0]-r+.6,cen(.10)[1]-2.6),(cen(.105)[0]-r+.6,cen(.10)[1]+2.6),(cen(.105)[0]-r-2.0,cen(.10)[1]+2)],[(0,.7),(.5,1.2)],metal(M)) # a presilha do cordão
+    if n>3:poe_simbolo(p,c,c['marca'],cen(.50)[0],cen(.50)[1],.22,2.0,n>4,alto=.35)
+    return p
 def katana(e,n,b=None,comp=1.,**kw):
     p=Peca();c=cores(e,n,b,tinta=.55 if e=='sangue' else .30,**kw);K=KAT[e];L=99*TAM[n-1]*comp*K.get('comp',1);Y0=30.5;cen=curvo(L,Y0,K['k']*TAM[n-1]);g=.86+.035*n;m=c['marca']
     d0,d1=(x*g for x in K['d']);f0,f1=(x*g for x in K['f'])
@@ -785,6 +800,7 @@ for _a,_b in(('partida','lamina_partida'),('oitava','oitava_lamina'),('eras','qu
 NOME={'luz','terra','dragao'}
 def faz(e,n=5,par=None):
     if e in('adaga','martelo','cajado','arco','escudo','kunai','guerra','maca','ceifa','orbita','vendaval'):return globals()[e](par,n)
+    if e.startswith('bainha_'):return bainha(e[7:],n,par)
     f,k=ARMA[e]
     if e=='supremo' and par:return trindade()
     return f(e,n,par,**k)

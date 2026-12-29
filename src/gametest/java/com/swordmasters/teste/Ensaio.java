@@ -972,6 +972,16 @@ public class Ensaio implements ClientModInitializer {
 				}
 			});
 		}
+		// ---------- 6.8: a katana na bainha, o saque e os golpes de corpo inteiro ----------
+		for (String n : new String[]{"espada_agua_5", "espada_sangue_5", "espada_dragao_5", "espada_astral_5"}) for (Perspective v : new Perspective[]{Perspective.THIRD_PERSON_FRONT, Perspective.THIRD_PERSON_BACK}) {
+			if (v == Perspective.THIRD_PERSON_BACK && !n.endsWith("agua_5")) continue;
+			cenas.add(new Cena("ataque-hud-saque-" + n + (v == Perspective.THIRD_PERSON_BACK ? "-costas" : ""), v, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, null), false, p -> com.swordmasters.Agenda.repetir(60, 1, i -> {
+				if (i == 3 || i == 15 || i == 27 || i == 39) p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
+			}), new int[]{1, 5, 7, 9, 11, 17, 19, 21, 29, 31, 33, 41, 43, 45, 58}, 0));
+		}
+		ataque("hud-saque-olho", 0, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "espada_agua_5", null), p -> com.swordmasters.Agenda.repetir(40, 1, i -> {
+			if (i == 3 || i == 15 || i == 27) p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
+		}), 1, 5, 6, 8, 10, 17, 19, 29, 31, 38);
 		// ---------- 6.8: as armas refeitas, de dia e no escuro ----------
 		String[][] novas = {{"adaga_fogo_2", "adaga_vento_2", "adaga_luz_2", "adaga_veneno_2", "adaga_vazio_2", "kunai_sombria_4"}, {"martelo_dragao_2", "martelo_terra_2", "cajado_agua_2", "cajado_wither_2", "maca_sagrada_4", "ceifa_rubra_4"}, {"espada_fogo_5", "espada_raio_5", "espada_dragao_5", "espada_supremo_5", "espada_vazio_5", "lamina_brasas"}};
 		for (int k = 0; k < novas.length; k++) {
