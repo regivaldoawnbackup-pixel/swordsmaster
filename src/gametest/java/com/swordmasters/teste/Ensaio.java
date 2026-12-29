@@ -781,6 +781,29 @@ public class Ensaio implements ClientModInitializer {
 		}
 		// ---------- 5.0: montarias e eventos ----------
 		cena("ev-itens", olho, false, p -> vitrine(p, new String[]{"redeas_lobo", "redeas_cavalo", "redeas_cervo", "ampulheta_celeste", "ferro_celeste", "meteorito", "art_estrela_cadente", "barra_rubranio"}, 4, 2.6));
+		cena("mont-lado", olho, false, p -> {
+			hora(p, 5000);
+			ServerWorld w = p.getServer().getOverworld();
+			caixa(w, new BlockPos(3980, 179, 4380), new BlockPos(4020, 179, 4420), Blocks.GRASS_BLOCK.getDefaultState());
+			p.teleport(w, 4000.5, 180, 4394, 0, 3);
+			for (int i = 0; i < 3; i++) {
+				var e = Monstros.TIPOS.get("montaria_" + List.of("lobo", "cavalo", "cervo").get(i)).create(w);
+				((com.swordmasters.monstro.Soldado) e).dono = p;
+				((com.swordmasters.monstro.Soldado) e).ate = Long.MAX_VALUE;
+				e.setAiDisabled(true);
+				e.refreshPositionAndAngles(4004.5 - i * 4, 180, 4401, 90, 0);
+				e.setBodyYaw(90);
+				e.setHeadYaw(90);
+				w.spawnEntity(e);
+				var h = net.minecraft.entity.EntityType.HUSK.create(w);
+				h.setAiDisabled(true);
+				h.refreshPositionAndAngles(4004.5 - i * 4, 180, 4401, 90, 0);
+				h.setBodyYaw(90);
+				h.setHeadYaw(90);
+				w.spawnEntity(h);
+				h.startRiding(e, true);
+			}
+		});
 		for (String q : List.of("lobo", "cavalo", "cervo")) {
 			for (int k = 0; k < 2; k++) {
 				int lado = k;
@@ -804,18 +827,19 @@ public class Ensaio implements ClientModInitializer {
 				double[] alto = {0};
 				teclaAndar(true, false);
 				com.swordmasters.Agenda.depois(40, () -> {
-					System.out.println("MONTARIA " + q + " andou " + String.format("%.1f", p.getPos().distanceTo(de)) + " blocos em 2 s, montado " + p.hasVehicle());
+					System.out.println("CENA montaria " + q + " andou " + String.format("%.1f", p.getPos().distanceTo(de)) + " blocos em 2 s, montado " + p.hasVehicle());
 					teclaAndar(true, true);
 				});
 				com.swordmasters.Agenda.repetir(80, 1, n -> alto[0] = Math.max(alto[0], p.getY() - de.y));
 				com.swordmasters.Agenda.depois(79, () -> {
-					System.out.println("MONTARIA " + q + " pulou " + String.format("%.1f", alto[0]) + " blocos");
+					System.out.println("CENA montaria " + q + " pulou " + String.format("%.1f", alto[0]) + " blocos");
 					teclaAndar(false, false);
 				});
 			}, 10, 30, 56);
 		}
 		ataque("meteoro", 0, p -> {
 			ServerWorld w = p.getServer().getOverworld();
+			if (!com.swordmasters.mundo.LuaDeSangue.desligada(p.getServer())) com.swordmasters.mundo.LuaDeSangue.trocar(p.getServer());
 			hora(p, 15000);
 			caixa(w, new BlockPos(3980, 174, 4390), new BlockPos(4020, 179, 4430), Blocks.GRASS_BLOCK.getDefaultState());
 			p.teleport(w, 4000.5, 181, 4394, 0, 12);
@@ -830,7 +854,7 @@ public class Ensaio implements ClientModInitializer {
 		for (int k = 0; k < 2; k++) {
 			int q = k;
 			cena("ev-eclipse-" + k, olho, false, p -> {
-				heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "machado_guerra", null);
+				heroi(p, "planicie", new int[]{9, 9}, "arqueira", "vendaval_3", null);
 				ServerWorld w = p.getServer().getOverworld();
 				p.changeGameMode(GameMode.SPECTATOR);
 				hora(p, 3000);

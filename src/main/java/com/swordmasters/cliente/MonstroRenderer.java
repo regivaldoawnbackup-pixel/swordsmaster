@@ -112,7 +112,9 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 			cena.andou = andou * 0.6662f / (float) Math.toRadians(38.17);
 			cena.passo = Math.min(1, passo * 1.4f);
 			cena.golpe = handSwingProgress;
-			cena.olharX = cabecaX;
+			// na primeira pessoa, a montaria abaixa a cabeça para não tapar a vista
+			var mc = net.minecraft.client.MinecraftClient.getInstance();
+			cena.olharX = m instanceof com.swordmasters.monstro.Montaria && mc.player != null && mc.player.getVehicle() == m && mc.options.getPerspective().isFirstPerson() ? 48 : cabecaX;
 			cena.olharY = cabecaY;
 			for (String n : especie.animacoes()) Animacao.aplicar(n, a, cena);
 			float t = (idade - m.especialDesde) / 20;

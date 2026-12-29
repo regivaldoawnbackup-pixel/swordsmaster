@@ -385,7 +385,7 @@ public final class Eventos {
 
 	public static void cair(ServerWorld m, BlockPos q) {
 		Vec3d c = Vec3d.ofBottomCenter(q);
-		Golpes.livre(m, "meteoro", Elemento.FOGO, c, Vec3d.ZERO, 3.5, 34, 10);
+		Golpes.zona(m, "meteoro", Elemento.FOGO, c, 3.5, 34, c);
 		Agenda.depois(10, () -> Util.som(m, "entity.ghast.shoot", c.add(0, 10, 0), 0.5, 3));
 		Agenda.depois(34, () -> {
 			Util.explosao(m, c);
