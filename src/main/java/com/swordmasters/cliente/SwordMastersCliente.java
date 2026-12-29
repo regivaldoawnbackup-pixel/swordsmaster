@@ -172,7 +172,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mundo.LuaDeSangue.Ceu.ID, (o, x) -> x.client().execute(() -> Estado.lua = o.vermelho()));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mundo.Duelo.Abrir.ID, (o, x) -> x.client().execute(() -> DueloScreen.abrir(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mundo.Eventos.Sol.ID, (o, x) -> x.client().execute(() -> Estado.eclipse = o.encoberto()));
-		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.BEFORE_ENTITIES.register(SolNegro::desenhar);
+		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(SolNegro::desenhar);
 		HudRenderCallback.EVENT.register((c, t) -> Hud.desenhar(c));
 		ClientPlayNetworking.registerGlobalReceiver(Rede.FichaPayload.ID, (a, x) -> x.client().execute(() -> Estado.ficha(Ficha.ler(a.dados()))));
 		ClientPlayNetworking.registerGlobalReceiver(Rede.BarraPayload.ID, (a, x) -> x.client().execute(() -> Estado.barra(a)));
