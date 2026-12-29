@@ -915,6 +915,20 @@ public class Ensaio implements ClientModInitializer {
 				if (!fora && i < 10) p.networkHandler.requestTeleport(p.getX(), p.getY(), p.getZ(), p.getYaw() + 14, p.getPitch());
 			}), 3, 6, 9, 13, 20, 34);
 		}
+		// ---------- 6.7: a espada na mão, com o braço, nos golpes ----------
+		String[] golpeia = {"espada_agua_5", "espada_luz_5", "espada_astral_5", "espada_vazio_5"};
+		for (int k = 0; k < golpeia.length; k++) {
+			String n = golpeia[k];
+			ataque("hud-punho-" + n, 0, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, n.endsWith("agua_5") ? "espada_fogo_5" : null), p -> com.swordmasters.Agenda.repetir(40, 1, i -> {
+				if (i == 2 || i == 12 || i == 22) p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
+			}), 1, 4, 5, 6, 8, 14, 16, 18, 24, 26);
+		}
+		for (int k = 0; k < 3; k++) {
+			String n = List.of("espada_agua_5", "espada_luz_5", "quebra_eras").get(k), o2 = k == 0 ? "espada_fogo_5" : null;
+			for (int v = 0; v < 2; v++) cenas.add(new Cena("ataque-hud-corpo-" + k + "-" + v, v == 0 ? Perspective.THIRD_PERSON_FRONT : Perspective.THIRD_PERSON_BACK, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, o2), false, p -> com.swordmasters.Agenda.repetir(20, 1, i -> {
+				if (i == 2) p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
+			}), new int[]{1, 5, 7}, 0));
+		}
 		// ---------- 6.6: as espadas lisas ----------
 		String[] lisas = {"espada_fogo_5", "espada_raio_5", "espada_agua_5", "espada_vento_5", "espada_sangue_5", "espada_luz_5", "espada_terra_5", "espada_dragao_5", "espada_gelo_5", "espada_veneno_5", "espada_sombra_5", "espada_caos_5", "espada_supremo_5", "espada_vazio_5", "espada_wither_5", "espada_astral_5"};
 		String[][] fileiras = {java.util.Arrays.copyOfRange(lisas, 0, 6), java.util.Arrays.copyOfRange(lisas, 6, 11), java.util.Arrays.copyOfRange(lisas, 11, 16), {"lamina_brasas", "lamina_primordial", "lamina_partida", "oitava_lamina", "quebra_eras"}, {"espada_fogo_5_gelo", "espada_vento_5_sangue", "espada_gelo_5_fogo", "espada_terra_5_raio", "espada_supremo_5_trindade"}, {"espada_luz", "espada_luz_2", "espada_luz_3", "espada_luz_4", "espada_luz_5"}};

@@ -18,7 +18,7 @@ def polido(k):
 PX=3.0 # pixels de textura por unidade
 LUZ=np.array([-.55,.45,.7]);LUZ/=np.linalg.norm(LUZ)
 class Peca:
-    fz=.62 # as lâminas são finas também de lado; cabo e guarda ficam como estão
+    fz=1.0 # espessura da lâmina: com volume, para se ver que é 3D também de lado
     def __init__(s):s.q=[];s.c=[];s.r=[]
     def quad(s,a,b,c,d,cor):s.quadT(a,b,c,d,np.asarray(cor,float).reshape(1,1,3))
     def quadT(s,a,b,c,d,tex,vira=False,k=None):

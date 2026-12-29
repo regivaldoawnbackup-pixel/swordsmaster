@@ -204,8 +204,12 @@ public final class Arma3D {
 		// o tridente erguido para o arremesso aponta para a frente (o modelo é feito na diagonal: 45 graus a mais)
 		boolean mira = quem != null && s.getItem() instanceof EspadaItem e && e.tridente() && quem.isUsingItem() && quem.getActiveItem() == s;
 		boolean segura = modo.isFirstPerson() || modo == ModelTransformationMode.THIRD_PERSON_RIGHT_HAND || modo == ModelTransformationMode.THIRD_PERSON_LEFT_HAND, viva = segura && quem != null && Fisica.espada(s.getItem()) && Fisica.noMundo(p);
-		if (viva && !mira) Fisica.balanca(p, quem, s, esquerda, modo.isFirstPerson());
-		if (mira) switch (modo) {
+		boolean pega = segura && !mira && Pegada.segura(s.getItem());
+		if (viva && !mira && !(pega && modo.isFirstPerson())) Fisica.balanca(p, quem, s, esquerda, modo.isFirstPerson());
+		if (pega) {
+			if (modo.isFirstPerson()) Pegada.primeira(p, vcp, quem, s, esquerda, luz);
+			else Pegada.terceira(p, quem, s, esquerda);
+		} else if (mira) switch (modo) {
 			case FIRST_PERSON_RIGHT_HAND, FIRST_PERSON_LEFT_HAND -> {
 				p.translate(l * -2f / 16, -2f / 16, 0);
 				Malha.girar(p, 0, -90 * l, 70 * l);
@@ -222,8 +226,6 @@ public final class Arma3D {
 				p.translate(l * -1.6f / 16, 4.2f / 16, -1.2f / 16);
 				Malha.girar(p, 0, -90 * l, 25 * l);
 				p.scale(0.68f, 0.68f, 0.68f);
-				// a espada gira um pouco no próprio eixo, para mostrar a face da lâmina e não só o fio
-				if (s.getItem() instanceof EspadaItem || s.getItem() instanceof com.swordmasters.classe.ReliquiaItem) p.multiply(new org.joml.Quaternionf().rotationAxis((float) Math.toRadians(30 * l), 0.70710677f, 0.70710677f, 0));
 			}
 			case THIRD_PERSON_RIGHT_HAND, THIRD_PERSON_LEFT_HAND -> {
 				p.translate(0, 7.29f / 16, -0.08f / 16);
@@ -241,7 +243,7 @@ public final class Arma3D {
 			case FIXED -> Malha.girar(p, 0, 180, 0);
 			default -> { }
 		}
-		p.translate(-0.5f, -0.5f, -0.5f);
+		if (!pega) p.translate(-0.5f, -0.5f, -0.5f);
 		malha(m, s, p, vcp, luz, sobre);
 		if (viva) {
 			Fisica.solta(p, quem, s, esquerda, modo.isFirstPerson(), Malha.de(m.malha));

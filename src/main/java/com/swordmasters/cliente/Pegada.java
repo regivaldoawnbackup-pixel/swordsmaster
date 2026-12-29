@@ -1,0 +1,238 @@
+package com.swordmasters.cliente;
+
+import com.swordmasters.EspadaItem;
+import com.swordmasters.classe.ReliquiaItem;
+import com.swordmasters.mixin.cliente.MaoAccessor;
+import net.minecraft.client.MinecraftClient;
+import net.minecraft.client.network.AbstractClientPlayerEntity;
+import net.minecraft.client.render.VertexConsumerProvider;
+import net.minecraft.client.render.entity.PlayerEntityRenderer;
+import net.minecraft.client.util.math.MatrixStack;
+import net.minecraft.entity.LivingEntity;
+import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
+import net.minecraft.registry.Registries;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.MathHelper;
+import org.joml.Matrix3f;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Como a mão segura as espadas: o punho fecha no meio do cabo, a lâmina fica erguida para a frente
+ * e, em primeira pessoa, o braço do jogador aparece e faz o golpe junto com a arma.
+ * O modelo vem na diagonal do item: o cabo perto de (0,0), a ponta para (1,1) e o fio para (1,-1).
+ */
+public final class Pegada {
+	/** Um momento do golpe: quando, onde está o punho (na câmera) e para onde a arma aponta. */
+	private record Quadro(float t, Vector3f onde, Quaternionf giro) {}
+
+	private static final class Golpe {
+		Vector3f onde = new Vector3f();
+		Quaternionf giro = new Quaternionf(), deGiro = new Quaternionf();
+		Vector3f deOnde = new Vector3f();
+		float inicio = -100, antes, trocou = -100;
+		int vez = -1;
+		Item item;
+	}
+
+	private static final float DURA = 9, BRACO = 0.52f, RAIZ = MathHelper.SQUARE_ROOT_OF_TWO / 2;
+	/** Da diagonal do item para os eixos: fio, ponta, face. */
+	private static final Matrix3f DIAGONAL = new Matrix3f(new Vector3f(RAIZ, -RAIZ, 0), new Vector3f(RAIZ, RAIZ, 0), new Vector3f(0, 0, 1)).transpose();
+	private static final Vector3f COTOVELO = new Vector3f(0.66f, -0.86f, -0.28f);
+
+	private static final Quadro PARADA = q(0, 0.44f, -0.36f, -0.78f, -0.16f, 0.88f, -0.44f, -0.6f, -0.1f, -0.7f), LANCA = q(0, 0.42f, -0.34f, -0.70f, -0.16f, 0.62f, -0.77f, -0.6f, -0.1f, -0.7f);
+	private static final Quadro[][] CORTES = {
+			{ // de cima da direita para baixo da esquerda
+					q(0.12f, 0.58f, -0.14f, -0.70f, 0.42f, 0.88f, 0.22f, -0.7f, 0.1f, -0.7f),
+					q(0.27f, 0.22f, -0.20f, -0.86f, -0.30f, 0.42f, -0.86f, -0.8f, -0.55f, 0),
+					q(0.46f, -0.18f, -0.40f, -0.80f, -0.86f, -0.18f, -0.48f, -0.4f, -0.85f, 0.3f),
+					q(0.60f, -0.14f, -0.42f, -0.78f, -0.80f, -0.05f, -0.55f, -0.4f, -0.8f, 0.3f)},
+			{ // volta da esquerda para a direita
+					q(0.13f, -0.12f, -0.26f, -0.76f, -0.90f, 0.42f, -0.10f, 0.4f, 0.8f, -0.5f),
+					q(0.28f, 0.16f, -0.24f, -0.88f, -0.18f, 0.25f, -0.95f, 0.95f, 0.1f, -0.1f),
+					q(0.46f, 0.58f, -0.26f, -0.74f, 0.72f, 0.30f, -0.62f, 0.6f, -0.2f, 0.7f),
+					q(0.60f, 0.57f, -0.29f, -0.74f, 0.62f, 0.42f, -0.62f, 0.6f, -0.2f, 0.7f)},
+			{ // de cima para baixo
+					q(0.14f, 0.36f, 0.02f, -0.66f, -0.05f, 0.85f, 0.52f, -0.05f, 0.5f, -0.85f),
+					q(0.28f, 0.26f, -0.10f, -0.86f, -0.22f, 0.55f, -0.80f, -0.1f, -0.8f, -0.55f),
+					q(0.44f, 0.24f, -0.44f, -0.82f, -0.24f, -0.20f, -0.95f, -0.1f, -0.95f, 0.2f),
+					q(0.60f, 0.25f, -0.44f, -0.82f, -0.24f, -0.10f, -0.95f, -0.1f, -0.95f, 0.2f)}};
+	/** Lança e tridente furam em linha reta. */
+	private static final Quadro[] ESTOCADA = {
+			q(0.13f, 0.48f, -0.32f, -0.56f, -0.12f, 0.40f, -0.90f, -0.6f, -0.3f, -0.5f),
+			q(0.28f, 0.20f, -0.27f, -1.00f, -0.20f, 0.33f, -0.92f, -0.6f, -0.3f, -0.2f),
+			q(0.48f, 0.21f, -0.27f, -0.98f, -0.20f, 0.33f, -0.92f, -0.6f, -0.3f, -0.2f)};
+	private static final Map<Long, Golpe> GOLPES = new HashMap<>();
+
+	private Pegada() {}
+
+	private static Quadro q(float t, float x, float y, float z, float ax, float ay, float az, float fx, float fy, float fz) {
+		return new Quadro(t, new Vector3f(x, y, z), giro(new Vector3f(ax, ay, az), new Vector3f(fx, fy, fz)));
+	}
+
+	/** O giro que leva o modelo a apontar para "ponta" com o fio virado para "fio". */
+	private static Quaternionf giro(Vector3f ponta, Vector3f fio) {
+		Vector3f a = new Vector3f(ponta).normalize(), f = new Vector3f(fio).sub(new Vector3f(a).mul(a.dot(fio))).normalize();
+		return new Matrix3f(f, a, new Vector3f(f).cross(a)).mul(DIAGONAL).getNormalizedRotation(new Quaternionf());
+	}
+
+	/** Espadas e armas dos chefes; a manopla do Titã veste a mão e fica como estava. */
+	static boolean segura(Item i) {
+		return i instanceof EspadaItem || i instanceof ReliquiaItem && !Registries.ITEM.getId(i).getPath().equals("punho_tita");
+	}
+
+	private static boolean haste(Item i) {
+		return foice(i) || estocada(i);
+	}
+
+	private static boolean foice(Item i) {
+		return i instanceof EspadaItem e ? e.tipo == com.swordmasters.Elemento.VAZIO : Registries.ITEM.getId(i).getPath().equals("foice_estelar");
+	}
+
+	private static boolean estocada(Item i) {
+		return i instanceof EspadaItem e && (e.tipo == com.swordmasters.Elemento.WITHER || e.tipo == com.swordmasters.Elemento.ASTRAL);
+	}
+
+	/** Em que altura do cabo a mão fecha, em pixels do modelo. */
+	private static float altura(Item i) {
+		return foice(i) ? 10 : haste(i) ? 9 : 3.8f;
+	}
+
+	/** Põe o ponto da pegada na origem; a foice é virada, para a lâmina ir na frente. */
+	private static void encaixa(MatrixStack p, Item i, float t) {
+		if (foice(i)) p.multiply(new Quaternionf().rotationAxis(MathHelper.PI, RAIZ, RAIZ, 0));
+		p.scale(t, t, t);
+		float g = altura(i) * RAIZ / 16;
+		p.translate(-g, -g, -0.5f);
+	}
+
+	// ---------- terceira pessoa ----------
+
+	/** A matriz vem do punho: x para fora, y para a frente e z para cima, com o braço 18 graus adiantado. */
+	static void terceira(MatrixStack p, LivingEntity e, ItemStack s, boolean esquerda) {
+		float d = MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(true), l = esquerda ? -1 : 1, golpe = 0;
+		if (e != null && e.handSwinging && (e.getMainArm() == net.minecraft.util.Arm.LEFT == esquerda) == (e.preferredHand != Hand.OFF_HAND)) golpe = MathHelper.sin(MathHelper.sqrt(e.getHandSwingProgress(d)) * MathHelper.PI);
+		// o pulso quebra no golpe: a lâmina desce junto com o braço
+		float sobe = (float) Math.toRadians((estocada(s.getItem()) ? 26 : 38) - 52 * golpe), c = MathHelper.cos(sobe), n = MathHelper.sin(sobe);
+		Vector3f frente = new Vector3f(0, 0.951f, -0.309f), cima = new Vector3f(0, 0.309f, 0.951f), ponta = new Vector3f(frente).mul(c).add(new Vector3f(cima).mul(n)).add(0.12f, 0, 0).normalize(), fio = new Vector3f(frente).mul(n).sub(new Vector3f(cima).mul(c));
+		p.translate(0, -0.115f, 0.1125f);
+		Quaternionf g = new Quaternionf().rotationAxis((float) Math.toRadians(22), ponta).mul(giro(ponta, fio));
+		p.multiply(espelhado(g, esquerda));
+		encaixa(p, s.getItem(), haste(s.getItem()) ? 1.05f : 1.1f);
+	}
+
+	/**
+	 * O mesmo giro na outra mão. O modelo não é simétrico pela diagonal, então não basta trocar sinais:
+	 * espelha ponta e fio e monta o giro de novo.
+	 */
+	private static Quaternionf espelhado(Quaternionf g, boolean esquerda) {
+		if (!esquerda) return g;
+		Vector3f ponta = g.transform(new Vector3f(RAIZ, RAIZ, 0)), fio = g.transform(new Vector3f(RAIZ, -RAIZ, 0));
+		ponta.x = -ponta.x;
+		fio.x = -fio.x;
+		return giro(ponta, fio);
+	}
+
+	// ---------- primeira pessoa ----------
+
+	private static float suave(float u) {
+		return u * u * (3 - 2 * u);
+	}
+
+	/** Desfaz o balanço comum do jogo: a matriz volta a ser a da câmera (com a subida da mão ao trocar de item). */
+	private static void desfaz(MatrixStack p, AbstractClientPlayerEntity e, Hand h, float d, float l, float volta) {
+		boolean usando = e.isUsingItem() && e.getItemUseTimeLeft() > 0 && e.getActiveHand() == h;
+		float s = !usando && !e.isUsingRiptide() && e.preferredHand == h || !usando && !e.isUsingRiptide() && e.preferredHand == null && h == Hand.MAIN_HAND ? e.getHandSwingProgress(d) : 0;
+		float r = MathHelper.sqrt(s), f = MathHelper.sin(s * s * MathHelper.PI), g = MathHelper.sin(r * MathHelper.PI);
+		if (s > 0) {
+			Malha.girar(p, 0, 45 * l, 0);
+			Malha.girar(p, 80 * g, 0, 0);
+			Malha.girar(p, 0, 0, 20 * g * l);
+			Malha.girar(p, 0, -(45 - 20 * f) * l, 0);
+			p.translate(0.4f * g * l, -0.2f * MathHelper.sin(r * MathHelper.TAU), 0.2f * MathHelper.sin(s * MathHelper.PI));
+		}
+		p.translate(-0.56f * l, 0.52f + volta, 0.72f);
+	}
+
+	/** Braço e arma em primeira pessoa. Devolve com a matriz já no modelo da arma. */
+	static void primeira(MatrixStack p, VertexConsumerProvider vcp, LivingEntity quem, ItemStack s, boolean esquerda, int luz) {
+		MinecraftClient mc = MinecraftClient.getInstance();
+		Item i = s.getItem();
+		float d = mc.getRenderTickCounter().getTickDelta(true), l = esquerda ? -1 : 1;
+		Quadro base = estocada(i) ? LANCA : PARADA;
+		Vector3f onde = new Vector3f(base.onde);
+		Quaternionf giro = new Quaternionf(base.giro);
+		if (quem instanceof AbstractClientPlayerEntity e) {
+			Hand h = e.getMainArm() == net.minecraft.util.Arm.LEFT == esquerda ? Hand.MAIN_HAND : Hand.OFF_HAND;
+			Golpe g = GOLPES.computeIfAbsent((long) e.getId() << 1 | (esquerda ? 1 : 0), k -> new Golpe());
+			float agora = e.age + d, bate = e.preferredHand == h ? e.getHandSwingProgress(d) : 0, u = (agora - g.inicio) / DURA;
+			if (agora < g.inicio || agora < g.trocou) g.inicio = g.trocou = -100;
+			if (g.item != i) {
+				g.item = i;
+				g.trocou = agora;
+				g.inicio = -100;
+				u = 99;
+			}
+			// um golpe novo só interrompe o anterior depois que a lâmina já passou
+			if (bate > 0 && (g.antes == 0 || bate < g.antes) && u > 0.5f) {
+				g.vez = agora - g.inicio > 30 ? 0 : (g.vez + 1) % CORTES.length;
+				if (u >= 1) {
+					g.onde.set(base.onde);
+					g.giro.set(base.giro);
+				}
+				g.deOnde.set(g.onde);
+				g.deGiro.set(g.giro);
+				g.inicio = agora;
+				u = 0;
+			}
+			g.antes = bate;
+			if (u < 1) {
+				Quadro[] k = estocada(i) ? ESTOCADA : CORTES[Math.max(0, g.vez)];
+				int n = 0;
+				while (n < k.length && k[n].t <= u) n++;
+				Quadro a = n == 0 ? new Quadro(0, g.deOnde, g.deGiro) : k[n - 1], b = n == k.length ? new Quadro(1, base.onde, base.giro) : k[n];
+				float x = MathHelper.clamp((u - a.t) / (b.t - a.t), 0, 1);
+				if (n == 0 || n == k.length) x = suave(x);
+				onde = new Vector3f(a.onde).lerp(b.onde, x);
+				giro = new Quaternionf(a.giro).slerp(b.giro, x);
+			}
+			g.onde.set(onde);
+			g.giro.set(giro);
+			// depois de bater, o jogo abaixa a arma para mostrar a recarga; aqui ela quase não desce, para o golpe aparecer
+			float volta = 0;
+			if (h == Hand.MAIN_HAND && e.getMainHandStack().getItem() == i) {
+				MaoAccessor m = (MaoAccessor) mc.getEntityRenderDispatcher().getHeldItemRenderer();
+				volta = 0.6f * (1 - MathHelper.lerp(d, m.swordmasters$antes(), m.swordmasters$agora())) * 0.88f * suave(MathHelper.clamp((agora - g.trocou - 2) / 8, 0, 1));
+			}
+			desfaz(p, e, h, d, l, volta);
+			if (!e.isInvisible()) braco(p, vcp, e, onde, esquerda, luz);
+		} else p.translate(-0.56f * l, 0.52f, 0.72f);
+		p.translate(onde.x * l, onde.y, onde.z);
+		if (quem != null && Fisica.noMundo(p)) Fisica.balanca(p, quem, s, esquerda, true);
+		p.multiply(espelhado(giro, esquerda));
+		encaixa(p, i, haste(i) ? 0.62f : 0.72f);
+	}
+
+	/** O braço do jogador, com a pele dele, do cotovelo fora da tela até o cabo da arma. */
+	private static void braco(MatrixStack p, VertexConsumerProvider vcp, AbstractClientPlayerEntity e, Vector3f punho, boolean esquerda, int luz) {
+		if (!(MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(e) instanceof PlayerEntityRenderer r)) return;
+		float l = esquerda ? -1 : 1;
+		Vector3f d = new Vector3f(punho).sub(COTOVELO);
+		float longe = d.length();
+		d.normalize();
+		d.x *= l;
+		Vector3f x = new Vector3f(1, 0, 0).sub(new Vector3f(d).mul(d.x)).normalize();
+		p.push();
+		p.translate(punho.x * l, punho.y, punho.z);
+		p.multiply(new Matrix3f(x, d, new Vector3f(x).cross(d)).getNormalizedRotation(new Quaternionf()));
+		p.scale(BRACO, Math.max(BRACO, longe * 1.6f), BRACO);
+		p.translate(6f / 16 * l, -10.3f / 16, 0);
+		if (esquerda) r.renderLeftArm(p, vcp, luz, e);
+		else r.renderRightArm(p, vcp, luz, e);
+		p.pop();
+	}
+}
