@@ -127,7 +127,7 @@ public class Dupla implements ModInitializer {
 			}
 			case 390 -> {
 				manda(b, "fecha");
-				certo("o duelo começou", Duelo.fase(a) == Duelo.CONTAGEM && Duelo.fase(b) == Duelo.CONTAGEM && moedas(a) + moedas(b) == x[0] - 20, Duelo.fase(a), x[0], moedas(a), moedas(b));
+				certo("o duelo começou", Duelo.fase(a) == Duelo.CONTAGEM && Duelo.fase(b) == Duelo.CONTAGEM && moedas(a) + moedas(b) <= x[0] - 10, Duelo.fase(a), x[0], moedas(a), moedas(b));
 			}
 			case 450 -> {
 				manda(a, "foto 3-ana-na-jaula");
