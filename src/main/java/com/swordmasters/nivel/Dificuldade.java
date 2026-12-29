@@ -67,7 +67,8 @@ public final class Dificuldade {
 		Ficha f = Niveis.de(p);
 		double n = forca(nivelDaLuta(f, c));
 		if (f.dif == 0) n = Math.pow(n, 0.7);
-		return c.getWorld().getRegistryKey() == com.swordmasters.mundo.Masmorra.MUNDO || c instanceof com.swordmasters.monstro.Tita ? Math.sqrt(n) : n; // lá quem cresce é o andar; e o Titã só apanha quando está caído
+		if (c instanceof com.swordmasters.monstro.Tita) return Math.pow(n, 0.65); // só apanha quando está caído
+		return c.getWorld().getRegistryKey() == com.swordmasters.mundo.Masmorra.MUNDO ? Math.sqrt(n) : n; // lá quem cresce é o andar
 	}
 
 	/** O golpe do chefe antes das defesas, e a parte que escudo e habilidades seguraram. */
