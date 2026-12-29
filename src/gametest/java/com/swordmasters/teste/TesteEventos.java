@@ -86,7 +86,7 @@ public class TesteEventos implements FabricGameTest {
 			System.out.println("MONTARIA lobo mordeu " + (1000 - e.getHealth()) + " em 60 ticks no nível 100");
 			Montaria.derrubar(p);
 		});
-		Passo.em(c, 66, () -> c.assertTrue(!p.hasVehicle() && lobo.isRemoved() && usar(c, p, "lobo") == null || p.getItemCooldownManager().isCoolingDown(item("redeas_lobo")), "o golpe do chefe derruba"));
+		Passo.em(c, 66, () -> c.assertTrue(!p.hasVehicle() && lobo.isRemoved() && p.getItemCooldownManager().isCoolingDown(item("redeas_lobo")), "o golpe do chefe derruba"));
 		Passo.em(c, 280, () -> {
 			for (Item i : RedeasItem.TODAS) p.getItemCooldownManager().remove(i);
 			p.stopRiding();
