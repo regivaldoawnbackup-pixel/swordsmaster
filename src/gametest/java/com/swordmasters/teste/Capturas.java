@@ -833,6 +833,19 @@ public class Capturas implements ClientModInitializer {
 		});
 	}
 
+	private static String[] guardou = {"", ""};
+
+	/** Desde a 6.9, cada classe usa só as armas dela; estas provas são da arma, então a classe sai por um instante. */
+	private void semClasse(MinecraftClient mc, boolean tira) {
+		servidor(mc, p -> {
+			var f = Niveis.de(p);
+			if (tira) guardou = new String[]{f.classe, f.segunda};
+			f.classe = tira ? "" : guardou[0];
+			f.segunda = tira ? "" : guardou[1];
+			Niveis.salvar(p);
+		});
+	}
+
 	private static void ferido(MinecraftClient mc, String o) {
 		servidor(mc, p -> {
 			float v = p.getServerWorld().getEntitiesByClass(net.minecraft.entity.mob.HuskEntity.class, p.getBoundingBox().expand(30), e -> true).get(0).getHealth();
@@ -868,6 +881,7 @@ public class Capturas implements ClientModInitializer {
 		if (q == 114) mc.options.attackKey.setPressed(false);
 		if (q == 119) foto(mc, "R3-orbe");
 		if (q == 140) {
+			semClasse(mc, true);
 			alvo(mc, 15.5);
 			servidor(mc, p -> p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 0));
 			maos(mc, "espada_wither_5", null);
@@ -880,7 +894,10 @@ public class Capturas implements ClientModInitializer {
 			var s = p.getMainHandStack();
 			exige(com.swordmasters.EspadaItem.de(s) != null && s.hasEnchantments(), "o tridente voltou com lealdade: " + s + " " + s.getEnchantments());
 		});
-		if (q == 226) ferido(mc, "o tridente arremessado");
+		if (q == 226) {
+			ferido(mc, "o tridente arremessado");
+			semClasse(mc, false);
+		}
 		if (q == 227) {
 			mc.options.setPerspective(costas);
 			servidor(mc, p -> p.teleport(p.getServerWorld(), 0.5, 201, 0.5, 0, 0));
@@ -1009,6 +1026,7 @@ public class Capturas implements ClientModInitializer {
 			});
 		}
 		if (q == 160) foto(mc, "T3-flechas");
+		if (q == 161) semClasse(mc, true);
 		if (q == 162) alvo(mc, 9.5);
 		if (q == 163) servidor(mc, p -> {
 			p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, item("arco_raio_2"));
@@ -1017,7 +1035,10 @@ public class Capturas implements ClientModInitializer {
 		if (q == 170) mc.options.useKey.setPressed(true);
 		if (q == 195) mc.options.useKey.setPressed(false);
 		if (q == 198) foto(mc, "T4-tiro");
-		if (q == 215) ferido(mc, "flecha de raio");
+		if (q == 215) {
+			ferido(mc, "flecha de raio");
+			semClasse(mc, false);
+		}
 		String[] armas = {"presa_hidra", "punho_tita", "lamina_brasas", "foice_estelar"};
 		for (int i = 0; i < 4; i++) {
 			int o = 216 + i * 40;
