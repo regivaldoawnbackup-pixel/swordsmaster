@@ -216,6 +216,7 @@ public final class Niveis {
 			m.spawnParticles(ParticleTypes.CRIT, alvo.getX(), alvo.getBodyY(0.6), alvo.getZ(), 14, 0.3, 0.3, 0.3, 0.4);
 			m.playSound(null, alvo.getX(), alvo.getY(), alvo.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, SoundCategory.PLAYERS, 1, 1.3f);
 		}
+		com.swordmasters.classe.Talentos.acertou(p, alvo, fonte, dano);
 		dano = com.swordmasters.Rolamento.contraAtaque(p, alvo, dano);
 		if (alvo instanceof PlayerEntity q) return com.swordmasters.vila.Clas.limitar(q, p, dano);
 		return dano / Dificuldade.vida(p, alvo);

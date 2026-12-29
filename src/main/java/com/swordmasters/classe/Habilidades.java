@@ -53,16 +53,17 @@ public final class Habilidades {
 			avisar(p, "volta", a.nome(), (falta + 19) / 20);
 			return;
 		}
-		int custo = p.isCreative() ? 0 : (int) Math.ceil(a.gasto().mana() * f.fatorCusto() * Vocacao.custo(f));
+		int custo = p.isCreative() || Talentos.deGraca(p, f) ? 0 : (int) Math.ceil(a.gasto().mana() * f.fatorCusto() * Vocacao.custo(f));
 		if (Mana.de(p) < custo) {
 			avisar(p, "mana", custo);
 			return;
 		}
 		double d = Classes.dano(f);
+		Talentos.preparar(p, f);
 		if (!(a.i() >= Vocacao.HABILIDADE ? Vocacao.usar(Vocacao.da(a.grupo()).get(a.i() - Vocacao.HABILIDADE), p, m, d) : Classes.ehMonarca(a.grupo()) ? Monarcas.usar(a.chave(), p, m, d) : usar(a.chave(), p, m, d))) return;
 		Mana.somar(p, -custo);
 		com.swordmasters.nivel.Missoes.anotar(p, "habilidade");
-		ligar(p, "r:" + a.chave(), espera(f, a) / 20.0);
+		ligar(p, "r:" + a.chave(), espera(f, a) / 20.0 * Talentos.usou(p, f));
 		som(m, "+poder_" + Classes.cor(a.grupo()).id(), p.getPos(), a.i() == 3 ? 0.75 : 1.25, a.i() == 3 ? 1.6 : 0.8);
 		com.swordmasters.rede.Simbolos.lancar(p, Classes.cor(a.grupo()), "hc_" + a.grupo() + "_" + a.i(), a.i() == 3 ? 4 : 2.2);
 		avisar(p, "usou", a.nome());

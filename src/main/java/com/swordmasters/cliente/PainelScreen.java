@@ -34,7 +34,7 @@ public class PainelScreen extends Screen {
 	static final int OURO = 0xFFFFAA00, ROXO = 0xFFD9A86C, BRANCO = 0xFFFFFFFF, CINZA = 0xFFC6B79E, APAGADO = 0xFF85785F, VERDE = 0xFF55FF55;
 
 	public enum Aba {
-		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), CLASSE("calice_graal"), COMPANHEIROS("apito_almas"), MISSOES("pergaminho_xp"), MASMORRA("chave_masmorra"), CHEFES("selo_soberano"), BESTIARIO("art_codice_cacador"), CLA("moeda_alma"), OPCOES(null);
+		STATUS("espada_supremo"), HABILIDADES("cristal_mana"), CLASSE("calice_graal"), TALENTOS("joia_5"), COMPANHEIROS("apito_almas"), MISSOES("pergaminho_xp"), MASMORRA("chave_masmorra"), CHEFES("selo_soberano"), BESTIARIO("art_codice_cacador"), CLA("moeda_alma"), OPCOES(null);
 
 		final String icone;
 
@@ -213,6 +213,7 @@ public class PainelScreen extends Screen {
 			case STATUS -> status(f, entra);
 			case HABILIDADES -> habilidades(f);
 			case CLASSE -> classe(f);
+			case TALENTOS -> talentos(f);
 			case COMPANHEIROS -> companheiros(f);
 			case MISSOES -> missoes(f);
 			case OPCOES -> opcoes(f);
@@ -282,7 +283,7 @@ public class PainelScreen extends Screen {
 				d.caixa(sx + 1, sy + 1, t - 2, t - 2, 0, 0x80FFFFFF);
 				c().getMatrices().pop();
 			}
-			if (a == Aba.HABILIDADES && Estado.ficha.pontos() > 0 || a == Aba.CLASSE && (Estado.ficha.classe.isEmpty() || Classes.provou(Estado.ficha) && Estado.ficha.segunda.isEmpty() || com.swordmasters.classe.Vocacao.pode(Estado.ficha))) {
+			if (a == Aba.HABILIDADES && Estado.ficha.pontos() > 0 || a == Aba.TALENTOS && !Estado.ficha.classe.isEmpty() && com.swordmasters.classe.Talentos.gastos(Estado.ficha) < com.swordmasters.classe.Talentos.ganhos(Estado.ficha) || a == Aba.CLASSE && (Estado.ficha.classe.isEmpty() || Classes.provou(Estado.ficha) && Estado.ficha.segunda.isEmpty() || com.swordmasters.classe.Vocacao.pode(Estado.ficha))) {
 				c().getMatrices().push();
 				c().getMatrices().translate(0, 0, 250);
 				d.texto("!", x0 + 25, ay - 1 + (float) Math.abs(Math.sin(tempo() * 3)) * -1.5f, 1, 0xFFFFFF55);
@@ -543,6 +544,85 @@ public class PainelScreen extends Screen {
 			int k = quanto[i];
 			botao("m" + i, x + 8 + i * (bw + 4), by, bw, 14, i < 2 ? Text.literal("+" + k) : tr("max"), i == 2 ? OURO : cor, k > 0 && k <= cabe, () -> SwordMastersCliente.pedir("melhorar", e.ordinal(), k));
 		}
+	}
+
+	// ---------- Talentos ----------
+	private static int talento = -1;
+
+	public static void talento(int i) {
+		talento = i;
+	}
+
+	/** Três ramos lado a lado, de cima para baixo; à direita, o que o nó escolhido faz. */
+	private void talentos(Ficha f) {
+		if (f.classe.isEmpty()) {
+			d.centro(tr("tl.sem_classe"), cx + cw / 2, cy + ch / 2 - 6, 1, CINZA);
+			return;
+		}
+		var nos = com.swordmasters.classe.Talentos.da(f.classe);
+		int livres = com.swordmasters.classe.Talentos.ganhos(f) - com.swordmasters.classe.Talentos.gastos(f), cor = corDe(f.classe);
+		float lado = 118, aw = cw - lado - 5, rw = aw / 3, passo = (ch - 24) / 5f, r = Math.min(24, passo - 5);
+		d.caixa(cx, cy, aw, ch, 1, 0xFF000000);
+		d.blocos("deepslate_tiles", cx + 1, cy + 1, aw - 2, ch - 2, 0.6f);
+		for (int ramo = 0; ramo < 3; ramo++) {
+			float x = cx + rw * ramo, mx0 = x + rw / 2;
+			if (ramo > 0) d.caixa(x, cy + 5, 1, ch - 10, 0, 0x50FFFFFF);
+			int gasto = com.swordmasters.classe.Talentos.noRamo(f, ramo);
+			Text titulo = tr("tl." + f.classe + "." + ramo);
+			d.centro(titulo, mx0, cy + 5, Math.min(0.9f, (rw - 8) / Desenho.largura(titulo, 1)), gasto > 0 ? cor : CINZA);
+			for (var n : nos) if (n.ramo() == ramo) {
+				float y = cy + 18 + n.andar() * passo;
+				int tem = f.talentos[n.i()];
+				boolean aberto = com.swordmasters.classe.Talentos.aberto(f, n), pode = com.swordmasters.classe.Talentos.pode(f, n);
+				if (n.andar() > 0) d.caixa(mx0 - 1, y - passo + r, 2, passo - r, 0, aberto ? cor : 0xFF55525C);
+				boolean em = pergunta == null && sobre(mx0 - r / 2 - 2, y - 2, r + 4, r + 4);
+				d.jogo("advancements/" + (n.chave() ? "goal" : "task") + (tem > 0 ? "_frame_obtained" : "_frame_unobtained"), mx0 - r / 2, y, r, r);
+				if (talento == n.i()) d.contorno(mx0 - r / 2 - 2, y - 2, r + 4, r + 4, OURO);
+				float t = r * 16 / 26;
+				d.habilidade(n.icone(), mx0 - t / 2, y + (r - t) / 2, t);
+				c().draw();
+				if (!aberto) d.caixa(mx0 - t / 2, y + (r - t) / 2, t, t, 0, 0xA0101014);
+				else if (pode) d.contorno(mx0 - r / 2, y, r, r, Desenho.alfa(VERDE, (float) (0.55 + 0.45 * Math.sin(tempo() * 4))));
+				d.texto(Text.literal(tem + "/" + n.max()), mx0 + r / 2 + 3, y + r / 2 - 3, 0.7f, tem >= n.max() ? OURO : tem > 0 ? BRANCO : aberto ? CINZA : APAGADO);
+				if (em && n.chave()) d.contorno(mx0 - r / 2 - 1, y - 1, r + 2, r + 2, BRANCO);
+				zona(mx0 - r / 2 - 2, y - 2, r + 4, r + 4, () -> {
+					clique();
+					talento = n.i();
+				});
+			}
+		}
+		float x = cx + aw + 5, y = cy;
+		cartao(x, y, lado, ch, 0, cor);
+		d.centro(tr("tl.livres", livres), x + lado / 2, y + 7, Math.min(0.95f, (lado - 12) / Desenho.largura(tr("tl.livres", livres), 1)), livres > 0 ? VERDE : CINZA);
+		Text prox = tr("tl.proximo", com.swordmasters.classe.Talentos.proximo(f));
+		if (f.nivel < 200) d.centro(prox, x + lado / 2, y + 18, Math.min(0.7f, (lado - 12) / Desenho.largura(prox, 1)), APAGADO);
+		com.swordmasters.classe.Talentos.No e = null;
+		for (var n : nos) if (n.i() == talento) e = n;
+		if (e == null) d.paragrafo(tr("tl.ajuda"), x + 9, y + 36, lado - 18, 0.75f, CINZA);
+		else {
+			var n = e;
+			int tem = f.talentos[n.i()];
+			d.habilidade(n.icone(), x + lado / 2 - 9, y + 32, 18);
+			c().draw();
+			d.centro(n.nome(), x + lado / 2, y + 54, Math.min(1, (lado - 12) / Desenho.largura(n.nome(), 1)), n.chave() ? OURO : BRANCO);
+			float ty = y + 67;
+			if (n.chave()) ty += d.paragrafo(n.diz(), x + 9, ty, lado - 18, 0.78f, 0xFFDAD6E6) + 4;
+			for (var b : n.bonus().entrySet()) {
+				float v = b.getValue();
+				d.texto(Text.translatable("swordmasters.bn." + b.getKey()), x + 9, ty, 0.78f, CINZA);
+				d.direita(Text.literal("+" + curto(v * tem) + (tem < n.max() ? " > " + curto(v * (tem + 1)) : "")), x + lado - 9, ty, 0.78f, VERDE);
+				ty += 10;
+			}
+			boolean aberto = com.swordmasters.classe.Talentos.aberto(f, n);
+			if (!aberto) d.paragrafo(tr("tl.fechado", com.swordmasters.classe.Talentos.ABRE[n.andar()]), x + 9, ty + 3, lado - 18, 0.75f, 0xFFFF8A6A);
+			botao("aprende", x + 9, y + ch - 38, lado - 18, 15, tem >= n.max() ? tr("maximo") : tr("tl.aprender"), VERDE, com.swordmasters.classe.Talentos.pode(f, n), () -> SwordMastersCliente.pedir("talento", n.i(), 0));
+		}
+		botao("tlzera", x + 9, y + ch - 20, lado - 18, 13, tr("tl.zerar", com.swordmasters.classe.Talentos.PRECO), CINZA, com.swordmasters.classe.Talentos.gastos(f) > 0,
+				() -> perguntar(tr("tl.zerar.titulo"), tr("tl.zerar.diz", com.swordmasters.classe.Talentos.PRECO), () -> SwordMastersCliente.pedir("talento_zera", 0, 0)));
+	}
+
+	private static String curto(float v) {
+		return v % 1 == 0 ? String.valueOf((int) v) : String.format(java.util.Locale.ROOT, "%.1f", v);
 	}
 
 	// ---------- Listas com rolagem ----------

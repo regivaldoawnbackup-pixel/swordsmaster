@@ -156,6 +156,7 @@ public final class Rolamento {
 			if (a instanceof Monstro c && c.especie.chefe()) c.abalar(0.06f);
 			else Util.efeito(a, StatusEffects.SLOWNESS, 1.5, 2);
 		}
+		com.swordmasters.classe.Talentos.esquivou(p);
 		com.swordmasters.nivel.Missoes.anotar(p, "esquiva");
 		avisar(p, e, f, true);
 		return true;

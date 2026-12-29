@@ -74,6 +74,9 @@ public class Ficha {
 	public boolean semGuia;
 	/** Sem os números de dano; sem a conta de golpes. */
 	public boolean semNumeros, semGolpes;
+	/** Pontos postos em cada talento da classe, e os que vieram de fora do nível. */
+	public final int[] talentos = new int[15];
+	public int talentoExtra;
 	/** Chefes vencidos: maior revanche e melhor tempo em ticks. E a revanche escolhida em cada pedestal. */
 	public NbtCompound chefes = new NbtCompound(), escolha = new NbtCompound();
 
@@ -160,6 +163,7 @@ public class Ficha {
 	public void recomecar() {
 		nivel = 1;
 		xp = 0;
+		java.util.Arrays.fill(talentos, 0);
 		redistribuir();
 	}
 
@@ -239,6 +243,8 @@ public class Ficha {
 		n.put("escolha", escolha.copy());
 		n.putBoolean("semGuia", semGuia);
 		n.putBoolean("semNumeros", semNumeros);
+		n.putIntArray("talentos", talentos);
+		n.putInt("talentoExtra", talentoExtra);
 		n.putBoolean("semGolpes", semGolpes);
 		NbtCompound b = new NbtCompound();
 		bonus.forEach(b::putFloat);
@@ -304,6 +310,9 @@ public class Ficha {
 		f.passo = n.contains("passo") ? n.getInt("passo") : f.nivel > 5 || !f.classe.isEmpty() ? Passos.TODOS.size() : 0;
 		f.semGuia = n.getBoolean("semGuia");
 		f.semNumeros = n.getBoolean("semNumeros");
+		int[] tl = n.getIntArray("talentos");
+		if (tl.length == f.talentos.length) System.arraycopy(tl, 0, f.talentos, 0, tl.length);
+		f.talentoExtra = n.getInt("talentoExtra");
 		f.semGolpes = n.getBoolean("semGolpes");
 		f.abates = n.getCompound("abates").copy();
 		f.ancora = n.getString("ancora");

@@ -779,6 +779,26 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.Agenda.depois(100, () -> MinecraftClient.getInstance().execute(() -> MinecraftClient.getInstance().options.useKey.setPressed(false)));
 			});
 		}
+		// ---------- 5.5: talentos ----------
+		for (int k = 0; k < 8; k++) {
+			String g = k < 7 ? com.swordmasters.classe.Classes.LISTA.get(k) : "guerreiro";
+			int q = k;
+			cena("tela-tal-" + k, olho, false, p -> {
+				p.changeGameMode(GameMode.CREATIVE);
+				var fi = Niveis.de(p);
+				fi.nivel = q == 7 ? 12 : 130;
+				fi.classe = g;
+				fi.segunda = fi.monarca = fi.vocacao = "";
+				java.util.Arrays.fill(fi.talentos, 0);
+				if (q < 7) for (int i : new int[]{0, 0, 0, 1, 1, 2, 3, 3, 3, 4, 5, 5, 6}) fi.talentos[(i + q * 5) % 15]++;
+				Niveis.salvar(p);
+				com.swordmasters.Agenda.depois(8, () -> MinecraftClient.getInstance().execute(() -> {
+					com.swordmasters.cliente.PainelScreen.irPara(com.swordmasters.cliente.PainelScreen.Aba.TALENTOS, null);
+					com.swordmasters.cliente.PainelScreen.talento(q == 7 ? 0 : (q * 5 + 4) % 15);
+					MinecraftClient.getInstance().setScreen(new com.swordmasters.cliente.PainelScreen());
+				}));
+			});
+		}
 		// ---------- 5.2: combate ----------
 		for (int k = 0; k < 4; k++) {
 			int q = k;

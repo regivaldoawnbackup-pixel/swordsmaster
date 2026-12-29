@@ -46,10 +46,10 @@ public final class Passivas {
 		Ficha f = Niveis.de(p);
 		if (f.classe.isEmpty() && f.monarca.isEmpty()) return grupo(p, n);
 		float parte = p.getHealth() / p.getMaxHealth();
-		n = Arqueira.danoCausado(p, f, alvo, fonte, Vocacao.danoCausado(p, f, alvo, grupo(p, n)));
+		n = Talentos.danoCausado(p, f, alvo, fonte, Arqueira.danoCausado(p, f, alvo, fonte, Vocacao.danoCausado(p, f, alvo, grupo(p, n))));
 		if (ligado(p, "lua")) n *= 1.3f;
 		Conta c = FURIA.get(p.getUuid());
-		if (c != null && c.ate > Agenda.agora() && passiva(f, "guerreiro", 0)) n *= 1 + 0.03f * c.n * auge(f, "guerreiro");
+		if (c != null && c.ate > Agenda.agora() && passiva(f, "guerreiro", 0)) n *= 1 + (Talentos.tem(f, "brasa") ? 0.045f : 0.03f) * c.n * auge(f, "guerreiro");
 		if (parte < 0.3f && passiva(f, "guerreiro", 1)) n *= 1 + 0.25f * auge(f, "guerreiro");
 		if (passiva(f, "sanguinario", 1)) n *= 1 + 0.35f * (1 - parte) * auge(f, "sanguinario");
 		boolean espada = golpeDeEspada(fonte);
@@ -74,7 +74,10 @@ public final class Passivas {
 		if (alvo.timeUntilRegen <= 10) {
 			float cura = Math.max(passiva(f, "sanguinario", 0) ? Math.min(4, n * 0.05f) * auge(f, "sanguinario") : 0, ligado(p, "lua") ? Math.min(10, n * 0.2f) : 0);
 			if (ligado(p, "cheia")) cura = Math.max(cura, Math.min(6, n * 0.1f));
-			if (cura > 0) p.heal(cura);
+			if (cura > 0) {
+				p.heal(cura);
+				Talentos.sobrou(p, f);
+			}
 		}
 		return n;
 	}
@@ -144,7 +147,7 @@ public final class Passivas {
 
 	public static float danoRecebido(PlayerEntity p, DamageSource fonte, float n) {
 		Ficha f = Niveis.de(p);
-		n = Arqueira.danoRecebido(f, fonte, Vocacao.danoRecebido(p, f, n));
+		n = Talentos.danoRecebido(p, f, fonte, Arqueira.danoRecebido(f, fonte, Vocacao.danoRecebido(p, f, n)));
 		if (ligado(p, "fortaleza")) n *= 0.2f;
 		if (ligado(p, "escudo")) n *= 0.4f;
 		if (ligado(p, "cheia")) n *= 0.6f;
@@ -163,6 +166,7 @@ public final class Passivas {
 	public static void aoSerFerido(LivingEntity vitima, DamageSource fonte, float base) {
 		if (!(vitima instanceof PlayerEntity p) || !(fonte.getAttacker() instanceof LivingEntity a) || a == p || a instanceof PlayerEntity || fonte.isOf(DamageTypes.THORNS)) return;
 		Ficha f = Niveis.de(p);
+		Talentos.aoSerFerido(p, a, base);
 		if (!passiva(f, "guardiao", 1)) return;
 		float volta = Math.max(1, base * 0.3f * auge(f, "guardiao"));
 		Agenda.depois(1, () -> {
@@ -173,6 +177,7 @@ public final class Passivas {
 	/** Inabalável; false impede a morte. */
 	public static boolean podeMorrer(PlayerEntity p, DamageSource fonte) {
 		Ficha f = Niveis.de(p);
+		if (!Talentos.podeMorrer(p, fonte)) return false;
 		if (!passiva(f, "guardiao", 2) || ligado(p, "inabalavel") || fonte.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY) || !(p.getWorld() instanceof ServerWorld m)) return true;
 		ligar(p, "inabalavel", 180 / auge(f, "guardiao"));
 		p.setHealth(p.getMaxHealth() * 0.4f);
@@ -188,6 +193,7 @@ public final class Passivas {
 		if (!vale(p) || !(morto.getWorld() instanceof ServerWorld m)) return;
 		Ficha f = Niveis.de(p);
 		Vocacao.aoDerrotar(p, f);
+		Talentos.aoDerrotar(p, f, morto, m);
 		if (passiva(f, "guerreiro", 2)) p.heal(p.getMaxHealth() * 0.15f * auge(f, "guerreiro"));
 		if (passiva(f, "arcano", 2)) Mana.somar(p, 15 * auge(f, "arcano"));
 		if (passiva(f, "sanguinario", 2)) efeito(p, StatusEffects.REGENERATION, 4 * auge(f, "sanguinario"), 2);
@@ -215,9 +221,10 @@ public final class Passivas {
 		Ficha f = Niveis.de(p);
 		if (f.classe.isEmpty() && f.monarca.isEmpty() || !vale(p) || !(p.getWorld() instanceof ServerWorld m)) return;
 		Vocacao.cuidar(p, f, m, tick);
+		if (tick % 20 == 0) Talentos.cuidar(p, f, m, tick);
 		Arqueira.cuidar(p, f, tick);
 		if (tick % 60 == 0 && passiva(f, "invocador", 0) && !p.isSpectator())
-			for (LivingEntity e : primeiros(monstros(p, 8), passiva(f, "invocador", 2) ? Classes.graal(f) && f.classe.equals("invocador") ? 3 : 2 : 1))
+			for (LivingEntity e : primeiros(monstros(p, 8), (passiva(f, "invocador", 2) ? Classes.graal(f) && f.classe.equals("invocador") ? 3 : 2 : 1) + (Talentos.tem(f, "fiel") ? 1 : 0)))
 				Habilidades.lamina(p, m, e, Classes.dano(f) * 0.4 * auge(f, "invocador") * Vocacao.laminas(f), null);
 		if (tick % 8 == 0 && Classes.graal(f) && !ligado(p, "veu") && !p.isSpectator())
 			for (double g : new double[]{tick * 0.12, tick * 0.12 + Math.PI})
@@ -237,5 +244,6 @@ public final class Passivas {
 	public static void esquecer(UUID id) {
 		FURIA.remove(id);
 		GARRAS.remove(id);
+		Talentos.esquecer(id);
 	}
 }

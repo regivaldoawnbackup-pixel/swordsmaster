@@ -107,6 +107,7 @@ public class SwordMasters implements ModInitializer {
 		Missoes.carregar(Dados.linhas("missoes.txt"));
 		espadas();
 		Classes.carregar();
+		com.swordmasters.classe.Talentos.carregar();
 		Bonus.carregar();
 		Magia.registrar();
 		Arsenal.registrar();
@@ -390,6 +391,7 @@ public class SwordMasters implements ModInitializer {
 			Companheiros.limpar();
 			com.swordmasters.classe.Vocacao.limpar();
 			Arsenal.limpar();
+			com.swordmasters.classe.Talentos.limpar();
 			Lugares.limpar();
 			Trindade.limpar();
 			com.swordmasters.lendario.TridenteLancado.limpar();

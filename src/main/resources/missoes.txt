@@ -28,6 +28,7 @@
 2 elite 1 joia_2*2 moeda_alma*5
 2 fenda 1 joia_3*1 moeda_alma*6
 2 esquiva 1 joia_2*2 moeda_alma*4
+2 talento 1 joia_2*2 moeda_alma*4
 3 wither 1 elixir_vida*4 moeda_alma*6
 3 dragao 1 elixir_mana*4 moeda_alma*6
 3 lua 1 moeda_alma*21

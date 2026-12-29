@@ -251,7 +251,7 @@ public final class Monarcas {
 	}
 
 	// ---------- Soldados ----------
-	private static List<Soldado> tropa(PlayerEntity p) {
+	static List<Soldado> tropa(PlayerEntity p) {
 		List<Soldado> l = TROPAS.computeIfAbsent(p.getUuid(), k -> new ArrayList<>());
 		l.removeIf(s -> !vale(s) || s.getWorld() != p.getWorld());
 		return l;
@@ -270,7 +270,7 @@ public final class Monarcas {
 			if (!(Monstros.TIPOS.get("soldado").create(m) instanceof Soldado s)) break;
 			if (pos == null && !m.isSpaceEmpty(s, s.getDimensions(s.getPose()).getBoxAt(q))) q = p.getPos();
 			s.dono = p;
-			s.ate = Agenda.agora() + VIDA_SOLDADO * 20;
+			s.ate = Agenda.agora() + VIDA_SOLDADO * (Talentos.tem(Niveis.de(p), "vanguarda") ? 30 : 20);
 			s.setCustomName(Classes.tr("soldado", p.getName()));
 			s.refreshPositionAndAngles(q.x, q.y, q.z, p.getYaw(), 0);
 			m.spawnEntity(s);
@@ -286,7 +286,7 @@ public final class Monarcas {
 		if (s instanceof com.swordmasters.monstro.Guarda) return com.swordmasters.monstro.Guarda.DANO;
 		if (s.dono == null) return 8;
 		Ficha f = Niveis.de(s.dono);
-		return (float) (Classes.dano(f) * 0.5 * (Classes.passiva(f, "crepusculo", 2) ? 2 : 1) * (ligado(s.dono, "eterno") ? 1.5 : 1));
+		return (float) (Classes.dano(f) * 0.5 * (Classes.passiva(f, "crepusculo", 2) ? 2 : 1) * (ligado(s.dono, "eterno") ? 1.5 : 1) * (Talentos.tem(f, "vanguarda") ? 1.4 : 1));
 	}
 
 	public static void sumir(Soldado s) {
