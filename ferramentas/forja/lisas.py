@@ -145,7 +145,7 @@ def real(e,n,b=None,comp=1.,larga=1.,ondula=0,guarda='real',sulco='runas',nomeR=
             cam=bez((1.4*s,28,0),(5.4*s,30,0),(6.4*s,37,.4),(3.4*s,45,.4),n=14);p.tubo(cam,lambda t:.9*(1-t)+.06,M,6);cam=bez((2*s,27.6,0),(6*s,24.6,0),(10*s,24.4,0),(13*s,27,0),n=10);p.tubo(cam,lambda t:.75*(1-t)+.06,['1e4848','3e8478','62b8a0','a0e8d0','e8fff4'],6);[folha(p,cam,k,-55,s,hx('a0e8d0'),1.1) for k in(4,7)]
     a=np.linspace(0,2*pi,8,endpoint=False);p.chapa([(3.1*larga**.5*sin(t)*(1 if i%2 else .92),30.2+(4.6 if i==0 else 3.6)*cos(t)) for i,t in enumerate(a)],(0,30.2),1.55*larga**.5,M,.5)
     if n>1:p.gema(0,30.2,1.65,c['G'],1.25,1.5*larga**.5,1.0)
-    if guarda=='chifres' and n>2:p.faixa([(0,32.0),(0,28.4)],lambda t:.42*sin(pi*min(.98,max(.02,t))),hx('0a0810'),1.5*larga**.5+.93)
+    if guarda=='chifres' and n>2:p.faixa([(0,32.0),(0,28.4)],lambda t:.42*sin(pi*min(.98,max(.02,t))),hx('0a0810'),1.5*larga**.5+.93,1)
     cabo(p,6.5,26.6,c['C'],c['F'],1.45,1.1,3.3,grosso=.26);p.torno([(25.4,1.8),(26.8,2.2)],M,8);p.torno([(5.2,1.9),(6.8,1.6)],M,8)
     if n>2:p.torno([(15.8,1.75),(16.5,2.1),(17.3,1.75)],M,8,chato=1.1)
     if guarda=='chifres' and n>1:p.tubo(bez((0,6,0),(-1.4,2.4,0),(-2.4,-2.4,0),(2.8,-4.2,0),n=11),lambda t:1.8*(1-t)**.8+.03,OSSO if n>2 else M,7)
@@ -211,7 +211,7 @@ def arcana(e,n,b=None,comp=1.,larga=1.,guarda='estrela',par=None,**kw):
         if guarda=='crescente':
             p.tubo(bez((0,28.6,0),(6*s,25,0),(12.6*s,28,0),(13.6*s,36,0),(9.6*s,43,0),n=17),lambda t:1.7*sin(pi*min(1,.45+t*.55))**.8+.03,M,6,.75)
             if n>2:p.tubo(bez((2*s,30.4,0),(6*s,30,0),(8.4*s,33.6,0),(6.6*s,39.6,0),n=12),lambda t:.95*(1-t)**.8+.03,c['E'],5,.8,mais=.1)
-            if n>3:p.faixa(bez((3*s,27.2,0),(8*s,26.4,0),(12.4*s,30,0),(12.4*s,35.4,0),n=10)[:,:2],lambda t:.26*(1-t*.8),c['V'][0],1.22)
+            if n>3:p.faixa(bez((3*s,27.2,0),(8*s,26.4,0),(12.4*s,30,0),(12.4*s,35.4,0),n=10)[:,:2],lambda t:.26*(1-t*.8),c['V'][0],1.22,1)
             continue
         P2=[(1.4,30.5,13.8,37.0,1.15),(1.4,28.2,10.4,28.6,.95),(1.4,26.4,6.8,22.6,.7)]
         if guarda=='seis':P2=[(1.4,31,17.6,42.0,1.5),(1.4,29.4,16.4,33.0,1.25),(1.4,27.8,13.4,25.4,1.05),(1.4,26.4,8.6,19.6,.8)]
@@ -220,13 +220,13 @@ def arcana(e,n,b=None,comp=1.,larga=1.,guarda='estrela',par=None,**kw):
             a,d_=np.array([x0*s,y0]),np.array([x1*s,y1]);d=d_-a;l=np.linalg.norm(d);d/=l;N=np.array([-d[1],d[0]]);rr=M if i%2==0 else c['E']
             if guarda=='torta' and s<0:rr=mistura(V.EL[e]['R'],M,.15) if i%2==0 else M
             p.chapa([a+N*g,a+d*l*.62+N*g*1.15,d_,a+d*l*.5-N*g*.9,a-N*g],a+d*l*.42,.62,rr,.38)
-            if g>1 and n>2:p.faixa([a+d*l*.12,a+d*l*.86],lambda t:.26*(1-t*.8),c['V'][0],.68)
+            if g>1 and n>2:p.faixa([a+d*l*.12,a+d*l*.86],lambda t:.26*(1-t*.8),c['V'][0],.68,1)
     p.chapa([(2.6,29),(0,34.6),(-2.6,29),(0,23.6)],(0,29),1.35,M,.7)
     if n>1:p.gema(0,29,1.55,c['G'],1.7,1.3,1,6)
     cabo(p,5,24.6,c['C'],c['F'],1.35,1.15,30,grosso=.01)
     for y in(8.5,12.5,16.5,20.5):
         p.torno([(y-.55,1.5),(y,1.8),(y+.55,1.5)],M,6,chato=1.1)
-        if n>3:p.faixa([(0,y+1.1),(0,y+2.9)],.22,c['V'][0],1.62)
+        if n>3:p.faixa([(0,y+1.1),(0,y+2.9)],.22,c['V'][0],1.62,1)
     p.torno([(3.4,1.0),(5,1.9),(6,1.6)],M,6);p.cristal((0,-5.0,0),(0,4.2,0),1.5,c['G'] if n>2 else M,6,.62)
     for s in(1,-1):p.tubo(bez((1.2*s,4.6,0),(3.0*s,2,0),(1.5*s,-2.6,0),n=7),lambda t:.6*(1-t)+.06,M,5)
     solto(p,c,[(-7.8*q,Y0+L*.62),(8*q,Y0+L*.50),(-7*q,Y0+L*.38),(6*q,Y0+L*.80)]);return p
@@ -282,7 +282,7 @@ def lanca(e,n,b=None,**kw):
         for i,t in enumerate(np.linspace(.14,.60,n)):
             y=Y+3+50*k*t;s=1 if i%2 else -1;q=[(1.7*s+1.0*cos(a)*(1 if j%2==0 else .34),y+1.0*sin(a)*(1 if j%2==0 else .34)*1.3) for j,a in enumerate(np.linspace(0,2*pi,9))]
             for j in range(8):
-                for g in(1,-1):p.quad(np.array([1.7*s,y,g*.95]),np.array([*q[j],g*.92]),np.array([*q[j+1],g*.92]),np.array([1.7*s,y,g*.95]),c['V'][1])
+                for g in(1,-1):p.quad(np.array([1.7*s,y,g*.95*p.fz]),np.array([*q[j],g*.92*p.fz]),np.array([*q[j+1],g*.92*p.fz]),np.array([1.7*s,y,g*.95*p.fz]),c['V'][1])
     for s in(1,-1):
         cam=bez((1*s,Y-1,0),(8*s,Y-5,0),(13.5*s,Y+3,0),(11.4*s,Y+18,0),n=18);p.tubo(cam,lambda t:1.45*sin(pi*min(1,.35+t*.65))**.8+.03,M,6,.7)
         if n>1:p.tubo(bez((1*s,Y+1,0),(5.6*s,Y,0),(8*s,Y+5,0),(6.4*s,Y+13,0),n=12),lambda t:.8*(1-t)**.7+.03,c['H'],5,.7)
@@ -333,7 +333,7 @@ def trindade():
 LONGAS=('vazio','wither','astral','foice_estelar','carrasco','rustica')
 def no_jogo(e,n=5,par=None):
     """na diagonal do item, como as outras armas do mod: quads e a paleta"""
-    q,c,m=faz(e,n,par).pronto();c=(c//3)*3+1;u,inv=np.unique(c,axis=0,return_inverse=True);inv=inv.ravel();l=int(ceil(sqrt(len(u))));im=np.zeros((l,l,4),'uint8')
+    q,c,m=faz(e,n,par).pronto();c=np.minimum((c//3)*3+1,255);u,inv=np.unique(c,axis=0,return_inverse=True);inv=inv.ravel();l=int(ceil(sqrt(len(u))));im=np.zeros((l,l,4),'uint8')
     for i,k in enumerate(u):im[i//l,i%l]=(*k,255)
     t=.205 if e in LONGAS else .2;x=q[...,0]*t;y=q[...,1]*t+.6;z=q[...,2]*t+8;r=2**.5;U=np.repeat(((inv%l+.5)/l)[:,None],4,1);W=np.repeat(((inv//l+.5)/l)[:,None],4,1)
     v=np.stack([(y+x)/r,(y-x)/r,z,U,W],-1);m=np.stack([(m[:,1]+m[:,0])/r,(m[:,1]-m[:,0])/r,m[:,2]],-1);return np.concatenate([v.reshape(len(v),20),m],1).tolist(),Image.fromarray(im)

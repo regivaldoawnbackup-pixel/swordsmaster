@@ -876,7 +876,7 @@ public class Ensaio implements ClientModInitializer {
 		}, 6, 12, 17);
 		// ---------- 6.6: as espadas lisas ----------
 		String[] lisas = {"espada_fogo_5", "espada_raio_5", "espada_agua_5", "espada_vento_5", "espada_sangue_5", "espada_luz_5", "espada_terra_5", "espada_dragao_5", "espada_gelo_5", "espada_veneno_5", "espada_sombra_5", "espada_caos_5", "espada_supremo_5", "espada_vazio_5", "espada_wither_5", "espada_astral_5"};
-		String[][] fileiras = {java.util.Arrays.copyOfRange(lisas, 0, 6), java.util.Arrays.copyOfRange(lisas, 6, 11), java.util.Arrays.copyOfRange(lisas, 11, 16), {"lamina_brasas", "lamina_primordial", "lamina_partida", "oitava_lamina", "quebra_eras"}, {"espada_fogo_5_gelo", "espada_vento_5_sangue", "espada_gelo_5_fogo", "espada_terra_5_raio", "espada_sombra_5_luz"}, {"espada_luz", "espada_luz_2", "espada_luz_3", "espada_luz_4", "espada_luz_5"}};
+		String[][] fileiras = {java.util.Arrays.copyOfRange(lisas, 0, 6), java.util.Arrays.copyOfRange(lisas, 6, 11), java.util.Arrays.copyOfRange(lisas, 11, 16), {"lamina_brasas", "lamina_primordial", "lamina_partida", "oitava_lamina", "quebra_eras"}, {"espada_fogo_5_gelo", "espada_vento_5_sangue", "espada_gelo_5_fogo", "espada_terra_5_raio", "espada_supremo_5_trindade"}, {"espada_luz", "espada_luz_2", "espada_luz_3", "espada_luz_4", "espada_luz_5"}};
 		for (int k = 0; k < fileiras.length; k++) {
 			String[] q = fileiras[k];
 			cena("lisa-fila-" + k, olho, false, p -> {
@@ -892,7 +892,7 @@ public class Ensaio implements ClientModInitializer {
 			String n = lisas[k];
 			cena("ataque-hud-lisa-mao-" + k, olho, false, p -> heroi(p, k_(n) ? "cerejeira" : "planicie", new int[]{9, 9}, "guerreiro", n, null));
 		}
-		for (String n : new String[]{"espada_fogo_5", "espada_luz_5", "espada_dragao_5", "espada_vazio_5", "espada_astral_5"}) cena("lisa-heroi-" + n, Perspective.THIRD_PERSON_BACK, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, n.endsWith("fogo_5") ? "espada_agua_5" : null));
+		for (String n : new String[]{"espada_fogo_5", "espada_luz_5", "espada_dragao_5", "espada_vazio_5", "espada_astral_5"}) cena("lisa-heroi-" + n, Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, n.endsWith("fogo_5") ? "espada_agua_5" : null));
 		for (String n : new String[]{"cavaleiro_fogo", "cavaleiro_gelo", "conde", "carrasco", "espantalho", "senhor_brasas", "ferrugem", "rei_partido", "mestre", "colecionador"}) cena("lisa-bicho-" + n, olho, false, p -> {
 			hora(p, 5000);
 			ServerWorld w = p.getServer().getOverworld();
@@ -902,7 +902,7 @@ public class Ensaio implements ClientModInitializer {
 			for (var e : w.getEntitiesByClass(Monstro.class, new net.minecraft.util.math.Box(c).expand(30), e -> true)) e.discard();
 			Monstro m = ator(w, n, Vec3d.ofBottomCenter(c), 0);
 			double h = m.getHeight();
-			camera(p, w, m.getPos().add(h * 0.75, h * 0.7, h * 1.5 + 1), m.getPos().add(0, h * 0.55, 0));
+			camera(p, w, m.getPos().add(-h * 0.55, h * 0.75, h * 1.05 + 0.4), m.getPos().add(0, h * 0.55, 0));
 		});
 		// ---------- 6.5: o Titã das Eras ----------
 		for (int k = 0; k < 4; k++) {

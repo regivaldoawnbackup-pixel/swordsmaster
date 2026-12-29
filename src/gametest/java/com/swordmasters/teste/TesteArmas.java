@@ -19,6 +19,24 @@ public class TesteArmas implements FabricGameTest {
 		return SwordMasters.class.getResource("/assets/swordmasters/" + caminho) != null;
 	}
 
+	/** 6.6: nenhuma cor da paleta estoura e vira preto. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+	public void cores(TestContext c) {
+		for (String n : new String[]{"luz_5", "gelo_5", "supremo_5", "fogo_1", "f_vento_sangue"}) try (var d = SwordMasters.class.getResourceAsStream("/assets/swordmasters/textures/arma/" + n + ".png")) {
+			var i = javax.imageio.ImageIO.read(d);
+			int claro = 0;
+			for (int x = 0; x < i.getWidth(); x++) for (int y = 0; y < i.getHeight(); y++) if ((i.getRGB(x, y) >> 24) != 0) {
+				int r = i.getRGB(x, y) >> 16 & 255, g = i.getRGB(x, y) >> 8 & 255, b = i.getRGB(x, y) & 255;
+				if (r > 235 && g > 235 && b > 235) claro++;
+				c.assertTrue(!(Math.min(r, Math.min(g, b)) == 0 && Math.max(r, Math.max(g, b)) > 190), n + " tem cor estourada: " + r + " " + g + " " + b);
+			}
+			c.assertTrue(claro > 0, n + " perdeu o brilho do fio");
+		} catch (java.io.IOException e) {
+			throw new java.io.UncheckedIOException(e);
+		}
+		c.complete();
+	}
+
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
 	public void modelos(TestContext c) {
 		var modelos = new HashSet<String>();

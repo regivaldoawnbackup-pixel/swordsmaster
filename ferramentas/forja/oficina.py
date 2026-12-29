@@ -7,6 +7,7 @@ def rampa(r,t):
 def mistura(a,b,k):return [hx(x)*(1-k)+hx(y)*k for x,y in zip(a,b)]
 LUZ=np.array([-.55,.45,.7]);LUZ/=np.linalg.norm(LUZ)
 class Peca:
+    fz=.62 # as lâminas são finas também de lado; cabo e guarda ficam como estão
     def __init__(s):s.q=[];s.c=[]
     def quad(s,a,b,c,d,cor):s.q.append([a,b,c,d]);s.c.append(cor)
     def face(s,a,b,c,d,r,mais=0,fora=None):
@@ -21,7 +22,7 @@ class Peca:
         A=[]
         for t in ts:
             p=np.array(centro(t));e=1e-3;d=np.array(centro(min(1,t+e)))-np.array(centro(max(0,t-e)));d/=np.linalg.norm(d);n=np.array([d[1],-d[0]])
-            A.append([(p[0]+n[0]*u,p[1]+n[1]*u,z) for u,z in perfil(t)])
+            A.append([(p[0]+n[0]*u,p[1]+n[1]*u,z*s.fz) for u,z in perfil(t)])
         A=np.array(A);B=A*[1,1,-1]
         for j in range(len(ts)-1):
             t=(ts[j]+ts[j+1])/2
@@ -87,14 +88,15 @@ class Peca:
         for k in range(lados):
             j=(k+1)%lados;n=(R[k]+R[j])/2-m;n/=np.linalg.norm(n);l=.5+.5*(n@LUZ)
             s.quad(p,p,R[k],R[j],rampa(cores,l*.75));s.quad(R[k],R[j],q,q,rampa(cores,.15+l*.85))
-    def faixa(s,cam,larg,cor,z):
+    def faixa(s,cam,larg,cor,z,fz=None):
         """traço colado na lâmina, dos dois lados: z(x,y) é a altura da superfície"""
+        fz=fz or s.fz
         cam=np.array(cam,float);n=len(cam);E=[]
         for i in range(n):
             T=cam[min(i+1,n-1)]-cam[max(i-1,0)];T/=np.linalg.norm(T)+1e-9;N=np.array([-T[1],T[0]]);l=larg(i/(n-1)) if callable(larg) else larg;E.append((cam[i]+N*l,cam[i]-N*l))
         for i in range(n-1):
             c=cor(i/(n-1)) if callable(cor) else cor
-            for g in(1,-1):s.quad(*[np.array([p[0],p[1],g*(z(p[0],p[1]) if callable(z) else z)]) for p in(E[i][0],E[i][1],E[i+1][1],E[i+1][0])],c)
+            for g in(1,-1):s.quad(*[np.array([p[0],p[1],g*fz*(z(p[0],p[1]) if callable(z) else z)]) for p in(E[i][0],E[i][1],E[i+1][1],E[i+1][0])],c)
     def pronto(s):
         q=np.array(s.q,float);c=np.clip(np.array(s.c),0,255);n=np.cross(q[:,2]-q[:,0],q[:,3]-q[:,1]);l=np.linalg.norm(n,axis=1);k=l>1e-7;q,c,n=q[k],c[k],n[k]/l[k][:,None];return q,c.round().astype(int),n
 def bez(*p,n=14):
