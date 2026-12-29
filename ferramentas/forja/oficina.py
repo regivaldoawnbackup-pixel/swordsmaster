@@ -61,11 +61,11 @@ class Peca:
                 if i+1 in macio and i+1<nf:q=np.clip(G*2-1,0,1)[...,None]*.5;c=c*(1-q)+C[:,i+1:i+2]*q
                 risco=ruido(u*7+3,y*.35)-.5
                 if i in dobra: # as camadas do aço dobrado, como os anéis de uma madeira
-                    v=u*1.5+.8*np.sin(y*.31)+.5*np.sin(y*.83+u*1.6)+1.9*ruido(u*.7+5,y*.24)+.5*ruido(u*2.1,y*.7);b=.5-.5*np.sin(v*7.5);b=(b**1.6)[...,None];c=c*(1-forca*b)
+                    v=u*1.5+.8*np.sin(y*.31)+.5*np.sin(y*.83+u*1.6)+1.9*ruido(u*.7+5,y*.24)+.5*ruido(u*2.1,y*.7);b=.5-.5*np.sin(v*6.2);b=(b**1.6)[...,None];c=c*(1-forca*b)
                     if tinta is not None:c=c*(1-forca*.8*b)+np.asarray(tinta)*forca*.8*b
                     c=c*(1+.10*risco[...,None])
                 else:c=c*(1+.13*risco[...,None]+.05*(ruido(u*3,y*2.4)-.5)[...,None])
-                c=c*(1-.38*np.exp(-(y-semente)/1.7))[...,None] # sombra junto da guarda
+                c=c*1.05*(1-.38*np.exp(-(y-semente)/1.7))[...,None] # sombra junto da guarda
                 k=s.quadT(A[j,i],A[j,i+1],A[j+1,i+1],A[j+1,i],c);s.quadT(B[j,i+1],B[j,i],B[j+1,i],B[j+1,i+1],None,True,k)
             for i,k in((0,1),(-1,-1)):
                 if A[j,i,2]>1e-6 or A[j+1,i,2]>1e-6:s.quadT(A[j,i],A[j+1,i],B[j+1,i],B[j,i],np.asarray(dorso((ts[j]+ts[j+1])/2) if dorso else C[len(C)//2,0]).reshape(1,1,3))

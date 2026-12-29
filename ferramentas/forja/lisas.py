@@ -87,7 +87,7 @@ def katana(e,n,b=None,comp=1.,**kw):
     def cor(i,t):
         r=reflexo(t,i);T_=c['tinge'];B=lambda k:rampa(c['B'],k)
         return (T_(rampa(c['E'],.50+r),t),T_(B(.50+r),t,1),T_(B(.46+r),t,2)*(1-.45*g)+rampa(c['H'],.25)*.45*g,B(.6)*(1-.85*g)+rampa(c['H'],.55)*.85*g,c['V'][1],rampa(c['L'],.95+r*.5))[i]
-    p.lamina(TS(50,.90),cen,perfil,cor,lambda t:rampa(c['E'],.75+reflexo(t)),(0,1,2),(2,3,4,5),hx(c['R'][2]),.12+.025*n)
+    p.lamina(TS(50,.90),cen,perfil,cor,lambda t:rampa(c['E'],.75+reflexo(t)),(0,1,2),(2,3,4,5),hx(c['R'][2]),.08+.016*n)
     if n>1:p.faixa([ponto(cen,t,-lar(t)*.70) for t in np.linspace(.03,.62,14)],lambda t:.24*min(1,(1-t)*8),rampa(c['E'],.06),.90)
     if n>3: # três sinais acesos perto da guarda
         for k in range(3 if n<5 else 5):x,y=ponto(cen,.075+k*.05,-.35);p.faixa([(x-.42,y-1.1),(x+.30,y),(x-.42,y+1.1)] if k%2 else [(x+.05,y-1.2),(x+.05,y+1.2)],.17,c['V'][k%2],1.02)
@@ -117,7 +117,7 @@ def real(e,n,b=None,comp=1.,larga=1.,ondula=0,guarda='real',sulco='runas',nomeR=
         if i in(2,3) and t<F_:return rampa(c['E'],.20 if i==2 else .40)
         if fi and i in(0,5):return fi[0 if i==0 else 1]*(.94+r*.4)
         return (rampa(c['L'],.95+r),T_(rampa(c['B'],.72+r),t),T_(rampa(c['B'],.86+r),t,1),T_(rampa(c['B'],.52+r),t,2),T_(rampa(c['B'],.45+r),t,3),T_(rampa(c['L'],.45+r),t))[i]
-    p.lamina(TS(80 if fl else 40),cen,perfil,cor,None,(1,2,3,4),(),hx(c['R'][1]),.12+.03*n);y1=Y0+L*F_
+    p.lamina(TS(80 if fl else 40),cen,perfil,cor,None,(1,2,3,4),(),hx(c['R'][1]),.07+.02*n);y1=Y0+L*F_
     if n>1 and sulco=='runas':
         N=int((y1-39)/4.4);h=len(nomeR or m_)
         for k in range(N):
@@ -175,7 +175,7 @@ def elfica(e,n,b=None,comp=1.,ramo='folhas',**kw):
         x=1.60+1.55*exp(-((t-.60)/.20)**2)+.15*t;return x if t<.68 else x*max(0,1-((t-.68)/.32)**2.1)
     def perfil(t):w=lar(t);z=min(.95,w*.62)*(1-.2*t);return [(-w,0),(-w*.58,z*.62),(0,z),(w*.58,z*.62),(w,0)]
     def cor(i,t):r=reflexo(t,i);T_=c['tinge'];return (rampa(c['L'],1+r),T_(rampa(c['B'],.80+r),t),T_(rampa(c['B'],.52+r),t,1),T_(rampa(c['L'],.42+r),t,2))[i]
-    p.lamina(TS(46),cen,perfil,cor,None,(1,2),(),hx(c['R'][1]),.10+.025*n);pt=lambda t,u:ponto(cen,t,u)
+    p.lamina(TS(46),cen,perfil,cor,None,(1,2),(),hx(c['R'][1]),.07+.016*n);pt=lambda t,u:ponto(cen,t,u)
     if n>1:
         fim=(0,.42,.55,.66,.72)[n-1]
         if ramo=='gelo': # ramo de geada: galhos retos, a 60 graus
@@ -214,7 +214,7 @@ def arcana(e,n,b=None,comp=1.,larga=1.,guarda='estrela',par=None,**kw):
         def perfil(t,s=s):
             w=lar(t);v=vao(t);z=(.95-.3*t)*(1+.3*(q-1));m=v+(w-v)*.42;u=[(v,z*.55*(1 if v>0 else 1.5)),(m,z*(1 if w>.8 else w/.8)),(w,0)];u=[(a*s,h) for a,h in u];return u if s>0 else u[::-1]
         def cor(i,t,s=s):r=reflexo(t,i+s);k=i if s>0 else 1-i;return c['tinge'](rampa(Em,.42+r+.14*(s<0)),t,k) if k==0 else c['tinge'](rampa(Lm,(.98 if s<0 else .62)+r),t,2)
-        y=Y0+(0 if s<0 else 5);p.lamina(TS(36,.80),lambda t,y=y:(0,y+(YF-y)*t),perfil,cor,lambda t:c['V'][0]*.75,(0,) if s>0 else (1,),(),hx(c['R'][1]),.12+.03*n,semente=7.*s)
+        y=Y0+(0 if s<0 else 5);p.lamina(TS(36,.80),lambda t,y=y:(0,y+(YF-y)*t),perfil,cor,lambda t:c['V'][0]*.75,(0,) if s>0 else (1,),(),hx(c['R'][1]),.07+.02*n,semente=7.*s)
         if n>2:p.cristal((s*2.0*q,y-5.5,0),(s*2.0*q,y+4,0),1.0,c['G'])
         else:p.tubo([(s*1.6*q,29,0),(s*2.0*q,y+1.5,0)],.95,M,5)
     fim=Y0+L*.69
@@ -259,7 +259,7 @@ def curva(p,c,pts,w,cor,z=.9,N=30,fio=-1):
         while len(q)>1:q=q[:-1]*(1-t)+q[1:]*t
         return tuple(q[0])
     def perfil(t):a=w(t);h=z*min(1,a/1.1)*(1-.3*t);q=[(-a,0),(-a*.30,h*.62),(a*.35,h),(a*.8,h*.5)];return q if fio<0 else [(-u,k) for u,k in q[::-1]]
-    p.lamina(np.linspace(0,1,N),cen,perfil,lambda i,t:cor(i if fio<0 else 2-i,t),lambda t:rampa(c['E'],.7),(1,2) if fio<0 else (0,1),(),hx(c['R'][1]),.12+.03*c['n']);return cen
+    p.lamina(np.linspace(0,1,N),cen,perfil,lambda i,t:cor(i if fio<0 else 2-i,t),lambda t:rampa(c['E'],.7),(1,2) if fio<0 else (0,1),(),hx(c['R'][1]),.07+.02*c['n']);return cen
 def aco(c):return lambda i,t:(rampa(c['L'],.96+reflexo(t)),c['tinge'](rampa(c['B'],.62+reflexo(t,1)),t,1),c['tinge'](rampa(c['E'],.55+reflexo(t,2)),t,2))[i]
 def foice(e,n,b=None,**kw):
     p=Peca();c=cores(e,n,b,**kw);M=c['M'];k=TAM[n-1];Y=104;haste(p,c,Y);X=lambda x,y:(x*k,Y-4+(y)*k)
@@ -288,7 +288,7 @@ def tridente(e,n,b=None,**kw):
 def lamina_reta(p,c,y0,y1,w,folha_=False):
     n=c['n'];L=y1-y0;lar=(lambda t:w*(.62+.62*sin(pi*min(1,t*1.5+.08)))*(1 if t<.5 else 1-((t-.5)/.5)**1.7)) if folha_ else (lambda t:w*(1-.25*t) if t<.7 else w*.825*(1-((t-.7)/.3)**1.4));cen=lambda t:(0,y0+L*t)
     def perfil(t):a=max(lar(t),0);z=1.05*min(1,a/1.2);return [(-a,0),(-a*.5,z*.7),(0,z),(a*.5,z*.7),(a,0)]
-    p.lamina(TS(26),cen,perfil,lambda i,t:(rampa(c['L'],.97),c['tinge'](rampa(c['B'],.80+reflexo(t)),t),c['tinge'](rampa(c['B'],.48+reflexo(t)),t,1),c['tinge'](rampa(c['L'],.45),t))[i],None,(1,2),(),hx(c['R'][1]),.12+.03*n)
+    p.lamina(TS(26),cen,perfil,lambda i,t:(rampa(c['L'],.97),c['tinge'](rampa(c['B'],.80+reflexo(t)),t),c['tinge'](rampa(c['B'],.48+reflexo(t)),t,1),c['tinge'](rampa(c['L'],.45),t))[i],None,(1,2),(),hx(c['R'][1]),.07+.02*n)
     if n>1:p.faixa([(0,y0+L*t) for t in np.linspace(.06,.72,8)],lambda t:.34*(1-t*.8),lambda t:c['V'][0]*(1-t)+c['V'][1]*t,1.10)
 def lanca(e,n,b=None,**kw):
     p=Peca();c=cores(e,n,b,**kw);M=c['M'];k=TAM[n-1];Y=78;haste(p,c,Y-3);lamina_reta(p,c,Y+3,Y+3+50*k,4.0,True)
