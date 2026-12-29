@@ -979,7 +979,7 @@ public class Ensaio implements ClientModInitializer {
 		// ---------- 6.9: o dano na hora da lâmina, o passo à frente e a mira que trava ----------
 		for (int v = 0; v < 2; v++) {
 			boolean fora = v == 0;
-			LivingEntity[] h = new LivingEntity[2];
+			net.minecraft.entity.LivingEntity[] h = new net.minecraft.entity.LivingEntity[2];
 			double[] n = new double[3];
 			cenas.add(new Cena("ataque-hud-esgrima-" + v, fora ? Perspective.THIRD_PERSON_BACK : Perspective.FIRST_PERSON, p -> {
 				heroi(p, "planicie", new int[]{9, 9}, "guerreiro", fora ? "espada_dragao_5" : "espada_agua_5", null);
