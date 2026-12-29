@@ -74,14 +74,18 @@ public final class Monstros {
 
 	/** Soldado e companheiros: lutam pelo jogador. */
 	public static boolean aliado(String id) {
-		return id.equals("soldado") || id.equals("mercador") || id.equals("guarda_vila") || id.equals("caravaneiro") || id.startsWith("pet_") || id.startsWith("montaria_");
+		return id.equals("soldado") || id.equals("mercador") || id.equals("guarda_vila") || id.equals("caravaneiro") || id.equals("iris") || id.startsWith("pet_") || id.startsWith("montaria_");
 	}
+
+	/** Só aparecem na campanha: não nascem sozinhos em bioma nenhum. */
+	public static final java.util.Set<String> DE_HISTORIA = java.util.Set.of("enferrujado", "colecionador", "reflexo");
 
 	private static Monstro criar(EntityType<Monstro> t, World m, Especie e) {
 		if (e.id().equals("pet_dragao_alado")) return new DragaoAlado(t, m, e);
 		if (e.id().startsWith("pet_")) return new Companheiro(t, m, e);
 		if (e.id().startsWith("montaria_")) return new Montaria(t, m, e);
 		if (e.id().equals("caravaneiro")) return new com.swordmasters.vila.Caravaneiro(t, m, e);
+		if (e.id().equals("iris")) return new com.swordmasters.vila.Iris(t, m, e);
 		if (e.id().equals("mercador")) return new com.swordmasters.vila.Mercador(t, m, e);
 		if (e.id().equals("guarda_vila")) return new Guarda(t, m, e);
 		return e.id().equals("soldado") ? new Soldado(t, m, e) : new Monstro(t, m, e);
@@ -165,7 +169,7 @@ public final class Monstros {
 		// como na addon, os cogumelos e a cidade antiga ficam sem monstros
 		Predicate<BiomeSelectionContext> mundo = BiomeSelectors.foundInOverworld().and(BiomeSelectors.excludeByKey(BiomeKeys.MUSHROOM_FIELDS, BiomeKeys.DEEP_DARK));
 		for (String id : TIPOS.keySet()) {
-			if (ESPECIES.get(id).chefe() || aliado(id)) continue;
+			if (ESPECIES.get(id).chefe() || aliado(id) || DE_HISTORIA.contains(id)) continue;
 			switch (id) {
 				case "basilisco" -> regra(id, (m, q, ceu) -> q.getY() <= 45 && ceu < 5);
 				case "golem" -> regra(id, (m, q, ceu) -> q.getY() <= 40 && ceu < 5);

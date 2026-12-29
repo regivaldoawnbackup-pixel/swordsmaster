@@ -102,3 +102,4 @@ quelicera_cristal 4
 nucleo_forjado 4
 fio_vivo 4
 fragmento_coroa 6
+memoria_ferrugem 6

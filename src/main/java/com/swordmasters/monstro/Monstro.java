@@ -54,6 +54,13 @@ public class Monstro extends HostileEntity {
 	private static final net.minecraft.entity.data.TrackedData<Boolean> SOMBRA = net.minecraft.entity.data.DataTracker.registerData(Monstro.class, net.minecraft.entity.data.TrackedDataHandlerRegistry.BOOLEAN);
 	/** Os pedaços do Dividido não rendem nada. */
 	public boolean semSaque;
+	/** Na campanha, para onde ele vai enquanto ninguém chega perto. */
+	public LivingEntity rumo;
+
+	@Override
+	public boolean canTarget(LivingEntity e) {
+		return (rumo == null || rumo.isRemoved() || squaredDistanceTo(e) < 16) && super.canTarget(e);
+	}
 
 	public int elite() {
 		return elite;
@@ -485,7 +492,7 @@ public class Monstro extends HostileEntity {
 	@Override
 	public boolean damage(DamageSource fonte, float dano) {
 		if (fonte.getAttacker() instanceof Monstro && !(fonte.getAttacker() instanceof Soldado)) return false; // os ataques em área não ferem os outros monstros
-		return aplicarDano(fonte, dano);
+		return aplicarDano(fonte, dano * com.swordmasters.mundo.Historia.fator(this, fonte.getAttacker()));
 	}
 
 	protected final boolean aplicarDano(DamageSource fonte, float dano) {
@@ -636,7 +643,8 @@ public class Monstro extends HostileEntity {
 	@Override
 	protected SoundEvent getHurtSound(DamageSource fonte) {
 		return switch (especie.id()) {
-			case "golem", "golem_cristal", "colosso", "guarda_cinzas", "sentinela", "tita_areia", "forjado", "armadura_vazia", "lamina_viva" -> SoundEvents.ENTITY_IRON_GOLEM_HURT;
+			case "golem", "golem_cristal", "colosso", "guarda_cinzas", "sentinela", "tita_areia", "forjado", "armadura_vazia", "lamina_viva", "enferrujado", "colecionador", "ferrugem" -> SoundEvents.ENTITY_IRON_GOLEM_HURT;
+			case "reflexo" -> SoundEvents.BLOCK_GLASS_HIT;
 			case "lobo_gelo", "cao_infernal", "guarda_lua" -> SoundEvents.ENTITY_WOLF_HURT;
 			case "viuva", "escorpiao", "caranguejo", "rastejante_cristal" -> SoundEvents.ENTITY_SPIDER_HURT;
 			case "javali_runico", "cervo_lamina" -> SoundEvents.ENTITY_HOGLIN_HURT;

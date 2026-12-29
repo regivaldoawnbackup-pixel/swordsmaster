@@ -84,7 +84,7 @@ final class Ataques {
 			case "colosso" -> 90;
 			case "soberano", "arauto" -> 80;
 			case "soberano_2", "guarda_tempestade", "guarda_lua", "devorador" -> 60;
-			case "senhor_brasas", "hidra", "forjador", "rei_partido" -> 70;
+			case "senhor_brasas", "hidra", "forjador", "rei_partido", "ferrugem" -> 70;
 			case "tita_areia" -> 85;
 			default -> 75;
 		};
@@ -93,7 +93,7 @@ final class Ataques {
 
 	/** Quantos ataques cada um conhece. */
 	static int quantos(String id) {
-		return id.equals("soberano_2") || id.equals("rei_partido") ? 6 : id.startsWith("guarda_") ? 4 : id.equals("forjador") ? 5 : 3;
+		return id.equals("soberano_2") || id.equals("rei_partido") || id.equals("ferrugem") ? 6 : id.startsWith("guarda_") ? 4 : id.equals("forjador") ? 5 : 3;
 	}
 
 	/** Escolhe e solta um ataque, nunca o mesmo duas vezes seguidas. Devolve qual foi. */
@@ -174,6 +174,15 @@ final class Ataques {
 					case 3 -> saltos(c, m, l, furia);
 					case 4 -> reflexos(c, m, l, furia);
 					default -> laminas(c, m, l, furia);
+				}
+			}
+			case "ferrugem" -> {
+				switch (qual) {
+					case 0 -> pocas(c, m, l, furia ? 4 : 3, Elemento.TERRA);
+					case 1, 4 -> lembrar(c, m, l, furia);
+					case 2 -> laminas(c, m, l, furia);
+					case 3 -> metades(c, m, l, furia, Elemento.TERRA);
+					default -> buracoNegro(c, m, furia, 28);
 				}
 			}
 			case "arauto" -> {
@@ -453,18 +462,47 @@ final class Ataques {
 	}
 
 	/** Poças que ficam no chão por oito segundos: a arena vai encolhendo. */
+	/** Ela usa o que comeu: um golpe de outro chefe, com o nome dele no ar. */
+	private static final List<String> LEMBRANCAS = List.of("arauto", "colosso", "conde", "carcereiro", "soberano", "rei_partido", "devorador", "mestre");
+	private static int lembrou = -1;
+
+	private static void lembrar(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		int i = c.getRandom().nextInt(LEMBRANCAS.size());
+		if (i == lembrou) i = (i + 1) % LEMBRANCAS.size();
+		lembrou = i;
+		String quem = LEMBRANCAS.get(i);
+		dizer(c, m, Text.translatable("swordmasters.chefe.ferrugem.lembra", Text.translatable("entity.swordmasters." + quem)).formatted(net.minecraft.util.Formatting.GOLD));
+		m.spawnParticles(com.swordmasters.Po.de("runa", 0x8FF0E0, 1.6f), c.getX(), c.getBodyY(0.8), c.getZ(), 26, c.getWidth() * 0.6, 1, c.getWidth() * 0.6, 0.1);
+		Util.som(m, "block.respawn_anchor.charge", c.getPos(), 0.6, 2);
+		switch (quem) {
+			case "arauto" -> cruzDeLuz(c, m, l, furia);
+			case "colosso" -> meteoros(c, m, l, furia);
+			case "conde" -> enxame(c, m, l, furia);
+			case "carcereiro" -> correntes(c, m, furia);
+			case "soberano" -> eclipse(c, m, l);
+			case "rei_partido" -> partir(c, m, l, furia);
+			case "devorador" -> espiral(c, m, furia);
+			default -> chuva(c, m, l, furia, Elemento.LUZ, 20, NADA);
+		}
+	}
+
 	private static void pocas(Monstro c, ServerWorld m, List<PlayerEntity> l, int quantas) {
+		pocas(c, m, l, quantas, Elemento.VENENO);
+	}
+
+	private static void pocas(Monstro c, ServerWorld m, List<PlayerEntity> l, int quantas, Elemento cor) {
 		c.animar("invocar");
 		for (PlayerEntity p : l) for (int i = 0; i < quantas; i++) Agenda.depois(1 + i * 16, () -> {
 			if (!pode(c) || !Util.vale(p)) return;
 			Vec3d q = p.getPos();
-			Golpes.livre(m, "poca", Elemento.VENENO, q, Vec3d.ZERO, 2.7, 18, 160);
+			Golpes.livre(m, "poca", cor, q, Vec3d.ZERO, 2.7, 18, 160);
 			Agenda.depois(18, () -> Util.som(m, "block.slime_block.fall", q, 0.6, 1.4));
 			for (int k = 0; k < 16; k++) Agenda.depois(20 + k * 10, () -> {
 				if (Util.vale(c)) for (LivingEntity x : vitimas(c, m, 60)) if (plano(x.getPos(), q) < 2.6 && Math.abs(x.getY() - q.y) < 1.5) {
 					x.timeUntilRegen = 0;
 					bater(c, x, 5);
-					Util.efeito(x, StatusEffects.POISON, 3, 1);
+					if (cor == Elemento.VENENO) Util.efeito(x, StatusEffects.POISON, 3, 1);
+					else Util.efeito(x, StatusEffects.SLOWNESS, 2, 1);
 				}
 			});
 		});
@@ -578,6 +616,7 @@ final class Ataques {
 					case "soberano", "soberano_2" -> Elemento.SUPREMO;
 					case "carcereiro" -> Elemento.WITHER;
 					case "conde" -> Elemento.SANGUE;
+					case "ferrugem" -> Elemento.TERRA;
 					default -> null; // os Guardiões já têm um ataque a mais
 				};
 				if (cor != null) for (int i = 0; i < 6 + 2 * l.size(); i++) {
@@ -1013,6 +1052,7 @@ final class Ataques {
 			case "devorador" -> Elemento.ASTRAL;
 			case "soberano_2", "rei_partido" -> Elemento.SUPREMO;
 			case "arauto" -> Elemento.LUZ;
+			case "ferrugem" -> Elemento.VAZIO;
 			default -> null;
 		};
 	}
@@ -1055,6 +1095,7 @@ final class Ataques {
 			case "devorador" -> "arraia 3";
 			case "forjador" -> "carrasco 2";
 			case "rei_partido" -> "armadura_vazia 3";
+			case "ferrugem" -> "enferrujado 4";
 			default -> null;
 		};
 		if (quem == null) return;
@@ -1119,9 +1160,9 @@ final class Ataques {
 			case "golem", "cogumelao", "carrasco", "forjado" -> 4.5;
 			case "basilisco", "cao_infernal", "salamandra", "mariposa" -> 6.5;
 			case "escorpiao", "ent", "planta", "viuva", "caranguejo" -> 9;
-			case "corvo", "lobo_gelo", "samurai", "javali_runico", "arraia", "yeti", "gargula", "armadura_vazia", "cervo_lamina" -> 11;
+			case "corvo", "lobo_gelo", "samurai", "javali_runico", "arraia", "yeti", "gargula", "armadura_vazia", "cervo_lamina", "enferrujado", "reflexo" -> 11;
 			case "cavaleiro_fogo", "cavaleiro_gelo", "cavaleiro_veneno", "golem_cristal", "sentinela", "espectro" -> 12;
-			case "farao", "fenix", "medusa", "necromante", "vigia", "espantalho", "brasalume", "cavaleiro_estelar", "rastejante_cristal", "lamina_viva" -> 15;
+			case "farao", "fenix", "medusa", "necromante", "vigia", "espantalho", "brasalume", "cavaleiro_estelar", "rastejante_cristal", "lamina_viva", "colecionador" -> 15;
 			default -> 0;
 		};
 	}
@@ -1156,6 +1197,16 @@ final class Ataques {
 			case "cavaleiro_veneno" -> linha(c, m, l, 5, Elemento.VENENO, d, poe(StatusEffects.POISON, 3, 0));
 			case "golem_cristal" -> linha(c, m, l, 5, Elemento.RAIO, d, NADA);
 			case "sentinela" -> linha(c, m, l, 5, Elemento.ASTRAL, d, NADA);
+			case "enferrujado" -> investida(c, m, l, d, Elemento.TERRA, NADA);
+			case "colecionador" -> varias(c, m, t, 4, 8, "espada", Elemento.TERRA, d * 0.8f, poe(StatusEffects.SLOWNESS, 2, 0));
+			case "reflexo" -> {
+				switch (c.getRandom().nextInt(4)) {
+					case 0 -> investida(c, m, l, d * 1.1f, Elemento.GELO, NADA);
+					case 1 -> passo(c, m, l, Elemento.AGUA, d);
+					case 2 -> varias(c, m, t, 3, 9, "espada", Elemento.GELO, d * 0.8f, NADA);
+					default -> linha(c, m, l, 5, Elemento.AGUA, d, NADA);
+				}
+			}
 			case "armadura_vazia" -> investida(c, m, l, d * 1.1f, Elemento.VAZIO, NADA);
 			case "cervo_lamina" -> investida(c, m, l, d * 1.2f, Elemento.SANGUE, NADA);
 			case "rastejante_cristal" -> varias(c, m, t, 3, 9, "espinhos", Elemento.GELO, d * 0.8f, poe(StatusEffects.SLOWNESS, 2, 1));
@@ -1281,7 +1332,8 @@ final class Ataques {
 			case "cervo_lamina", "lamina_viva" -> Util.efeito(e, StatusEffects.WITHER, 2, 0);
 			case "rastejante_cristal" -> Util.efeito(e, StatusEffects.SLOWNESS, 3, 1);
 			case "forjado" -> Util.queimar(e, 5);
-			case "rei_partido" -> Util.efeito(e, StatusEffects.WEAKNESS, 5, 1);
+			case "rei_partido", "ferrugem" -> Util.efeito(e, StatusEffects.WEAKNESS, 5, 1);
+			case "enferrujado", "colecionador" -> Util.efeito(e, StatusEffects.WEAKNESS, 3, 0);
 			default -> { }
 		}
 	}

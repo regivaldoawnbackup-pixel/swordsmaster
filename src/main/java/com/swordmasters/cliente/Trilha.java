@@ -42,6 +42,7 @@ public final class Trilha extends MovingSoundInstance {
 		return switch (c.especie.id()) {
 			case "forjador" -> "musica_forja";
 			case "rei_partido" -> "musica_reino";
+			case "ferrugem" -> "musica_ferrugem";
 			case "colosso", "senhor_brasas", "guarda_cinzas" -> "musica_brasa";
 			case "soberano", "soberano_2", "devorador", "carcereiro", "guarda_crepusculo" -> "musica_vazio";
 			default -> c.getWorld().getRegistryKey() == World.NETHER ? "musica_brasa" : c.getWorld().getRegistryKey() == World.END ? "musica_vazio" : "musica_aco";

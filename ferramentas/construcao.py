@@ -110,13 +110,14 @@ PEDRAS={ # id: nome pt, nome en, cor, junta, jeito, veio, emblema, claro, forte,
  'fornalha':('Pedra da Fornalha','Furnace Stone','4a3a3c','1a1012','tijolo',('ff7a1c',2),'chama','ff8a2c','ffe27a','TERRACOTTA_BLACK','minecraft:magma_cream'),
  'glacial':('Pedra Glacial','Glacial Stone','a4c8e8','5a86b8','misto',('ffffff',2),'neve','f0faff','5a9ae0','LIGHT_BLUE','minecraft:packed_ice'),
  'jade':('Jade','Jade','4c9a74','1e4a38','misto',('a8f0c0',1),'cobra','b8f0c8','ffd860','EMERALD_GREEN','minecraft:emerald'),
+ 'ferrugem':('Ferro Esquecido','Forgotten Iron','8e5434','2c1610','misto',('3e8a78',2),'espada','d89a60','7fe0c8','TERRACOTTA_ORANGE','minecraft:copper_ingot'),
  'carmim':('Pedra Carmim','Crimson Stone','8c3440','3a1018','grande',('2a0a10',2),'flor','f0a0a8','ffd0d8','DARK_RED','minecraft:red_dye')}
 _dem=lambda n:n # frases: "Escada de X"
 for i,(k,(a,b,cor,jun,jeito,veio,emb,cl,fo,mapa,ing)) in enumerate(PEDRAS.items()):
     t=tijolo(cor,jun,300+i,jeito,veio)
     if k=='farao':t[6:8]=_rgb('2f6fb8')*(1+.1*np.random.default_rng(3).random((2,16,1)));t[5]=t[8]=_rgb('e8b83c')
     _bl('tijolos_'+k,t);_bl('entalhado_'+k,entalhe(tijolo(cor,jun,330+i,'placa',None),emb,cl,fo));_bl('fuste_'+k,fuste(cor,360+i));_bl('placa_'+k,tijolo(cor,jun,390+i,'placa',veio))
-    _q('tijolos_'+k,'Tijolos de '+a,b+' Bricks');_q('entalhado_'+k,a+' Entalhado' if k in('aco','marmore','farao','jade') else a+' Entalhada','Chiseled '+b)
+    _q('tijolos_'+k,'Tijolos de '+a,b+' Bricks');_q('entalhado_'+k,a+' Entalhado' if k in('aco','marmore','farao','jade','ferrugem') else a+' Entalhada','Chiseled '+b)
     _q('placa_'+k,'Placa de '+a,'Polished '+b)
     T=MB('tijolos_'+k);_escada('escada_'+k,'Escada de '+a,b+' Stairs',T);_laje('laje_'+k,'Laje de '+a,b+' Slab',T,'tijolos_'+k);_muro('muro_'+k,'Muro de '+a,b+' Wall',T);_pilar('pilar_'+k,'Pilar de '+a,b+' Pillar',MB('fuste_'+k),MB('placa_'+k))
     luz=6 if k in('fornalha','umbra','aco') else 0

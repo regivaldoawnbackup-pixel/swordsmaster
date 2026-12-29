@@ -198,5 +198,27 @@ def reino():
     for b in(16,48,80,112,144,176):z.poe('prato',prato(3),b,1.1,.2)
     for b in(12,44,76,108,140,172):z.poe('prato',subida(z.b*4),b,1)
     z.fecha('musica_reino',dict(corda=(1,.6),baixo=(1.2,.1),tambor=(1.55,.38),caixa=(.6,.42),chimbal=(.18,.2),metal=(1.2,.75),solo=(.8,.9),coro=(1.45,1),longa=(.9,1),sino=(.62,1),prato=(.5,.7)),3.2,.28)
+# ---------- Ferrugem: a vilã da campanha, lá menor; uma caixinha de música que perdeu notas, até a orquestra lembrar delas ----------
+def ferrugem():
+    z=Mesa(152,56);A=['a2 e3 a3 c4','f2 c3 f3 a3','d3 a3 d4 f4','e2 b2 e3 g#3'];B=['f2 c3 f3 a3','g2 d3 g3 b3','a2 e3 a3 c4','e2 b2 e3 g#3'];C=['d3 a3 d4 f4','a2 e3 a3 c4','f2 c3 f3 a3','e2 b2 e3 g#3']
+    furada='a4:1 -:1 e5:2 -:2 b4:2 c5:1 -:1 f4:2 -:1 g#4:1 -:2';meia='a4:1 c5:1 e5:2 d5:1 -:1 b4:2 c5:1 a4:1 f4:2 -:1 g#4:1 b4:2';toda='a4:1 c5:1 e5:2 d5:1 c5:1 b4:2 c5:1 a4:1 f4:2 e4:1 g#4:1 b4:2'
+    z.canta('sino',sino,furada,0,1.2,.2,12);z.canta('sino',sino,furada,16,1.2,-.2,12);z.canta('sino',sino,meia,48,.9,.2,12);z.canta('sino',sino,meia,64,.9,-.2,12);z.canta('sino',sino,furada,128,1.2,.1,12);z.canta('sino',sino,toda,144,1.2,.1,12)
+    acordes(z,'longa',longa,['a2 e3 c4','f2 c3 a3','d3 a3 f4','e2 b2 g#3'],0,4,1);acordes(z,'longa',longa,['a2 e3 c4','f2 c3 a3','d3 a3 f4','e2 b2 g#3']*2,32,4,1)
+    ostinato(z,'corda',corda,A,'0..1..2.0..1..3.',4,4,.8,-.2);ostinato(z,'corda',corda,A,'0123012001230321',8,12,1,-.2);ostinato(z,'corda',corda,B,'0212021203120321',20,12,1,-.2);ostinato(z,'corda',corda,C,'0123321001233210',40,16,1.1,-.2)
+    for c in range(56):
+        if 8<=c<32 and c%2==0 or c>=40:z.poe('bigorna',bigorna(.72),c*4+1,.9,-.35);z.poe('bigorna',bigorna(.9),c*4+2.5,.7,.35)
+        if c<8 or 32<=c<40:z.poe('bigorna',bigorna(.55),c*4+3,.5,.4)
+    graves(z,['a1','f1','d2','e1']*4,4,'x..x..x.');graves(z,['f1','g1','a1','e1']*3,20,'x.xx.xx.');graves(z,['a1','f1','d2','e1']*2,32,'x.......');graves(z,['d2','a1','f1','e1']*4,40,'x.xox.xo')
+    tambores(z,4,8,'X.......X...x...',1,False);tambores(z,8,20,'X..x..X.s..x..x.');tambores(z,20,32,'X.xxs.x.X.x.s.xx',1.05);tambores(z,32,40,'X...............',1,False);tambores(z,40,56,'X.xxsxxxX.xxsxxx',1.1)
+    # quem ela comeu responde: o metal repete a caixinha com os buracos em outro lugar
+    z.canta('metal',metal,'a3:2 e4:2 d4:3 b3:1 c4:2 f3:2 e3:2 g#3:2',32,1.1,-.25);z.canta('metal',metal,'a3:2 e4:2 d4:3 b3:1 c4:2 f3:2 e3:2 g#3:2',64,1.1,-.25);z.canta('metal',metal,'a3:2 e4:2 d4:3 b3:1 c4:2 f3:2 e3:2 g#3:2',64,.8,.3,-12)
+    u='a4:1.5 c5:.5 f5:2 d5:1.5 b4:.5 g4:2 e5:1 c5:1 a4:2 b4:1 g#4:1 e4:2';z.canta('solo',solo,u,80,1.1,.1);z.canta('solo',solo,u,96,1.1,.1);z.canta('coro',coro,u,96,1,-.1);z.canta('solo',solo,u,112,1,.15,12);z.canta('metal',metal,u,112,1.1,-.2)
+    acordes(z,'coro',coro,['a3 c4 e4','f3 a3 c4','d4 f4 a4','e4 g#4 b4']*2,32,4,1.1);acordes(z,'coro',coro,['f4 a4 d5','e4 a4 c5','f4 a4 c5','e4 g#4 b4']*4,40,4,1.1)
+    v='d5:1 f5:1 a5:2 g5:1 e5:1 c5:2 a5:1.5 g5:.5 f5:2 e5:1 g#5:1 b5:2'
+    for i,b in enumerate((160,176,192,208)):
+        z.canta('metal',metal,v,b,1.15,-.25,-12);z.canta('solo',solo,v,b,1.05,.15,0 if i%2==0 else 12);z.canta('sino',sino,v,b,.8,.3,12);z.canta('coro',coro,v,b,.8,.1,-12)
+    for b in(32,80,112,160,192):z.poe('prato',prato(3),b,1.1,.2)
+    for b in(28,76,108,156,188,220):z.poe('prato',subida(z.b*4),b,1)
+    z.fecha('musica_ferrugem',dict(sino=(.85,1),bigorna=(.5,.7),corda=(1,.6),baixo=(1.2,.1),tambor=(1.55,.36),caixa=(.6,.42),chimbal=(.16,.2),metal=(1.25,.72),solo=(.85,.9),coro=(1.25,1),longa=(.85,1),prato=(.5,.7)),3.2,.27)
 if __name__=='__main__':
-    for f in sys.argv[1:] or('aco','brasa','vazio','forja','reino'):globals()[f]()
+    for f in sys.argv[1:] or('aco','brasa','vazio','forja','reino','ferrugem'):globals()[f]()

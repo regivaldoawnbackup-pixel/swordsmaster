@@ -24,7 +24,7 @@ final class GuiaCliente {
 	private GuiaCliente() {}
 
 	static void esquecer() {
-		passo = -1;
+		passo = capitulo = -1;
 	}
 
 	private static ItemStack item(String id) {
@@ -42,6 +42,60 @@ final class GuiaCliente {
 		};
 	}
 
+	private static int capitulo = -1;
+	private static long virou;
+	private static float alta = 19;
+
+	/** Depois dos primeiros passos, o cartão acompanha a campanha: abre quando ela anda e encolhe para uma linha. */
+	private static void historia(DrawContext c, PlayerEntity p, Ficha f, long agora) {
+		var k = com.swordmasters.mundo.Historia.atual(f);
+		if (k == null || f.histEtapa == 0 && f.nivel < k.nivel()) return;
+		int marca = f.historia * 4 + f.histEtapa;
+		if (capitulo != marca) {
+			capitulo = marca;
+			virou = agora;
+		}
+		long t = agora - virou;
+		boolean aberto = t < ABERTO / 2;
+		int n = com.swordmasters.mundo.Historia.feito(f), cor = f.histEtapa == 2 ? VERDE : OURO;
+		Text como = f.histEtapa == 1 ? com.swordmasters.mundo.Historia.tr(k.id() + ".como") : com.swordmasters.mundo.Historia.tr(f.histEtapa == 2 ? "fale" : "abra");
+		boolean conta = k.meta() > 1 && f.histEtapa == 1;
+		float alvo = aberto ? 31 + Desenho.altura(como, L - 34, 0.75f) + (conta ? 9 : 0) : 19;
+		alta += (alvo - alta) * 0.25f;
+		if (Math.abs(alvo - alta) < 0.6f) alta = alvo;
+		float entra = 1 - (float) Math.pow(1 - Math.min(1, t / 260f), 2), x0 = 4 - (L + 10) * (1 - entra), y0 = 4;
+		Desenho d = new Desenho(c);
+		ItemStack s = item(k.icone());
+		Text titulo = com.swordmasters.mundo.Historia.tr(k.id());
+		c.getMatrices().push();
+		c.getMatrices().translate(0, 0, 30);
+		d.caixa(x0, y0, L, alta, 2, 0xD0181420);
+		d.relevo(x0 + 1, y0 + 1, L - 2, alta - 2, 0x40FFFFFF, 0x60000000);
+		c.fill(Math.round(x0), Math.round(y0) + 1, Math.round(x0) + 2, Math.round(y0 + alta) - 1, cor);
+		Text conto = Text.literal(conta ? n + "/" + k.meta() : (f.historia + 1) + "/" + com.swordmasters.mundo.Historia.CAPS.size());
+		if (!aberto) {
+			d.item(s, x0 + 5, y0 + 3.5f, 12);
+			d.texto(titulo, x0 + 21, y0 + 6, 0.85f, CLARO);
+			d.direita(conto, x0 + L - 6, y0 + 6, 0.85f, conta ? VERDE : CINZA);
+			c.getMatrices().pop();
+			return;
+		}
+		c.enableScissor(0, 0, Math.round(x0 + L), Math.round(y0 + alta));
+		d.slot(x0 + 6, y0 + 8, 20);
+		d.item(s, x0 + 8, y0 + 10, 16);
+		d.texto(com.swordmasters.mundo.Historia.tr("cartao"), x0 + 31, y0 + 6, 0.65f, cor);
+		d.direita(Text.literal((f.historia + 1) + "/" + com.swordmasters.mundo.Historia.CAPS.size()), x0 + L - 6, y0 + 6, 0.65f, CINZA);
+		d.texto(titulo, x0 + 31, y0 + 14, 1, CLARO);
+		float y = y0 + 26;
+		y += d.paragrafo(como, x0 + 31, y, L - 34, 0.75f, CINZA) + 1;
+		if (conta) {
+			d.barra(x0 + 31, y, L - 66, 5, (float) n / k.meta(), 0xFFB6F59A, 0xFF4FB53A);
+			d.direita(conto, x0 + L - 6, y - 0.5f, 0.75f, VERDE);
+		}
+		c.disableScissor();
+		c.getMatrices().pop();
+	}
+
 	static void desenhar(DrawContext c, PlayerEntity p) {
 		var mc = MinecraftClient.getInstance();
 		Ficha f = Estado.ficha;
@@ -55,7 +109,10 @@ final class GuiaCliente {
 		}
 		long t = agora - mudou;
 		boolean feito = tinha >= 0 && t < FEITO;
-		if (!feito && passo >= Passos.TODOS.size()) return;
+		if (!feito && passo >= Passos.TODOS.size()) {
+			historia(c, p, f, agora);
+			return;
+		}
 		Passos.Passo x = Passos.TODOS.get(feito ? tinha : passo);
 		int n = feito ? x.meta() : Passos.feito(p, f, x);
 		if (!feito && tinha >= 0) t -= FEITO;

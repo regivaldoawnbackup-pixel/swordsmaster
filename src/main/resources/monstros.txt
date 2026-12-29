@@ -68,3 +68,8 @@ montaria_lobo 400 14 0.36 1.4 1.7 1.15 0 0 0 1 0 0 #6d7c94 #9fdcff olhar,humano_
 montaria_cavalo 600 14 0.31 1.5 1.9 1.1 0 0 0 1 0 0 #4a3226 #c4ccd8 olhar,humano_parado,humano_andar,atacar -
 montaria_cervo 400 14 0.33 1.4 2.0 1.1 0 0 0 1 0 0 #cedcf0 #d8a83c olhar,humano_parado,humano_andar,atacar -
 caravaneiro 400 2 0.28 0.8 2.1 1 0 0 0 1 0 0 #b8542a #e8c060 olhar,humano_parado,humano_andar,atacar -
+enferrujado 130 14 0.29 0.8 2.1 1 0 1 0 0.3 55 130 #8a4a2a #ff9a3c olhar,humano_parado,humano_andar,atacar gema_terra*1*2,poeira_alma*0*1
+colecionador 900 24 0.27 1.1 2.8 0.88 0 1 0 0.8 260 500 #2a2430 #c0703a olhar,humano_parado,humano_andar,atacar moeda_alma*5*9,essencia*1*1,gema_terra*3*6
+reflexo 420 20 0.34 0.8 2.1 1 0 0 0 0.4 160 320 #5a9ac0 #c8f0ff olhar,humano_parado,humano_andar,atacar gema_gelo*2*4,gema_agua*1*3
+ferrugem 19000 48 0.3 2.6 4.9 1.15 1 1 1 1.0 8500 8500 #5c301c #8ff0e0 olhar,humano_parado,humano_andar,atacar memoria_ferrugem*2*3,gema_terra*18*32,gema_fogo*14*28,essencia*6*10
+iris 400 2 0.28 0.8 1.95 1 0 0 0 1 0 0 #2c4a7a #ffc85a olhar,humano_parado,humano_andar,atacar -

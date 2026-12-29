@@ -275,7 +275,7 @@ public class TesteNovidades implements FabricGameTest {
 				if (f) AjudaChefe.enfurecer(m[0]);
 			});
 			t += f ? 60 : 5;
-			int total = n.equals("soberano_2") || n.equals("rei_partido") ? 6 : n.equals("forjador") ? 5 : n.startsWith("guarda_") ? 4 : 3;
+			int total = n.equals("soberano_2") || n.equals("rei_partido") || n.equals("ferrugem") ? 6 : n.equals("forjador") ? 5 : n.startsWith("guarda_") ? 4 : 3;
 			for (int k = 0; k < total; k++) {
 				int q = k;
 				com.swordmasters.teste.Passo.em(c, t, () -> {
@@ -467,7 +467,7 @@ public class TesteNovidades implements FabricGameTest {
 	public void nascimentos(TestContext c) {
 		var s = c.getWorld().getServer();
 		var faltam = new java.util.TreeSet<String>();
-		for (var e : Monstros.TIPOS.entrySet()) if (!Monstros.ESPECIES.get(e.getKey()).chefe() && !e.getKey().startsWith("pet_") && !Monstros.aliado(e.getKey())) faltam.add(e.getKey());
+		for (var e : Monstros.TIPOS.entrySet()) if (!Monstros.ESPECIES.get(e.getKey()).chefe() && !e.getKey().startsWith("pet_") && !Monstros.aliado(e.getKey()) && !Monstros.DE_HISTORIA.contains(e.getKey())) faltam.add(e.getKey());
 		var biomas = s.getRegistryManager().get(net.minecraft.registry.RegistryKeys.BIOME);
 		var com = new java.util.TreeMap<String, Integer>();
 		for (var b : biomas) for (var x : b.getSpawnSettings().getSpawnEntries(net.minecraft.entity.SpawnGroup.MONSTER).getEntries()) {

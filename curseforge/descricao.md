@@ -6,6 +6,8 @@
 - 15 elemental swords in 5 levels, sculpted pixel by pixel in 3D, from the katanas of Fire, Lightning, Water, Wind and Blood to the Void Scythe, each with a power (right-click) and a super power (sneak + right-click)
 - 572 fusion swords, made at the Fusion Table: the blade mixes both elements
 - 160 more elemental weapons with 3D models: daggers, hammers, bows, staffs and shields
+- Dodge roll with two charges: roll at the last moment for a perfect dodge and a stronger counterattack
+- Damage numbers and a hit counter, and effects that turn see-through when you stand inside them
 - Every hit does what the name says: fire burns, lightning calls a bolt, ice freezes
 - Arrows take the color, the trail and the power of the elemental bow, even when they hit the ground
 - A trident you can throw, always with Loyalty
@@ -17,6 +19,7 @@
 - The Trinity of Blades and the Void Sword as the final goals
 
 ## Classes and progression
+- Talent trees: 42 talents, three branches for each class, with points from level 10 on
 - 7 classes and 6 monarchs. Your class is forever, and there is a button to let fate choose. Each has abilities, passives and 14 combos
 - At level 100 your main class evolves: 14 vocations, two for each class, each with a passive, a seventh ability and an emblem on your back
 - 9 enchantments of its own, Looting and Fortune up to V, 9 dishes cooked from monster drops with 5 to 10 minute bonuses, and 6 battle elixirs

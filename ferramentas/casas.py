@@ -1018,6 +1018,104 @@ def _(o):
         else:
             o.W('vitral_roxo' if l[1] else ('light_blue_stained_glass' if l[0]<0 else 'red_stained_glass'),l,u-1,2,0,u+1,7);o.W('entalhado_marmore',l,u,4,0,u,5)
     o.nichos(tribuna)
+# ---------- a campanha (6.0) ----------
+for _k in('forja','cidade','espelho','coracao'):PV['historia_'+_k]=dict(PV['masmorra_calabouco'],bicho='')
+CORF={(0,-1):('lapis_block','light_blue_stained_glass','vitral_azul'),(1,0):('redstone_block','red_stained_glass','vitral_rubro'),(0,1):('gold_block','yellow_stained_glass','vitral_ambar'),(-1,0):('amethyst_block','purple_stained_glass','vitral_roxo')}
+@casa_('historia_forja')
+def _(o):
+    """a oficina do Forjador: quatro fornalhas de cores diferentes, apagadas"""
+    o.__class__=Sala;F='ferrugem';o.casco(F,'exposed_copper','oxidized_cut_copper','shroomlight','lampiao_ouro','entalhado_ferrugem')
+    o.B('placa_ferrugem',-15,0,-15,15,0,15);o.beirada_('oxidized_cut_copper',14);o.piso(lambda a,b,d:'entalhado_ferrugem' if d<1.6 else 'exposed_cut_copper' if d<3.6 else 'oxidized_cut_copper' if d<4.6 or 12<=d<13 else ('tijolos_ferrugem' if a-b<=1 else 'polished_blackstone') if d<12 else None)
+    o.colunas(F,'oxidized_cut_copper',None);o.canto(F,'estatua_lamina','rubro','braseiro')
+    for(dx,dz),(cor,vid,_v) in CORF.items(): # um caminho da cor de cada fornalha, do meio até ela
+        for k in range(4,10):o.B(cor if k%2 else 'tijolos_ferrugem',dx*k,0,dz*k)
+        x,z=dx*12,dz*12;a,b=(1,0) if dz else (0,1)
+        o.B('placa_ferrugem',x-a,0,z-b,x+a,0,z+b);o.B(cor,x,0,z)
+        o.B(f'blast_furnace[facing={o.dentro(x,z)},lit=false]',x,1,z);o.B('entalhado_ferrugem',x,2,z);o.B(vid,x,3,z);o.B(cor,x,4,z)
+        for k in(-1,1):o.B('muro_ferrugem',x+a*k,1,z+b*k);o.B('lampiao_ouro',x+a*k,2,z+b*k)
+    def oficina(l,u,i):
+        q=OP[l[2]]
+        if u==0:o.W('exposed_copper',l,-1,1,0,1,7);o.W(CORF[(l[0],l[1])][2],l,-1,2,0,1,6);return
+        if i%2==0:
+            o.W('polished_blackstone_bricks',l,u-1,1,0,u+1,7);x,z=o.na(l,u,1);o.B(f'anvil[facing={o.lado(l,1)}]',x,1,z);o.W('chain',l,u-1,5,1,Y=7);o.W('chain',l,u+1,6,1,Y=7);o.W('lampiao_rubro[hanging=true]',l,u-1,4,1);o.W('barrel[facing=up]',l,u+1,1,1)
+        else:
+            o.W('tijolos_ferrugem',l,u-1,1,0,u+1,7);x,z=o.na(l,u,0);o.B('air',x,3,z,x,6,z);o.B(f'estatua_lamina[facing={q}]',x,3,z);o.W('oxidized_cut_copper',l,u-1,2,0,u+1,2);o.W('smithing_table',l,u-1,1,1);o.W('lampiao_ouro',l,u+1,1,1)
+    o.nichos(oficina)
+@casa_('historia_cidade')
+def _(o):
+    """a praça de uma cidade que está sendo lembrada: fachadas em volta, algumas ainda pela metade"""
+    o.__class__=Sala;F='ferrugem';o.casco(F,'blue_terracotta','dark_oak_planks','pearlescent_froglight','lampiao_ouro','dark_oak_planks')
+    for x in range(-15,16):
+        for z in range(-15,16):
+            d=math.hypot(x,z);r=(x*7+z*13)%11
+            o.B('entalhado_marmore' if d<1.4 else 'placa_marmore' if d<2.6 else 'tijolos_marmore' if d<3.6 else 'placa_ferrugem' if 8.5<=d<9.5 else 'stone_bricks' if min(abs(x),abs(z))<=1 else ('cobblestone','andesite','mossy_cobblestone')[0 if r<7 else 1 if r<10 else 2],x,0,z)
+    o.beirada_('stone_bricks',14);o.colunas(F,'entalhado_ferrugem',None)
+    for sx in(-1,1): # canteiros com árvore nos cantos
+        for sz in(-1,1):
+            x,z=sx*14,sz*14;o.B('stone_brick_wall',x-1,1,z-1,x+1,1,z+1);o.B('coarse_dirt',x,1,z);o.B('oak_log',x,2,z,x,4,z)
+            o.B('azalea_leaves',x-1,4,z-1,x+1,5,z+1);o.B('flowering_azalea_leaves',x,6,z);o.B('oak_log',x,2,z,x,4,z)
+    PAR=(('white_terracotta','spruce'),('terracotta','dark_oak'),('light_gray_terracotta','oak'),('orange_terracotta','spruce'),('yellow_terracotta','dark_oak'))
+    def fachada(l,u,i):
+        q=OP[l[2]];p,m=PAR[(i+abs(l[0])*2+max(0,l[1]))%5];some=(i*3+l[0]*5+l[1]*7)%6==0
+        o.W(p,l,u-1,1,0,u+1,7);o.W(m+'_planks',l,u-1,4,0,u+1,4)
+        if u==0:
+            o.W('bell[attachment=ceiling]',l,0,6,1) if l==LADOS_[0] else None;x,z=o.na(l,0,0);o.B(f'{m}_door[facing={l[2]},half=lower]',x,1,z);o.B(f'{m}_door[facing={l[2]},half=upper]',x,2,z);o.W('lampiao_ouro[hanging=true]',l,1,3,1);o.W('vitral_ambar',l,0,6,0);return
+        if some: # esta ainda não voltou: só o contorno, cheio de névoa
+            o.W('white_stained_glass',l,u-1,1,0,u+1,7);o.W('light_gray_stained_glass',l,u,2,0,u,6);return
+        o.W('glass_pane' if i%2 else 'vitral_ambar',l,u,2,0);o.W('shroomlight',l,u,6,0);o.W('orange_stained_glass',l,u,5,0)
+        o.W(('barrel[facing=up]','flowering_azalea','hay_block','composter','smoker[facing=%s]'%q)[(i+l[0]+1)%5],l,u+1,1,1);o.W(m+'_trapdoor[facing=%s,open=true,half=bottom]'%q,l,u-1,2,1);o.W(m+'_trapdoor[facing=%s,open=true,half=bottom]'%q,l,u+1,2,1)
+        o.W(m+'_slab[type=top]',l,u-1,3,1,u+1,3);o.W('potted_red_tulip' if i%2 else 'potted_cornflower',l,u,5,1) if False else None
+    o.nichos(fachada)
+@casa_('historia_espelho')
+def _(o):
+    """dois lados da mesma sala: um de prata, outro já enferrujado"""
+    o.__class__=Sala;F='glacial';o.casco(F,'smooth_quartz','iron_block','sea_lantern','lampiao_cristal','entalhado_glacial')
+    for x in range(-15,16):
+        for z in range(-15,16):
+            d=math.hypot(x,z);f=x<0
+            if d<1.6:q='sea_lantern'
+            elif abs(x)==0:q='iron_block'
+            elif 4.4<=d<5.4 or 10.4<=d<11.4:q='oxidized_cut_copper' if f else 'iron_block'
+            elif abs(abs(x)-abs(z))==0 and d<11:q='entalhado_ferrugem' if f else 'entalhado_glacial'
+            elif d<11:q='tijolos_ferrugem' if f else 'chao_cristal'
+            else:q='placa_ferrugem' if f else 'placa_glacial'
+            o.B(q,x,0,z)
+    o.colunas(F,'iron_block',None)
+    for sz in(-1,1): # as colunas do lado de cá já enferrujaram
+        o.P('ferrugem',-9,1,sz*9,10);o.B('entalhado_ferrugem',-9,0,sz*9)
+        for dx,dz,f in((1,0,'west'),(-1,0,'east'),(0,1,'north'),(0,-1,'south')):o.E('ferrugem',f,-9+dx,1,sz*9+dz);o.E('ferrugem',f,-9+dx,10,sz*9+dz,alto=True)
+    o.canto(F,'estatua_lamina','azul','braseiro_alma')
+    def espelho(l,u,i):
+        f=l[0]<0 or l[1] and u<0
+        o.W('tijolos_ferrugem' if f else 'tijolos_glacial',l,u-1,1,0,u+1,7)
+        if i%2==0:
+            o.W('oxidized_cut_copper' if f else 'gold_block',l,u-1,1,1,u+1,1);o.W('oxidized_cut_copper' if f else 'gold_block',l,u-1,7,1,u+1,7)
+            o.W('orange_terracotta' if f else 'light_blue_concrete_powder',l,u-1,2,0,u+1,6);o.W('light_gray_stained_glass' if f else 'glass',l,u-1,2,1,u+1,6)
+            if not f:o.W('sea_lantern',l,u,4,0)
+        else:
+            x,z=o.na(l,u,0);o.B('air',x,3,z,x,6,z);o.B(f'estatua_lamina[facing={OP[l[2]]}]',x,3,z);o.W('iron_block',l,u-1,2,0,u+1,2)
+    o.nichos(espelho)
+@casa_('historia_coracao')
+def _(o):
+    """onde ficam as lâminas que ninguém lembra: um cemitério de espadas com um coração em brasa"""
+    o.__class__=Sala;F='ferrugem';o.casco(F,'black_concrete','oxidized_copper','ochre_froglight','lampiao_rubro','brasa_viva')
+    for x in range(-15,16):
+        for z in range(-15,16):
+            d=math.hypot(x,z);g=math.atan2(z,x);v=abs(math.sin(g*4+d*.32))
+            q='brasa_viva' if d<1.6 else 'entalhado_ferrugem' if d<2.8 else 'brasa_viva' if v<.13 and d<13.6 else 'oxidized_cut_copper' if 6<=d<7 or 12.6<=d<13.6 else 'weathered_cut_copper' if v<.4 else 'tijolos_ferrugem' if d<12.6 else 'placa_ferrugem'
+            o.B(q,x,0,z)
+    o.colunas(F,'brasa_viva',None);o.canto(F,'estatua_sombria','rubro','braseiro')
+    def tumulo(l,u,i):
+        q=OP[l[2]]
+        o.W('black_concrete',l,u-1,1,0,u+1,7)
+        if i%2==0:
+            o.W('oxidized_copper',l,u-1,1,0,u+1,2)
+            for k in(-1,0,1):x,z=o.na(l,u+k,0);o.B(f'estatua_lamina[facing={q}]',x,3,z)
+            o.W('chain',l,u,7,1,Y=7);o.W('weathered_cut_copper',l,u-1,1,1,u+1,1)
+        else:
+            o.W('brasa_viva',l,u,1,0,u,7);o.W('tijolos_ferrugem',l,u-1,1,0,Y=7);o.W('tijolos_ferrugem',l,u+1,1,0,Y=7);o.W('oxidized_copper',l,u,4,0);o.W('chain',l,u-1,4,1,Y=7);o.W('chain',l,u+1,5,1,Y=7)
+    o.nichos(tumulo)
+    for x,z,h in((-13,-5,3),(-12,6,4),(13,3,4),(12,-7,3),(5,13,4),(-6,12,3),(7,-13,3),(-4,-13,4)):o.B('chain',x,12-h,z,x,11,z);o.B('lampiao_rubro[hanging=true]',x,11-h,z)
 # ---------- vilas ----------
 VE=dict(planicie=('telha_rubra','white_terracotta','ambar','azul','aco'),neve=('telha_azul','white_terracotta','azul','azul','glacial'),deserto=('telha_dourada','smooth_sandstone','ambar','azul','farao'),savana=('telha_rubra','white_terracotta','ambar','verde','aco'),taiga=('telha_escura','stripped_spruce_wood','azul','verde','aco'),pantano=('telha_verde','packed_mud','ambar','verde','jade'),selva=('telha_verde','stripped_jungle_wood','ambar','verde','jade'),cerejeira=('telha_roxa','white_concrete','roxo','roxo','carmim'))
 _TV={'lantern':'lampiao_ouro','soul_lantern':'lampiao_cristal','purpur_block':'telhas_{T}','purpur_stairs':'escada_telha_{T}','purpur_pillar':'tijolos_{F}','purple_stained_glass_pane':'vitral_roxo','light_blue_stained_glass_pane':'vitral_azul','yellow_stained_glass_pane':'vitral_ambar'}

@@ -157,6 +157,10 @@ public final class Rede {
 				com.swordmasters.Rolamento.rolar(p, a.alvo);
 				return;
 			}
+			case "historia" -> {
+				com.swordmasters.mundo.Historia.agir(p, a.alvo);
+				return;
+			}
 			case "talento" -> com.swordmasters.classe.Talentos.aprender(p, a.alvo);
 			case "talento_zera" -> com.swordmasters.classe.Talentos.zerar(p);
 			case "numeros" -> f.semNumeros = !f.semNumeros;

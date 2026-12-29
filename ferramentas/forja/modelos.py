@@ -463,6 +463,32 @@ def gua_partida(p,n,M,G):
     a=[(1.4,22),(6,22.6),(11,20.4),(12.6,24.6),(18,24),(16,29),(12.4,28.6),(10,33),(5.6,31.6),(1.4,33)];esculpe(p,forma(a),(2,3,3,4),['14121c','2a2636','464056','6a627e','948cac'])
     joia(p,n,G,29,alt=1.35)
 el('partida',R=['8a90a8','b8c0d4','dfe5f0','ffffff','ffffff'],V=('d890ff','ffffff'),M=OURO,G=['4a1a8a','8a3ae0','c080ff','f0d8ff','ffffff'],C=(['1a1430','2e2450','4a3a7c'],['8a5418','e8bc3c','fff0a0']),lam=lam_partida,gua=gua_partida,pom=lambda p,n,M,G:pomoliso(p,n,M,G),ext=lambda p,n:estrela(p,-12.6,74,2.4,'ffd060','ffffff'))
+def lam_oitava(p,n):
+    # a lâmina que lembra: aço claro remendado com ouro, como quem conserta louça
+    m=forma([(-6,33),(-7.4,40),(-6.4,47),(-7.8,55),(-7,68),(-8.4,76),(-4.6,88),(0,99),(4.6,88),(8.4,76),(7,68),(7.8,55),(6.4,47),(7.4,40),(6,33)]);d=esculpe(p,m,(0,1,2,2,3),['6c8296','9cb4c8','cfe0ec','f4fbff','ffffff'])
+    j=forma([(-1.5,37),(-1.7,72),(0,80),(1.7,72),(1.5,37),(0,34)]);pinta(p,j,'7fd8e8',0);pinta(p,forma([(-.6,40),(-.6,70),(0,75),(.6,70),(.6,40)]),'e8ffff',0)
+    # as veias de ouro
+    V=[[(-7.4,42),(-4,45),(-1.6,43)],[(7.6,53),(4.4,50),(1.8,53)],[(-7.4,60),(-4.2,58),(-2,62)],[(7,66),(4,69.6),(1.6,67)],[(-7.6,74),(-3.4,76.4),(1,83),(4.4,85.6)],[(8,76),(4,78),(1,83)],[(-4.4,86),(-1.6,88),(1,83)]]
+    for l in V:
+        for (x0,y0),(x1,y1) in zip(l,l[1:]):
+            for s in np.linspace(0,1,40):
+                x,y=x0+(x1-x0)*s,y0+(y1-y0)*s;pinta(p,forma([(x-.55,y-.55),(x-.55,y+.55),(x+.55,y+.55),(x+.55,y-.55)])&m,'ffcf4a',1)
+def gua_oitava(p,n,M,G):
+    for s in(-1,1): # duas folhas de um lado e do outro: a guarda abraça a lâmina
+        a=[(0,24),(s*6,24),(s*12,27.6),(s*17.6,35),(s*18.6,45),(s*13.6,39.4),(s*11.4,47),(s*8.4,38),(s*4,35.6),(0,36)];esculpe(p,forma(a),(2,3,3,4),OURO)
+        b=[(s*4,23),(s*9,20.6),(s*14,21.6),(s*17,26),(s*12,25.6),(s*7,27)];esculpe(p,forma(b),(1,2,3),['2c5a5a','3e8478','62b8a0','a0e8d0','e8fff4'])
+    joia(p,n,G,29.6,r=5,alt=1.4,z=4)
+el('oitava',R=['6c8296','9cb4c8','cfe0ec','f4fbff','ffffff'],V=('ffcf4a','fff6d0'),M=OURO,G=['0a5a6a','1ca0b8','5ce0ee','c8fbff','ffffff'],C=(['2a1c14','4a3020','6e4a30'],['8a5418','e8bc3c','fff0a0']),lam=lam_oitava,gua=gua_oitava,pom=lambda p,n,M,G:pomoliso(p,n,M,G),ext=lambda p,n:[estrela(p,x,y,r,'ffcf4a','ffffff') for x,y,r in((-13,66,2.4),(13.4,82,2),(12.6,54,1.6))])
+def lam_corroida(p,n):
+    # o cutelo da Ferrugem: várias espadas soldadas pelo tempo, com o fio comido
+    Fe=['2a1208','5c2c14','8e4a22','c0743a','e8a860']
+    m=forma([(-3,33),(-10,36),(-15,44),(-13,49),(-18,55),(-16,60),(-20,69),(-16.6,73),(-19,82),(-13,86),(-12.4,94),(-5,90),(0,98),(3,88),(7,84),(5.6,74),(8.4,66),(6,57),(8,48),(5,40),(3,33)]);d=esculpe(p,m,(0,1,2,2,3,3),Fe,textura=lambda x,y,q:(-1 if (x*3+y*5)%13<2 else .8 if (x*7-y*3)%17<2 else 0))
+    for q in([(-12,44),(-9,47),(-10.4,70),(-13,64)],[(-6,40),(-3.4,42),(-4,86),(-7,80)],[(1,44),(3,48),(2.4,76),(.4,72)]):pinta(p,forma(q)&m,'3e8478',1)
+    for q in([(-9,50),(-7,58),(-8,66),(-9.6,58)],[(-1,52),(.6,60),(-.4,70),(-1.8,60)]):pinta(p,forma(q)&m,'ff8a2c',0);pinta(p,forma([(x*.96,y+1) for x,y in q])&m,'ffd890',0)
+    for x,y,h in((-16,78,11),(4,80,12),(-20,60,7)):caco(p,[(x-1.6,y),(x-.6,y+h),(x+1.8,y+1)],Fe)
+def gua_corroida(p,n,M,G):
+    esculpe(p,forma([(-14,30),(-9,24),(0,22.6),(8,25),(12,32),(8,31),(3,36),(-6,37),(-10,33)]),(1,2,3,4),['1a0c06','3a1c0e','5c301c','8a4a2a','c0703a']);joia(p,n,G,30,alt=1.3)
+el('corroida',R=['2a1208','5c2c14','8e4a22','c0743a','e8a860'],V=('ff8a2c','ffd890'),M=BRONZE,G=['5a1c04','b84a10','ff8a2c','ffd890','fff4d8'],C=(['1a100a','2e1e14','4a3224'],['4a2a14','8a5228','c08a50']),lam=lam_corroida,gua=gua_corroida,pom=lambda p,n,M,G:pomoliso(p,n,M,G,g=False),ext=lambda p,n:None)
 def lam_carrasco(p,n):
     # meia-lua de ferro com o fio em brasa
     m=forma([(2,72),(-6,71),(-13,64),(-21,54),(-24.6,66),(-25.6,78),(-22,91),(-16,97.6),(-12,90),(-6,86.4),(2,86)]);d=esculpe(p,m,(0,1,2,3,3,4),['120e14','241e28','3c3440','5c5262','8a7e90'],luz=(-.4,.8))

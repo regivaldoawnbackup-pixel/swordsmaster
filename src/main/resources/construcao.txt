@@ -47,6 +47,13 @@ escada_jade escada EMERALD_GREEN pedra 2 0 tijolos_jade
 laje_jade laje EMERALD_GREEN pedra 2 0 tijolos_jade
 muro_jade muro EMERALD_GREEN pedra 2 0 tijolos_jade
 pilar_jade pilar EMERALD_GREEN pedra 2 0 tijolos_jade
+tijolos_ferrugem cubo TERRACOTTA_ORANGE pedra 2 0 tijolos_ferrugem
+entalhado_ferrugem cubo TERRACOTTA_ORANGE pedra 2 0 tijolos_ferrugem
+placa_ferrugem cubo TERRACOTTA_ORANGE pedra 2 0 tijolos_ferrugem
+escada_ferrugem escada TERRACOTTA_ORANGE pedra 2 0 tijolos_ferrugem
+laje_ferrugem laje TERRACOTTA_ORANGE pedra 2 0 tijolos_ferrugem
+muro_ferrugem muro TERRACOTTA_ORANGE pedra 2 0 tijolos_ferrugem
+pilar_ferrugem pilar TERRACOTTA_ORANGE pedra 2 0 tijolos_ferrugem
 tijolos_carmim cubo DARK_RED pedra 2 0 tijolos_carmim
 entalhado_carmim cubo DARK_RED pedra 2 0 tijolos_carmim
 placa_carmim cubo DARK_RED pedra 2 0 tijolos_carmim

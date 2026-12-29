@@ -493,7 +493,7 @@ public final class Masmorra {
 	/** Cair lá dentro não mata: a pessoa volta para casa com os itens. Devolve false para impedir a morte. */
 	public static boolean podeMorrer(PlayerEntity p) {
 		if (p.getWorld().getRegistryKey() != MUNDO || !(p instanceof ServerPlayerEntity)) return true;
-		if (Duelo.caiu(p)) return false;
+		if (Duelo.caiu(p) || Historia.caiu(p)) return false;
 		p.setHealth(Math.max(1, p.getMaxHealth() / 2));
 		p.extinguish();
 		Sessao s = de(p);

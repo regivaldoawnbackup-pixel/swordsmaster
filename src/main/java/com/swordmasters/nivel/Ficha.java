@@ -77,6 +77,8 @@ public class Ficha {
 	/** Pontos postos em cada talento da classe, e os que vieram de fora do nível. */
 	public final int[] talentos = new int[15];
 	public int talentoExtra;
+	/** Campanha: capítulo atual, etapa (0 falta começar, 1 em andamento, 2 falta receber), a conta do capítulo e o final escolhido. */
+	public int historia, histEtapa, histConta, histFim;
 	/** Chefes vencidos: maior revanche e melhor tempo em ticks. E a revanche escolhida em cada pedestal. */
 	public NbtCompound chefes = new NbtCompound(), escolha = new NbtCompound();
 
@@ -245,6 +247,7 @@ public class Ficha {
 		n.putBoolean("semNumeros", semNumeros);
 		n.putIntArray("talentos", talentos);
 		n.putInt("talentoExtra", talentoExtra);
+		n.putIntArray("historia", new int[]{historia, histEtapa, histConta, histFim});
 		n.putBoolean("semGolpes", semGolpes);
 		NbtCompound b = new NbtCompound();
 		bonus.forEach(b::putFloat);
@@ -313,6 +316,13 @@ public class Ficha {
 		int[] tl = n.getIntArray("talentos");
 		if (tl.length == f.talentos.length) System.arraycopy(tl, 0, f.talentos, 0, tl.length);
 		f.talentoExtra = n.getInt("talentoExtra");
+		int[] hi = n.getIntArray("historia");
+		if (hi.length == 4) {
+			f.historia = hi[0];
+			f.histEtapa = hi[1];
+			f.histConta = hi[2];
+			f.histFim = hi[3];
+		}
 		f.semGolpes = n.getBoolean("semGolpes");
 		f.abates = n.getCompound("abates").copy();
 		f.ancora = n.getString("ancora");

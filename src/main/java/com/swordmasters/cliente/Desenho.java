@@ -127,6 +127,30 @@ final class Desenho {
 		pilha.pop();
 	}
 
+	/** Tinta no papel: sem a sombra das letras. */
+	void sem(Text t, float x, float y, float escala, int cor) {
+		var pilha = c.getMatrices();
+		pilha.push();
+		pilha.translate(x, y, 0);
+		pilha.scale(escala, escala, 1);
+		c.drawText(fonte(), t, 0, 0, cor, false);
+		pilha.pop();
+	}
+
+	float paragrafoSem(Text t, float x, float y, float w, float escala, int cor) {
+		float h = 0;
+		var pilha = c.getMatrices();
+		for (var l : fonte().wrapLines(t, Math.max(20, (int) (w / escala)))) {
+			pilha.push();
+			pilha.translate(x, y + h, 0);
+			pilha.scale(escala, escala, 1);
+			c.drawText(fonte(), l, 0, 0, cor, false);
+			pilha.pop();
+			h += 10 * escala;
+		}
+		return h;
+	}
+
 	void texto(String t, float x, float y, float escala, int cor) {
 		texto(Text.literal(t), x, y, escala, cor);
 	}

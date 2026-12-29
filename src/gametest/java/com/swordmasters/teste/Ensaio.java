@@ -848,6 +848,79 @@ public class Ensaio implements ClientModInitializer {
 			ServerWorld w = p.getServerWorld();
 			for (String s : List.of("pilar", "cupula", "espinhos")) com.swordmasters.rede.Golpes.zona(w, s, com.swordmasters.Elemento.FOGO, new Vec3d(4000.5, 180, 4400.5), 4, 10, new Vec3d(4000.5, 180, 4400.5));
 		}, 6, 12, 17);
+		// ---------- 6.0: a campanha ----------
+		for (String l : List.of("forja", "cidade", "espelho", "coracao")) for (int k = 0; k < 2; k++) {
+			int q = k;
+			cena("hist-sala-" + l + "-" + k, olho, false, p -> {
+				ServerWorld w = p.getServer().getWorld(com.swordmasters.mundo.Masmorra.MUNDO);
+				com.swordmasters.mundo.Historia.montar(w, new BlockPos(9000, 40, 4000), "historia_" + l);
+				if (q == 0) p.teleport(w, 9000.5, 44, 4000.5 - 15.5, 0, 14);
+				else p.teleport(w, 9000.5 - 14, 45.5, 4000.5 + 3.5, -100, 22);
+			});
+		}
+		for (String[] n : new String[][]{{"iris", "cidade"}, {"enferrujado", "forja"}, {"colecionador", "cidade"}, {"reflexo", "espelho"}, {"ferrugem", "coracao"}}) cena("hist-bicho-" + n[0], olho, false, p -> {
+			ServerWorld w = p.getServer().getWorld(com.swordmasters.mundo.Masmorra.MUNDO);
+			com.swordmasters.mundo.Historia.montar(w, new BlockPos(9000, 40, 4000), "historia_" + n[1]);
+			Monstro m = ator(w, n[0], new Vec3d(9000.5, 41, 4004.5), 160);
+			double h = m.getHeight();
+			camera(p, w, new Vec3d(9000.5 - h * 0.35, 41 + h * 0.75, 4004.5 - h * 1.35 - m.getWidth() / 2 - 0.4), new Vec3d(9000.5, 41 + h * 0.5, 4004.5));
+		});
+		int[][] rust = {{0, 34}, {1, 36}, {2, 34}, {3, 36}, {4, 40}, {5, 46}};
+		for (int[] r : rust) ataque("ferrugem-" + r[0], 0, p -> {
+			ServerWorld w = p.getServer().getWorld(com.swordmasters.mundo.Masmorra.MUNDO);
+			com.swordmasters.mundo.Historia.montar(w, new BlockPos(9000, 40, 4000), "historia_coracao");
+			ator(w, "ferrugem", new Vec3d(9000.5, 41, 4006.5), 180);
+			camera(p, w, new Vec3d(8996, 46.5, 3990), new Vec3d(9000.5, 42.5, 4003));
+		}, p -> AjudaChefe.soltar(ATORES.get(0), boneco(p, 0.48), r[0] > 2, r[0]), r[1] - 14, r[1]);
+		for (int k = 0; k < 8; k++) {
+			int q = k;
+			cena("tela-hist-" + k, olho, false, p -> {
+				p.changeGameMode(GameMode.CREATIVE);
+				p.getInventory().clear();
+				if (q == 2) p.giveItemStack(new ItemStack(net.minecraft.item.Items.IRON_INGOT, 12));
+				var fi = Niveis.de(p);
+				int[] e = new int[][]{{0, 0, 0, 0}, {1, 1, 5, 0}, {1, 2, 12, 0}, {2, 0, 0, 0}, {4, 1, 1, 0}, {6, 2, 1, 0}, {7, 0, 0, 1}, {7, 0, 0, 2}}[q];
+				fi.nivel = q == 3 ? 22 : 130;
+				fi.historia = e[0];
+				fi.histEtapa = e[1];
+				fi.histConta = e[2];
+				fi.histFim = e[3];
+				Niveis.salvar(p);
+				com.swordmasters.Agenda.depois(8, () -> com.swordmasters.mundo.Historia.abrir(p, -1));
+			});
+		}
+		for (int k = 0; k < 2; k++) {
+			int q = k;
+			ataque("hud-hist-" + k, 0, p -> {
+				heroi(p, "planicie", new int[]{12, 12}, "guerreiro", q == 0 ? "oitava_lamina" : "espada_fogo_5", null);
+				var fi = Niveis.de(p);
+				fi.passo = 99;
+				fi.historia = 1;
+				fi.histEtapa = 1;
+				fi.histConta = 5 + q;
+				fi.nivel = 40;
+				Niveis.salvar(p);
+			}, p -> { }, 8);
+		}
+		cena("hist-itens", olho, false, p -> vitrine(p, new String[]{"oitava_lamina", "art_bussola_iris", "diario_iris", "memoria_ferrugem", "tijolos_ferrugem", "entalhado_ferrugem", "placa_ferrugem", "pilar_ferrugem", "escada_ferrugem"}, 3, 2.6));
+		// os lugares jogados de verdade, do começo ao fim
+		for (int k : new int[]{0, 2, 3, 5, 6}) ataque("hud-hist-joga-" + k, 0, p -> {
+			hora(p, 5000);
+			ServerWorld w = p.getServer().getOverworld();
+			BlockPos o = new BlockPos(4000, 180, 4700);
+			caixa(w, o.add(-20, -1, -20), o.add(20, -1, 20), Blocks.GRASS_BLOCK.getDefaultState());
+			p.changeGameMode(GameMode.SURVIVAL);
+			p.setInvulnerable(true);
+			p.teleport(w, 4000.5, 180, 4700.5, 0, 0);
+			p.equipStack(EquipmentSlot.MAINHAND, item("oitava_lamina"));
+			var fi = Niveis.de(p);
+			fi.classe = "guerreiro";
+			fi.nivel = 120;
+			fi.passo = 99;
+			fi.historia = k;
+			fi.histEtapa = fi.histConta = fi.histFim = 0;
+			Niveis.salvar(p);
+		}, p -> com.swordmasters.mundo.AjudaHistoria.jogar(p, k), 60, 200, 420, k == 3 ? 2000 : 640, k == 3 ? 2300 : 820);
 		// ---------- 5.1: arena de duelo ----------
 		for (int k = 0; k < 3; k++) {
 			int q = k;

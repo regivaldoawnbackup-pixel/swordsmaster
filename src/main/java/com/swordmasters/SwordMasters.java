@@ -146,6 +146,8 @@ public class SwordMasters implements ModInitializer {
 		Numeros.registrar();
 		com.swordmasters.mundo.Duelo.registrar();
 		MATERIAIS.add(com.swordmasters.mundo.Duelo.luva);
+		com.swordmasters.mundo.Historia.registrar();
+		MATERIAIS.add(com.swordmasters.mundo.Historia.diario);
 		com.swordmasters.mundo.RedeasItem.registrar();
 		MATERIAIS.addAll(com.swordmasters.mundo.RedeasItem.TODAS);
 		for (String nome : List.of("laco_almas", "apito_almas", "ovo_dragonita")) MATERIAIS.add(Registry.register(Registries.ITEM, id(nome), new com.swordmasters.classe.AliadoItem(nome)));
@@ -336,6 +338,7 @@ public class SwordMasters implements ModInitializer {
 			if (Agenda.agora() % 100 == 0) Loja.passar(servidor);
 			if (Agenda.agora() % 10 == 0) Masmorra.passar();
 			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Duelo.passar();
+			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Historia.passar(servidor);
 			if (Agenda.agora() % 10 == 0) com.swordmasters.vila.Ataque.passar(servidor);
 			if (Agenda.agora() % 40 == 0) servidor.getPlayerManager().getPlayerList().forEach(com.swordmasters.vila.Pedidos::cuidar);
 			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Fenda.passar(servidor);
@@ -354,6 +357,7 @@ public class SwordMasters implements ModInitializer {
 			Combate.aoMorrer(morto, fonte);
 			Niveis.anotarGolpe(morto, fonte);
 			Niveis.aoMorrer(morto, fonte);
+			com.swordmasters.mundo.Historia.matou(morto, fonte);
 			saqueDeChefe(morto, fonte);
 			if (morto instanceof PlayerEntity) Mana.esquecer(morto.getUuid());
 		});
@@ -361,6 +365,7 @@ public class SwordMasters implements ModInitializer {
 			UUID quem = rede.player.getUuid();
 			com.swordmasters.lendario.TridenteLancado.recolher(rede.player);
 			com.swordmasters.mundo.Duelo.esquecer(rede.player);
+			com.swordmasters.mundo.Historia.esquecer(rede.player);
 			Masmorra.esquecer(rede.player);
 			Lugares.esquecer(quem);
 			Trindade.esquecer(quem);
@@ -401,6 +406,7 @@ public class SwordMasters implements ModInitializer {
 			Clas.limpar();
 			Masmorra.limpar();
 			com.swordmasters.mundo.Duelo.limpar();
+			com.swordmasters.mundo.Historia.limpar();
 			com.swordmasters.vila.Ataque.limpar();
 			com.swordmasters.mundo.Fenda.limpar();
 			com.swordmasters.mundo.Reino.limpar();

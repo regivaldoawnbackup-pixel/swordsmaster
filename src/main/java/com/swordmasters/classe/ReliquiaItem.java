@@ -39,6 +39,7 @@ import static com.swordmasters.classe.Alvos.*;
 /** As armas dos chefes da 2.1 e do Forjador: o golpe tem efeito próprio e o botão direito solta o ataque do dono dela. */
 public class ReliquiaItem extends SwordItem {
 	public static final List<ReliquiaItem> ITENS = new ArrayList<>();
+	private static final java.util.Map<java.util.UUID, Integer> GOLPES = new java.util.HashMap<>();
 	private static final int MANA = 40;
 	public static final double ESPERA = 12;
 	private final String nome;
@@ -60,6 +61,7 @@ public class ReliquiaItem extends SwordItem {
 		por("foice_estelar", Elemento.ASTRAL, 170, -2.7f);
 		por("lamina_primordial", Elemento.SUPREMO, 250, -2.5f);
 		por("lamina_partida", Elemento.VAZIO, 300, -2.5f);
+		por("oitava_lamina", Elemento.LUZ, 320, -2.4f);
 	}
 
 	private static void por(String nome, Elemento e, int dano, float v) {
@@ -109,6 +111,28 @@ public class ReliquiaItem extends SwordItem {
 					for (LivingEntity x : perto(m, o, 3.4)) {
 						x.timeUntilRegen = 0;
 						ferir(p, x, n * 0.55);
+					}
+				});
+			}
+			case "oitava_lamina" -> { // cada golpe é uma memória; na quarta, todas voltam
+				int qual = GOLPES.merge(p.getUuid(), 1, Integer::sum);
+				Agenda.depois(1, () -> Combate.golpear(Elemento.LUZ, p, alvo));
+				if (qual % 4 != 0) {
+					som(m, "block.amethyst_block.hit", o, 0.8 + qual % 4 * 0.2, 1);
+					break;
+				}
+				som(m, "item.trident.thunder", o, 1.6, 0.6);
+				for (int i = 0; i < 8; i++) {
+					double g = i * Math.PI / 4;
+					Vec3d x = o.add(Math.cos(g) * 2.6, 0, Math.sin(g) * 2.6);
+					com.swordmasters.rede.Golpes.zona(m, "espada", i % 2 == 0 ? Elemento.LUZ : Elemento.AGUA, x, 1.1, 6, x);
+				}
+				Agenda.depois(7, () -> {
+					if (!vale(p)) return;
+					onda(m, Elemento.LUZ, o, 4);
+					for (LivingEntity x : perto(m, o, 4.4)) {
+						x.timeUntilRegen = 0;
+						ferir(p, x, n * 1.1);
 					}
 				});
 			}
@@ -217,6 +241,21 @@ public class ReliquiaItem extends SwordItem {
 							if (aqui(p, m)) estouro(p, m, e, x, 2.1, n * 0.95, y -> efeito(y, StatusEffects.WEAKNESS, 4, 1));
 						});
 					}
+				}
+			}
+			case "oitava_lamina" -> {
+				Vec3d q = ponto(p, 28);
+				som(m, "block.beacon.power_select", o, 1.4, 1.5);
+				for (int i = 0; i < 9; i++) {
+					boolean ultima = i == 8;
+					double g = i * Math.PI / 4;
+					Vec3d x = ultima ? q : q.add(Math.cos(g) * 4.5, 0, Math.sin(g) * 4.5);
+					Elemento e = ultima ? Elemento.LUZ : i % 2 == 0 ? Elemento.AGUA : Elemento.LUZ;
+					double r = ultima ? 5.5 : 2.6;
+					Agenda.depois(1 + i * 3, () -> com.swordmasters.rede.Golpes.zona(m, "espada", e, x, r, 12, x));
+					Agenda.depois(13 + i * 3, () -> {
+						if (aqui(p, m)) estouro(p, m, e, x, r, n * (ultima ? 1.8 : 0.45), y -> efeito(y, StatusEffects.GLOWING, 4, 0));
+					});
 				}
 			}
 			case "lamina_primordial" -> {

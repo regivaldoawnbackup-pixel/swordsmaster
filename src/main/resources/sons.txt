@@ -28,6 +28,7 @@ poder_wither
 vitoria
 musica_aco
 musica_brasa
+musica_ferrugem
 musica_forja
 musica_reino
 musica_vazio
