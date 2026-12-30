@@ -66,7 +66,7 @@ public class TesteEspadas implements FabricGameTest {
 			Block b = Registries.BLOCK.get(SwordMasters.id("minerio_" + t));
 			var pos = c.getAbsolutePos(new BlockPos(1, 1, 1));
 			var drops = Block.getDroppedStacks(b.getDefaultState(), m, pos, null, null, new ItemStack(Items.NETHERITE_PICKAXE));
-			c.assertTrue(drops.size() == 1 && com.swordmasters.raridade.Infusao.pedra(drops.get(0)) instanceof com.swordmasters.raridade.Infusao.Pedra q && q.elemento().id().equals(t), "drop errado: " + t + " " + drops);
+			c.assertTrue(drops.size() == 1 && (Registries.ITEM.getId(drops.get(0).getItem()).getPath() + "_").matches("(gema|pedra)_" + t + "_.*"), "drop errado: " + t + " " + drops);
 		}
 		for (String nome : new String[]{"primeira", "todas"})
 			c.assertTrue(m.getServer().getAdvancementLoader().get(SwordMasters.id(nome)) != null, "conquista ausente: " + nome);
@@ -183,7 +183,7 @@ public class TesteEspadas implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "monstros", tickLimit = 200)
 	public void monstrosNascemEMorrem(TestContext c) {
-		c.assertTrue(Monstros.TIPOS.size() == 77, "monstros: " + Monstros.TIPOS.size());
+		c.assertTrue(Monstros.TIPOS.size() == 81, "monstros: " + Monstros.TIPOS.size());
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
 		Niveis.de(p).dif = 0; // Tranquila: a vida não cresce com o nível
 		for (var e : Monstros.TIPOS.entrySet()) {

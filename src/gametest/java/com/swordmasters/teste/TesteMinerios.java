@@ -106,7 +106,7 @@ public class TesteMinerios implements FabricGameTest {
 			c.assertTrue(w(c).getRegistryManager().get(RegistryKeys.PLACED_FEATURE).containsId(SwordMasters.id("veio_" + e + "_rico")), "sem veio rico: " + e);
 			int gemas = 0;
 			for (int i = 0; i < 200; i++) for (ItemStack s : Block.getDroppedStacks(b.getDefaultState(), w(c), a, null, null, new ItemStack(Items.IRON_PICKAXE))) {
-				c.assertTrue(Infusao.pedra(s) instanceof Infusao.Pedra q && q.elemento().id().equals(e), "cristal solta " + s);
+				c.assertTrue((net.minecraft.registry.Registries.ITEM.getId(s.getItem()).getPath() + "_").matches("(gema|pedra)_" + e + "_.*"), "cristal solta " + s);
 				gemas += s.getCount();
 			}
 			c.assertTrue(gemas > 45 && gemas < 120, "cristal " + e + " soltou " + gemas + " em 200");

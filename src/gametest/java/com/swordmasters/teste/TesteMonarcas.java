@@ -99,7 +99,7 @@ public class TesteMonarcas implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "passivas_monarca", tickLimit = 200)
 	public void passivasNovas(TestContext c) {
-		PlayerEntity p = jogador(c, "arqueira", 90);
+		PlayerEntity p = jogador(c, "invocador", 90);
 		Ficha f = Niveis.de(p);
 		LivingEntity e = alvo(c);
 		var mao = p.getDamageSources().playerAttack(p);
