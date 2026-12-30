@@ -2281,8 +2281,120 @@ public class Ensaio implements ClientModInitializer {
 
 	private static Vec3d centro;
 
+	/** 8.1: as foices grandes, o aparo com armas do jogo e os blocos novos. */
+	private void roteiroFoice() {
+		String[][] g = {{"guardiao", "espada_vazio_5"}, {"sanguinario", "ceifa_rubra_4"}, {"dragao_5", "foice_estelar"}};
+		for (int j = 0; j < 3; j++) {
+			int n = j;
+			anima("foice-" + j, 0, 260, 0.5, (s, k) -> new Vec3d[]{PALCO.add(1.4, 1.5, -3.7), PALCO.add(0, 1.15, 0)}, null, () -> com.swordmasters.cliente.Figuras.nova(g[n][0], g[n][1], null, PALCO.x, PALCO.y, PALCO.z + 0.3, 170, (f, t) -> {
+				if (t == 16 || t == 28 || t == 40) f.bate(false);
+				if (t == 20 || t == 32) f.acertou();
+				if (t == 64) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.CARREGOU);
+				if (t == 88) {
+					com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.SOLTOU);
+					f.bate(false);
+				}
+				if (t == 108) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.ERGUEU);
+				if (t == 116) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.APAROU);
+				if (t == 126) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.BAIXOU);
+			}));
+		}
+		anima("foice-corre", 0, 130, 2 / 3.0, (s, k) -> {
+			double x = s * 20 < 8 ? 0 : Math.min(11, (s * 20 - 8) * 0.26);
+			return new Vec3d[]{PALCO.add(-7 + x, 1.5, -4.4), PALCO.add(-7 + x, 1.0, 0)};
+		}, null, () -> {
+			for (int i = 0; i < 2; i++) com.swordmasters.cliente.Figuras.nova(g[i][0], g[i][1], null, PALCO.x - 8 + i * 2.4, PALCO.y, PALCO.z, -90, (f, t) -> {
+				if (t == 1) f.bate(false);
+				f.e.setSprinting(t >= 8 && t < 50);
+				f.x += t >= 8 && t < 50 ? 0.26 : 0;
+				if (t == 38) f.bate(false);
+			});
+		});
+		anima("lamina-jogo", 0, 120, 0.5, (s, k) -> new Vec3d[]{PALCO.add(0.4, 1.4, -3.6), PALCO.add(0, 1.0, 0)}, null, () -> {
+			String[] a = {"minecraft:iron_sword", "minecraft:diamond_axe", "minecraft:netherite_sword", "minecraft:trident"};
+			for (int i = 0; i < a.length; i++) {
+				var f0 = com.swordmasters.cliente.Figuras.nova(i % 2 == 0 ? null : "guerreiro", "espada_luz_5", null, PALCO.x + 3 - i * 2, PALCO.y, PALCO.z, 160, (f, t) -> {
+					if (t == 10) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.ERGUEU);
+					if (t == 24) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.SEGUROU);
+					if (t == 36) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.APAROU);
+					if (t == 50) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.BAIXOU);
+				});
+				f0.e.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Registries.ITEM.get(net.minecraft.util.Identifier.of(a[i]))));
+			}
+		});
+		// pelos olhos: a foice, e depois a espada de ferro aparando um zumbi de verdade
+		filme("z-olho-foice", Perspective.FIRST_PERSON, 0, 190, 2 / 3.0, null, p -> {
+			hora(p, 5000);
+			noCampo(p, "cerejeira", 0, "guardiao", "espada_vazio_5", null, GameMode.CREATIVE);
+		}, p -> {
+			for (int t : new int[]{8, 20, 32, 74}) com.swordmasters.Agenda.depois(t, () -> aperta(MinecraftClient.getInstance().options.attackKey.getDefaultKey()));
+			var o = MinecraftClient.getInstance().options;
+			com.swordmasters.Agenda.depois(46, () -> MinecraftClient.getInstance().execute(() -> {
+				o.sprintKey.setPressed(true);
+				o.forwardKey.setPressed(true);
+			}));
+			com.swordmasters.Agenda.depois(82, () -> MinecraftClient.getInstance().execute(() -> {
+				o.sprintKey.setPressed(false);
+				o.forwardKey.setPressed(false);
+			}));
+			com.swordmasters.Agenda.depois(92, () -> MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(true)));
+			com.swordmasters.Agenda.depois(116, () -> MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(false)));
+		});
+		filme("z-olho-aparo", Perspective.FIRST_PERSON, 0, 150, 2 / 3.0, null, p -> {
+			hora(p, 5000);
+			noCampo(p, "cerejeira", 0, "guerreiro", "espada_luz_5", null, GameMode.SURVIVAL);
+			p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+			p.setPitch(6);
+			var z = net.minecraft.entity.EntityType.HUSK.create(p.getServerWorld());
+			Vec3d q = p.getPos().add(Vec3d.fromPolar(0, p.getYaw()).multiply(2.1));
+			z.refreshPositionAndAngles(q.x, q.y, q.z, p.getYaw() + 180, 0);
+			z.setAiDisabled(true);
+			z.addCommandTag("ensaio");
+			p.getServerWorld().spawnEntity(z);
+			husk = z;
+		}, p -> {
+			for (int k = 0; k < 2; k++) {
+				int t0 = 12 + k * 46;
+				com.swordmasters.Agenda.depois(t0, () -> MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(true)));
+				com.swordmasters.Agenda.depois(t0 + 4, () -> {
+					husk.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+					p.timeUntilRegen = 0;
+					p.damage(p.getDamageSources().mobAttack(husk), 3);
+				});
+				com.swordmasters.Agenda.depois(t0 + 14, () -> MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(false)));
+				com.swordmasters.Agenda.depois(t0 + 20, () -> aperta(MinecraftClient.getInstance().options.attackKey.getDefaultKey()));
+			}
+			com.swordmasters.Agenda.depois(110, () -> husk.discard());
+		});
+		// o mostruário dos blocos: paredes inteiras, para ver a repetição
+		String[][] parede = {{"tijolos_aco", "tijolos_marmore", "tijolos_umbra", "tijolos_farao", "tijolos_fornalha"}, {"tijolos_glacial", "tijolos_jade", "tijolos_ferrugem", "tijolos_carmim", "tijolos_partidos"},
+				{"entalhado_aco", "placa_marmore", "entalhado_umbra", "entalhado_farao", "entalhado_fornalha", "entalhado_glacial", "entalhado_jade", "placa_ferrugem", "entalhado_carmim", "rocha_entalhada"},
+				{"cristal_fogo", "cristal_agua", "cristal_raio", "cristal_sombra", "cristal_vazio", "cristal_sangue", "cristal_luz", "cristal_veneno", "cristal_caos", "meteorito"},
+				{"tabuas_prata", "tronco_prata", "tabuas_rubro", "tronco_rubro", "telhas_azul", "telhas_rubra", "telhas_dourada", "grama_prata", "grama_rubra", "ouro_velho"}};
+		for (int k = 0; k < parede.length; k++) {
+			String[] b = parede[k];
+			cena("blocos-" + k, Perspective.FIRST_PERSON, false, p -> {
+				hora(p, 4000);
+				ServerWorld w = p.getServer().getOverworld();
+				BlockPos c = BlockPos.ofFloored(PALCO);
+				for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) w.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
+				caixa(w, c.add(-15, 0, -8), c.add(15, 12, 14), Blocks.AIR.getDefaultState());
+				caixa(w, c.add(-15, -3, -8), c.add(15, -1, 14), Blocks.GRASS_BLOCK.getDefaultState());
+				int larga = 3;
+				for (int x = 0; x < 15 / larga * larga; x++) for (int y = 0; y < 6; y++) {
+					var q = Registries.BLOCK.get(SwordMasters.id(b[Math.min(b.length - 1, b.length > 5 ? y / 3 * 5 + x / 3 : x / 3)]));
+					w.setBlockState(c.add(7 - x, y, 2), q.getDefaultState(), 2 | 16);
+				}
+				camera(p, w, PALCO.add(0, 2.9, -5.4), PALCO.add(0, 2.9, 2));
+			});
+		}
+	}
+
+	private static net.minecraft.entity.mob.HuskEntity husk;
+
 	private void roteiroMovimento() {
 		roteiroColiseu();
+		roteiroFoice();
 		String[][] q = {{null, null}, {"dragao_5", "espada_dragao_5"}, {"guerreiro", "espada_agua_5"}, {"guerreiro", "espada_astral_5"}};
 		// andar, parar, correr, frear: a câmera vai junto
 		anima("anda", 0, 200, 2 / 3.0, (s, k) -> {

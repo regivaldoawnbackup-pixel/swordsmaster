@@ -81,6 +81,24 @@ public final class Pegada {
 					q(0.28f, 0.26f, -0.10f, -0.86f, -0.22f, 0.55f, -0.80f, -0.1f, -0.8f, -0.55f),
 					q(0.44f, 0.24f, -0.44f, -0.82f, -0.24f, -0.20f, -0.95f, -0.1f, -0.95f, 0.2f),
 					q(0.60f, 0.25f, -0.44f, -0.82f, -0.24f, -0.10f, -0.95f, -0.1f, -0.95f, 0.2f)}};
+	/** A foice em primeira pessoa: em pé ao lado, e a lâmina atravessa a tela inteira, na horizontal. */
+	private static final Quadro FOICE = q(0, 0.50f, -0.50f, -0.88f, 0.02f, 0.92f, -0.38f, -0.30f, -0.08f, -0.95f), CORRIDA_FOICE = q(0, 0.46f, -0.50f, -0.78f, -0.55f, 0.72f, -0.42f, -0.5f, -0.1f, -0.85f);
+	private static final Quadro[][] CEIFAS = {
+			{ // colhe da direita para a esquerda
+					q(0.14f, 0.66f, -0.26f, -0.62f, 0.86f, 0.34f, 0.40f, 0.42f, 0, -0.86f),
+					q(0.29f, 0.18f, -0.28f, -0.96f, 0.05f, 0.14f, -0.99f, -1, 0, 0),
+					q(0.46f, -0.32f, -0.36f, -0.82f, -0.92f, 0.04f, -0.38f, -0.38f, 0, 0.92f),
+					q(0.66f, -0.34f, -0.38f, -0.80f, -0.90f, 0.02f, -0.44f, -0.44f, 0, 0.90f)},
+			{ // vira a lâmina e volta, subindo
+					q(0.15f, -0.24f, -0.38f, -0.78f, -0.92f, 0.06f, -0.36f, 0.36f, 0, -0.92f),
+					q(0.30f, 0.14f, -0.30f, -0.95f, -0.04f, 0.16f, -0.98f, 1, 0.1f, 0),
+					q(0.46f, 0.58f, -0.22f, -0.78f, 0.84f, 0.42f, -0.34f, 0.34f, 0, 0.84f),
+					q(0.66f, 0.60f, -0.24f, -0.76f, 0.80f, 0.46f, -0.36f, 0.36f, 0, 0.80f)},
+			{ // a volta inteira: recua mais e varre mais fundo
+					q(0.16f, 0.70f, -0.16f, -0.56f, 0.74f, 0.46f, 0.60f, 0.62f, 0, -0.76f),
+					q(0.32f, 0.16f, -0.22f, -1.00f, 0, 0.18f, -0.98f, -1, 0, 0),
+					q(0.48f, -0.40f, -0.32f, -0.78f, -0.96f, 0.06f, -0.20f, -0.20f, 0, 0.96f),
+					q(0.72f, -0.42f, -0.34f, -0.76f, -0.95f, 0.04f, -0.26f, -0.26f, 0, 0.95f)}};
 	/** Lança e tridente furam em linha reta. */
 	private static final Quadro[] ESTOCADA = {
 			q(0.13f, 0.48f, -0.32f, -0.56f, -0.12f, 0.40f, -0.90f, -0.6f, -0.3f, -0.5f),
@@ -125,7 +143,7 @@ public final class Pegada {
 	}
 
 	private static boolean foice(Item i) {
-		return i instanceof EspadaItem e ? e.tipo == com.swordmasters.Elemento.VAZIO : i instanceof com.swordmasters.classe.MagicoItem m ? m.nome.equals("ceifa_rubra") : Registries.ITEM.getId(i).getPath().equals("foice_estelar");
+		return com.swordmasters.Foice.eh(i);
 	}
 
 	static boolean estocada(Item i) {
@@ -135,7 +153,8 @@ public final class Pegada {
 	/** Em que altura do cabo a mão fecha, em pixels do modelo. De perto ela desce um pouco, para sobrar cabo até a guarda. */
 	private static float altura(Item i, boolean olho) {
 		if (cajado(i)) return olho ? 7.4f : 8.6f;
-		if (haste(i)) return i instanceof com.swordmasters.classe.MagicoItem ? 6.4f : foice(i) ? 10 : 9;
+		if (foice(i)) return olho ? 9 : 10;
+		if (haste(i)) return 9;
 		if (batedor(i)) return olho ? 3.6f : 4.6f;
 		if (curta(i)) return olho ? 1.3f : 2.1f;
 		boolean curto = i instanceof ReliquiaItem && switch (Registries.ITEM.getId(i).getPath()) {
@@ -147,7 +166,7 @@ public final class Pegada {
 
 	/** Põe o ponto da pegada na origem; a foice é virada, para a lâmina ir na frente. */
 	static void encaixa(MatrixStack p, Item i, boolean olho) {
-		float t = olho ? haste(i) ? 0.66f : 0.78f : haste(i) ? 1.12f : 1.2f;
+		float t = foice(i) ? olho ? 0.94f : 1.66f : olho ? haste(i) ? 0.66f : 0.78f : haste(i) ? 1.12f : 1.2f; // a foice é maior do que quem a carrega
 		if (foice(i)) p.multiply(new Quaternionf().rotationAxis(MathHelper.PI, RAIZ, RAIZ, 0));
 		p.scale(t, t, t);
 		float g = altura(i, olho) * RAIZ / 16;
@@ -156,6 +175,7 @@ public final class Pegada {
 
 	/** Cada arma de chefe tem a própria ordem de golpes. */
 	private static Quadro[] golpe(Item i, int vez) {
+		if (foice(i)) return vez == 6 ? CEIFAS[2] : CEIFAS[vez];
 		if (vez == 6) return PESADA;
 		if (cajado(i)) return CONJURO;
 		if (estocada(i)) return ESTOCADA;
@@ -166,7 +186,6 @@ public final class Pegada {
 		int[] ordem = switch (Registries.ITEM.getId(i).getPath()) { // 3 é a estocada
 			case "presa_hidra" -> new int[]{3, 1, 3};
 			case "lamina_brasas" -> new int[]{1, 0, 2};
-			case "foice_estelar" -> new int[]{0, 1, 0};
 			case "lamina_primordial" -> new int[]{2, 0, 1};
 			case "lamina_partida" -> new int[]{0, 1, 3};
 			case "quebra_eras" -> new int[]{2, 0, 2};
@@ -245,7 +264,7 @@ public final class Pegada {
 		MinecraftClient mc = MinecraftClient.getInstance();
 		Item i = s.getItem();
 		float d = mc.getRenderTickCounter().getTickDelta(true), l = esquerda ? -1 : 1;
-		Quadro base = cajado(i) ? EM_PE : estocada(i) ? LANCA : PARADA;
+		Quadro base = cajado(i) ? EM_PE : foice(i) ? FOICE : estocada(i) ? LANCA : PARADA;
 		float dentro = quem == null || !Postura.katana(i) ? 0 : suave(Postura.guardada(quem, d));
 		if (dentro > 0) base = new Quadro(0, new Vector3f(base.onde).lerp(GUARDADA.onde, dentro), new Quaternionf(base.giro).slerp(GUARDADA.giro, dentro));
 		Vector3f onde = new Vector3f(base.onde);
@@ -265,7 +284,7 @@ public final class Pegada {
 			g.pouso *= (float) Math.exp(-dt * 0.32f);
 			// a passada: o punho desenha um oito deitado, e na corrida a arma vem atravessada
 			float corre = g.corre * (1 - dentro), balanco = MathHelper.sin(g.fase) * g.anda, dois = MathHelper.cos(g.fase * 2) * g.anda;
-			Quadro la = estocada(i) || foice(i) ? CORRIDA_HASTE : CORRIDA;
+			Quadro la = foice(i) ? CORRIDA_FOICE : estocada(i) ? CORRIDA_HASTE : CORRIDA;
 			base = new Quadro(0, new Vector3f(base.onde).lerp(la.onde, corre).add(balanco * (0.010f + 0.026f * corre), dois * (0.006f + 0.016f * corre) - g.pouso * 0.075f, 0.012f * balanco * corre), new Quaternionf(base.giro).slerp(la.giro, corre));
 			float junta = GuardaCliente.carga(e, d);
 			if (junta >= 0 && h == Hand.MAIN_HAND) {
@@ -289,7 +308,7 @@ public final class Pegada {
 			// um golpe novo só interrompe o anterior depois que a lâmina já passou
 			if (bate > 0 && (g.antes == 0 || bate < g.antes) && u > 0.5f) {
 				int corpo = Postura.vez(e);
-				g.vez = dentro > 0.4f || Postura.sacando(quem) || corpo == 4 ? 1 : corpo == 6 ? 6 : corpo == 5 ? 2 : agora - g.inicio > 30 ? 0 : (g.vez + 1) % CORTES.length;
+				g.vez = foice(i) && corpo > 0 && corpo < 4 ? corpo - 1 : dentro > 0.4f || Postura.sacando(quem) || corpo == 4 ? 1 : corpo == 6 ? 6 : corpo == 5 ? 2 : agora - g.inicio > 30 ? 0 : (g.vez + 1) % CORTES.length;
 				if (u >= 1) {
 					g.onde.set(base.onde);
 					g.giro.set(base.giro);
@@ -322,6 +341,11 @@ public final class Pegada {
 			}
 			desfaz(p, e, h, d, l, volta);
 			if (!e.isInvisible() && dentro < 1) braco(p, vcp, e, onde, esquerda, luz);
+			if (foice(i) && !e.isInvisible() && !esquerda && e.getOffHandStack().isEmpty()) { // a outra mão, mais embaixo no cabo
+				Vector3f outra = giro.transform(new Vector3f(RAIZ, RAIZ, 0)).mul(-0.27f).add(onde);
+				outra.x = -outra.x;
+				braco(p, vcp, e, outra, true, luz);
+			}
 		} else p.translate(-0.56f * l, 0.52f, 0.72f);
 		p.translate(onde.x * l, onde.y, onde.z);
 		if (quem != null && Fisica.noMundo(p)) Fisica.balanca(p, quem, s, esquerda, true);

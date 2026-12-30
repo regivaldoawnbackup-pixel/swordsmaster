@@ -108,6 +108,7 @@ public final class Carga {
 	/** Investida, carga e golpe final, por cima do dano já calculado. */
 	public static float aplicar(PlayerEntity p, LivingEntity alvo, float dano) {
 		if (com.swordmasters.classe.Alvos.emHabilidade()) return dano;
+		Foice.ceifar(p, alvo);
 		if (p.isSprinting() && Coliseu.sabe(p, "guerreiro")) dano *= 1.35f;
 		if (Coliseu.sabe(p, "invocador") && ECOS.merge(p.getUuid(), 1, Integer::sum) % 6 == 0) { // Eco da Lâmina
 			float de = (float) p.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE) * 0.4f;

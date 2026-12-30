@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"swordmasters:block/grama_prata"}}}
+{"variants":{"":[{"model":"swordmasters:block/grama_prata"},{"model":"swordmasters:block/grama_prata","y":90},{"model":"swordmasters:block/grama_prata","y":180},{"model":"swordmasters:block/grama_prata","y":270}]}}

@@ -32,7 +32,7 @@ public final class GuardaCliente {
 	}
 
 	private static boolean pode(ClientPlayerEntity p) {
-		return p.isAlive() && !p.isSpectator() && !p.hasVehicle() && !p.isUsingItem() && !p.isFallFlying() && !com.swordmasters.Atordoar.tonto(p) && Guarda.arma(p.getMainHandStack().getItem()) && !RolamentoCliente.rola(p) && !Esgrima.batendo() && !Esgrima.carregando();
+		return p.isAlive() && !p.isSpectator() && !p.hasVehicle() && !p.isUsingItem() && !p.isFallFlying() && !com.swordmasters.Atordoar.tonto(p) && Guarda.apara(p.getMainHandStack()) && !(p.handSwinging && Guarda.comum(p.getMainHandStack())) && !RolamentoCliente.rola(p) && !Esgrima.batendo() && !Esgrima.carregando();
 	}
 
 	static void passo(MinecraftClient mc) {
@@ -119,7 +119,7 @@ public final class GuardaCliente {
 
 	static boolean aberto(Entity e) {
 		Vista v = e == null ? null : VISTAS.get(e.getId());
-		return v != null && v.tonto || e instanceof com.swordmasters.monstro.Monstro m && m.especie.chefe() && m.especial.equals("tonto") && m.age - m.especialDesde < 80;
+		return v != null && v.tonto || e instanceof com.swordmasters.monstro.Monstro m && m.especie.chefe() && m.especial.equals("tonto") && m.age - m.especialDesde > 15 && m.age - m.especialDesde < 80;
 	}
 
 	/** De 0 (solta) a 1 (arma cruzada na frente). */
@@ -129,6 +129,16 @@ public final class GuardaCliente {
 		float k = MathHelper.clamp((e.age + delta - v.desde) / (v.erguida ? 2.6f : 4), 0, 1);
 		k = k * k * (3 - 2 * k);
 		return v.erguida ? k : 1 - k;
+	}
+
+	/** Primeira pessoa, com arma do jogo: a lâmina deita na frente e, no aparo, varre para fora. */
+	public static void cruzar(Entity e, net.minecraft.item.ItemStack s, float delta, float l, net.minecraft.client.util.math.MatrixStack m) {
+		float k = quanto(e, delta);
+		if (k <= 0 || !Guarda.comum(s)) return;
+		float v = varre(e, delta), t = tranco(e, delta);
+		m.translate((-0.14f + 0.30f * v) * l * k, (0.08f + 0.10f * v - 0.05f * t) * k, (0.14f - 0.16f * v + 0.10f * t) * k);
+		org.joml.Quaternionf q = new org.joml.Quaternionf().rotateX((float) Math.toRadians(-102)).rotateY((float) Math.toRadians(13 * l)).rotateZ((float) Math.toRadians((78 - 50 * v) * l));
+		m.multiply(new org.joml.Quaternionf().slerp(q, k));
 	}
 
 	/** O empurrão do golpe segurado: 1 no instante, 0 logo depois. */

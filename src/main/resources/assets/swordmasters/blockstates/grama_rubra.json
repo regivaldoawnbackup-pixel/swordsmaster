@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"swordmasters:block/grama_rubra"}}}
+{"variants":{"":[{"model":"swordmasters:block/grama_rubra"},{"model":"swordmasters:block/grama_rubra","y":90},{"model":"swordmasters:block/grama_rubra","y":180},{"model":"swordmasters:block/grama_rubra","y":270}]}}

@@ -84,8 +84,18 @@ public final class Guarda {
 		return i instanceof EspadaItem || i instanceof ReliquiaItem || i instanceof ArmaItem || i instanceof MagicoItem m && m.tipo == MagicoItem.Tipo.ARMA && !m.arco() && !m.nome.equals("orbe_laminas");
 	}
 
+	/** Qualquer lâmina ou machado segura e apara, do mod, do Minecraft ou de outro mod. */
+	public static boolean apara(net.minecraft.item.ItemStack s) {
+		return arma(s.getItem()) || comum(s);
+	}
+
+	/** As que não têm pose própria: espadas, machados e tridente do jogo. */
+	public static boolean comum(net.minecraft.item.ItemStack s) {
+		return !s.isEmpty() && !arma(s.getItem()) && (s.isIn(net.minecraft.registry.tag.ItemTags.SWORDS) || s.isIn(net.minecraft.registry.tag.ItemTags.AXES) || s.getItem() instanceof net.minecraft.item.SwordItem || s.getItem() instanceof net.minecraft.item.AxeItem || s.getItem() instanceof net.minecraft.item.TridentItem);
+	}
+
 	private static boolean pode(PlayerEntity p) {
-		return p.isAlive() && !p.isSpectator() && !p.hasVehicle() && !p.isUsingItem() && !p.isFallFlying() && !Atordoar.tonto(p) && arma(p.getMainHandStack().getItem()) && Porte.pode(p, p.getMainHandStack());
+		return p.isAlive() && !p.isSpectator() && !p.hasVehicle() && !p.isUsingItem() && !p.isFallFlying() && !Atordoar.tonto(p) && apara(p.getMainHandStack()) && Porte.pode(p, p.getMainHandStack());
 	}
 
 	public static boolean erguida(PlayerEntity p) {
@@ -215,14 +225,16 @@ public final class Guarda {
 			Util.som(m, "item.trident.hit_ground", p.getPos(), 1.7, 1.1);
 			Util.som(m, "block.anvil.land", p.getPos(), 1.95, 0.45);
 		}
-		if (d.getAttacker() instanceof LivingEntity a && !(a instanceof PlayerEntity)) {
+		// flecha e magia de longe só são rebatidas; quem bateu de perto fica atordoado por um instante
+		if (d.getAttacker() instanceof LivingEntity a && !d.isIn(DamageTypeTags.IS_PROJECTILE) && a.squaredDistanceTo(p) < 64) {
 			if (a instanceof com.swordmasters.monstro.Campeao c) c.aparado();
-			else if (a instanceof Monstro c && c.especie.chefe()) c.abalar(0.13f);
 			else {
-				Util.efeito(a, StatusEffects.SLOWNESS, 2, 4);
-				Util.efeito(a, StatusEffects.WEAKNESS, 2, 1);
-				ABALADOS.put(a, Agenda.agora() + 50);
-				if (a.squaredDistanceTo(p) < 30) a.takeKnockback(0.75, p.getX() - a.getX(), p.getZ() - a.getZ());
+				if (a instanceof Monstro c && c.especie.chefe()) c.abalar(0.13f);
+				else {
+					if (!(a instanceof PlayerEntity)) ABALADOS.put(a, Agenda.agora() + 50);
+					if (a.squaredDistanceTo(p) < 30) a.takeKnockback(0.5, p.getX() - a.getX(), p.getZ() - a.getZ());
+				}
+				Atordoar.aparado(a);
 			}
 		}
 		if (com.swordmasters.mundo.Coliseu.sabe(p, "sanguinario")) p.heal(p.getMaxHealth() * 0.06f);

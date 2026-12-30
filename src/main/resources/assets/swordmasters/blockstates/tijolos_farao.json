@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"swordmasters:block/tijolos_farao"}}}
+{"variants":{"":[{"model":"swordmasters:block/tijolos_farao","weight":4},{"model":"swordmasters:block/tijolos_farao_1","weight":1},{"model":"swordmasters:block/tijolos_farao_2","weight":4}]}}

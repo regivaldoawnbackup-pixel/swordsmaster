@@ -113,6 +113,36 @@ public final class Postura {
 			q(0.42f, -1, 1.6f, -10, 0, -0.28f, -0.96f, 0, 0.96f, -0.28f, 2, 22, -22, 34),
 			q(0.56f, -0.6f, 10.6f, -7.6f, 0, 0.60f, -0.80f, 0, 0.80f, 0.60f, 0, 38, -52, 46),
 			q(0.84f, -0.6f, 11, -7.2f, 0, 0.64f, -0.77f, 0, 0.77f, 0.64f, 0, 38, -50, 44)};
+	/** A foice: em pé junto do corpo, com a lâmina por cima da cabeça; correndo, ela vem deitada para trás. */
+	private static final Pose FOICE = q(0, -5.4f, 8.4f, -5.2f, 0.34f, -0.93f, 0.12f, 0.30f, 0, -0.95f, 22, 5, 22, -22), CORRIDA_FOICE = q(0, -7.4f, 9, 1.4f, -0.26f, -0.36f, 0.90f, 0, -0.93f, -0.37f, 18, 15, 0, 0);
+	private static final Pose[][] CEIFAS = {
+			{ // colhe: da direita, rente, até as costas da esquerda
+					w(0.20f, -7.4f, 6.8f, 1.2f, -0.88f, -0.20f, 0.43f, -0.42f, -0.06f, -0.90f, 56, 2, 26, -20, 0),
+					w(0.40f, -1.6f, 6.6f, -9, -0.02f, 0.10f, -0.99f, 0.99f, 0.06f, 0, 2, 15, -30, 28, 0),
+					w(0.56f, 4.6f, 8.2f, -5.6f, 0.95f, 0.16f, 0.06f, -0.06f, 0, 1, -46, 17, -36, 32, 0),
+					w(0.80f, 4.9f, 8.2f, -4.6f, 0.88f, 0.12f, 0.45f, -0.45f, 0, 0.89f, -52, 16, -34, 30, 0)},
+			{ // a lâmina vira na mão e volta, subindo
+					w(0.17f, 4.8f, 7.6f, -4.6f, 0.88f, 0.04f, 0.46f, 0.46f, 0, -0.89f, -54, 12, -26, 26, 0),
+					w(0.38f, -2.2f, 5.8f, -9.2f, -0.06f, -0.10f, -0.99f, -0.99f, -0.14f, 0.07f, 4, 10, 26, -30, 0),
+					w(0.54f, -9, 3.6f, -4.6f, -0.90f, -0.40f, 0.10f, -0.12f, -0.02f, 0.99f, 48, 3, 32, -34, 0),
+					w(0.80f, -9, 3.2f, -3.6f, -0.82f, -0.46f, 0.34f, -0.38f, 0, 0.92f, 52, 2, 30, -32, 0)},
+			{ // o corpo inteiro roda com a foice estendida
+					w(0.18f, -7.6f, 5.8f, 2.2f, -0.84f, 0.02f, 0.54f, -0.54f, 0, -0.84f, 54, 5, 26, -24, 0),
+					w(0.42f, -9, 5.6f, -3, -0.96f, 0.06f, -0.26f, -0.26f, 0, -0.96f, -20, 12, -22, 26, -190),
+					w(0.60f, -7.4f, 6.6f, -6, -0.66f, 0.12f, -0.74f, 0.74f, 0, -0.66f, -34, 16, -30, 30, -345),
+					w(0.80f, -7.2f, 6.8f, -6.2f, -0.62f, 0.12f, -0.77f, 0.77f, 0, -0.62f, -34, 16, -30, 30, -360)}};
+	/** Correndo: um passo fundo e a lâmina rente ao chão, nas pernas. */
+	private static final Pose[] INVESTIDA_FOICE = {
+			q(0.16f, -7.4f, 9.4f, 2.4f, -0.72f, 0.10f, 0.68f, -0.68f, 0, -0.72f, 58, 20, 34, -34),
+			q(0.36f, -1.4f, 9, -9.6f, 0, 0.30f, -0.95f, 1, 0, 0, 0, 30, -48, 40),
+			q(0.52f, 5.2f, 9.6f, -5, 0.93f, 0.26f, 0.22f, -0.22f, 0, 0.97f, -50, 26, -52, 44),
+			q(0.80f, 5.4f, 9.4f, -4.2f, 0.86f, 0.24f, 0.44f, -0.45f, 0, 0.89f, -54, 24, -48, 40)};
+	/** Carregado: duas voltas inteiras. */
+	private static final Pose[] CICLONE = {
+			w(0.10f, -7.8f, 5.6f, 2.6f, -0.80f, 0, 0.60f, -0.60f, 0, -0.80f, 60, 8, 32, -28, 0),
+			w(0.34f, -9, 5.4f, -3, -0.96f, 0.06f, -0.26f, -0.26f, 0, -0.96f, -20, 16, -26, 30, -330),
+			w(0.58f, -8.4f, 6, -4.6f, -0.84f, 0.10f, -0.54f, 0.54f, 0, -0.84f, -30, 20, -34, 34, -680),
+			w(0.82f, -7.2f, 6.8f, -6.2f, -0.62f, 0.12f, -0.77f, 0.77f, 0, -0.62f, -36, 20, -36, 34, -720)};
 	private static final Pose[][] ESTOCADAS = {
 			{
 					q(0.24f, -7, 8, 3, 0.10f, -0.05f, -0.99f, 0, 0.99f, -0.05f, 46, -4, 28, -18),
@@ -214,9 +244,9 @@ public final class Postura {
 
 	private static Elemento.Estilo estilo(Item i) {
 		if (Pegada.curta(i)) return Elemento.Estilo.ADAGA;
-		if (i instanceof com.swordmasters.classe.MagicoItem m && m.nome.equals("ceifa_rubra")) return Elemento.Estilo.FOICE;
-		if (i instanceof EspadaItem e) return e.tipo.estilo;
-		return i == null || !net.minecraft.registry.Registries.ITEM.getId(i).getPath().equals("foice_estelar") ? Elemento.Estilo.MONTANTE : Elemento.Estilo.FOICE;
+		if (com.swordmasters.Foice.eh(i)) return Elemento.Estilo.FOICE;
+		if (i instanceof EspadaItem e && e.tipo.estilo != Elemento.Estilo.FOICE) return e.tipo.estilo; // a Suprema tem o poder da foice, mas é um espadão
+		return Elemento.Estilo.MONTANTE;
 	}
 
 	// ---------- a cada tique: quem bateu, quem guardou ----------
@@ -302,12 +332,12 @@ public final class Postura {
 			l.agora = BAINHA;
 			return null;
 		}
-		boolean haste = haste(i);
-		Pose[] dela = CorpoMonstro.daArma(i, "luta");
+		boolean haste = haste(i), foice = foice(i);
+		Pose[] dela = foice ? null : CorpoMonstro.daArma(i, "luta");
 		boolean cajado = Pegada.cajado(i);
-		Pose parada = g > 0 ? BAINHA : corre ? CORRIDA : cajado ? CAJADO : dela != null && dela.length > 0 && !dupla ? dela[0] : haste ? HASTE : dupla ? DUPLA : pesada(i) ? PESADA : Pegada.curta(i) ? CURTA : GUARDA;
+		Pose parada = g > 0 ? BAINHA : corre ? foice ? CORRIDA_FOICE : CORRIDA : foice && !dupla ? FOICE : cajado ? CAJADO : dela != null && dela.length > 0 && !dupla ? dela[0] : haste ? HASTE : dupla ? DUPLA : pesada(i) ? PESADA : Pegada.curta(i) ? CURTA : GUARDA;
 		float guarda = GuardaCliente.quanto(e, delta);
-		if (guarda > 0) parada = entre(parada, defesa(e, delta, haste || foice(i)), guarda);
+		if (guarda > 0) parada = entre(parada, defesa(e, delta, haste || foice), guarda);
 		float junta = GuardaCliente.carga(e, delta), tonto = GuardaCliente.tonto(e, delta);
 		if (junta >= 0) {
 			float treme = Math.min(1, junta / com.swordmasters.Carga.CHEIA) * 0.16f, x = e.age + delta;
@@ -321,7 +351,7 @@ public final class Postura {
 				l.visto = l.inicio;
 				l.de = l.agora;
 			}
-			Pose[] unico = l.vez > 0 && l.vez < 4 ? CorpoMonstro.daArma(i, new String[]{"A", "B", "C"}[(l.vez - 1) % 3]) : null;
+			Pose[] unico = foice ? l.vez == 6 ? CICLONE : l.vez == 4 ? INVESTIDA_FOICE : l.vez == 5 ? MERGULHO : CEIFAS[(l.vez + 2) % 3] : l.vez > 0 && l.vez < 4 ? CorpoMonstro.daArma(i, new String[]{"A", "B", "C"}[(l.vez - 1) % 3]) : null;
 			l.agora = golpe(unico != null && unico.length > 0 ? unico : l.vez == 0 ? SAQUE : l.vez == 6 ? PESADO : cajado ? CONJURO : l.vez == 4 ? haste ? INVESTIDA_HASTE : INVESTIDA : l.vez == 5 ? MERGULHO : haste ? ESTOCADAS[(l.vez - 1) % 2] : CORTES[Pegada.batedor(i) ? new int[]{2, 1, 0}[(l.vez - 1) % 3] : (l.vez - 1) % 3], l.de, parada, u);
 		} else {
 			if (l.agora.volta != 0) l.agora = new Pose(0, l.agora.mao, l.agora.giro, l.agora.tronco, l.agora.inclina, l.agora.direita, l.agora.esquerda, 0); // completou a volta

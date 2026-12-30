@@ -49,6 +49,34 @@ public final class Atordoar {
 		return true;
 	}
 
+	/** Quanto o aparo segura cada um: gente e bicho comum, e chefe (que só tropeça). */
+	public static final int APARADO = 26, TROPECO = 14;
+
+	/** O golpe foi aparado: quem bateu fica um instante sem reagir. */
+	public static void aparado(LivingEntity e) {
+		if (!(e.getWorld() instanceof ServerWorld m) || !e.isAlive()) return;
+		if (e instanceof PlayerEntity) {
+			atordoar(e);
+			return;
+		}
+		if (e instanceof com.swordmasters.monstro.Monstro c && c.especie.chefe()) {
+			if (c.tropecar(TROPECO)) Golpes.preso(m, "tonto", Elemento.RAIO, c, null, Vec3d.ZERO, c.getWidth(), 0, TROPECO);
+			return;
+		}
+		if (!(e instanceof net.minecraft.entity.mob.MobEntity b)) return;
+		b.addStatusEffect(new StatusEffectInstance(TONTO, APARADO, 0, false, false, false));
+		if (b instanceof com.swordmasters.monstro.Monstro c) c.tropecar(APARADO);
+		b.getNavigation().stop();
+		b.clearActiveItem();
+		if (b instanceof net.minecraft.entity.mob.CreeperEntity k) k.setFuseSpeed(-1);
+		Golpes.preso(m, "tonto", Elemento.RAIO, b, null, Vec3d.ZERO, b.getWidth(), 0, APARADO);
+	}
+
+	/** Bicho tonto não fere com o próprio corpo; o que ele já tinha atirado continua valendo. */
+	public static boolean semForca(net.minecraft.entity.damage.DamageSource d) {
+		return d.getAttacker() instanceof net.minecraft.entity.mob.MobEntity b && d.getSource() == b && tonto(b);
+	}
+
 	static void registrar() {
 		AttackEntityCallback.EVENT.register((p, m, h, e, r) -> tonto(p) ? ActionResult.FAIL : ActionResult.PASS);
 		AttackBlockCallback.EVENT.register((p, m, h, b, d) -> tonto(p) ? ActionResult.FAIL : ActionResult.PASS);

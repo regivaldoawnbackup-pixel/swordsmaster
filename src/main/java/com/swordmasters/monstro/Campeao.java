@@ -423,7 +423,11 @@ public class Campeao extends HostileEntity {
 	public void aparado() {
 		equilibrio -= 38;
 		if (equilibrio <= 0) derrubar(46);
-		else vai(Faz.RESPIRA, 22 - 2 * dureza);
+		else {
+			vai(Faz.RESPIRA, 24 - 2 * dureza);
+			reage = 24 - 2 * dureza; // atordoado: nem defende nem rola
+			if (getWorld() instanceof ServerWorld m) com.swordmasters.rede.Golpes.preso(m, "tonto", com.swordmasters.Elemento.RAIO, this, null, Vec3d.ZERO, getWidth(), 0, reage);
+		}
 	}
 
 	/** Perdeu o equilíbrio: fica aberto, e o golpe carregado vira Golpe Final. */

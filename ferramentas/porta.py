@@ -212,6 +212,7 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/livro.py',encoding='utf-8
 for _k in pt: # as espadas de Água e de Raio também são katanas
     if re.match(rf'item\.{M}\.espada_(agua|raio)(_|$)',_k):pt[_k]=pt[_k].replace('Espada de','Katana de');en[_k]=re.sub(r'(Water|Lightning) Sword',r'\1 Katana',en[_k])
 _sv=dict(globals());exec(open(os.path.dirname(os.path.abspath(__file__))+'/serventia.py',encoding='utf-8').read(),_sv) # textos do JEI
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/pedraria.py',encoding='utf-8').read(),{**globals(),'EMB_':EMB}) # 8.1: texturas de bloco em 32x32
 for l,o in (('pt_br',pt),('pt_pt',pt),('en_us',en)):w(f'assets/{M}/lang/{l}.json',o)
 shutil.copy(RP+'pack_icon.png',R+f'assets/{M}/icon.png')
 

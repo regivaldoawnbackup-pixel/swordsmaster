@@ -262,7 +262,7 @@ public class Monstro extends HostileEntity {
 
 	/** Tonto, ou acabando de se levantar: nenhum ataque dele vale. */
 	public boolean parado() {
-		return tonto > 0 || folga > 175;
+		return tonto > 0 || tropeco > 0 || folga > 175;
 	}
 
 	public boolean curando() {
@@ -271,7 +271,27 @@ public class Monstro extends HostileEntity {
 
 	@Override
 	protected boolean isImmobile() {
-		return super.isImmobile() || tonto > 0 || cura > 0;
+		return super.isImmobile() || tonto > 0 || tropeco > 0 || cura > 0;
+	}
+
+	private int tropeco, tropecou = -1000;
+
+	/** Um golpe aparado o faz perder o passo por um instante; os chefes não tropeçam duas vezes seguidas. */
+	public boolean tropecar(int quanto) {
+		if (ritmada() || tonto > 0 || cura > 0 || !isAlive() || especie.chefe() && age - tropecou < 60) return false;
+		tropecou = age;
+		tropeco = quanto;
+		getNavigation().stop();
+		setVelocity(0, Math.min(0, getVelocity().y), 0);
+		if (especie.chefe()) {
+			espera = Math.max(espera, quanto + 6);
+			animar("tonto");
+		}
+		return true;
+	}
+
+	private void levantar() {
+		if (tropeco > 0 && --tropeco == 0 && especie.chefe() && tonto <= 0) animar("nada");
 	}
 
 	private boolean executado;
@@ -632,6 +652,7 @@ public class Monstro extends HostileEntity {
 	public void tick() {
 		super.tick();
 		if (especie.chefe() && isAlive() && getWorld() instanceof ServerWorld m) ritmo(m);
+		if (!getWorld().isClient) levantar();
 		if (elite > 0 && isAlive() && getWorld() instanceof ServerWorld m) Elite.passar(this, m, dons);
 		if (getWorld().isClient) {
 			System.arraycopy(rastro, 0, rastro, 1, rastro.length - 1);

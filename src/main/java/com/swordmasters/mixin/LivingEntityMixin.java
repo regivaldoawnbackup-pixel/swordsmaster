@@ -41,6 +41,17 @@ public abstract class LivingEntityMixin {
 		return (Object) this instanceof com.swordmasters.monstro.Monstro c && (c.especie.chefe() || c.ritmada()) && !c.getWorld().isClient ? c.amaciar(dano, fonte) : dano;
 	}
 
+	@Inject(method = "damage", at = @At("HEAD"), cancellable = true)
+	private void swordmasters$tontoNaoFere(DamageSource fonte, float dano, CallbackInfoReturnable<Boolean> r) {
+		if (!((LivingEntity) (Object) this).getWorld().isClient && com.swordmasters.Atordoar.semForca(fonte)) r.setReturnValue(false);
+	}
+
+	/** Atordoado não anda, não mira e não ataca. */
+	@Inject(method = "isImmobile", at = @At("RETURN"), cancellable = true)
+	private void swordmasters$tonto(CallbackInfoReturnable<Boolean> r) {
+		if (!r.getReturnValueZ() && (Object) this instanceof net.minecraft.entity.mob.MobEntity b && com.swordmasters.Atordoar.tonto(b)) r.setReturnValue(true);
+	}
+
 	/** O atributo Cura: tudo o que cura o jogador rende mais. */
 	@ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)
 	private float swordmasters$cura(float n) {

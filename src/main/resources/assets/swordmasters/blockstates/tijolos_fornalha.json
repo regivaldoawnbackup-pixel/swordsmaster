@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"swordmasters:block/tijolos_fornalha"}}}
+{"variants":{"":[{"model":"swordmasters:block/tijolos_fornalha","weight":4},{"model":"swordmasters:block/tijolos_fornalha_1","weight":1},{"model":"swordmasters:block/tijolos_fornalha_2","weight":4}]}}

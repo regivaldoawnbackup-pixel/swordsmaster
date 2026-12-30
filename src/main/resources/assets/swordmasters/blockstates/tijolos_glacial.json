@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"swordmasters:block/tijolos_glacial"}}}
+{"variants":{"":[{"model":"swordmasters:block/tijolos_glacial","weight":4},{"model":"swordmasters:block/tijolos_glacial_1","weight":1},{"model":"swordmasters:block/tijolos_glacial_2","weight":4}]}}

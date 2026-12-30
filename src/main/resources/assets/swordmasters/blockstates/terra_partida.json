@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"swordmasters:block/terra_partida"}}}
+{"variants":{"":[{"model":"swordmasters:block/terra_partida"},{"model":"swordmasters:block/terra_partida","y":90},{"model":"swordmasters:block/terra_partida","y":180},{"model":"swordmasters:block/terra_partida","y":270}]}}

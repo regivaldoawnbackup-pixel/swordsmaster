@@ -1,1 +1,1 @@
-{"variants":{"":{"model":"swordmasters:block/tijolos_ferrugem"}}}
+{"variants":{"":[{"model":"swordmasters:block/tijolos_ferrugem","weight":4},{"model":"swordmasters:block/tijolos_ferrugem_1","weight":1},{"model":"swordmasters:block/tijolos_ferrugem_2","weight":4}]}}

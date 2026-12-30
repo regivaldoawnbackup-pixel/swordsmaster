@@ -244,7 +244,13 @@ public final class Corpo {
 			else if (ocupada || Postura.umaMao(e, delta, disparada)) alcanca(c.bracoE, ombroE, new Vector3f(ombroE).add(bate ? new Vector3f(2, 6, 3.6f) : new Vector3f(1.3f, 7.4f - 1.5f * Math.abs(s) * corre * anda, -1.2f - 5 * s * anda)), 4, 4.6f, -1, new Vector3f(0.3f, 0.5f, 0.8f), 1);
 			else {
 				net.minecraft.item.Item i = e.getMainHandStack().getItem();
-				Vector3f cabo = c.armaD.transform(new Vector3f(0.7071f, 0.7071f, 0)).mul(Postura.haste(i) || Postura.foice(i) ? 8 : Pegada.batedor(i) ? 5 : -3.2f).add(c.bracoD.ponta).add(0.45f, 0.2f, -0.35f); // um dedo ao lado, para as luvas não se atravessarem
+				float vao = 8;
+				if (Postura.foice(i)) { // a mão corre pelo cabo comprido, para o lado que o ombro alcança
+					Vector3f eixo = c.armaD.transform(new Vector3f(0.7071f, 0.7071f, 0));
+					float frente = new Vector3f(eixo).mul(8).add(c.bracoD.ponta).distance(ombroE), tras = new Vector3f(eixo).mul(-7).add(c.bracoD.ponta).distance(ombroE);
+					vao = -7 + 15 * suave((tras - frente) / 7 + 0.5f);
+				}
+				Vector3f cabo = c.armaD.transform(new Vector3f(0.7071f, 0.7071f, 0)).mul(Postura.haste(i) || Postura.foice(i) ? vao : Pegada.batedor(i) ? 5 : -3.2f).add(c.bracoD.ponta).add(0.45f, 0.2f, -0.35f); // um dedo ao lado, para as luvas não se atravessarem
 				alcanca(c.bracoE, ombroE, cabo, 4, 4.6f, -1, poloE, 1);
 			}
 		} else for (int i = 0; i < 2; i++) {
@@ -264,6 +270,11 @@ public final class Corpo {
 			v.lerp(new Vector3f(l * (4.6f + 1.6f * rema), 4.6f, -3.6f + 2.2f * MathHelper.cos(idade * 0.16f)), boia * (leva ? 0.5f : 1));
 			v.lerp(new Vector3f(l * 3, 7.2f, 2.4f * anda * avante), paira * (leva ? 0.4f : 0.9f));
 			v.lerp(i == 1 ? new Vector3f(1.2f, 8.6f, -0.6f) : new Vector3f(-5.6f, 5.4f, 3.6f), tres); // uma mão no chão, a outra para trás
+			float ergue = com.swordmasters.Guarda.comum(e.getMainHandStack()) ? GuardaCliente.quanto(e, delta) : 0;
+			if (ergue > 0) { // arma do jogo na guarda: o antebraço atravessa o peito e a outra mão ampara
+				float varre = GuardaCliente.varre(e, delta), tranco = GuardaCliente.tranco(e, delta);
+				v.lerp(i == 0 == (e.getMainArm() == Arm.RIGHT) ? new Vector3f(-l * (3.6f - 7 * varre), 3.4f - 1.6f * varre, -6.4f + 2.2f * tranco) : new Vector3f(-l * 1.8f, 5, -5.8f + 2.2f * tranco), ergue);
+			}
 			v.lerp(new Vector3f(-l * 1.4f, 6.4f, -5), rola);
 			alcanca(i == 0 ? c.bracoD : c.bracoE, i == 0 ? ombroD : ombroE, v.add(i == 0 ? ombroD : ombroE), 4, 4.8f, -1, new Vector3f(l * 0.22f, 0.5f, 0.8f), 0);
 		}

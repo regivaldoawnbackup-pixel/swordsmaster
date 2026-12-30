@@ -97,7 +97,7 @@ public class ReliquiaItem extends SwordItem {
 		m.spawnParticles(com.swordmasters.Po.de("faisca", COR_LUA[Math.max(1, fase) - 1], 1.1f), q.x, q.y, q.z, n, 0.2, 0.2, 0.2, 0.03);
 	}
 
-	String nome() {
+	public String nome() {
 		return nome;
 	}
 

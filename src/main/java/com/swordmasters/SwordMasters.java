@@ -327,6 +327,7 @@ public class SwordMasters implements ModInitializer {
 				Combate.cuidar(p, Agenda.agora());
 				Rolamento.cuidar(p);
 				Guarda.cuidar(p);
+				Foice.cuidar(p);
 				Carga.cuidar(p);
 				Passivas.cuidar(p, Agenda.agora());
 				if (Agenda.agora() % 60 == 0) Lugares.cuidar(p);
