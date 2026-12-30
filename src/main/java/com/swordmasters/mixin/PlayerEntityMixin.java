@@ -33,6 +33,12 @@ public abstract class PlayerEntityMixin implements ArtefatosInventory.Dono {
 		return Combate.ajustarDano((PlayerEntity) (Object) this, fonte, dano);
 	}
 
+	/** O jogo solta um coração preto para cada dois pontos de dano: com armas fortes eram milhares por golpe. */
+	@org.spongepowered.asm.mixin.injection.ModifyArg(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/world/ServerWorld;spawnParticles(Lnet/minecraft/particle/ParticleEffect;DDDIDDDD)I"), index = 4)
+	private int swordmasters$coracoes(int quantos) {
+		return Math.min(quantos, 3);
+	}
+
 	/** Atordoado não anda nem pula; vale nos dois lados, então a tela acompanha sem tranco. */
 	@Inject(method = "isImmobile", at = @At("HEAD"), cancellable = true)
 	private void swordmasters$tonto(org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable<Boolean> r) {

@@ -233,7 +233,7 @@ public final class Combate {
 				if (alvo.hurtByWater() || alvo instanceof net.minecraft.entity.mob.MagmaCubeEntity) ferirDepois(p, alvo, 8, AGUA);
 			}
 			case SOMBRA -> {
-				m.spawnParticles(ParticleTypes.LARGE_SMOKE, alvo.getX(), alvo.getBodyY(0.7), alvo.getZ(), 10, 0.3, 0.3, 0.3, 0.01);
+				m.spawnParticles(Po.de(SOMBRA, 1), alvo.getX(), alvo.getBodyY(0.7), alvo.getZ(), 10, 0.3, 0.3, 0.3, 0.06);
 				efeito(alvo, StatusEffects.WEAKNESS, 3, 0);
 				efeito(alvo, StatusEffects.BLINDNESS, 3, 0);
 			}
@@ -243,7 +243,7 @@ public final class Combate {
 				if (mortoVivo(alvo)) ferirDepois(p, alvo, 8, LUZ);
 			}
 			case SANGUE -> {
-				m.spawnParticles(ParticleTypes.DAMAGE_INDICATOR, alvo.getX(), alvo.getBodyY(0.6), alvo.getZ(), 4, 0.2, 0.2, 0.2, 0.1);
+				m.spawnParticles(Po.de(SANGUE, 1), alvo.getX(), alvo.getBodyY(0.6), alvo.getZ(), 8, 0.2, 0.2, 0.2, 0.1);
 				p.heal(de(p).furia > Agenda.agora() ? 4 : 2);
 			}
 			case ASTRAL -> {
