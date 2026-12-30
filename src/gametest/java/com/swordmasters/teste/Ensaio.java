@@ -2174,7 +2174,7 @@ public class Ensaio implements ClientModInitializer {
 		// os oito campeões contra o jogador, na arena de verdade
 		for (int i = 0; i < 8; i++) {
 			int n = i;
-			filme("w-col-" + com.swordmasters.mundo.Coliseu.TODOS.get(i).id(), Perspective.THIRD_PERSON_BACK, 100, 200, 2 / 3.0, (s, k) -> {
+			filme("w-col-" + com.swordmasters.mundo.Coliseu.TODOS.get(i).id(), Perspective.THIRD_PERSON_BACK, 100, 190, 2 / 3.0, (s, k) -> {
 				var e = MinecraftClient.getInstance().player;
 				if (e == null) return new Vec3d[]{base, base.add(1, 0, 0)};
 				float d = (float) Filme.resto();
@@ -2199,7 +2199,7 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.mundo.Coliseu.comecar(p, n, 1);
 			}, p -> {
 				// o herói se vira para o campeão, chega perto, bate, defende e carrega
-				com.swordmasters.Agenda.repetir(250, 1, t -> {
+				com.swordmasters.Agenda.repetir(226, 1, t -> {
 					p.setHealth(p.getMaxHealth());
 					MinecraftClient.getInstance().execute(() -> {
 						var mc = MinecraftClient.getInstance();
@@ -2219,7 +2219,7 @@ public class Ensaio implements ClientModInitializer {
 						if (z < 40 && z % 11 == 4 || z == 60) aperta(mc.options.attackKey.getDefaultKey());
 					});
 				});
-				com.swordmasters.Agenda.depois(262, () -> {
+				com.swordmasters.Agenda.depois(228, () -> {
 					com.swordmasters.mundo.Coliseu.esquecer(p);
 					MinecraftClient.getInstance().execute(() -> {
 						var o = MinecraftClient.getInstance().options;
