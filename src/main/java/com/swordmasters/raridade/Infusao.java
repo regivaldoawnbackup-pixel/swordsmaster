@@ -30,7 +30,7 @@ import java.util.Map;
 public final class Infusao {
 	public record Pedra(Elemento elemento, int r) {
 		public Item item() {
-			return Raridade.pedra(elemento.id(), r);
+			return Raridade.runa(elemento.id(), r);
 		}
 	}
 
@@ -40,12 +40,17 @@ public final class Infusao {
 
 	private Infusao() {}
 
-	/** A pedra que este item é, ou nulo. */
+	/** A gema bruta de um elemento, que ainda precisa ser entalhada; nulo se não é uma. */
+	public static Elemento gema(ItemStack s) {
+		var id = Registries.ITEM.getId(s.getItem());
+		return id.getNamespace().equals(SwordMasters.MOD_ID) && id.getPath().startsWith("gema_") && List.of(Raridade.PEDRAS).contains(id.getPath().substring(5)) ? Elemento.de(id.getPath().substring(5)) : null;
+	}
+
+	/** A runa que este item é, ou nulo. */
 	public static Pedra pedra(ItemStack s) {
 		var id = Registries.ITEM.getId(s.getItem());
 		if (!id.getNamespace().equals(SwordMasters.MOD_ID)) return null;
 		String n = id.getPath();
-		if (n.startsWith("gema_")) return List.of(Raridade.PEDRAS).contains(n.substring(5)) ? new Pedra(Elemento.de(n.substring(5)), 1) : null;
 		if (!n.startsWith("pedra_") || n.length() < 9 || n.charAt(n.length() - 2) != '_') return null;
 		return n.equals("pedra_retorno") ? null : new Pedra(Elemento.de(n.substring(6, n.length() - 2)), n.charAt(n.length() - 1) - '0');
 	}
@@ -59,7 +64,7 @@ public final class Infusao {
 		return s.getMaxCount() == 1 && (armadura(s) || Maestria.serve(s) || i instanceof EscudoItem || i instanceof ShieldItem || i instanceof SwordItem || i instanceof AxeItem || i instanceof RangedWeaponItem || i instanceof TridentItem || i instanceof MaceItem);
 	}
 
-	/** Peças mais raras aceitam mais pedras: 1, 1, 2, 2, 3 e 3. */
+	/** Peças mais raras aceitam mais pedras: 1, 1, 2, 2, 3, 3 e 4. */
 	public static int espacos(ItemStack s) {
 		if (!serve(s)) return 0;
 		Raridade r = Raridade.de(s);
@@ -133,7 +138,7 @@ public final class Infusao {
 		if (armadura) switch (p.elemento) {
 			case FOGO -> {
 				ja(b, p, "espinhos", 2);
-				if (p.r == 6) b.put("semfogo", 1f);
+				if (p.r >= 6) b.put("semfogo", 1f);
 			}
 			case GELO -> ja(b, p, "projetil", 2.5f);
 			case RAIO -> ja(b, p, "critico", 0.6f);

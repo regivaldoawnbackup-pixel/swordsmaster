@@ -75,3 +75,7 @@ ferrugem 19000 48 0.3 2.6 4.9 1.15 1 1 1 1.0 8500 8500 #5c301c #8ff0e0 olhar,hum
 iris 400 2 0.28 0.8 1.95 1 0 0 0 1 0 0 #2c4a7a #ffc85a olhar,humano_parado,humano_andar,atacar -
 tita_eras 900 50 0 10 26 2.5 1 0 1 1.0 12000 12000 #4c566c #6fe8ff olhar coracao_eras*1*2,reinita*8*14,ferro_celeste*6*10,essencia*8*14,joia_6*1*1
 tita_parte 450 1 0 5 4.4 1 1 0 0 1 0 0 #4c566c #6fe8ff olhar -
+guarda_aurora 3700 17 0.33 1.3 3.5 1.55 1 0 1 1.0 1200 1800 #f0e8dc #ffc860 olhar,flutuar,atacar gema_luz*10*20,essencia*1*2,joia_3*1*2
+guarda_mares 4200 18 0.31 1.5 3.6 1.55 0 0 1 1.0 1200 1800 #124a5e #30d8f0 olhar,flutuar,atacar,mares_mexe gema_agua*10*20,essencia*1*2,joia_3*1*2
+guarda_montanhas 5000 21 0.22 2.8 4.3 1.5 1 0 1 1.0 1200 1800 #5a5650 #dca03c olhar,golem_parado,golem_andar,golem_atacar gema_terra*10*20,essencia*1*2,joia_3*1*2
+guarda_abismo 3900 18 0.34 1.8 3.4 1.5 1 0 1 1.0 1200 1800 #141a2c #60f0dc flutuar,atacar,abismo_mexe gema_vazio*10*20,essencia*1*2,joia_3*1*2

@@ -5,6 +5,10 @@ soberano_2 corpo:brasa#c070ff:.4:1.3 cabeca:faisca#7ff4e2:.3:1.2 cauda3:sombra:.
 conde arma:sangue:.2 halo:petala#d22a48:.2:1.2 asa_d:petala#8a1030:.12 asa_e:petala#8a1030:.12 cabeca:faisca#ff3048:.08 capa:sombra:.12 ~arma:sangue:1.4
 arauto asa_d:pena#ffffff:.1:1.1 asa_e:pena#ffffff:.1:1.1 halo:luz:.25 graal:brasa#ffe9a0:.4 arma:luz:.2 corpo:runa#ffd860:.08 ~arma:luz:1.3
 carcereiro lanterna:brasa#48f0d8:.5:1.2 lanterna:faisca#c8fff4:.15 correntes:wither:.08 capuz:sombra:.12 arma:faisca#48f0d8:.12 corpo:runa#48f0d8:.06 ~arma:wither:.9
+guarda_aurora halo:luz:.35:1.1 halo:faisca#fff0b0:.25:1.2 asa_d:pena#fff6e0:.12:1.1 asa_e:pena#fff6e0:.12:1.1 corpo:brasa#ffc860:.35:1.2 arma:luz:.3 ~arma:luz:1.4
+guarda_mares corpo:agua:.3:1.2 tent0c:agua:.12 tent2c:agua:.12 tent4c:agua:.12 cabeca:faisca#60f0ff:.12 arma:faisca#90f4ff:.3 arma:agua:.2 ~arma:agua:1.6
+guarda_montanhas corpo:terra:.25:1.3 braco_direito:esporo#c8b898:.2:1.3 braco_esquerdo:esporo#c8b898:.2:1.3 cabeca:brasa#ffb040:.2 corpo:fumaca#e8eef4:.18:1.6 perna_direita:terra:.12 perna_esquerda:terra:.12
+guarda_abismo halo:vazio:.35:1.1 corpo:faisca#60f0dc:.25:1.2 garra_d:vazio:.15 garra_e:vazio:.15 cauda3:sombra:.25:1.2 corpo:runa#60f0dc:.08
 guarda_cinzas braco_direito:fumaca#4a4440:.25:1.7 braco_esquerdo:fumaca#4a4440:.25:1.7 corpo:brasa#ff8f1f:.7:1.4 corpo:fogo:.2:1.2 ~braco_direito:fogo:1:1.3 ~braco_esquerdo:fogo:1:1.3
 guarda_crepusculo manto:sombra:.35 halo:faisca#d9a8ff:.3 asa_d:sombra:.2 asa_e:sombra:.2 cabeca:runa#b070ff:.05 arma:vazio:.2 ~arma:sombra:1.4
 guarda_inverno halo:gelo:.3 asa_d:gelo:.2 asa_e:gelo:.2 corpo:fumaca#e8f6ff:.12 coroa:faisca#ffffff:.1 arma:gelo:.2 ~arma:gelo:1.4

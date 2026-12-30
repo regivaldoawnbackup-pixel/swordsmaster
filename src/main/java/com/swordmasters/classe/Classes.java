@@ -11,7 +11,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** Tabelas das 7 classes e dos 6 monarcas. O painel e o servidor usam as mesmas contas. */
+/** Tabelas das 7 classes e dos 10 monarcas. O painel e o servidor usam as mesmas contas. */
 public final class Classes {
 	public record Gasto(int mana, float seg) {}
 
@@ -37,8 +37,8 @@ public final class Classes {
 	public static final List<String> LISTA = List.of("guerreiro", "assassino", "arcano", "guardiao", "sanguinario", "invocador", "arqueira");
 	/** As 7 e as duas bases que só existem até a prova do nível 10. */
 	public static final List<String> TODAS = java.util.stream.Stream.concat(LISTA.stream(), java.util.stream.Stream.of("especialista", "conjurador")).toList();
-	public static final List<String> MONARCAS = List.of("crepusculo", "inverno", "cinzas", "tempestade", "podridao", "lua");
-	public static final int[] PASSIVA = {1, 10, 25, 30, 60}, ATIVA = {1, 15, 35, 40, 5, 30}, PASSIVA_B = {1, 5}, ATIVA_B = {1, 3, 6}, PASSIVA_M = {50, 60, 75}, ATIVA_M = {50, 65, 80, 100};
+	public static final List<String> MONARCAS = List.of("crepusculo", "inverno", "cinzas", "tempestade", "podridao", "lua", "aurora", "mares", "montanhas", "abismo");
+	public static final int[] PASSIVA = {1, 10, 25, 30, 60}, ATIVA = {1, 15, 35, 40, 5, 30}, PASSIVA_B = {1, 5}, ATIVA_B = {1, 3, 6}, PASSIVA_M = {50, 60, 75, 90}, ATIVA_M = {50, 65, 80, 100};
 	public static final int PROVA = 25, CHAVE = 35, GRAAL = 40, MONARCA = 50, PONTOS_DOM = 10;
 	private static final float AUGE = 1.5f;
 	private static final Map<String, List<Gasto>> GASTOS = new HashMap<>();
@@ -58,7 +58,11 @@ public final class Classes {
 			Map.entry("cinzas", Map.of("hab", .5f, "dano", .12f, "explosao", .2f, "mana", .3f)),
 			Map.entry("tempestade", Map.of("hab", .4f, "critico", .1f, "recarga", .08f, "desvio", .05f)),
 			Map.entry("podridao", Map.of("hab", .4f, "dano", .08f, "roubo", .01f, "vida", .04f)),
-			Map.entry("lua", Map.of("hab", .4f, "dano", .1f, "desvio", .08f, "vida", .04f)));
+			Map.entry("lua", Map.of("hab", .4f, "dano", .1f, "desvio", .08f, "vida", .04f)),
+			Map.entry("aurora", Map.of("hab", .4f, "dano", .08f, "mana", .4f, "vida", .06f)),
+			Map.entry("mares", Map.of("hab", .4f, "recarga", .08f, "mana", .5f, "defesa", .05f)),
+			Map.entry("montanhas", Map.of("hab", .3f, "defesa", .15f, "vida", .08f, "espinhos", .1f)),
+			Map.entry("abismo", Map.of("hab", .5f, "critico", .1f, "magia", .2f, "desvio", .05f)));
 	/** Atributos de quem nasceu monarca. */
 	private static final Map<String, Map<String, Float>> DOM = Map.of(
 			"crepusculo", Map.of("dano", 8f, "danoNoite", 10f, "vida", 2f),
@@ -66,7 +70,11 @@ public final class Classes {
 			"cinzas", Map.of("dano", 12f, "explosao", 25f, "vida", 2f),
 			"tempestade", Map.of("critico", 8f, "recarga", 8f, "vida", 2f),
 			"podridao", Map.of("dano", 6f, "roubo", 1f, "vida", 3f),
-			"lua", Map.of("dano", 8f, "desvio", 5f, "vida", 2f));
+			"lua", Map.of("dano", 8f, "desvio", 5f, "vida", 2f),
+			"aurora", Map.of("dano", 6f, "mana", 20f, "vida", 3f),
+			"mares", Map.of("recarga", 8f, "mana", 25f, "defesa", 6f),
+			"montanhas", Map.of("defesa", 12f, "vida", 4f, "espinhos", 10f),
+			"abismo", Map.of("critico", 8f, "magia", 12f, "desvio", 4f));
 
 	private Classes() {}
 
@@ -98,11 +106,12 @@ public final class Classes {
 			case "guerreiro", "cinzas" -> Elemento.FOGO;
 			case "assassino", "crepusculo" -> Elemento.SOMBRA;
 			case "arcano", "lua" -> Elemento.ASTRAL;
-			case "guardiao" -> Elemento.LUZ;
+			case "guardiao", "aurora" -> Elemento.LUZ;
 			case "sanguinario" -> Elemento.SANGUE;
 			case "arqueira" -> Elemento.VENTO;
 			case "especialista" -> Elemento.VENENO;
-			case "conjurador" -> Elemento.AGUA;
+			case "conjurador", "mares" -> Elemento.AGUA;
+			case "montanhas" -> Elemento.TERRA;
 			case "inverno" -> Elemento.GELO;
 			case "tempestade" -> Elemento.RAIO;
 			case "podridao" -> Elemento.VENENO;
@@ -148,7 +157,7 @@ public final class Classes {
 	}
 
 	public static int passivas(String g) {
-		return ehMonarca(g) ? 3 : g.equals("especialista") || g.equals("conjurador") ? 2 : 5;
+		return ehMonarca(g) ? 4 : g.equals("especialista") || g.equals("conjurador") ? 2 : 5;
 	}
 
 	/** As habilidades de uma classe ou monarca, na ordem do painel. */

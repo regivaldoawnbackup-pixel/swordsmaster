@@ -543,6 +543,26 @@ public class TesteClasses implements FabricGameTest {
 		habilidades(c, "lua");
 	}
 
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "haurora", tickLimit = 700)
+	public void habilidadesAurora(TestContext c) {
+		habilidades(c, "aurora");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hmares", tickLimit = 700)
+	public void habilidadesMares(TestContext c) {
+		habilidades(c, "mares");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hmontanhas", tickLimit = 700)
+	public void habilidadesMontanhas(TestContext c) {
+		habilidades(c, "montanhas");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "habismo", tickLimit = 700)
+	public void habilidadesAbismo(TestContext c) {
+		habilidades(c, "abismo");
+	}
+
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wmartelo_guerra", tickLimit = 300)
 	public void arma_martelo_guerra(TestContext c) {
 		arma(c, "martelo_guerra");

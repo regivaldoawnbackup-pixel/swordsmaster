@@ -679,11 +679,13 @@ public class Monstro extends HostileEntity {
 	@Override
 	protected SoundEvent getHurtSound(DamageSource fonte) {
 		return switch (especie.id()) {
-			case "golem", "golem_cristal", "colosso", "guarda_cinzas", "sentinela", "tita_areia", "forjado", "armadura_vazia", "lamina_viva", "enferrujado", "colecionador", "ferrugem", "tita_eras", "tita_parte" -> SoundEvents.ENTITY_IRON_GOLEM_HURT;
+			case "golem", "golem_cristal", "colosso", "guarda_cinzas", "guarda_montanhas", "sentinela", "tita_areia", "forjado", "armadura_vazia", "lamina_viva", "enferrujado", "colecionador", "ferrugem", "tita_eras", "tita_parte" -> SoundEvents.ENTITY_IRON_GOLEM_HURT;
 			case "reflexo" -> SoundEvents.BLOCK_GLASS_HIT;
 			case "lobo_gelo", "cao_infernal", "guarda_lua" -> SoundEvents.ENTITY_WOLF_HURT;
 			case "viuva", "escorpiao", "caranguejo", "rastejante_cristal" -> SoundEvents.ENTITY_SPIDER_HURT;
 			case "javali_runico", "cervo_lamina" -> SoundEvents.ENTITY_HOGLIN_HURT;
+			case "guarda_mares", "guarda_abismo" -> SoundEvents.ENTITY_ELDER_GUARDIAN_HURT;
+			case "guarda_aurora" -> SoundEvents.BLOCK_AMETHYST_CLUSTER_HIT;
 			case "yeti" -> SoundEvents.ENTITY_POLAR_BEAR_HURT;
 			case "mariposa", "arraia" -> SoundEvents.ENTITY_PHANTOM_HURT;
 			case "hidra" -> SoundEvents.ENTITY_ENDER_DRAGON_HURT;

@@ -1,13 +1,13 @@
 # Raridades da 3.1: seis minérios, seis gemas, as pedras em seis raridades e as duas bancadas; usado por porta.py depois de tres.py
-RAR=(('Comum','Common','c8ccd4'),('Incomum','Uncommon','5be06a'),('Raro','Rare','4fa3ff'),('Ultra Raro','Ultra Rare','b45cff'),('Lendário','Legendary','ffb92e'),('Mítico','Mythic','ff3d5e'))
-FEM=('Comum','Incomum','Rara','Ultra Rara','Lendária','Mítica')
+RAR=(('Comum','Common','c8ccd4'),('Incomum','Uncommon','5be06a'),('Raro','Rare','4fa3ff'),('Ultra Raro','Ultra Rare','b45cff'),('Lendário','Legendary','ffb92e'),('Mítico','Mythic','ff3d5e'),('Divino','Divine','fff2b8'))
+FEM=('Comum','Incomum','Rara','Ultra Rara','Lendária','Mítica','Divina')
 MET=('cinzanio','verdanio','azuranio','violanio','douranio','rubranio')
 MNO=(('Cinzânio','Cinderium'),('Verdânio','Verdium'),('Azurânio','Azurium'),('Violânio','Violium'),('Dourânio','Dorium'),('Rubrânio','Rubrium'))
 #        contorno, escuro, meio, claro, brilho
-PAL=(('2c3038','6a707c','9aa1ae','c8ced8','f2f6fa'),('0c3a1c','1f8a3c','3cc65a','86f08e','e2ffe0'),('0c2460','1e55c4','3c8cf4','86c4ff','e6f6ff'),('2a0a54','6a22bc','a04cf0','d49aff','f6e6ff'),('5a2c04','c07410','f4ac24','ffd96a','fff8d0'),('4a0416','b01034','f4345a','ff8c9c','ffe8ec'))
+PAL=(('2c3038','6a707c','9aa1ae','c8ced8','f2f6fa'),('0c3a1c','1f8a3c','3cc65a','86f08e','e2ffe0'),('0c2460','1e55c4','3c8cf4','86c4ff','e6f6ff'),('2a0a54','6a22bc','a04cf0','d49aff','f6e6ff'),('5a2c04','c07410','f4ac24','ffd96a','fff8d0'),('4a0416','b01034','f4345a','ff8c9c','ffe8ec'),('5a4a20','c8a850','fff0b0','fffbe4','ffffff'))
 _h=lambda c:tuple(int(c[i:i+2],16) for i in(0,2,4))+(255,)
 for i,(a,b,_) in enumerate(RAR):nv(f'raridade.{i+1}',a,b)
-nvs(('raridade.linha','◆ %s','◆ %s'),('aba.pedras','SwordMasters: Pedras e raridades','SwordMasters: Gems and rarities'))
+nvs(('raridade.linha','◆ %s','◆ %s'),('aba.pedras','SwordMasters: Runas e raridades','SwordMasters: Runes and rarities'))
 # ---------- pedra de cada mundo, limpa, tirada dos minérios que já existem ----------
 _le=lambda n:np.asarray(Image.open(AS+f'textures/block/minerio_{n}.png').convert('RGB')).astype(int)
 def _limpa(l):
@@ -83,18 +83,75 @@ def joia(i):
         p=[z for j in range(8) for z in(pol(8,15)[j],pol(8,8.5,math.pi/8)[j])];return ''.join(_P(f'M{p[j][0]:.1f} {p[j][1]:.1f} L{p[(j+1)%16][0]:.1f} {p[(j+1)%16][1]:.1f} L16 16Z',(d,l,c,d,d,d,c,c,d,c,c,l,l,c,l,l)[j]) for j in range(16))+_P('M'+' L'.join(f'{x:.1f} {y:.1f}' for x,y in pol(8,6))+'Z',l)+_P('M'+' L'.join(f'{x:.1f} {y:.1f}' for x,y in pol(8,3))+'Z',b_)
     asa=lambda s:_P(f'M{16+s*6} 13 L{16+s*15} 4 L{16+s*13} 11 L{16+s*15.5} 14 L{16+s*12} 17 L{16+s*13} 22 L{16+s*6} 21Z','#ffb92e')+_P(f'M{16+s*6} 14 L{16+s*13} 7 L{16+s*11} 13 L{16+s*6} 18Z','#fff0a8')
     p=[(16,1),(22,9),(24,16),(21,24),(16,31),(11,24),(8,16),(10,9)];q=[(16,8),(18.5,12),(19.5,16),(18,20),(16,24),(14,20),(12.5,16),(13.5,12)];return asa(-1)+asa(1)+f(p,(c,d,d,d,d,c,l,l),q)+_P('M'+' L'.join(f'{x} {y}' for x,y in q)+'Z',l)+_P('M16 11 L17.8 16 L16 21 L14.2 16Z',b_)
+def joia7():
+    # o Divino: um núcleo branco e dourado dentro de um halo com raios e duas asas de luz
+    k,d,c,l,b_=('#'+x for x in PAL[6]);pol=lambda n,r,g=0:[(16+math.sin(g+j*2*math.pi/n)*r,16-math.cos(g+j*2*math.pi/n)*r) for j in range(n)]
+    o=''.join(_P(f'M{a[0]:.1f} {a[1]:.1f} L{m_[0]:.1f} {m_[1]:.1f} L{z[0]:.1f} {z[1]:.1f}Z','#ffb92e' if j%2 else '#fff0a8') for j,(a,m_,z) in enumerate(zip(pol(12,9.5),pol(12,15.6,math.pi/12),pol(12,9.5,math.pi/6))))
+    p,q=pol(8,9.6,math.pi/8),pol(8,5.6,math.pi/8);f=''.join(_P(f'M{p[j][0]:.1f} {p[j][1]:.1f} L{p[(j+1)%8][0]:.1f} {p[(j+1)%8][1]:.1f} L{q[(j+1)%8][0]:.1f} {q[(j+1)%8][1]:.1f} L{q[j][0]:.1f} {q[j][1]:.1f}Z',(l,c,d,d,d,c,l,b_)[j]) for j in range(8))
+    return o+f+_P('M'+' L'.join(f'{x:.1f} {y:.1f}' for x,y in q)+'Z','#e8f8ff')+_P('M16 11 L17.4 14.6 L21 16 L17.4 17.4 L16 21 L14.6 17.4 L11 16 L14.6 14.6Z','#ffffff')
 for i in range(6):SVG[f'joia_{i+1}']=joia(i)
+SVG['joia_7']=joia7()
+SVG['barra_celestanio']=(lambda k,d,c,l,b_:P_('M2 19 L9 9 H25 L30 16 L24 26 H7Z',d)+P_('M2 19 L9 9 H25 L20 19Z',l)+P_('M2 19 H20 L24 26 H7Z',c)+P_('M20 19 L25 9 L30 16 L24 26Z',d)+P_('M14 10.500 L15.200 13 L18 14 L15 15 L13.500 17.500 L12.800 15 L10 14 L13 13Z','#7fe8ff')+P_('M9 22 H17 L18 23.500 H10Z',b_))(*('#'+x for x in PAL[6]))
 ARTE['desenha'](SVG)
 LISTA=[]
 for i,m_ in enumerate(MET):
     a,b=MNO[i];item_novo('bruto_'+m_,a+' Bruto','Raw '+b);nv(f'item.bruto_{m_}.onde',ONDE[i][0]+'. Derreta na fornalha.',ONDE[i][1]+'. Smelt it.')
-    item_novo('barra_'+m_,'Barra de '+a,b+' Ingot');nv(f'item.barra_{m_}.onde','Faz gemas na Bancada de Criação e paga a infusão','Makes gems at the Creation Bench and pays for infusions')
+    item_novo('barra_'+m_,'Barra de '+a,b+' Ingot');nv(f'item.barra_{m_}.onde','Faz núcleos rúnicos na Bancada de Criação e paga a infusão','Makes rune cores at the Creation Bench and pays for infusions')
     for t,s in(('smelting',200),('blasting',100)):
         for q in('bruto_'+m_,)+tuple(n for n,_ in MIN if n.split('_')[1]==m_):w(f'data/{M}/recipe/barra_{m_}_{q}_{t}.json',{'type':'minecraft:'+t,'category':'misc','ingredient':IM(q),'result':{'id':f'{M}:barra_{m_}'},'experience':round(.4+.35*i,2),'cookingtime':s})
     LISTA+=[f'bruto_{m_} {i+1}',f'barra_{m_} {i+1}']
-    item_novo(f'joia_{i+1}','Gema '+FEM[i],RAR[i][1]+' Jewel')
-    x,y=(('um fragmento de ametista','an amethyst shard') if i==0 else ('uma Gema '+FEM[i-1],'a '+RAR[i-1][1]+' Jewel'));nv(f'item.joia_{i+1}.onde',f'Bancada de Criação: 2 Barras de {a} e {x}',f'Creation Bench: 2 {b} Ingots and {x}');LISTA.append(f'joia_{i+1} {i+1}')
-# ---------- as pedras: a de sempre é a Comum; as outras ganham moldura da raridade ----------
+    item_novo(f'joia_{i+1}','Núcleo Rúnico '+RAR[i][0],RAR[i][1]+' Rune Core')
+    x,y=(('um fragmento de ametista','an amethyst shard') if i==0 else ('um Núcleo Rúnico '+RAR[i-1][0],'a '+RAR[i-1][1]+' Rune Core'));nv(f'item.joia_{i+1}.onde',f'Bancada de Criação: 2 Barras de {a} e {x}',f'Creation Bench: 2 {b} Ingots and {x}');LISTA.append(f'joia_{i+1} {i+1}')
+item_novo('barra_celestanio','Barra de Celestânio','Celestium Ingot');nv('item.barra_celestanio.onde','4 Barras de Rubrânio, 4 Essências Primordiais e 1 Soberanita. Faz o núcleo Divino e paga a infusão Divina.','4 Rubrium Ingots, 4 Primordial Essences and 1 Sovereignite. Makes the Divine core and pays for Divine infusions.');receita('barra_celestanio',['BEB','ESE','BEB'],{'B':IM('barra_rubranio'),'E':IM('essencia'),'S':IM('soberanita')})
+item_novo('joia_7','Núcleo Rúnico Divino','Divine Rune Core');nv('item.joia_7.onde','Bancada de Criação: 2 Barras de Celestânio e um Núcleo Rúnico Mítico','Creation Bench: 2 Celestium Ingots and a Mythic Rune Core');LISTA+=['barra_celestanio 7','joia_7 7']
+# ---------- as runas: uma tábua de pedra com o sinal do elemento aceso; a moldura cresce com a raridade ----------
+RUNA=dict(terra=('da Rocha','of Stone','Rocha','Stone'),vento=('do Vendaval','of the Gale','Vendaval','Gale'),agua=('da Maré','of the Tide','Maré','Tide'),veneno=('da Peçonha','of Venom','Peçonha','Venom'),gelo=('da Geada','of Frost','Geada','Frost'),fogo=('da Brasa','of Embers','Brasa','Embers'),raio=('do Trovão','of Thunder','Trovão','Thunder'),
+ sangue=('da Sede','of Thirst','Sede','Thirst'),luz=('da Alvorada','of Dawn','Alvorada','Dawn'),sombra=('da Penumbra','of Gloom','Penumbra','Gloom'),astral=('da Estrela','of the Star','Estrela','Star'),vazio=('do Abismo','of the Abyss','Abismo','Abyss'),caos=('da Ruína','of Ruin','Ruína','Ruin'))
+# riscos do sinal, em uma grade de 7 por 9
+SINAL=dict(terra=((0,8,3,1),(3,1,6,8),(1,8,3,5),(3,5,5,8)),vento=((1,2,5,2),(5,2,5,4),(5,4,0,4),(0,6,4,6),(4,6,4,8)),agua=((3,0,0,4),(0,4,3,8),(3,0,6,4),(6,4,3,8),(1,4,5,4)),veneno=((0,0,3,4),(6,0,3,4),(3,4,3,8),(1,6,5,6)),gelo=((3,0,3,8),(0,2,6,6),(6,2,0,6)),fogo=((3,0,0,5),(0,5,2,8),(3,0,6,5),(6,5,4,8),(3,4,3,8)),raio=((4,0,1,4),(1,4,5,4),(5,4,2,8)),
+ sangue=((3,0,3,8),(0,3,3,0),(6,3,3,0),(1,8,5,8)),luz=((3,0,3,8),(0,3,6,3),(1,6,5,6),(1,0,1,1),(5,0,5,1)),sombra=((5,0,1,3),(1,3,1,5),(1,5,5,8),(5,3,5,5)),astral=((3,0,1,8),(3,0,5,8),(0,3,6,3),(0,3,5,8),(6,3,1,8)),vazio=((0,0,6,0),(6,0,6,8),(6,8,0,8),(0,8,0,3),(0,3,3,3),(3,3,3,5)),caos=((0,0,6,8),(6,0,0,8),(0,4,2,4),(4,4,6,4)))
+PDR=(('26262c','4c4c56','70707c','9a9aa6'),('1e2a22','3e5244','5e7a66','8aa892'),('1c2436','384c6c','56749c','86a8cc'),('241a34','48346a','6c5298','a084cc'),('3a2410','70481c','a8742c','dcae54'),('300c14','621c2a','943044','cc5c6c'),('8a7a4c','c8b880','ece2b8','fffdf0'))
+def runa(e,i):
+    k,d,c,l=(_h(x) for x in PDR[i]);K,D,C_,L_,B_=(_h(x) for x in PAL[i]);o=np.zeros((32,32,4),np.uint8);yy,xx=np.mgrid[0:32,0:32];x,y=xx-15.5,yy-15.5
+    # a forma da tábua muda com a raridade
+    if i==0:m=(abs(x)<8.6)&(abs(y)<12)&(abs(x)+abs(y)<18.5)
+    elif i==1:m=(abs(x)<9)&(abs(y)<12.6)&(abs(x)*1.5+abs(y)<22)
+    elif i==2:m=(abs(x)*1.25+abs(y)<17.5)&(abs(x)<9.2)&(abs(y)<13.2)
+    elif i==3:m=(abs(x)*.58+abs(y)<13.9)&(abs(x)<9.6)
+    elif i==4:m=(abs(x)<8.6)&(abs(y)<11.6)|(np.hypot(x,(abs(y)-9.5))<6.2)
+    elif i==5:m=(abs(x)*1.1+abs(y)<17)&(abs(x)<9.6)|(abs(x)+abs(abs(y)-10.5)<5.4)
+    else:m=(x/9.8)**2+(y/13.8)**2<1
+    P=np.pad(m,1);viz=lambda q:q[2:,1:-1]&q[:-2,1:-1]&q[1:-1,2:]&q[1:-1,:-2];dentro=viz(P);mio=viz(np.pad(dentro,1));mio2=viz(np.pad(mio,1))
+    # por trás: espinhos, asas ou raios da raridade
+    an=(np.degrees(np.arctan2(x,-y))+360)%360;ra=np.hypot(x,y)
+    if i==3:
+        for sx in(-1,1):
+            z=(abs(y)<5-(abs(x)-9)*.9)&(x*sx>8)&(abs(x)<14.5);o[z]=C_;o[z&(y<0)]=L_
+    if i==4:t=abs(((an+11.25)%22.5)-11.25)/11.25;z=(ra<15.8-t*4);o[z]=C_;o[z&(t<.4)]=L_
+    if i==5:
+        for j in range(3):z=(abs(x)>7)&(abs(x)<15.6-j*1.4)&(abs(y-(-9+j*5)+(abs(x)-7)*.75)<1.9);o[z]=L_ if j==0 else C_;o[z&(y>1)]=D
+    if i==6:t=abs(((an+7.5)%15)-7.5)/7.5;z=(ra<16-t*3.4)&(ra>8);o[z]=_h('ffcf4a');o[z&(t<.45)]=_h('fff6c8')
+    rr=random.Random(e+str(i))
+    o[m]=K if i else k
+    for Y in range(32):
+        for X in range(32):
+            if mio[Y,X]:o[Y,X]=(d,c,c,l)[rr.randint(0,3)] if rr.random()<.34 else c
+            elif dentro[Y,X]:o[Y,X]=(L_ if X+Y<29 else D if X+Y>35 else C_) if i else (l if X+Y<29 else d)
+    # rebites da moldura
+    if i in(1,2,3,5):
+        for X,Y in((15,3),(16,3),(15,28),(16,28)):o[Y,X]=B_
+    # o sinal: sulco escuro, luz do elemento e miolo claro
+    im=Image.fromarray(o);g=Image.new('L',(32,32));dr=__import__('PIL.ImageDraw',fromlist=['x']).Draw(g)
+    for a,b,p,q in SINAL[e]:dr.line([(11.5+a*1.5,8.5+b*1.75),(11.5+p*1.5,8.5+q*1.75)],fill=255,width=2)
+    g=np.asarray(g)>99;hs=np.asarray(Image.open(AS+f'textures/item/gema_{e}.png').convert('RGBA')).reshape(-1,4);hs=hs[hs[:,3]>200][:,:3].astype(float);cl=hs.max(1)-hs.min(1);cor=hs[cl>=np.percentile(cl,60)].mean(0) if cl.max()>24 else hs.mean(0)
+    cor=cor*min(1.5,235/max(1,cor.max()));
+    if e=='sombra':cor=np.array([150,84,232.]);
+    if e=='wither':pass
+    o=np.asarray(im).copy();gp=np.pad(g,1);aro=(gp[2:,1:-1]|gp[:-2,1:-1]|gp[1:-1,2:]|gp[1:-1,:-2])&~g&m
+    if i==6:cor=cor*.72;o[aro,:3]=(cor*.42).clip(0,255) # na tábua clara o sinal precisa ser escuro
+    else:o[aro,:3]=(o[aro,:3]*.35+cor*.25).clip(0,255);o[g,:3]=cor.clip(0,255)
+    nu=g&np.roll(g,1,0)&np.roll(g,1,1);o[nu,:3]=(cor*.45+255*.55).clip(0,255);return o
+# ---------- as pedras antigas (o nome por dentro continua pedra_*) agora são as runas ----------
 def moldura(im,i):
     """im: a pedra 16x16. Devolve 32x32 com o enfeite da raridade por trás e em volta."""
     k,d,c,l,b_=(_h(x) for x in PAL[i]);g=np.asarray(im.resize((32,32),0)).copy();on=g[...,3]>60;yy,xx=np.mgrid[0:32,0:32];r=np.hypot(xx-15.5,yy-15.5);an=(np.degrees(np.arctan2(xx-15.5,15.5-yy))+360)%360
@@ -113,18 +170,18 @@ def moldura(im,i):
     elif i==5: # asas e coroa
         t=np.abs(((an+15)%30)-15)/15;m=(r>10)&(r<16-(t*6.5));o[m]=c;o[m&(r>13)]=l;o[m&(yy>19)]=d;m2=np.abs(r-11.6)<1.2;o[m2]=_h('ffb92e');o[m2&(yy<12)]=_h('fff0a8');o[m2&(yy>22)]=_h('b06a10')
     a=p[...,3]>60;o[a]=p[a];im2=Image.fromarray(o);return ARTE['contorno'](im2,.2) if 'contorno' in ARTE else im2
-ELE13=('terra','vento','agua','veneno','gelo','fogo','raio','sangue','luz','sombra','astral','vazio','caos');ENE=('Common','Uncommon','Rare','Ultra Rare','Legendary','Mythic')
+ELE13=('terra','vento','agua','veneno','gelo','fogo','raio','sangue','luz','sombra','astral','vazio','caos');ENE=('Common','Uncommon','Rare','Ultra Rare','Legendary','Mythic','Divine')
 for e in ELE13:
     b0=Image.open(AS+f'textures/item/gema_{e}.png').convert('RGBA');a,b=pt[f'item.{M}.gema_{e}'],en[f'item.{M}.gema_{e}'];LISTA.append(f'gema_{e} 1')
-    nv(f'item.pedra_{e}.onde','Pode sair do minério dela, com sorte. Ou funda 2 pedras iguais com uma gema.','It can drop from its ore, with luck. Or fuse 2 equal gems with a jewel.')
-    for i in range(1,6):
-        n=f'pedra_{e}_{i+1}';item_novo(n,f'{a} {FEM[i]}',f'{ENE[i]} {b}');im=moldura(b0,i)
-        if i<5:png(im,f'textures/item/{n}.png')
-        else: # a mítica pulsa: seis quadros
-            f=Image.new('RGBA',(32,192))
-            for q in range(6):
-                z=np.asarray(im).astype(float).copy();yy,xx=np.mgrid[0:32,0:32];br=np.clip(1-np.abs((xx+yy)-(q*14-6))/6,0,1)[...,None];on=z[...,3:]>0;z[...,:3]=np.where(on,z[...,:3]+(255-z[...,:3])*br*.75,z[...,:3]);f.paste(Image.fromarray(z.clip(0,255).astype(np.uint8)),(0,q*32))
-            png(f,f'textures/item/{n}.png');w(f'assets/{M}/textures/item/{n}.png.mcmeta',{'animation':{'frametime':3,'frames':[0,1,2,3,4,5,{'index':5,'time':14}]}})
+    nv(f'item.pedra_{e}.onde',f'Encantamento: {RUNA[e][2]}. Entalhe na Bancada de Criação ou ache ao minerar.',f'Enchantment: {RUNA[e][3]}. Carve it at the Creation Bench or find it while mining.')
+    for i in range(7):
+        n=f'pedra_{e}_{i+1}';item_novo(n,f'Runa {RUNA[e][0]} {FEM[i]}',f'{ENE[i]} Rune {RUNA[e][1]}');z=runa(e,i)
+        if i<5:png(Image.fromarray(z),f'textures/item/{n}.png')
+        else: # a Mítica e a Divina respiram: uma luz passa pela tábua
+            f=Image.new('RGBA',(32,256));yy,xx=np.mgrid[0:32,0:32]
+            for q in range(8):
+                v=z.astype(float).copy();br=np.clip(1-np.abs((xx+yy)-(q*11-8))/(6 if i==5 else 9),0,1)[...,None];on=v[...,3:]>0;v[...,:3]=np.where(on,v[...,:3]+(255-v[...,:3])*br*(.6 if i==5 else .85),v[...,:3]);f.paste(Image.fromarray(v.clip(0,255).astype(np.uint8)),(0,q*32))
+            png(f,f'textures/item/{n}.png');w(f'assets/{M}/textures/item/{n}.png.mcmeta',{'animation':{'frametime':2,'frames':[0,1,2,3,4,5,6,{'index':7,'time':22 if i==5 else 12}]}})
         LISTA.append(f'{n} {i+1}')
     # a sorte de cada minério: do mais raro ao comum
     for n in(f'minerio_{e}',f'minerio_{e}_profundo'):
@@ -175,7 +232,7 @@ for x in(0,13):
 for i,(x,z) in enumerate(((.7,.7),(13.7,.7),(13.7,13.7),(.7,13.7))):m.c((x,10.6,z),(1.6,4+i%2,1.6),_cr((5,2,4,1)[i]),('y',45),1)
 # a espada cravada na luz
 m.c((7.4,12.4,7.6),(1.2,1.2,.8),('metal','c8d4e8'));m.c((7,13.2,7.5),(2,2.8,1),('metal','c8d4e8'));m.fecha(10)
-for n,a,b,c,d in(('bancada_criacao','Bancada de Criação','Creation Bench','Faz gemas e funde pedras iguais em uma mais rara','Makes jewels and fuses equal gems into a rarer one'),('bancada_infusao','Bancada de Infusão','Infusion Bench','Coloca pedras dentro de armas e armaduras','Puts gems inside weapons and armor')):pt[f'block.{M}.{n}'],en[f'block.{M}.{n}']=a,b;nv(f'item.{n}.onde',c,d)
+for n,a,b,c,d in(('bancada_criacao','Bancada de Criação','Creation Bench','Faz núcleos, entalha runas e funde runas iguais em uma mais rara','Makes cores, carves runes and fuses equal runes into a rarer one'),('bancada_infusao','Bancada de Infusão','Infusion Bench','Coloca runas em armas e armaduras','Puts runes in weapons and armor')):pt[f'block.{M}.{n}'],en[f'block.{M}.{n}']=a,b;nv(f'item.{n}.onde',c,d)
 receita('bancada_criacao',['BAB','PTP','PPP'],{'B':IM('barra_cinzanio'),'A':IV('amethyst_shard'),'T':IV('crafting_table'),'P':IV('cobblestone')})
 receita('bancada_infusao',['VJV','PTP','OOO'],{'V':IM('barra_verdanio'),'J':IM('joia_1'),'T':IV('lapis_block'),'P':IV('gold_ingot'),'O':IV('obsidian')})
 # ---------- telas ----------
@@ -213,13 +270,17 @@ def _inf(o,f):
     _seta(o,94,35,'5a2a9a','d49aff');o[23:53,121:151]=_h('3a2408');o[24:52,122:150]=_h('b45cff');o[25:51,123:149]=_h('4a4456');o[25,123:149]=_h('1a1620');o[25:51,123]=_h('1a1620')
 tela('bancada_infusao','4a4068',((22,31,'ffb92e'),(50,20,'ff3d5e'),(70,20,'b45cff'),(60,42,'5be06a')),_inf)
 # ---------- textos ----------
-nvs(('mesa.criar.vazia','2 barras + a gema anterior = gema nova','2 ingots + the previous jewel = new jewel'),('mesa.criar.vazia2','2 pedras iguais + a gema seguinte','2 equal gems + the next jewel'),
+nvs(('mesa.criar.vazia','2 barras + o núcleo anterior = núcleo novo','2 ingots + the previous core = new core'),('mesa.criar.vazia2','2 gemas ou runas iguais + o núcleo seguinte','2 equal gems or runes + the next core'),
  ('mesa.falta.ametista','Falta: Fragmento de Ametista','Needs: Amethyst Shard'),('mesa.falta.gema','Falta: %s','Needs: %s'),('mesa.falta.igual','Coloque outra igual do outro lado','Put an equal one on the other side'),('mesa.topo','Esta já é a raridade máxima','This is already the highest rarity'),('mesa.nada','Isso não se combina','These do not combine'),
- ('mesa.inf.item','Coloque uma arma ou armadura','Place a weapon or armor'),('mesa.inf.pedra','Agora uma pedra elemental','Now an elemental gem'),('mesa.inf.gema','Falta: %s','Needs: %s'),('mesa.inf.barra','Falta: %sx %s','Needs: %sx %s'),('mesa.inf.igual','Já tem essa pedra, igual ou melhor','It already has this gem, equal or better'),('mesa.inf.cheio','Sem espaço: só uma pedra mais rara entra','No room: only a rarer gem fits'),('mesa.inf.troca','Vai trocar: %s','Will replace: %s'),
- ('inf.linha','Infusões %s/%s','Infusions %s/%s'),('inf.pode','Aceita %s infusões','Holds %s infusions'),('inf.arma','Na arma: %s','In a weapon: %s'),('inf.armadura','Na armadura: %s','In armor: %s'),('jei.criacao','Raridade: %s','Rarity: %s'))
+ ('mesa.inf.item','Coloque uma arma ou armadura','Place a weapon or armor'),('mesa.inf.pedra','Agora uma runa','Now a rune'),('mesa.inf.gema','Falta: %s','Needs: %s'),('mesa.inf.barra','Falta: %sx %s','Needs: %sx %s'),('mesa.inf.igual','Já tem essa runa, igual ou melhor','It already has this rune, equal or better'),('mesa.inf.cheio','Sem espaço: só uma runa mais rara entra','No room: only a rarer rune fits'),('mesa.inf.troca','Vai trocar: %s','Will replace: %s'),
+ ('inf.linha','Runas %s/%s','Runes %s/%s'),('inf.pode','Aceita %s runas','Holds %s runes'),('inf.arma','Na arma: %s','In a weapon: %s'),('inf.armadura','Na armadura: %s','In armor: %s'),('jei.criacao','Raridade: %s','Rarity: %s'))
 for k,a,b in(('dano','+%s%% de dano','+%s%% damage'),('danoChefe','+%s%% de dano em chefes','+%s%% damage to bosses'),('critico','+%s%% de crítico','+%s%% critical'),('mana','+%s de mana','+%s mana'),('recarga','Recarga %s%% menor','%s%% shorter cooldowns'),('defesa','%s%% menos dano recebido','%s%% less damage taken'),('roubo','Cada golpe cura %s','Each hit heals %s'),('danoMorto','+%s%% de dano em mortos-vivos','+%s%% damage to undead'),('danoNoite','+%s%% de dano à noite','+%s%% damage at night'),('magia','+%s%% de dano mágico','+%s%% magic damage'),('custo','Poderes gastam %s%% menos mana','Powers cost %s%% less mana'),
  ('espinhos','Devolve %s%% do dano','Returns %s%% of the damage'),('projetil','%s%% menos dano de flechas','%s%% less projectile damage'),('desvio','%s%% de chance de desviar','%s%% dodge chance'),('queda','%s%% menos dano de queda','%s%% less fall damage'),('vida','+%s de vida','+%s health'),('regen','Cura %s por segundo','Heals %s per second'),('fogo','incendeia por %s s','burns for %s s'),('lento','deixa lento por %s s','slows for %s s'),('veneno','envenena por %s s','poisons for %s s'),('wither','aplica Wither por %s s','applies Wither for %s s'),('semveneno','imune a veneno','immune to poison'),('semfogo','imune a fogo','immune to fire')):nv('inf.b.'+k,a,b)
-nvs(('missao.infusao','Pedra na Lâmina','Gem in the Blade'),('missao.infusao.como','Use a Bancada de Infusão para colocar uma pedra em uma arma ou armadura.','Use the Infusion Bench to put a gem in a weapon or armor.'),('missao.mitica','Além do Lendário','Beyond Legendary'),('missao.mitica.como','Consiga uma pedra Mítica: funda duas Lendárias iguais com uma Gema Mítica.','Get a Mythic gem: fuse two equal Legendary ones with a Mythic Jewel.'))
+# o que cada runa faz quando desperta (Ultra Rara em diante, em armas)
+nvs(('inf.desperta','Desperta: %s%% de chance de %s','Awakened: %s%% chance to %s'),('inf.dorme','Desperta na Ultra Rara: %s','Awakens at Ultra Rare: %s'))
+for _k,_a,_b in(('fogo','explodir em chamas','burst into flames'),('gelo','congelar o inimigo','freeze the enemy'),('raio','soltar um raio em cadeia','release chain lightning'),('agua','soltar uma onda e devolver mana','release a wave and give mana back'),('vento','erguer o inimigo e acelerar você','lift the enemy and speed you up'),('terra','atordoar e endurecer a sua pele','stun and harden your skin'),
+ ('veneno','espalhar uma nuvem de veneno','spread a poison cloud'),('sangue','curar uma parte da sua vida','heal part of your health'),('luz','curar aliados e queimar mortos-vivos','heal allies and burn the undead'),('sombra','repetir o golpe pelas sombras','repeat the blow from the shadows'),('astral','derrubar uma estrela no inimigo','drop a star on the enemy'),('vazio','puxar todos para o alvo','pull everyone to the target'),('caos','soltar o poder de qualquer outra runa','release the power of any other rune')):nv('inf.d.'+_k,_a,_b)
+nvs(('missao.infusao','Runa na Lâmina','Rune in the Blade'),('missao.infusao.como','Use a Bancada de Infusão para colocar uma runa em uma arma ou armadura.','Use the Infusion Bench to put a rune in a weapon or armor.'),('missao.mitica','Além do Lendário','Beyond Legendary'),('missao.mitica.como','Consiga uma runa Mítica: funda duas Lendárias iguais com um Núcleo Rúnico Mítico.','Get a Mythic rune: fuse two equal Legendary ones with a Mythic Rune Core.'))
 _l=[l for l in open(R+'missoes.txt').read().split('\n') if l]
 _k=max(i for i,l in enumerate(_l) if l[0]=='2')+1;_l.insert(_k,'2 infusao 1 joia_2*2 moeda_alma*4');_l.append('5 mitica 1 essencia*5 joia_5*1');open(R+'missoes.txt','w').write('\n'.join(_l)+'\n')
 # ---------- onde caem: chefes e baús ----------

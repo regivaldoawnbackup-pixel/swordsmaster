@@ -10,6 +10,8 @@ BASE={ # (parado, lutando)
  'guarda_tempestade':(P((-6.6,10.6,2.2),(-.12,.30,.94),(0,-.94,.30),14,3,8,-8,(5.8,8.6,-4)),P((-6.4,-.6,-2.4),(.34,-.30,-.89),(0,.89,-.30),40,3,26,-26,(3.4,3.6,-8.4))), # lâmina alta, na altura dos olhos
  'guarda_crepusculo':(P((-3.4,8.4,-6.4),(.30,-.94,-.16),(-.30,-.02,-.95),10,4,0,0,'h'),P((-4.6,5.6,-6.6),(.62,-.66,.42),(-.30,.24,-.92),24,10,0,0,'h')),
  'guarda_podridao':(P((-3.6,8.6,-6.4),(-.42,-.86,-.28),(.1,.26,-.96),-6,12,6,-6,'h'),P((-5,9.6,-5.4),(-.84,.10,-.53),(-.1,.96,.25),-24,22,20,-20,'h')),
+ 'guarda_aurora':(P((-4.2,8.6,-6),(.12,-.98,-.12),(0,-.12,-.98),8,0,0,0,'h'),P((-5.8,4.4,-3.4),(.30,-.26,-.92),(0,.92,-.30),34,2,0,0,'h')), # a lança no alto, apontada para baixo da linha dos olhos
+ 'guarda_mares':(P((-5.4,9.4,-4.4),(-.10,-.98,-.16),(0,-.16,.98),4,3,0,0,'h'),P((-6.2,8.8,-2.4),(.36,-.44,-.82),(0,.86,-.44),30,8,0,0,'h')), # o tridente firme na altura do quadril
  'mestre':(P((-1,3.8,-8.6),(0,1,-.08),(0,-.08,-1),0,1,3,-3),P((-5.4,1.6,-2.6),(.12,-.90,.42),(0,-.42,-.90),30,3,24,-24)), # a lâmina em pé, ao lado da cabeça
  'soberano':(P((-3.4,7.4,-7.4),(.34,-.93,-.12),(-.5,-.10,-.86),8,0,0,0,'h'),P((-5.4,7.2,-5.4),(-.62,-.60,-.50),(.5,.18,-.84),22,6,0,0,'h')),
  'soberano_2':(P((-3.6,7.4,-7),(.52,-.84,-.14),(-.5,-.2,-.84),8,4,0,0,'h'),P((-4.4,6.2,-6.4),(-.80,-.52,-.30),(.3,.05,-.95),18,12,0,0,'h')),
@@ -32,13 +34,14 @@ H=(P((-4,-8.4,-1),(.06,-1,-.02),(0,.02,-1),14,-10,14,-12),P((-4,-9,-1),(.06,-1,-
 SEQ={ # (golpe, tique do impacto, quanto dura o preparo)
  'arauto':[(A,20,14),(B,34,9),(C,58,18)],'carcereiro':[(L,18,12),(S,42,14),(C,68,16)],'conde':[(D,16,10),(D,25,6),(D,34,6),(D,43,6),(B,62,13)],
  'guarda_inverno':[(A,22,14),(B,42,12),(G,68,16)],'guarda_tempestade':[(H,18,12),(D,40,12),(C,64,16)],'guarda_crepusculo':[(S,26,16),(S,52,14)],'guarda_podridao':[(A,24,16),(B,48,14),(U,74,16)],
+ 'guarda_aurora':[(D,20,14),(D,34,9),(S,54,14),(G,80,18)],'guarda_mares':[(U,24,16),(D,42,12),(H,62,14),(C,84,16)],
  'mestre':[(A,18,12),(B,31,9),(A,44,9),(C,70,18)],'soberano':[(S,30,18),(C,60,18)],'soberano_2':[(A,22,14),(S,46,14),(C,72,16)],'senhor_brasas':[(U,26,16),(C,56,18)],
  'forjador':[(C,22,14),(C,40,10),(C,58,10),(C,84,18)],'rei_partido':[(A,28,18),(B,54,16),(D,82,18)],'ferrugem':[(C,30,20),(A,64,18)]}
-PO={'arauto':'pena#ffffff,luz','carcereiro':'faisca#48f0d8,wither','conde':'petala#d22a48,sangue','guarda_inverno':'gelo,faisca#ffffff','guarda_tempestade':'raio,faisca#ffe135','guarda_crepusculo':'sombra,runa#b070ff','guarda_podridao':'esporo#b8f048,veneno','soberano':'astral,runa#48f0d8',
+PO={'arauto':'pena#ffffff,luz','carcereiro':'faisca#48f0d8,wither','conde':'petala#d22a48,sangue','guarda_inverno':'gelo,faisca#ffffff','guarda_tempestade':'raio,faisca#ffe135','guarda_crepusculo':'sombra,runa#b070ff','guarda_podridao':'esporo#b8f048,veneno','soberano':'astral,runa#48f0d8','guarda_aurora':'pena#fff0dc,luz','guarda_mares':'agua,faisca#90f4ff',
  'soberano_2':'supremo,runa#d48aff','senhor_brasas':'fogo,brasa#ffc040','forjador':'brasa#ffb428,faisca#ffe0a0','rei_partido':'faisca#e8c8ff,vazio','ferrugem':'brasa#ff8a3c,fumaca#8a4a2a'}
 COMUM={'A':A,'B':B,'C':C}
 NOMES={'arauto':('Três Juízos','Three Judgments'),'carcereiro':('Corrente e Chave','Chain and Key'),'conde':('Estocadas Rubras','Crimson Thrusts'),'guarda_inverno':('Lâmina da Geada','Frost Blade'),'guarda_tempestade':('Para-raios','Lightning Rod'),
- 'guarda_crepusculo':('Ceifa do Crepúsculo','Twilight Reaping'),'guarda_podridao':('Colheita Podre','Rotten Harvest'),'mestre':('Dança da Trindade','Trinity Dance'),'soberano':('Foice do Eclipse','Eclipse Scythe'),'soberano_2':('Cruz do Fim','Cross of the End'),
+ 'guarda_crepusculo':('Ceifa do Crepúsculo','Twilight Reaping'),'guarda_podridao':('Colheita Podre','Rotten Harvest'),'guarda_aurora':('Lança do Amanhecer','Lance of Daybreak'),'guarda_mares':('Fúria das Marés','Fury of the Tides'),'mestre':('Dança da Trindade','Trinity Dance'),'soberano':('Foice do Eclipse','Eclipse Scythe'),'soberano_2':('Cruz do Fim','Cross of the End'),
  'senhor_brasas':('Aço em Brasa','Burning Steel'),'forjador':('Quatro Marteladas','Four Hammer Blows'),'rei_partido':('Meia-lua Partida','Broken Crescent'),'ferrugem':('Peso das Eras','Weight of the Ages')}
 # as armas dos chefes na mão de quem joga: guarda, três golpes, arcos (cores e quantos) e as partículas que só elas têm
 RELIQUIAS={

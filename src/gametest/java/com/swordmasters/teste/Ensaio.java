@@ -1086,7 +1086,7 @@ public class Ensaio implements ClientModInitializer {
 			if (t >= 200 && t < 206) f.x += 0.3;
 		}));
 		// ---------- 7.2: a postura de cada chefe e a sequência que só ele faz ----------
-		Object[][] armados = {{"arauto", 20, 34, 58}, {"carcereiro", 18, 42, 68}, {"conde", 16, 34, 62}, {"guarda_inverno", 22, 42, 68}, {"guarda_tempestade", 18, 40, 64}, {"guarda_crepusculo", 26, 38, 52}, {"guarda_podridao", 24, 48, 74}, {"mestre", 18, 44, 70}, {"soberano", 30, 44, 60}, {"soberano_2", 22, 46, 72},
+		Object[][] armados = {{"arauto", 20, 34, 58}, {"carcereiro", 18, 42, 68}, {"conde", 16, 34, 62}, {"guarda_inverno", 22, 42, 68}, {"guarda_tempestade", 18, 40, 64}, {"guarda_crepusculo", 26, 38, 52}, {"guarda_podridao", 24, 48, 74}, {"guarda_aurora", 20, 54, 80}, {"guarda_mares", 24, 62, 84}, {"guarda_montanhas", 10, 30, 60}, {"guarda_abismo", 12, 34, 44}, {"mestre", 18, 44, 70}, {"soberano", 30, 44, 60}, {"soberano_2", 22, 46, 72},
 				{"senhor_brasas", 26, 40, 56}, {"forjador", 22, 58, 84}, {"rei_partido", 28, 54, 82}, {"ferrugem", 30, 50, 64}};
 		for (Object[] q : armados) {
 			String n = (String) q[0];
@@ -1828,6 +1828,31 @@ public class Ensaio implements ClientModInitializer {
 				});
 			});
 		}
+		// 7.4: os monarcas novos no painel, o sorteio e as runas
+		String[] tronos = {"", "aurora", "mares", "montanhas", "abismo"};
+		for (int k = 0; k < tronos.length; k++) {
+			String x = tronos[k];
+			cena("tela-trono-" + k, olho, false, p -> {
+				p.changeGameMode(GameMode.CREATIVE);
+				Ficha f = Niveis.de(p);
+				f.nivel = 95;
+				f.classe = "guerreiro";
+				f.segunda = "arcano";
+				f.monarca = x;
+				f.fez.add("guarda_" + x);
+				f.fez.add("coroa_1");
+				p.getInventory().insertStack(new ItemStack(Registries.ITEM.get(SwordMasters.id("coroa_vazia")), 2));
+				Niveis.salvar(p);
+				MinecraftClient.getInstance().execute(() -> {
+					com.swordmasters.cliente.PainelScreen.irPara(com.swordmasters.cliente.PainelScreen.Aba.CLASSE, null);
+					com.swordmasters.cliente.PainelScreen.verDono(2);
+					MinecraftClient.getInstance().setScreen(new com.swordmasters.cliente.PainelScreen());
+				});
+			});
+		}
+		String[] fila = new String[28];
+		for (int i = 0; i < 28; i++) fila[i] = i < 13 ? "pedra_" + com.swordmasters.raridade.Raridade.PEDRAS[i] + "_7" : i < 19 ? "pedra_fogo_" + (i - 12) : i < 26 ? "joia_" + (i - 18) : i == 26 ? "coroa_vazia" : "barra_celestanio";
+		cena("runas-todas", olho, false, p -> vitrine(p, fila));
 		String[] telas = {":1", "guerreiro:12", "especialista:4", "conjurador:10", "guardiao:62", "arqueira:62", "#guerreiro:90", "#guardiao:90", "#arqueira:90", "#invocador:90", "#assassino:90:arcano", "#:12", "=arcano:90"};
 		for (int k = 0; k < telas.length; k++) {
 			String[] x = telas[k].replaceAll("[#=]", "").split(":", -1);

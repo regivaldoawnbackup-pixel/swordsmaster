@@ -40,9 +40,9 @@ import static com.swordmasters.classe.Estados.*;
 import static com.swordmasters.Elemento.*;
 import static com.swordmasters.Util.*;
 
-/** Escolha de classe, sorteio do monarca, provação, fenda e as 24 habilidades de monarca. */
+/** Escolha de classe, sorteio pago do monarca, provação, fenda e as habilidades dos monarcas. */
 public final class Monarcas {
-	private static final int VIDA_SOLDADO = 60, SORTE = 25;
+	private static final int VIDA_SOLDADO = 60;
 	private static final Map<UUID, List<Soldado>> TROPAS = new HashMap<>();
 
 	private Monarcas() {}
@@ -77,7 +77,6 @@ public final class Monarcas {
 		}
 		presente(p, f, c);
 		itens(p, f);
-		if (f.fez.add(segunda ? "sorteio2" : "sorteio1")) sortear(p, f);
 	}
 
 	/** Cada classe entrega a arma dela uma vez. */
@@ -112,10 +111,73 @@ public final class Monarcas {
 	}
 
 	// ---------- Sorteio ----------
-	private static void sortear(PlayerEntity p, Ficha f) {
-		if (!f.monarca.isEmpty()) return;
-		boolean sorte = p.getRandom().nextInt(100) < SORTE;
-		if (sorte || f.nivel >= Classes.MONARCA) virar(p, f, sorte);
+	/** O item que paga a tentativa. */
+	public static final String COROA = "coroa_vazia";
+	private static final int SORTE = 25, SOBE = 10, TETO = 75;
+
+	/** Chance da próxima Coroa Vazia, em %: cada tentativa que falha deixa a seguinte melhor, mas nunca certa. */
+	public static int chance(Ficha f) {
+		int n = 0;
+		while (f.fez.contains("coroa_" + (n + 1))) n++;
+		return Math.min(TETO, SORTE + SOBE * n);
+	}
+
+	/** Gasta uma Coroa Vazia e sorteia se algum monarca aceita o jogador. */
+	public static boolean tentar(PlayerEntity p) {
+		Ficha f = Niveis.de(p);
+		if (!(p.getWorld() instanceof ServerWorld m) || !vale(p) || p.isSpectator() || ligado(p, "coroa")) return false;
+		if (!f.monarca.isEmpty() || f.classe.isEmpty() || f.nivel < Classes.CHAVE) {
+			avisar(p, !f.monarca.isEmpty() ? "coroa_tem" : f.classe.isEmpty() ? "coroa_classe" : "coroa_nivel");
+			return false;
+		}
+		Item i = Registries.ITEM.get(SwordMasters.id(COROA));
+		if (!p.isCreative() && p.getInventory().remove(s -> s.isOf(i), 1, p.playerScreenHandler.getCraftingInput()) < 1) {
+			avisar(p, "sem_coroa");
+			return false;
+		}
+		int chance = chance(f);
+		boolean veio = p.getRandom().nextInt(100) < chance;
+		String k = Classes.MONARCAS.get(p.getRandom().nextInt(Classes.MONARCAS.size()));
+		// o resultado já vale agora: sair no meio da animação não muda a sorte nem devolve a coroa
+		if (veio) {
+			f.monarca = k;
+			f.dom = false;
+			f.fenda = null;
+		} else {
+			int n = 1;
+			while (!f.fez.add("coroa_" + n)) n++;
+		}
+		Niveis.salvar(p);
+		ligar(p, "coroa", 4);
+		avisar(p, "coroa_gira");
+		som(m, "block.beacon.activate", p.getPos(), 0.6, 2);
+		int de = p.getRandom().nextInt(10);
+		// os dez tronos giram em volta, cada vez mais devagar
+		int[] quando = {1, 4, 7, 10, 14, 18, 23, 28, 34, 41, 49};
+		for (int j = 0; j < quando.length; j++) {
+			int n = j;
+			Agenda.depois(quando[j], () -> {
+				if (!aqui(p, m)) return;
+				String t = Classes.MONARCAS.get((de + n) % 10);
+				roda(m, Classes.cor(t), p.getPos(), 1.6, 14, n, 0.2 + n * 0.18);
+				double g = n * 0.6283;
+				risco(m, Classes.cor(t), p.getPos().add(Math.cos(g) * 3, 0.1, Math.sin(g) * 3), p.getPos().add(Math.cos(g) * 3, 3, Math.sin(g) * 3), 0.4);
+				som(m, "block.note_block.bell", p.getPos(), 0.6 + n * 0.1, 1);
+			});
+		}
+		Agenda.depois(62, () -> {
+			if (!vale(p) || !(p.getWorld() instanceof ServerWorld w)) return;
+			if (veio) {
+				itens(p, f);
+				Niveis.salvar(p);
+				chegou(p, w, k);
+				return;
+			}
+			titulo(p, Classes.tr("aviso.coroa_nao"), Classes.tr("aviso.coroa_nao.sub", chance(f)), "assassino");
+			som(w, "block.beacon.deactivate", p.getPos(), 0.7, 2);
+			onda(w, SOMBRA, p.getPos(), 4);
+		});
+		return true;
 	}
 
 	public static void virar(PlayerEntity p, Ficha f, boolean dom) {
@@ -124,21 +186,20 @@ public final class Monarcas {
 		f.dom = dom;
 		f.fenda = null;
 		itens(p, f);
-		// o título da classe aparece primeiro
-		Agenda.depois(65, () -> {
-			if (!vale(p) || !(p.getWorld() instanceof ServerWorld m)) return;
-			titulo(p, Classes.nome(k), Classes.tr("aviso.monarca.sub"), k);
-			som(m, "item.totem.use", p.getPos(), 0.7, 1);
-			onda(m, Classes.cor(k), p.getPos(), 12);
-			Agenda.repetir(16, 3, i -> {
-				if (aqui(p, m)) roda(m, Classes.cor(k), p.getPos(), 1.4, 4, i * 0.4, i * 0.15);
-			});
-			if (p.getServer() != null) p.getServer().getPlayerManager().broadcast(Classes.tr("aviso.monarca", p.getName(), Classes.nome(k)).formatted(Formatting.LIGHT_PURPLE), false);
+		if (p.getWorld() instanceof ServerWorld m) chegou(p, m, k);
+	}
+
+	private static void chegou(PlayerEntity p, ServerWorld m, String k) {
+		titulo(p, Classes.nome(k), Classes.tr("aviso.monarca.sub"), k);
+		som(m, "item.totem.use", p.getPos(), 0.7, 1);
+		onda(m, Classes.cor(k), p.getPos(), 12);
+		Agenda.repetir(16, 3, i -> {
+			if (aqui(p, m)) roda(m, Classes.cor(k), p.getPos(), 1.4, 4, i * 0.4, i * 0.15);
 		});
+		if (p.getServer() != null) p.getServer().getPlayerManager().broadcast(Classes.tr("aviso.monarca", p.getName(), Classes.nome(k)).formatted(Formatting.LIGHT_PURPLE), false);
 	}
 
 	public static void subiu(PlayerEntity p, Ficha f, int antes) {
-		if (f.monarca.isEmpty() && !f.classe.isEmpty() && f.nivel >= Classes.MONARCA) virar(p, f, false);
 		itens(p, f);
 		if (antes < Classes.MONARCA && f.nivel >= Classes.MONARCA && Classes.venceu(f)) Agenda.depois(65, () -> titulo(p, Classes.nome(f.monarca), Classes.tr("aviso.poderes"), f.monarca));
 		Niveis.salvar(p);
@@ -294,6 +355,28 @@ public final class Monarcas {
 		return (float) (Classes.dano(f) * 0.5 * (Classes.passiva(f, "crepusculo", 2) ? 2 : 1) * (ligado(s.dono, "eterno") ? 1.5 : 1) * (Talentos.tem(f, "vanguarda") ? 1.4 : 1) * Passivas.comando(f));
 	}
 
+	/** Exército sem Fim: quem cai explode em sombra e se levanta mais uma vez. */
+	public static void caiu(Soldado s) {
+		if (s.getClass() != Soldado.class || s.voltou || !(s.getWorld() instanceof ServerWorld m)) return;
+		PlayerEntity p = s.dono;
+		if (p == null || !aqui(p, m)) return;
+		Ficha f = Niveis.de(p);
+		if (!Classes.passiva(f, "crepusculo", 3)) return;
+		Vec3d q = s.getPos();
+		long ate = s.ate;
+		estouro(p, m, SOMBRA, q, 3.5, Classes.dano(f) * 0.8, e -> {});
+		Agenda.depois(24, () -> {
+			if (!aqui(p, m) || Agenda.agora() > ate) return;
+			int antes = tropa(p).size();
+			erguer(p, m, 1, q);
+			List<Soldado> l = tropa(p);
+			if (l.size() > antes) {
+				l.get(l.size() - 1).voltou = true;
+				l.get(l.size() - 1).ate = ate;
+			}
+		});
+	}
+
 	public static void sumir(Soldado s) {
 		if (s.getWorld() instanceof ServerWorld m) faisca(m, SOMBRA, s.getPos().add(0, 1, 0));
 		s.discard();
@@ -326,7 +409,7 @@ public final class Monarcas {
 		});
 	}
 
-	private static void congelar(LivingEntity e, double seg) {
+	static void congelar(LivingEntity e, double seg) {
 		efeito(e, StatusEffects.SLOWNESS, seg, 6);
 		efeito(e, StatusEffects.WEAKNESS, seg, 1);
 	}
@@ -348,7 +431,7 @@ public final class Monarcas {
 	}
 
 	/** Raio só de luz: não põe fogo nas construções. */
-	private static void raio(PlayerEntity p, ServerWorld m, LivingEntity e, double d) {
+	static void raio(PlayerEntity p, ServerWorld m, LivingEntity e, double d) {
 		if (!vale(e)) return;
 		Vec3d c = e.getPos(), q = c.add(p.getRandom().nextDouble() * 2 - 1, 5, p.getRandom().nextDouble() * 2 - 1);
 		risco(m, RAIO, q.add(p.getRandom().nextDouble() * 2 - 1, 5, 0), q, 1);
@@ -359,6 +442,7 @@ public final class Monarcas {
 	}
 
 	static boolean usar(String qual, PlayerEntity p, ServerWorld m, double d) {
+		if (Tronos.DELES.contains(qual.substring(0, qual.length() - 1))) return Tronos.usar(qual, p, m, d);
 		Vec3d pos = p.getPos(), f = plana(p);
 		switch (qual) {
 			// Crepúsculo

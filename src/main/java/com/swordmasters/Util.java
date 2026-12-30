@@ -86,7 +86,7 @@ public final class Util {
 	}
 
 	public static void empurrar(LivingEntity e, double x, double z, double cima) {
-		if (!vale(e)) return;
+		if (!vale(e) || com.swordmasters.classe.Passivas.firme(e)) return;
 		double k = e instanceof PlayerEntity ? 1 : 1 - e.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE);
 		if (k <= 0) return;
 		e.setVelocity(x * k, cima * k, z * k);

@@ -50,7 +50,7 @@ public class TesteRaridade implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
 	public void itensEMinerios(TestContext c) {
-		c.assertTrue(Raridade.ITENS.size() == 18 + 65 + 10, "itens: " + Raridade.ITENS.size());
+		c.assertTrue(Raridade.ITENS.size() == 121, "itens: " + Raridade.ITENS.size());
 		for (Item i : Raridade.ITENS) {
 			String n = Registries.ITEM.getId(i).getPath();
 			c.assertTrue(tem("models/item/" + n + ".json") && tem("textures/item/" + n + ".png"), "sem arte: " + n);
@@ -80,7 +80,7 @@ public class TesteRaridade implements FabricGameTest {
 		long filoes = veios.getEntrySet().stream().filter(v -> v.getValue().config() instanceof com.swordmasters.mundo.Minerios.ConfigFilao f && f.tamanho() >= 3).count();
 		c.assertTrue(filoes == 33, "filões: " + filoes);
 		// raridade do que já existia
-		String[][] v = {{"espada_fogo", "1"}, {"espada_fogo_5", "5"}, {"espada_supremo_5", "6"}, {"lamina_primordial", "6"}, {"trindade_fogo", "6"}, {"elmo_luz_3", "3"}, {"gema_caos", "1"}, {"essencia", "5"}, {"art_bigorna_eterna", "6"}, {"martelo_guerra_4", "4"}};
+		String[][] v = {{"espada_fogo", "1"}, {"espada_fogo_5", "5"}, {"espada_supremo_5", "6"}, {"lamina_primordial", "6"}, {"trindade_fogo", "7"}, {"elmo_luz_3", "3"}, {"gema_caos", "1"}, {"essencia", "5"}, {"art_bigorna_eterna", "6"}, {"martelo_guerra_4", "4"}};
 		for (String[] x : v) c.assertTrue(Raridade.de(s(x[0])).numero() == Integer.parseInt(x[1]), x[0] + " é " + Raridade.de(s(x[0])));
 		c.assertTrue(Raridade.de(new ItemStack(Items.DIAMOND)) == null && Raridade.de(s("bancada_fusao")) == null, "itens de fora não têm raridade");
 		c.complete();
@@ -89,19 +89,19 @@ public class TesteRaridade implements FabricGameTest {
 	/** Sobe da pedra comum até a mítica, e a gema cinza até a mítica. */
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
 	public void criacao(TestContext c) {
-		c.assertTrue(Criacao.todas().size() == 6 + 65, "receitas: " + Criacao.todas().size());
+		c.assertTrue(Criacao.todas().size() == 7 + 13 + 13 * 6, "receitas: " + Criacao.todas().size());
 		Set<Item> sai = new HashSet<>();
 		for (var r : Criacao.todas()) {
 			ItemStack f = Criacao.fazer(r.igual(), r.igual(), r.gema());
-			c.assertTrue(f.isOf(r.saida().getItem()) && f.getCount() == 1, "não fez " + r.saida());
+			c.assertTrue(f.isOf(r.saida().getItem()) && f.getCount() == r.saida().getCount(), "não fez " + r.saida());
 			c.assertTrue(Criacao.dica(r.igual(), r.igual(), r.gema()).getString().isEmpty(), "dica sobrando");
 			c.assertTrue(Criacao.fazer(r.igual(), ItemStack.EMPTY, r.gema()).isEmpty() && Criacao.fazer(r.igual(), r.igual(), ItemStack.EMPTY).isEmpty(), "fez faltando");
 			sai.add(f.getItem());
 		}
-		c.assertTrue(sai.size() == 71, "saídas repetidas");
-		c.assertTrue(Criacao.fazer(s("gema_fogo"), s("gema_gelo"), s("joia_2")).isEmpty(), "misturou elementos");
-		c.assertTrue(Criacao.fazer(s("gema_fogo"), s("gema_fogo"), s("joia_3")).isEmpty(), "gema errada");
-		c.assertTrue(Criacao.fazer(s("pedra_fogo_6"), s("pedra_fogo_6"), s("joia_6")).isEmpty(), "passou do Mítico");
+		c.assertTrue(sai.size() == 98, "saídas repetidas");
+		c.assertTrue(Criacao.fazer(s("pedra_fogo_1"), s("pedra_gelo_1"), s("joia_2")).isEmpty(), "misturou elementos");
+		c.assertTrue(Criacao.fazer(s("pedra_fogo_1"), s("pedra_fogo_1"), s("joia_3")).isEmpty(), "gema errada");
+		c.assertTrue(Criacao.fazer(s("pedra_fogo_7"), s("pedra_fogo_7"), s("joia_7")).isEmpty(), "passou do Divino");
 		c.complete();
 	}
 
@@ -114,7 +114,7 @@ public class TesteRaridade implements FabricGameTest {
 		p.setPosition(c.getAbsolutePos(q).toCenterPos());
 		var h = new MesaScreenHandler(false, 1, p.getInventory(), ScreenHandlerContext.create(c.getWorld(), c.getAbsolutePos(q)));
 		c.assertTrue(h.canUse(p), "não abre");
-		p.getInventory().setStack(9, new ItemStack(item("gema_fogo"), 10));
+		p.getInventory().setStack(9, new ItemStack(item("pedra_fogo_1"), 10));
 		p.getInventory().setStack(10, new ItemStack(item("joia_2"), 3));
 		h.quickMove(p, 4);
 		h.quickMove(p, 5);
@@ -129,10 +129,10 @@ public class TesteRaridade implements FabricGameTest {
 		var real = net.fabricmc.fabric.api.entity.FakePlayer.get(c.getWorld());
 		real.getInventory().clear();
 		var fecha = new MesaScreenHandler(false, 3, real.getInventory(), ScreenHandlerContext.create(c.getWorld(), c.getAbsolutePos(q)));
-		fecha.getSlot(1).setStack(new ItemStack(item("gema_fogo"), 4));
+		fecha.getSlot(1).setStack(new ItemStack(item("pedra_fogo_1"), 4));
 		fecha.getSlot(3).setStack(s("joia_2"));
 		fecha.onClosed(real);
-		c.assertTrue(real.getInventory().count(item("gema_fogo")) == 4 && real.getInventory().count(item("joia_2")) == 1 && real.getInventory().count(item("pedra_fogo_2")) == 0, "não devolveu: " + real.getInventory().count(item("gema_fogo")));
+		c.assertTrue(real.getInventory().count(item("pedra_fogo_1")) == 4 && real.getInventory().count(item("joia_2")) == 1 && real.getInventory().count(item("pedra_fogo_2")) == 0, "não devolveu: " + real.getInventory().count(item("pedra_fogo_1")));
 		real.getInventory().clear();
 
 		p.getInventory().clear();
@@ -159,14 +159,14 @@ public class TesteRaridade implements FabricGameTest {
 		c.assertTrue(!Infusao.serve(new ItemStack(Items.STONE)) && !Infusao.serve(s("gema_fogo")), "aceita qualquer coisa");
 		e = Infusao.por(e, new Infusao.Pedra(Elemento.FOGO, 2));
 		e = Infusao.por(e, new Infusao.Pedra(Elemento.RAIO, 4));
-		ItemStack gelo1 = s("gema_gelo"), j1 = s("joia_1"), b1 = new ItemStack(item("barra_cinzanio"), 3);
+		ItemStack gelo1 = s("pedra_gelo_1"), j1 = s("joia_1"), b1 = new ItemStack(item("barra_cinzanio"), 3);
 		c.assertTrue(Infusao.fazer(e, gelo1, j1, b1).isEmpty(), "entrou sem espaço");
-		c.assertTrue(Infusao.fazer(e, s("gema_fogo"), j1, b1).isEmpty(), "trocou por uma pior");
+		c.assertTrue(Infusao.fazer(e, s("pedra_fogo_1"), j1, b1).isEmpty(), "trocou por uma pior");
 		ItemStack t = Infusao.fazer(e, s("pedra_gelo_3"), s("joia_3"), new ItemStack(item("barra_azuranio"), 3));
 		c.assertTrue(Infusao.de(t).equals(List.of(new Infusao.Pedra(Elemento.GELO, 3), new Infusao.Pedra(Elemento.RAIO, 4))), "a mais fraca devia sair: " + Infusao.de(t));
 		// evoluir a espada leva as pedras junto
 		c.assertTrue(Infusao.de(t.copyComponentsToNewStack(item("espada_fogo_4"), 1)).size() == 2, "perdeu ao evoluir");
-		for (String x : Raridade.PEDRAS) for (int r = 1; r <= 6; r++) for (boolean a : new boolean[]{false, true}) {
+		for (String x : Raridade.PEDRAS) for (int r = 1; r <= Raridade.TOPO; r++) for (boolean a : new boolean[]{false, true}) {
 			var q = new Infusao.Pedra(Elemento.de(x), r);
 			c.assertTrue(!Infusao.bonus(q, a).isEmpty() && Infusao.bonus(q, a).values().stream().allMatch(n -> n > 0), "sem bônus: " + q);
 			if (r > 1) {
@@ -202,7 +202,7 @@ public class TesteRaridade implements FabricGameTest {
 		TreeMap<Integer, Integer> v = new TreeMap<>();
 		List<String> fora = new ArrayList<>();
 		for (int i = 0; i < 30000; i++) for (ItemStack d : Block.getDroppedStacks(m, c.getWorld(), onde, null, null, new ItemStack(Items.NETHERITE_PICKAXE))) {
-			var q = Infusao.pedra(d);
+			var q = Infusao.gema(d) != null ? new Infusao.Pedra(Infusao.gema(d), 1) : Infusao.pedra(d);
 			if (q == null || q.elemento() != Elemento.FOGO) fora.add(d.toString());
 			else v.merge(q.r(), 1, Integer::sum);
 		}

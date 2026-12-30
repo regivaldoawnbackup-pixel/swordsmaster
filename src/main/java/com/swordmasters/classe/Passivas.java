@@ -34,7 +34,8 @@ import static com.swordmasters.Util.*;
 public final class Passivas {
 	private record Conta(int n, long ate) {}
 
-	private static final Map<UUID, Conta> FURIA = new HashMap<>(), GARRAS = new HashMap<>(), FLECHAS = new HashMap<>(), CONTRA = new HashMap<>();
+	private static final Map<UUID, Conta> FURIA = new HashMap<>(), GARRAS = new HashMap<>(), FLECHAS = new HashMap<>(), CONTRA = new HashMap<>(), ONDA = new HashMap<>(), AVALANCHE = new HashMap<>(), FOME = new HashMap<>();
+	private static final Map<UUID, Vec3d> PARADO = new HashMap<>();
 
 	private Passivas() {}
 
@@ -68,6 +69,21 @@ public final class Passivas {
 	/** Flechas seguidas que acertaram, para o Olho do Falcão. */
 	static int sequencia(PlayerEntity p) {
 		return conta(FLECHAS, p);
+	}
+
+	/** Rei do Fundo: as habilidades voltam antes, ainda mais na chuva ou na água. */
+	static float recarga(PlayerEntity p, Ficha f) {
+		return passiva(f, "mares", 3) ? p.isWet() ? 0.6f : 0.8f : 1;
+	}
+
+	/** Além do Véu: a habilidade sai de novo logo depois, de graça. */
+	static void eco(PlayerEntity p, ServerWorld m, Classes.Ativa a, double d) {
+		Agenda.depois(12, () -> com.swordmasters.vila.Guerra.como(p, () -> {
+			if (!aqui(p, m) || !vale(p)) return;
+			roda(m, VAZIO, p.getPos(), 1.6, 12, 0, 1);
+			som(m, "entity.enderman.teleport", p.getPos(), 0.6, 0.8);
+			Habilidades.fazer(p, m, a, d);
+		}));
 	}
 
 	private static boolean cercado(PlayerEntity p) {
@@ -110,6 +126,11 @@ public final class Passivas {
 		if (ligado(p, "eterno")) n *= 1.5f;
 		if (ligado(p, "cheia")) n *= 2;
 		if (passiva(f, "crepusculo", 1) && (p.getWorld().getRegistryKey() != net.minecraft.world.World.OVERWORLD || noite(p))) n *= 1.25f;
+		if (passiva(f, "podridao", 3) && (alvo.hasStatusEffect(StatusEffects.POISON) || alvo.hasStatusEffect(StatusEffects.WITHER))) n *= 1.3f;
+		if (passiva(f, "aurora", 0) && mortoVivo(alvo)) n *= 1.5f;
+		if (passiva(f, "aurora", 3) && dia(p)) n *= 1.25f;
+		if (passiva(f, "montanhas", 2)) n *= 1 + 0.04f * conta(AVALANCHE, p);
+		if (passiva(f, "abismo", 2)) n *= 1 + 0.04f * conta(FOME, p);
 		if (passiva(f, "inverno", 2) && alvo.hasStatusEffect(StatusEffects.SLOWNESS)) n *= 1.35f;
 		if (passiva(f, "cinzas", 2) && alvo.isOnFire()) n *= 1.3f;
 		c = GARRAS.get(p.getUuid());
@@ -134,6 +155,11 @@ public final class Passivas {
 	private static boolean noite(PlayerEntity p) {
 		long h = p.getWorld().getTimeOfDay() % 24000;
 		return h > 13000 && h < 23000;
+	}
+
+	/** De dia no mundo normal, ou em qualquer dimensão em que a noite não chega. */
+	private static boolean dia(PlayerEntity p) {
+		return p.getWorld().getDimension().hasFixedTime() || !noite(p);
 	}
 
 	private static boolean pelasCostas(PlayerEntity p, LivingEntity alvo) {
@@ -164,6 +190,7 @@ public final class Passivas {
 				ferir(p, e, Classes.dano(f) * 0.18 * auge(f, "sanguinario"));
 			});
 		}
+		if (p.getWorld() instanceof ServerWorld m) golpeDeMonarca(p, f, e, m);
 		if (passiva(f, "inverno", 0)) efeito(e, StatusEffects.SLOWNESS, 3, 2);
 		if (passiva(f, "cinzas", 0)) queimar(e, 5);
 		if (passiva(f, "podridao", 0)) efeito(e, StatusEffects.WITHER, 4, 2);
@@ -177,6 +204,95 @@ public final class Passivas {
 		}
 	}
 
+	private static void golpeDeMonarca(PlayerEntity p, Ficha f, LivingEntity e, ServerWorld m) {
+		if (f.monarca.isEmpty() || !Classes.venceu(f)) return;
+		float sorte = p.getRandom().nextFloat();
+		if (passiva(f, "inverno", 3) && sorte < 0.2f && e.hasStatusEffect(StatusEffects.SLOWNESS)) {
+			Monarcas.congelar(e, 3);
+			roda(m, GELO, e.getPos(), e.getWidth() * 0.7, 12, 0, 1);
+			som(m, "block.glass.break", e.getPos(), 0.8, 1);
+		}
+		if (passiva(f, "lua", 3) && sorte < 0.25f && noite(p)) Agenda.depois(4, () -> {
+			if (!vale(e) || !aqui(p, m)) return;
+			Habilidades.corte(m, ASTRAL, peito(e), 1, 1.2);
+			som(m, "entity.player.attack.sweep", e.getPos(), 1.4, 0.8);
+			e.timeUntilRegen = 0;
+			ferir(p, e, p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE));
+		});
+		if (passiva(f, "aurora", 0)) efeito(e, StatusEffects.GLOWING, 4, 0);
+		if (passiva(f, "aurora", 3) && dia(p)) p.heal(2);
+		if (passiva(f, "mares", 0)) {
+			somar(ONDA, p, 4, 120);
+			if (conta(ONDA, p) == 4) {
+				ONDA.remove(p.getUuid());
+				Vec3d v = plana(p);
+				for (int i = 1; i <= 3; i++) for (int s = -1; s <= 1; s++) faisca(m, AGUA, p.getPos().add(v.multiply(i * 1.6)).add(-v.z * s * i * 0.6, 0.6, v.x * s * i * 0.6));
+				som(m, "entity.player.splash.high_speed", p.getPos(), 1, 0.8);
+				for (LivingEntity q : naFrente(p, 5.5, 0.5)) {
+					if (q != e) ferir(p, q, Classes.dano(f) * 0.6);
+					empurrarDe(q, p.getPos(), 0.9, 0.2);
+				}
+			}
+		}
+		if (passiva(f, "montanhas", 0) && sorte < 0.2f) {
+			com.swordmasters.rede.Golpes.zona(m, "espinhos", TERRA, e.getPos(), 1.2, 0, p.getPos());
+			efeito(e, StatusEffects.SLOWNESS, 2, 6);
+			som(m, "block.stone.break", e.getPos(), 0.6, 1.5);
+		}
+		if (passiva(f, "montanhas", 2)) somar(AVALANCHE, p, 10, 70);
+	}
+
+	/** O que cada monarca faz sozinho, uma vez por segundo. */
+	private static void porSegundo(PlayerEntity p, Ficha f, ServerWorld m, long tick) {
+		if (passiva(f, "cinzas", 3) && p.getHealth() < p.getMaxHealth() * 0.3f) {
+			p.setOnFireForTicks(30);
+			roda(m, FOGO, p.getPos(), 3.5, 14, tick * 0.05, 0.4);
+			for (LivingEntity e : preferir(perto(p, 4))) {
+				ferir(p, e, Classes.dano(f) * 0.5);
+				queimar(e, 3);
+			}
+		}
+		if (passiva(f, "tempestade", 3) && tick % 100 == 0) {
+			List<LivingEntity> l = monstros(p, 12);
+			if (!l.isEmpty()) Monarcas.raio(p, m, primeiros(l, 1).get(0), Classes.dano(f) * 1.2);
+		}
+		if (passiva(f, "aurora", 1)) for (PlayerEntity q : aliados(p, 8)) q.heal(q.getMaxHealth() * 0.01f);
+		if (passiva(f, "mares", 1)) {
+			efeitoOculto(p, StatusEffects.WATER_BREATHING, 12, 0);
+			efeitoOculto(p, StatusEffects.DOLPHINS_GRACE, 4, 0);
+		}
+		if (passiva(f, "montanhas", 3)) {
+			Vec3d antes = PARADO.put(p.getUuid(), p.getPos());
+			if (antes != null && antes.squaredDistanceTo(p.getPos()) < 0.04) {
+				ligar(p, "raiz", 1.2);
+				p.heal(p.getMaxHealth() * 0.02f);
+				roda(m, TERRA, p.getPos(), 0.9, 6, tick * 0.03, 0.1);
+			}
+		}
+		if (passiva(f, "abismo", 0)) for (LivingEntity e : monstros(p, 16)) {
+			Vec3d v = p.getEyePos().subtract(e.getEyePos());
+			if (e.getRotationVector().dotProduct(v.normalize()) < 0.8) continue;
+			efeito(e, StatusEffects.WEAKNESS, 2, 0);
+			efeito(e, StatusEffects.SLOWNESS, 2, 1);
+		}
+	}
+
+	private static final net.minecraft.util.Identifier FIRME = com.swordmasters.SwordMasters.id("pele_de_rocha");
+
+	/** Pele de Rocha: nada empurra quem é das Montanhas. */
+	private static void firmar(PlayerEntity p, Ficha f) {
+		var a = p.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE);
+		boolean quer = passiva(f, "montanhas", 1);
+		if (a == null || quer == a.hasModifier(FIRME)) return;
+		if (quer) a.addTemporaryModifier(new net.minecraft.entity.attribute.EntityAttributeModifier(FIRME, 1, net.minecraft.entity.attribute.EntityAttributeModifier.Operation.ADD_VALUE));
+		else a.removeModifier(FIRME);
+	}
+
+	/** Os ataques do mod empurram por conta própria; estes também param na rocha. */
+	public static boolean firme(LivingEntity e) {
+		return e instanceof PlayerEntity p && passiva(Niveis.de(p), "montanhas", 1);
+	}
+
 	// ---------- Dano recebido ----------
 	/** Devolve false para cancelar o dano. */
 	public static boolean podeFerir(PlayerEntity p, DamageSource fonte) {
@@ -187,6 +303,11 @@ public final class Passivas {
 		if (passiva(f, "tempestade", 1) && fonte.isIn(DamageTypeTags.IS_LIGHTNING)) return false;
 		if (passiva(f, "podridao", 1) && (fonte.isOf(DamageTypes.WITHER) || fonte.isOf(DamageTypes.STARVE))) return false;
 		if (fonte.getAttacker() != null && fonte.getAttacker() != p && passiva(f, "assassino", 1) && p.getRandom().nextFloat() < 0.15f * auge(f, "assassino")) {
+			avisar(p, "esquiva");
+			return false;
+		}
+		if (fonte.getAttacker() != null && fonte.getAttacker() != p && passiva(f, "abismo", 1) && p.getRandom().nextFloat() < 0.2f) {
+			if (p.getWorld() instanceof ServerWorld m) roda(m, VAZIO, p.getPos(), 0.8, 10, 0, 1);
 			avisar(p, "esquiva");
 			return false;
 		}
@@ -213,6 +334,8 @@ public final class Passivas {
 		if (ligado(p, "escudo")) n *= 0.4f;
 		if (ligado(p, "cheia")) n *= 0.6f;
 		if (passiva(f, "inverno", 1)) n *= 0.8f;
+		if (passiva(f, "mares", 1)) n *= p.isWet() ? 0.7f : 0.85f;
+		if (passiva(f, "montanhas", 1)) n *= 0.75f;
 		if (passiva(f, "guerreiro", 4) && cercado(p)) n *= 1 - 0.1f * auge(f, "guerreiro");
 		for (PlayerEntity q : aliados(p, 8)) if (passiva(Niveis.de(q), "guardiao", 3)) { // vale para ele e para quem luta perto dele
 			n *= q == p ? 0.92f : 0.8f;
@@ -240,8 +363,9 @@ public final class Passivas {
 				if (aqui(p, m) && vale(a)) Habilidades.lamina(p, m, a, Classes.dano(f) * 0.7 * auge(f, "invocador"), p.getPos().add(0, 3, 0));
 			});
 		}
-		if (!passiva(f, "guardiao", 1)) return;
-		float volta = Math.max(1, base * 0.3f * auge(f, "guardiao"));
+		boolean raiz = passiva(f, "montanhas", 3) && ligado(p, "raiz");
+		if (!passiva(f, "guardiao", 1) && !raiz) return;
+		float volta = Math.max(1, base * 0.3f * ((passiva(f, "guardiao", 1) ? auge(f, "guardiao") : 0) + (raiz ? 1 : 0)));
 		Agenda.depois(1, () -> {
 			if (vale(p) && vale(a)) a.damage(p.getDamageSources().thorns(p), volta);
 		});
@@ -251,6 +375,20 @@ public final class Passivas {
 	public static boolean podeMorrer(PlayerEntity p, DamageSource fonte) {
 		Ficha f = Niveis.de(p);
 		if (!Talentos.podeMorrer(p, fonte)) return false;
+		if (passiva(f, "aurora", 2) && !ligado(p, "renascer") && !fonte.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY) && p.getWorld() instanceof ServerWorld m) {
+			ligar(p, "renascer", 240);
+			p.setHealth(p.getMaxHealth() * 0.5f);
+			efeito(p, StatusEffects.RESISTANCE, 2, 2);
+			for (double r : new double[]{3, 6, 9}) onda(m, LUZ, p.getPos(), r);
+			som(m, "item.totem.use", p.getPos(), 1.4, 1);
+			for (LivingEntity e : perto(p, 9)) {
+				efeito(e, StatusEffects.BLINDNESS, 5, 0);
+				efeito(e, StatusEffects.WEAKNESS, 5, 1);
+				empurrarDe(e, p.getPos(), 1, 0.3);
+			}
+			avisar(p, "renasceu");
+			return false;
+		}
 		if (!passiva(f, "guardiao", 2) || ligado(p, "inabalavel") || fonte.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY) || !(p.getWorld() instanceof ServerWorld m)) return true;
 		ligar(p, "inabalavel", 180 / auge(f, "guardiao"));
 		p.setHealth(p.getMaxHealth() * 0.4f);
@@ -278,6 +416,7 @@ public final class Passivas {
 			ligar(p, "sede", 8);
 			efeito(p, StatusEffects.SPEED, 5, 1);
 		}
+		if (passiva(f, "abismo", 2)) somar(FOME, p, 10, 600);
 		Vec3d pos = morto.getPos();
 		if (passiva(f, "crepusculo", 0) && morto instanceof Monster && p.getWorld() == m) Agenda.depois(10, () -> {
 			if (aqui(p, m)) Monarcas.erguer(p, m, 1, pos.add(0, 0.2, 0));
@@ -306,7 +445,9 @@ public final class Passivas {
 		if (tick % 8 == 0 && Classes.graal(f) && !ligado(p, "veu") && !p.isSpectator())
 			for (double g : new double[]{tick * 0.12, tick * 0.12 + Math.PI})
 				m.spawnParticles(Util.po(LUZ, 0.6f), p.getX() + Math.cos(g) * 0.45, p.getY() + 2.4, p.getZ() + Math.sin(g) * 0.45, 1, 0, 0, 0, 0);
+		if (tick % 20 == 0) firmar(p, f);
 		if (tick % 20 != 0 || !Classes.venceu(f) || f.nivel < Classes.MONARCA) return;
+		if (!p.isSpectator()) porSegundo(p, f, m, tick);
 		if (passiva(f, "lua", 0)) {
 			boolean cheia = ligado(p, "cheia");
 			efeitoOculto(p, StatusEffects.SPEED, 4, cheia ? 2 : 1);
@@ -322,6 +463,10 @@ public final class Passivas {
 		FURIA.remove(id);
 		FLECHAS.remove(id);
 		CONTRA.remove(id);
+		ONDA.remove(id);
+		AVALANCHE.remove(id);
+		FOME.remove(id);
+		PARADO.remove(id);
 		GARRAS.remove(id);
 		Talentos.esquecer(id);
 	}

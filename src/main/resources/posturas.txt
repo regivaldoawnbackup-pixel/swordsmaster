@@ -166,6 +166,60 @@ guarda_podridao golpe 92 -5 9.6 -5.4 -0.84 0.1 -0.53 -0.1 0.96 0.25 -24 22 20 -2
 guarda_podridao impacto 24 A esporo#b8f048,veneno
 guarda_podridao impacto 48 B esporo#b8f048,veneno
 guarda_podridao impacto 74 U esporo#b8f048,veneno
+guarda_aurora parado 0 -4.2 8.6 -6 0.12 -0.98 -0.12 0 -0.12 -0.98 8 0 0 0 0 h
+guarda_aurora luta 0 -5.8 4.4 -3.4 0.3 -0.26 -0.92 0 0.92 -0.3 34 2 0 0 0 h
+guarda_aurora golpe 13.7 -7.4 6.4 3 0.1 -0.05 -0.99 0 0.99 -0.05 50 -3 28 -20 0 h
+guarda_aurora golpe 17.5 -7.4 6.4 3 0.1 -0.05 -0.99 0 0.99 -0.05 50 -3 28 -20 0 h
+guarda_aurora golpe 20 -2 4.6 -10.4 0.04 0 -1 0 1 0 -22 16 -44 38 0 h
+guarda_aurora golpe 23 -2.4 5 -9.4 0.04 0.02 -1 0 1 0 -18 14 -40 34 0 h
+guarda_aurora golpe 27 -2.4 5 -9.4 0.04 0.02 -1 0 1 0 -18 14 -40 34 0 h
+guarda_aurora golpe 29.9 -7.4 6.4 3 0.1 -0.05 -0.99 0 0.99 -0.05 50 -3 28 -20 0 h
+guarda_aurora golpe 31.5 -7.4 6.4 3 0.1 -0.05 -0.99 0 0.99 -0.05 50 -3 28 -20 0 h
+guarda_aurora golpe 34 -2 4.6 -10.4 0.04 0 -1 0 1 0 -22 16 -44 38 0 h
+guarda_aurora golpe 37 -2.4 5 -9.4 0.04 0.02 -1 0 1 0 -18 14 -40 34 0 h
+guarda_aurora golpe 38 -2.4 5 -9.4 0.04 0.02 -1 0 1 0 -18 14 -40 34 0 h
+guarda_aurora golpe 47.7 -9 5 2.4 -0.8 0.05 0.6 -0.6 0 -0.8 50 6 24 -22 0 h
+guarda_aurora golpe 51.5 -9 5 2.4 -0.8 0.05 0.6 -0.6 0 -0.8 50 6 24 -22 0 h
+guarda_aurora golpe 54 -9.4 5.2 -3.4 -0.94 0.05 -0.34 -0.34 0 -0.94 -26 9 -20 24 -190 h
+guarda_aurora golpe 57 -8.4 5.6 -5.4 -0.7 0.05 -0.7 0.7 0 -0.7 -34 8 -16 18 -320 h
+guarda_aurora golpe 61 -8.4 5.6 -5.4 -0.7 0.05 -0.7 0.7 0 -0.7 -34 8 -16 18 -360 h
+guarda_aurora golpe 71.9 -1 -5 -6 0 0.98 -0.2 0 -0.2 -0.98 0 -10 10 -8 -360 h
+guarda_aurora golpe 77.5 -1 -5 -6 0 0.98 -0.2 0 -0.2 -0.98 0 -10 10 -8 -360 h
+guarda_aurora golpe 80 -1 9 -7.6 0 1 -0.05 0 -0.05 -1 0 18 6 -8 -360 h
+guarda_aurora golpe 83 -1 9.6 -7.4 0 1 -0.05 0 -0.05 -1 0 20 6 -8 -360 h
+guarda_aurora golpe 87 -1 9.6 -7.4 0 1 -0.05 0 -0.05 -1 0 20 6 -8 -360 h
+guarda_aurora golpe 98 -5.8 4.4 -3.4 0.3 -0.26 -0.92 0 0.92 -0.3 34 2 0 0 -360 h
+guarda_aurora impacto 20 D pena#fff0dc,luz
+guarda_aurora impacto 34 D pena#fff0dc,luz
+guarda_aurora impacto 54 S pena#fff0dc,luz
+guarda_aurora impacto 80 G pena#fff0dc,luz
+guarda_mares parado 0 -5.4 9.4 -4.4 -0.1 -0.98 -0.16 0 -0.16 0.98 4 3 0 0 0 h
+guarda_mares luta 0 -6.2 8.8 -2.4 0.36 -0.44 -0.82 0 0.86 -0.44 30 8 0 0 0 h
+guarda_mares golpe 16.8 -7 11 3 -0.2 0.7 0.68 0 -0.7 0.7 44 18 -18 26 0 h
+guarda_mares golpe 21.5 -7 11 3 -0.2 0.7 0.68 0 -0.7 0.7 44 18 -18 26 0 h
+guarda_mares golpe 24 -4 6 -9.6 -0.05 -0.1 -0.99 0 -0.99 0.1 4 2 24 -28 0 h
+guarda_mares golpe 27 -3 -6.4 -4 0.1 -0.86 0.5 0 -0.5 -0.86 -18 -12 28 -26 0 h
+guarda_mares golpe 31 -3 -6.4 -4 0.1 -0.86 0.5 0 -0.5 -0.86 -18 -12 28 -26 0 h
+guarda_mares golpe 36.6 -7.4 6.4 3 0.1 -0.05 -0.99 0 0.99 -0.05 50 -3 28 -20 0 h
+guarda_mares golpe 39.5 -7.4 6.4 3 0.1 -0.05 -0.99 0 0.99 -0.05 50 -3 28 -20 0 h
+guarda_mares golpe 42 -2 4.6 -10.4 0.04 0 -1 0 1 0 -22 16 -44 38 0 h
+guarda_mares golpe 45 -2.4 5 -9.4 0.04 0.02 -1 0 1 0 -18 14 -40 34 0 h
+guarda_mares golpe 49 -2.4 5 -9.4 0.04 0.02 -1 0 1 0 -18 14 -40 34 0 h
+guarda_mares golpe 55.7 -4 -8.4 -1 0.06 -1 -0.02 0 0.02 -1 14 -10 14 -12 0 h
+guarda_mares golpe 59.5 -4 -8.4 -1 0.06 -1 -0.02 0 0.02 -1 14 -10 14 -12 0 h
+guarda_mares golpe 62 -4 -9 -1 0.06 -1 -0.02 0 0.02 -1 14 -14 14 -12 0 h
+guarda_mares golpe 65 -4 -8.6 -1 0.06 -1 -0.02 0 0.02 -1 14 -12 14 -12 0 h
+guarda_mares golpe 69 -4 -8.6 -1 0.06 -1 -0.02 0 0.02 -1 14 -12 14 -12 0 h
+guarda_mares golpe 76.8 -1 -7.4 -1 0 -0.4 0.92 0 -0.92 -0.4 6 -14 20 -10 0 h
+guarda_mares golpe 81.5 -1 -7.4 -1 0 -0.4 0.92 0 -0.92 -0.4 6 -14 20 -10 0 h
+guarda_mares golpe 84 -1 6.6 -10 0 0.2 -0.98 0 0.98 0.2 0 22 -42 36 0 h
+guarda_mares golpe 87 -0.8 10.2 -8 0 0.52 -0.85 0 0.85 0.52 0 30 -44 36 0 h
+guarda_mares golpe 91 -0.8 10.2 -8 0 0.52 -0.85 0 0.85 0.52 0 30 -44 36 0 h
+guarda_mares golpe 102 -6.2 8.8 -2.4 0.36 -0.44 -0.82 0 0.86 -0.44 30 8 0 0 0 h
+guarda_mares impacto 24 U agua,faisca#90f4ff
+guarda_mares impacto 42 D agua,faisca#90f4ff
+guarda_mares impacto 62 H agua,faisca#90f4ff
+guarda_mares impacto 84 C agua,faisca#90f4ff
 mestre parado 0 -1 3.8 -8.6 0 1 -0.08 0 -0.08 -1 0 1 3 -3 0 c
 mestre luta 0 -5.4 1.6 -2.6 0.12 -0.9 0.42 0 -0.42 -0.9 30 3 24 -24 0 c
 mestre golpe 12.6 -6.4 -3.6 -2.4 -0.2 -0.62 0.75 0 -0.75 -0.62 40 -5 26 -18 0 c

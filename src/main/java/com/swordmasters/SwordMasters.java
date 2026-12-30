@@ -199,7 +199,7 @@ public class SwordMasters implements ModInitializer {
 	/** Os seis minérios das raridades e as duas bancadas. */
 	private static void raridades() {
 		String[] m = com.swordmasters.raridade.Raridade.METAIS;
-		for (int i = 0; i < m.length; i++) {
+		for (int i = 0; i < com.swordmasters.raridade.Raridade.MINERIOS; i++) {
 			int brilho = i < 3 ? 0 : i + 2;
 			AbstractBlock.Settings s = AbstractBlock.Settings.create().mapColor(i < 3 ? MapColor.STONE_GRAY : i == 3 ? MapColor.DARK_RED : MapColor.PALE_YELLOW).strength(3 + i * 0.5f, 1200).requiresTool().luminance(x -> brilho);
 			if (i == 3) s.sounds(BlockSoundGroup.NETHER_ORE);
@@ -280,8 +280,11 @@ public class SwordMasters implements ModInitializer {
 		// cada pedra ao lado das suas raridades
 		List<ItemConvertible> pedras = new ArrayList<>(RARIDADES);
 		pedras.addAll(com.swordmasters.raridade.Raridade.ITENS.stream().filter(i -> !Registries.ITEM.getId(i).getPath().startsWith("pedra_")).toList());
-		for (String e : com.swordmasters.raridade.Raridade.PEDRAS) for (int r = 1; r <= 6; r++) pedras.add(com.swordmasters.raridade.Raridade.pedra(e, r));
-		aba("pedras", "pedra_fogo_5", pedras);
+		for (String e : com.swordmasters.raridade.Raridade.PEDRAS) {
+			pedras.add(com.swordmasters.raridade.Raridade.pedra(e, 1));
+			for (int r = 1; r <= com.swordmasters.raridade.Raridade.TOPO; r++) pedras.add(com.swordmasters.raridade.Raridade.runa(e, r));
+		}
+		aba("pedras", "pedra_fogo_7", pedras);
 		List<ItemConvertible> reino = new ArrayList<>(com.swordmasters.mundo.Reino.ITENS);
 		reino.addAll(com.swordmasters.mundo.TrofeuBlock.TODOS);
 		aba("reino", "ancora_fenda", reino);
@@ -309,7 +312,7 @@ public class SwordMasters implements ModInitializer {
 					RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("veio_" + tipo)));
 		}
 		String[] m = com.swordmasters.raridade.Raridade.METAIS;
-		for (int i = 0; i < m.length; i++) BiomeModifications.addFeature(i < 3 ? BiomeSelectors.foundInOverworld() : i == 3 ? BiomeSelectors.foundInTheNether() : BiomeSelectors.foundInTheEnd(), GenerationStep.Feature.UNDERGROUND_ORES,
+		for (int i = 0; i < com.swordmasters.raridade.Raridade.MINERIOS; i++) BiomeModifications.addFeature(i < 3 ? BiomeSelectors.foundInOverworld() : i == 3 ? BiomeSelectors.foundInTheNether() : BiomeSelectors.foundInTheEnd(), GenerationStep.Feature.UNDERGROUND_ORES,
 				RegistryKey.of(RegistryKeys.PLACED_FEATURE, id("veio_" + m[i])));
 	}
 
@@ -450,11 +453,18 @@ public class SwordMasters implements ModInitializer {
 			if (!vivo) novo.setHealth(novo.getMaxHealth());
 			Niveis.salvar(novo);
 		});
+		net.fabricmc.fabric.api.event.player.UseItemCallback.EVENT.register((p, mundo, mao) -> {
+			ItemStack s = p.getStackInHand(mao);
+			if (!s.isOf(Registries.ITEM.get(id(Monarcas.COROA)))) return net.minecraft.util.TypedActionResult.pass(s);
+			if (!mundo.isClient) Monarcas.tentar(p);
+			return net.minecraft.util.TypedActionResult.success(s);
+		});
 		AttackEntityCallback.EVENT.register((p, mundo, mao, alvo, hit) -> {
 			if (!mundo.isClient && !p.isSpectator() && alvo instanceof LivingEntity e && e.isAlive()) {
 				Niveis.roubarVida(p);
 				Bonus.aoAcertar(p, e);
 				Passivas.acertar(p, e);
+				com.swordmasters.classe.Runas.acertar(p, e);
 				com.swordmasters.equipamento.Encantos.acertar(p, e);
 				com.swordmasters.classe.Duplo.acertar(p, e);
 			}

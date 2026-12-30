@@ -133,6 +133,10 @@ public final class Rede {
 				com.swordmasters.classe.Caminhos.trocar(p);
 				return;
 			}
+			case "coroa" -> {
+				Monarcas.tentar(p);
+				return;
+			}
 			case "vocacao" -> com.swordmasters.classe.Vocacao.escolher(p, a.alvo);
 			case "brasao" -> f.semBrasao = !f.semBrasao;
 			case "item" -> {

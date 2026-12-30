@@ -83,7 +83,7 @@ final class Ataques {
 			case "mestre" -> 70;
 			case "colosso" -> 90;
 			case "soberano", "arauto" -> 80;
-			case "soberano_2", "guarda_tempestade", "guarda_lua", "devorador" -> 60;
+			case "soberano_2", "guarda_tempestade", "guarda_lua", "guarda_abismo", "devorador" -> 60;
 			case "senhor_brasas", "hidra", "forjador", "rei_partido", "ferrugem" -> 70;
 			case "tita_areia" -> 85;
 			default -> 75;
@@ -97,7 +97,7 @@ final class Ataques {
 	}
 
 	/** Estes têm uma sequência só deles com a arma na mão, sempre o último ataque da lista. */
-	static final Set<String> ARMADOS = Set.of("arauto", "carcereiro", "conde", "guarda_inverno", "guarda_tempestade", "guarda_crepusculo", "guarda_podridao", "mestre", "soberano", "soberano_2", "senhor_brasas", "forjador", "rei_partido", "ferrugem");
+	static final Set<String> ARMADOS = Set.of("arauto", "carcereiro", "conde", "guarda_inverno", "guarda_tempestade", "guarda_crepusculo", "guarda_podridao", "guarda_aurora", "guarda_mares", "mestre", "soberano", "soberano_2", "senhor_brasas", "forjador", "rei_partido", "ferrugem");
 
 	private static int comuns(String id) {
 		return id.equals("soberano_2") || id.equals("rei_partido") || id.equals("ferrugem") ? 6 : id.startsWith("guarda_") ? 4 : id.equals("forjador") || id.equals("tita_eras") ? 5 : 3;
@@ -220,6 +220,10 @@ final class Ataques {
 						case "guarda_tempestade" -> paraRaio(c, m, l, furia);
 						case "guarda_podridao" -> pocas(c, m, l, furia ? 4 : 3);
 						case "guarda_lua" -> cacada(c, m, l, furia);
+						case "guarda_aurora" -> alvorada(c, m, furia);
+						case "guarda_mares" -> ressaca(c, m, l, furia);
+						case "guarda_montanhas" -> desabar(c, m, l, furia);
+						case "guarda_abismo" -> olhar(c, m, l, furia);
 						default -> metades(c, m, l, furia);
 					}
 					return;
@@ -230,6 +234,10 @@ final class Ataques {
 					case "guarda_tempestade" -> Elemento.RAIO;
 					case "guarda_podridao" -> Elemento.VENENO;
 					case "guarda_lua" -> Elemento.ASTRAL;
+					case "guarda_aurora" -> Elemento.LUZ;
+					case "guarda_mares" -> Elemento.AGUA;
+					case "guarda_montanhas" -> Elemento.TERRA;
+					case "guarda_abismo" -> Elemento.VAZIO;
 					default -> Elemento.SOMBRA;
 				};
 				Consumer<LivingEntity> e = switch (cor) {
@@ -242,7 +250,8 @@ final class Ataques {
 				if (n == 0) chuva(c, m, l, furia, cor, 13, e);
 				else if (n == 1) explosao(c, m, furia ? 8 : 6, cor, 18, e);
 				else if (cor == Elemento.FOGO) meteoros(c, m, l, furia);
-				else if (cor == Elemento.RAIO || cor == Elemento.ASTRAL) investida(c, m, l, 18, cor, NADA);
+				else if (cor == Elemento.TERRA) pisao(c, m, furia);
+				else if (cor == Elemento.RAIO || cor == Elemento.ASTRAL || cor == Elemento.VAZIO) investida(c, m, l, 18, cor, NADA);
 				else linha(c, m, l, furia, cor, 15, e);
 			}
 		}
@@ -360,6 +369,24 @@ final class Ataques {
 				Agenda.depois(44, () -> {
 					for (PlayerEntity p : l) if (Util.vale(p)) zona(c, m, "relampago", Elemento.RAIO, p.getPos(), 2.8, 22 * f, 20, ATORDOA);
 				});
+			}
+			case "guarda_aurora" -> { // duas estocadas de luz, uma volta da lança e o amanhecer fincado no chão
+				vez(c, l, 20, 14, (o, a) -> reta(c, m, "pilar", Elemento.LUZ, o, a, 8, 1, 14 * f, 14, NADA));
+				vez(c, l, 34, 9, (o, a) -> reta(c, m, "pilar", Elemento.LUZ, o, a, 8, 1, 14 * f, 9, NADA));
+				vez(c, l, 54, 14, (o, a) -> zona(c, m, "giro", Elemento.LUZ, o, 5.2, 17 * f, 14, NADA));
+				vez(c, l, 80, 18, (o, a) -> {
+					for (int i = 0; i < 6; i++) reta(c, m, "pilar", Elemento.LUZ, o, a + i * Math.PI / 3, 5, 1.3, 20 * f, 18, NADA);
+				});
+				for (int t : new int[]{20, 34, 54, 80}) ar(c, m, t, "block.amethyst_block.chime", 0.6 + t * 0.008);
+			}
+			case "guarda_mares" -> { // fura de baixo para cima, crava, varre e chama a onda
+				vez(c, l, 24, 16, (o, a) -> leque(c, m, "lamina", Elemento.AGUA, o, a, 1.3, 5.4, 15 * f, 16, NADA));
+				vez(c, l, 42, 12, (o, a) -> reta(c, m, "terremoto", Elemento.AGUA, o, a, 6, 1.3, 16 * f, 12, poe(StatusEffects.SLOWNESS, 2, 1)));
+				vez(c, l, 62, 14, (o, a) -> zona(c, m, "giro", Elemento.AGUA, o, 5.4, 17 * f, 14, NADA));
+				vez(c, l, 84, 16, (o, a) -> {
+					for (int i = 0; i < 3; i++) roda(c, m, Elemento.AGUA, o, 3.4 + i * 3.2, 20 * f, 16 + i * 7, NADA);
+				});
+				for (int t : new int[]{24, 42, 62, 84}) ar(c, m, t, "entity.player.splash.high_speed", 0.7);
 			}
 			case "guarda_crepusculo" -> { // duas voltas da foice: primeiro perto, depois longe
 				vez(c, l, 26, 20, (o, a) -> zona(c, m, "giro", Elemento.SOMBRA, o, 4.4, 17 * f, 20, poe(StatusEffects.DARKNESS, 3, 0)));
@@ -648,6 +675,85 @@ final class Ataques {
 	private static void soprar(LivingEntity p, Vec3d v, double f) {
 		Vec3d x = p.getVelocity();
 		Util.empurrar(p, x.x + v.x * f, x.z + v.z * f, x.y);
+	}
+
+	/** Feixes de luz giram devagar em volta: ande junto com eles. */
+	private static void alvorada(Monstro c, ServerWorld m, boolean furia) {
+		c.animar("invocar");
+		Vec3d o = c.getPos();
+		double a0 = c.getRandom().nextDouble() * 6, lado = (c.getRandom().nextBoolean() ? 1 : -1) * 0.21;
+		int raios = furia ? 5 : 4;
+		Util.som(m, "block.beacon.power_select", o, 0.7, 2.5);
+		for (int k = 0; k < 11; k++) for (int b = 0; b < raios; b++) {
+			double a = a0 + b * Math.PI * 2 / raios + k * lado;
+			Agenda.depois(1 + k * 9, () -> {
+				if (pode(c)) reta(c, m, "pilar", Elemento.LUZ, o, a, 7, 1.05, 16, 20, NADA);
+			});
+		}
+	}
+
+	/** Uma parede de ondas atravessa a arena com uma brecha: corra para ela. */
+	private static void ressaca(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		c.animar("invocar");
+		Util.som(m, "item.trident.riptide_3", c.getPos(), 0.5, 3);
+		for (int vez = 0; vez < (furia ? 3 : 2); vez++) Agenda.depois(8 + vez * 46, () -> {
+			if (!pode(c)) return;
+			PlayerEntity p = l.get(c.getRandom().nextInt(l.size()));
+			if (!Util.vale(p)) return;
+			double a = c.getRandom().nextDouble() * 6.283;
+			Vec3d v = new Vec3d(Math.cos(a), 0, Math.sin(a)), t = new Vec3d(-v.z, 0, v.x), de = p.getPos().subtract(v.multiply(11));
+			int livre = c.getRandom().nextInt(7) - 3;
+			for (int s = -4; s <= 4; s++) {
+				if (s == livre || s == livre + 1) continue;
+				Vec3d q = de.add(t.multiply(s * 2.7));
+				for (int i = 0; i < 9; i++) {
+					Vec3d z = q.add(v.multiply(i * 2.7));
+					Agenda.depois(1 + i * 4, () -> zona(c, m, "terremoto", Elemento.AGUA, z, 1.5, 19, 22, x -> Util.empurrar(x, v.x * 0.8, v.z * 0.8, 0.3)));
+				}
+			}
+		});
+	}
+
+	/** Pedras caem em volta e abrem anéis; ficar embaixo de uma é pior do que correr. */
+	private static void desabar(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		c.animar("pisao");
+		Util.som(m, "entity.warden.roar", c.getPos(), 0.5, 3);
+		for (PlayerEntity p : l) for (int i = 0; i < (furia ? 5 : 4); i++) Agenda.depois(10 + i * 22, () -> {
+			if (!pode(c) || !Util.vale(p)) return;
+			Vec3d q = p.getPos();
+			Golpes.livre(m, "meteoro", Elemento.TERRA, q, Vec3d.ZERO, 3, 24, 10);
+			zona(c, m, "espinhos", Elemento.TERRA, q, 3, 22, 24, ATORDOA);
+			Agenda.depois(24, () -> {
+				if (!pode(c)) return;
+				Util.som(m, "entity.generic.explode", q, 0.6, 2);
+				roda(c, m, Elemento.TERRA, q, 6, 14, 12, NADA);
+			});
+		});
+	}
+
+	/** O olho abre: quem estiver olhando para ele quando o brilho acabar leva o golpe. */
+	private static void olhar(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		c.animar("feixe");
+		dizer(c, m, Text.translatable("swordmasters.aviso.vire").formatted(net.minecraft.util.Formatting.AQUA));
+		for (int vez = 0; vez < (furia ? 3 : 2); vez++) {
+			Agenda.depois(1 + vez * 44, () -> {
+				if (!pode(c)) return;
+				Golpes.preso(m, "carga", Elemento.VAZIO, c, null, Vec3d.ZERO, c.getWidth() + 1.5, 34, 6);
+				Util.som(m, "entity.warden.sonic_charge", c.getPos(), 1.1, 3);
+			});
+			Agenda.depois(36 + vez * 44, () -> {
+				if (!pode(c)) return;
+				Util.som(m, "entity.warden.sonic_boom", c.getPos(), 0.9, 3);
+				Util.onda(m, Elemento.VAZIO, c.getPos(), 14);
+				for (LivingEntity x : vitimas(c, m, 40)) {
+					Vec3d v = c.getPos().add(0, c.getHeight() * 0.6, 0).subtract(x.getEyePos());
+					if (!x.canSee(c) || x.getRotationVector().dotProduct(v.normalize()) < 0.45) continue;
+					bater(c, x, 24);
+					Util.efeito(x, StatusEffects.DARKNESS, 4, 0);
+					Util.efeito(x, StatusEffects.WEAKNESS, 5, 1);
+				}
+			});
+		}
 	}
 
 	/** Braços de fogo giram para fora: fique entre eles. */
@@ -1273,7 +1379,7 @@ final class Ataques {
 			case "carcereiro" -> Elemento.WITHER;
 			case "devorador" -> Elemento.ASTRAL;
 			case "soberano_2", "rei_partido" -> Elemento.SUPREMO;
-			case "arauto" -> Elemento.LUZ;
+			case "arauto", "guarda_aurora" -> Elemento.LUZ;
 			case "ferrugem" -> Elemento.VAZIO;
 			default -> null;
 		};

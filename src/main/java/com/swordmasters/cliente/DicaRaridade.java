@@ -17,6 +17,11 @@ final class DicaRaridade {
 
 	/** O Mítico pulsa entre o vermelho e o dourado. */
 	static int cor(Raridade r) {
+		if (r == Raridade.DIVINO) { // branco, ouro e azul-claro
+			float t = (float) (Util.getMeasuringTimeMs() % 2400) / 2400 * 3;
+			int[] c = {0xFFFFFBE0, 0xFFFFD86A, 0xFF9FF0FF};
+			return ColorHelper.Argb.lerp(t % 1, c[(int) t % 3], c[((int) t + 1) % 3]) & 0xFFFFFF;
+		}
 		if (r != Raridade.MITICO) return r.cor;
 		float t = 0.5f + 0.5f * (float) Math.sin(Util.getMeasuringTimeMs() / 380.0);
 		return ColorHelper.Argb.lerp(t * 0.75f, 0xFFFF3D5E, 0xFFFFC24A) & 0xFFFFFF;
@@ -45,6 +50,8 @@ final class DicaRaridade {
 		if (p != null) {
 			novo.add(Text.translatable("swordmasters.inf.arma", Infusao.texto(p, false)).formatted(Formatting.AQUA));
 			novo.add(Text.translatable("swordmasters.inf.armadura", Infusao.texto(p, true)).formatted(Formatting.AQUA));
+			Text faz = Text.translatable("swordmasters.inf.d." + p.elemento().id());
+			novo.add(p.r() >= com.swordmasters.classe.Runas.DESPERTA ? Text.translatable("swordmasters.inf.desperta", com.swordmasters.classe.Runas.chance(p.r()), faz).formatted(Formatting.GOLD) : Text.translatable("swordmasters.inf.dorme", faz).formatted(Formatting.DARK_GRAY));
 		}
 		if (com.swordmasters.oficina.Aparencia.mudou(s)) novo.add(Text.translatable("swordmasters.ap.linha", Text.literal(Formatting.strip(com.swordmasters.oficina.Aparencia.de(s).getName().getString()))).formatted(Formatting.LIGHT_PURPLE));
 		if (Infusao.serve(s)) {

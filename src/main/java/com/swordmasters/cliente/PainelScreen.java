@@ -1037,7 +1037,29 @@ public class PainelScreen extends Screen {
 				y = recado(tr("cl.prova"), y);
 				if (f.nivel >= Classes.PROVA) botao("calice", cx, y, 130, 16, tr("cl.pedir_calice"), OURO, true, () -> SwordMastersCliente.pedir("item", 0, 0));
 				y += 20;
-			} else if (quem == 2 && f.monarca.isEmpty()) y = recado(tr("cl.sem_monarca"), y);
+			} else if (quem == 2 && f.monarca.isEmpty()) {
+				y = recado(tr("cl.sem_monarca"), y);
+				boolean cria = client != null && client.player != null && client.player.isCreative();
+				int tem = client == null || client.player == null ? 0 : client.player.getInventory().count(item("coroa_vazia").getItem());
+				cartao(cx, y, cw - 4, 38, 0.15f, OURO);
+				d.item(item("coroa_vazia"), cx + 8, y + 9, 20);
+				d.texto(tr("cl.sorteio", com.swordmasters.classe.Monarcas.chance(f)), cx + 36, y + 15, 0.9f, OURO);
+				botao("coroa", cx + cw - 146, y + 11, 134, 16, tr("cl.coroa", tem), OURO, f.nivel >= Classes.CHAVE && !f.classe.isEmpty() && (tem > 0 || cria), () -> perguntar(tr("cl.coroa.titulo"), tr("cl.coroa.diz"), () -> SwordMastersCliente.pedir("coroa", 0, 0)));
+				y += 46;
+				d.texto(tr("cl.tronos"), cx + 2, y, 0.8f, BRANCO);
+				y += 12;
+				float mw = (cw - 8) / 2;
+				for (int i = 0; i < Classes.MONARCAS.size(); i++) { // os dez que podem aparecer
+					String k = Classes.MONARCAS.get(i);
+					float x = cx + i % 2 * (mw + 4), yy = y + i / 2 * 32;
+					Text n = Classes.nome(k), r = tr("monarca." + k + ".resumo");
+					cartao(x, yy, mw, 29, 0.1f, corDe(k));
+					icone(k, x + 4, yy + 5, 18);
+					d.texto(n, x + 27, yy + 6, Math.min(0.85f, (mw - 32) / Desenho.largura(n, 1)), corDe(k));
+					d.texto(r, x + 27, yy + 17, Math.min(0.65f, (mw - 32) / Desenho.largura(r, 1)), CINZA);
+				}
+				y += (Classes.MONARCAS.size() + 1) / 2 * 32;
+			}
 			else {
 				if (quem == 2) {
 					if (f.dom) y = recado(tr("cl.dom"), y);

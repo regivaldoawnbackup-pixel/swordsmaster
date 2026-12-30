@@ -118,7 +118,7 @@ public final class Baus {
 
 	private static LootPool.Builder sorteio(int[] pesos, float chance, int min, int max, java.util.function.IntFunction<LootTable> de) {
 		LootPool.Builder p = LootPool.builder().rolls(UniformLootNumberProvider.create(min, max)).conditionally(RandomChanceLootCondition.builder(Math.min(1, chance * com.swordmasters.Config.de("baus"))));
-		for (int r = 1; r <= 6; r++) {
+		for (int r = 1; r <= pesos.length; r++) {
 			if (pesos[r - 1] == 0) continue;
 			LootTable t = de.apply(r);
 			if (t != null) p.with(LootTableEntry.builder(t).weight(pesos[r - 1]));

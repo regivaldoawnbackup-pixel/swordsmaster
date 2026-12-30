@@ -298,6 +298,53 @@ hc_ceifa_rubra_1=lambda i:(i.s('foice',4,1,'aco','madeira'),i.s('coracao',0,7,'s
 hc_orbe_laminas_0=lambda i:(i.disco(10,5,4.6,'sangue',True,3.7),i.l(10,0,10,2,'sangue',3),i.l(13,5,15,5,'sangue',3),i.esp(4,11,4,'vazio',cabo=2)),
 hc_orbe_laminas_1=lambda i:(i.disco(7.5,7.5,2.8,'vazio'),i.espv(7,3,3,'aco',cabo=0),i.espv(7,11,3,'aco',cima=False,cabo=0),i.l(0,7,3,7,'aco',4,cont=True),i.l(12,7,15,7,'aco',4,cont=True),i.pt('ouro',(3,6),(3,8),(12,6),(12,8),t=3)),
 )
+RAIOS=lambda i,r,cx=7.5,cy=7.5,de=3,ate=7:[i.l(cx+a*de,cy+b*de,cx+a*ate,cy+b*ate,r,3,cont=True,fim=2) for a,b in((1,0),(-1,0),(0,1),(0,-1),(.75,.75),(-.75,.75),(.75,-.75),(-.75,-.75))]
+OLHO=lambda i,x,y,r='vazio':i.s('olho',x,y,r)
+cada(
+# ---------- Aurora ----------
+hc_aurora_0=lambda i:(i.l(1,14,9,6,'ouro',3,cont=True),i.l(2,14,9,7,'ouro',1),i.l(9,6,14,1,'luz',4,cont=True),i.l(8,6,13,1,'luz',3,cont=True),i.l(10,6,14,2,'luz',2,cont=True),i.l(9,6,14,1,'luz',4),i.l(6,7,8,9,'sangue',3)),
+hc_aurora_1=lambda i:(i.s('asa',5,0,'luz'),i.pt('luz',(2,9),(4,11),(1,12),(6,12),(3,14),(7,14),t=3)),
+hc_aurora_2=lambda i:(i.disco(7.5,7.5,7,'luz',True,6),i.disco(7.5,7.5,2.6,'ouro'),i.pt('luz',(7,2),(7,13),(2,7),(13,7),(4,4),(11,11),(4,11),(11,4),t=3)),
+hc_aurora_3=lambda i:([i.l(7.5+a*5,10+b*5,7.5+a*9,10+b*9,'ouro',3,cont=True,fim=2) for a,b in((0,-1),(.7,-.7),(-.7,-.7),(.95,-.3),(-.95,-.3))],i.disco(7.5,11,4.4,'luz',arco=(0,180)),i.l(0,12,15,12,'couro',2,cont=True),i.l(1,14,14,14,'couro',1)),
+pa_aurora_0=lambda i:(i.disco(7.5,8,3,'luz'),i.pt('luz',(7,2),(8,1),(2,8),(1,7),(13,8),(14,9),(7,14),(12,3),(3,13)),i.pt('ouro',(3,3),(12,13),t=3)),
+pa_aurora_1=lambda i:(i.s('coracao',1,5,'sangue'),i.s('coracao',8,2,'luz')),
+pa_aurora_2=lambda i:(i.s('fenix',2,4,'luz','ouro'),i.pt('luz',(13,2),(14,5),(12,13))),
+pa_aurora_3=lambda i:(RAIOS(i,'ouro'),i.disco(7.5,7.5,4,'luz')),
+# ---------- Marés ----------
+hc_mares_0=lambda i:(i.l(1,14,10,5,'ouro',3,cont=True),[i.l(x,y,x+4,y-4,'agua',4,cont=True) for x,y in((7,4),(10,5),(11,8))],i.l(7,4,11,8,'ouro',3,cont=True)),
+hc_mares_1=lambda i:(i.disco(7.5,7.5,7,'agua'),i.disco(7.5,7.5,5.6,'agua',False,4.7,(30,300)),i.disco(8,8,3.4,'noite',False),i.disco(8,8,3.4,'agua',False,2.6,(200,100)),i.pt('agua',(4,3),(12,9),(3,10))),
+hc_mares_2=lambda i:([i.l(x,15,x+a,9,'agua',3,cont=True,fim=2) for x,a in((2,0),(7,1),(12,0))],[i.l(x+a,9,x+a+b,4,'agua',3,cont=True) for x,a,b in((2,0,2),(7,1,-2),(12,0,-1))],[i.disco(x,y,1.5,'agua') for x,y in((5,3),(5,4),(12,3))],i.pt('luz',(3,8),(8,8),(12,7),(3,11),(8,11),(12,11))),
+hc_mares_3=lambda i:([i.l(x,15,x,h,'agua',2 if x%3 else 1) for x,h in enumerate((13,12,11,9,7,5,4,3,2,2,3,4,4,3,2,2))],i.disco(9,8,4,'noite',False,0,(180,360)) if 0 else i.disco(12,7,3.4,'noite',False),i.l(3,9,7,3,'agua',4),i.l(7,3,10,1,'agua',4),i.l(10,1,14,2,'agua',4),i.pt('agua',(15,3),(14,4),(13,3),(15,5),(2,10),(1,11)),i.l(5,14,8,8,'agua',3)),
+pa_mares_0=lambda i:(i.s('punho',7,4,'carne','couro'),i.disco(5,8,6,'agua',False,5,(110,250)),i.disco(7,8,6,'agua',False,5.2,(120,240))),
+pa_mares_1=lambda i:([i.disco(x,y,ra,'agua',True,ra-1.1) for x,y,ra in((5,10,3.8),(11,5,2.8),(12,12,2))],i.pt('luz',(3,8),(10,3))),
+pa_mares_2=lambda i:(i.s('gota',5,1,'agua'),i.disco(7.5,8,6.4,'astral',False,5.6,(190,350)),seta(i,13,7,'astral')),
+pa_mares_3=lambda i:(i.s('coroa',4,1,'ouro','agua'),i.s('relogio',3,7,'agua','ouro')),
+# ---------- Montanhas ----------
+hc_montanhas_0=lambda i:(i.s('punho',4,1,'pedra','pedra'),fissura(i,12),i.pt('ouro',(1,8),(13,7),(2,5),t=3)),
+hc_montanhas_1=lambda i:([i.s('cubo',x,y,'pedra','carvao') if 0 else i.disco(x,y,2.4,'pedra') for x,y in((3,4),(12,4),(3,12),(12,12))],i.disco(7.5,8,6.6,'ouro',False,6,(60,120)),i.disco(7.5,8,6.6,'ouro',False,6,(240,300)),i.s('coracao',4,4,'sangue')),
+hc_montanhas_2=lambda i:([i.l(0,y,15,y,'pedra',2 if y%2 else 1) for y in range(2,14)],i.l(1,14,6,9,'carvao',0),i.l(6,9,8,10,'carvao',0),i.l(8,10,14,2,'carvao',0),i.l(2,14,7,10,'fogo',2),i.l(8,9,14,3,'fogo',3),i.l(3,13,8,10,'fogo',4,fim=2)),
+hc_montanhas_3=lambda i:(i.s('montanha',2,1,'pedra',fy=True),i.l(1,14,14,14,'couro',2,cont=True),i.pt('ouro',(2,11),(13,11),(4,12),(11,12),t=3)),
+pa_montanhas_0=lambda i:(i.s('bota',4,1,'pedra','ouro'),fissura(i,11)),
+pa_montanhas_1=lambda i:(i.s('escudo',4,3,'pedra'),i.l(7,4,6,7,'carvao',0),i.l(6,7,8,9,'carvao',0),i.pt('ouro',(9,5),(5,8),t=3)),
+pa_montanhas_2=lambda i:([i.disco(x,y,ra,'pedra') for x,y,ra in((11,3,1.6),(7,6,2.2),(5,11,3.6))],i.l(13,6,10,14,'pedra',2,cont=True),i.pt('ouro',(12,1),(10,8),(14,3),t=3)),
+pa_montanhas_3=lambda i:(i.s('montanha',2,1,'pedra'),[i.l(x,9,x+a,15,'madeira',3,cont=True) for x,a in((4,-2),(7,0),(10,2))],i.pt('verde',(3,9),(7,9),(11,9),t=3)),
+# ---------- Abismo ----------
+hc_abismo_0=lambda i:(rasga(i,'vazio',(13,0,2,13)),i.l(12,2,4,12,'noite',0),i.pt('vazio',(5,3),(10,12),(3,6),(13,9))),
+hc_abismo_1=lambda i:(i.disco(4,4,3.4,'vazio',True,2.2),i.disco(11,11,3.4,'roxo',True,2.2),i.l(7,3,12,3,'vazio',3,cont=True),i.l(12,3,12,5,'vazio',4,cont=True),i.l(8,12,3,12,'roxo',3,cont=True),i.l(3,12,3,10,'roxo',4,cont=True)),
+hc_abismo_2=lambda i:(OLHO(i,3,0),OLHO(i,0,5,'roxo') if 0 else OLHO(i,0,9),OLHO(i,6,6) if 0 else i.disco(12,8,2.3,'vazio'),i.px(12,8,RP['noite'][0]),i.pt('vazio',(1,6),(9,7),(14,3))),
+hc_abismo_3=lambda i:(i.disco(7.5,7.5,7,'vazio',False,6,(20,160)),i.disco(7.5,7.5,7,'roxo',False,6,(200,340)),i.disco(7.5,7.5,4.6,'vazio'),i.disco(7.5,7.5,3.6,'noite',False),i.disco(7.5,7.5,2.4,'noite',False),i.l(0,8,15,8,'vazio',4)),
+pa_abismo_0=lambda i:(OLHO(i,3,5),i.pt('vazio',(7,2),(3,3),(11,3),(7,12),(3,11),(11,11),t=3)),
+pa_abismo_1=lambda i:(i.s('capuz',1,4,'roxo','vazio'),i.disco(11,6,4,'vazio',False,3.2,(270,90)),i.disco(13,6,4,'vazio',False,3.2,(290,70))),
+pa_abismo_2=lambda i:(i.s('presa',3,2,'vazio'),i.s('presa',3,9,'vazio',fy=True),i.disco(7.5,7.5,1.4,'sangue')),
+pa_abismo_3=lambda i:(i.disco(5.5,7.5,4.4,'vazio'),i.disco(10,7.5,4.4,'roxo'),i.pt('luz',(4,5),(9,5))),
+# ---------- a quarta passiva dos seis primeiros ----------
+pa_crepusculo_3=lambda i:(i.s('caveira',4,4,'sombra','roxo'),i.disco(7.5,7.5,7,'roxo',False,6.3,(30,150)),i.disco(7.5,7.5,7,'roxo',False,6.3,(210,330)),seta(i,14,6,'roxo')),
+pa_inverno_3=lambda i:(i.s('coracao',4,4,'gelo'),i.s('estrelinha',5,4,'gelo',cont=False),i.pt('gelo',(2,2),(12,2),(2,12),(12,12),(7,1))),
+pa_cinzas_3=lambda i:(i.s('fenix',2,3,'fogo','ouro'),i.pt('carvao',(1,13),(13,12),(14,3),t=2)),
+pa_tempestade_3=lambda i:(i.disco(7.5,7.5,7,'pedra',True,4.6),i.s('raio_',4,4,'raio')),
+pa_podridao_3=lambda i:(i.s('foice',4,2,'aco','madeira'),i.pt('veneno',(2,3),(1,6),(3,11),(13,12),t=3),i.s('gota',0,8,'veneno')),
+pa_lua_3=lambda i:(i.disco(11,4,3.4,'lua'),i.esp(3,12,6,'aco',cabo=1),i.esp(7,13,5,'astral',cabo=1)),
+)
 cada(
 # ---------- livro de magias ----------
 hc_magia_0=lambda i:[(i.l(x-6,y+3,x-2,y+1,'roxo',1,fim=2),i.disco(x,y,1.6,'roxo')) for x,y in((12,2),(9,7),(12,11))],

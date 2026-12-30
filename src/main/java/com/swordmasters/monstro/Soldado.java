@@ -21,6 +21,7 @@ import net.minecraft.world.World;
 public class Soldado extends Monstro {
 	public PlayerEntity dono;
 	public long ate;
+	public boolean voltou;
 
 	public Soldado(EntityType<? extends Monstro> tipo, World mundo, Especie especie) {
 		super(tipo, mundo, especie);
@@ -56,6 +57,13 @@ public class Soldado extends Monstro {
 	public boolean damage(DamageSource fonte, float dano) {
 		if (fonte.getAttacker() instanceof PlayerEntity || fonte.getAttacker() instanceof net.minecraft.entity.passive.GolemEntity || fonte.getAttacker() instanceof Soldado) return false;
 		return aplicarDano(fonte, dano);
+	}
+
+	@Override
+	public void onDeath(DamageSource fonte) {
+		boolean vivia = !isRemoved() && !dead;
+		super.onDeath(fonte);
+		if (vivia) Monarcas.caiu(this);
 	}
 
 	@Override

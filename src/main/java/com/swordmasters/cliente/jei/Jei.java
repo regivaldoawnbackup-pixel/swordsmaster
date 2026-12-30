@@ -147,7 +147,7 @@ public final class Jei implements IModPlugin {
 		r.addRecipes(Mais.USOS, Mais.usos());
 		r.addRecipes(CRIACAO, com.swordmasters.raridade.Criacao.todas());
 		List<com.swordmasters.raridade.Infusao.Pedra> pedras = new ArrayList<>();
-		for (String e : com.swordmasters.raridade.Raridade.PEDRAS) for (int k = 1; k <= 6; k++) pedras.add(new com.swordmasters.raridade.Infusao.Pedra(com.swordmasters.Elemento.de(e), k));
+		for (String e : com.swordmasters.raridade.Raridade.PEDRAS) for (int k = 1; k <= com.swordmasters.raridade.Raridade.TOPO; k++) pedras.add(new com.swordmasters.raridade.Infusao.Pedra(com.swordmasters.Elemento.de(e), k));
 		r.addRecipes(INFUSAO, pedras);
 		// para que serve cada coisa, e de onde vem o que não tem receita
 		for (Item a : Equipamentos.ARTEFATOS) {

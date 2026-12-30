@@ -21,7 +21,7 @@ public class ItemRaro extends Item {
 	private static Settings ajustes(Raridade r) {
 		Settings s = new Settings();
 		if (r.numero() >= 5) s.fireproof();
-		if (r == Raridade.MITICO) s.component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
+		if (r.numero() >= 6) s.component(DataComponentTypes.ENCHANTMENT_GLINT_OVERRIDE, true);
 		return s;
 	}
 
