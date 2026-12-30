@@ -2277,6 +2277,19 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.mundo.Coliseu.abrir(p);
 			});
 		}
+		// 8.2: o painel de quem passou do 200
+		String[] abas = {"STATUS", "HABILIDADES", "TALENTOS", "HABILIDADES"};
+		for (int k = 0; k < abas.length; k++) {
+			int n = k;
+			cena("tela-nivel-" + k, Perspective.FIRST_PERSON, false, p -> {
+				var f = Niveis.de(p);
+				f.classe = "guerreiro";
+				f.nivel = n == 3 ? 123456 : n == 2 ? 230 : 1234;
+				f.xp = 9000;
+				Niveis.salvar(p);
+				com.swordmasters.Agenda.depois(8, () -> MinecraftClient.getInstance().execute(() -> com.swordmasters.SwordMasters.abrirPainel.accept(abas[n])));
+			});
+		}
 	}
 
 	private static Vec3d centro;

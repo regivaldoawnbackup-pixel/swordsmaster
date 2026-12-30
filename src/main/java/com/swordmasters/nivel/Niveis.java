@@ -102,23 +102,21 @@ public final class Niveis {
 	// ---------- XP ----------
 	public static void darXp(PlayerEntity p, double base) {
 		Ficha f = de(p);
-		if (f.nivel >= Ficha.NIVEL_MAX) return;
-		f.xp += (int) Math.round(base * (1 + f.rende(Hab.CACADOR) / 100 + f.bonus("xp") / 100) * (f.minutosTurbo() > 0 ? 2 : 1) * Dificuldade.xp(p) * com.swordmasters.Config.de("xp"));
+		double soma = f.xp + (double) Math.round(base * (1 + f.rende(Hab.CACADOR) / 100 + f.bonus("xp") / 100) * (f.minutosTurbo() > 0 ? 2 : 1) * Dificuldade.xp(p) * com.swordmasters.Config.de("xp"));
 		int antes = f.nivel;
-		while (f.nivel < Ficha.NIVEL_MAX && f.xp >= Ficha.custo(f.nivel)) f.xp -= Ficha.custo(f.nivel++);
-		if (f.nivel >= Ficha.NIVEL_MAX) f.xp = 0;
+		while (f.nivel < Integer.MAX_VALUE && soma >= Ficha.custo(f.nivel)) soma -= Ficha.custo(f.nivel++);
+		f.xp = (int) soma;
 		salvar(p);
 		if (f.nivel == antes) return;
 		comemorar(p, f, antes);
 		Monarcas.subiu(p, f, antes);
 	}
 
-	/** Dá níveis inteiros. Devolve quantos couberam. */
+	/** Dá níveis inteiros. */
 	public static int darNiveis(PlayerEntity p, int n) {
 		Ficha f = de(p);
 		int antes = f.nivel;
-		f.nivel = Math.min(Ficha.NIVEL_MAX, f.nivel + n);
-		if (f.nivel >= Ficha.NIVEL_MAX) f.xp = 0;
+		f.nivel = (int) Math.min(Integer.MAX_VALUE, (long) f.nivel + n);
 		salvar(p);
 		if (f.nivel == antes) return 0;
 		comemorar(p, f, antes);

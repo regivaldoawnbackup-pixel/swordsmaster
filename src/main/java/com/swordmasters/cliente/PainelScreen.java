@@ -308,18 +308,19 @@ public class PainelScreen extends Screen {
 	private void topo(Ficha f) {
 		float y = y0 + 8;
 		d.texto(tr("nivel"), x0 + 12, y, 0.6f, CINZA);
-		d.texto(String.valueOf(f.nivel), x0 + 12, y + 7, 1.8f, BRANCO);
+		String nivel = String.valueOf(f.nivel);
+		float cabe = Math.min(1.8f, 37 / Desenho.largura(Text.literal(nivel), 1)); // sem limite de nível, o número pode ficar comprido
+		d.texto(nivel, x0 + 12, y + 7 + (1.8f - cabe) * 4, cabe, BRANCO);
 		float bx = x0 + 52;
 		String nome = client != null && client.player != null ? client.player.getName().getString() : "SwordMaster";
 		d.texto(nome, bx, y, 1, BRANCO);
 		d.texto(f.titulo(), bx + Desenho.largura(Text.literal(nome), 1) + 6, y + 1, 0.85f, OURO);
-		boolean max = f.nivel >= Ficha.NIVEL_MAX;
-		float parte = max ? 1 : (float) f.xp / Ficha.custo(f.nivel);
+		float parte = (float) f.xp / Ficha.custo(f.nivel);
 		if (nivelSuave < 0) nivelSuave = 0;
 		nivelSuave += (parte - nivelSuave) * (1 - (float) Math.exp(-dt * 6));
 		float bw = w - 76;
 		d.barra(bx, y + 12, bw, 6, nivelSuave, 0xFFC8FF8F, 0xFF6FC22E);
-		d.texto(max ? tr("xp_max") : tr("xp", f.xp, Ficha.custo(f.nivel)), bx, y + 21, 0.7f, CINZA);
+		d.texto(tr("xp", f.xp, Ficha.custo(f.nivel)), bx, y + 21, 0.7f, CINZA);
 		int p = f.pontos();
 		if (f.minutosTurbo() > 0) d.centro(tr("turbo", f.minutosTurbo()), bx + bw / 2, y + 21, 0.7f, VERDE);
 		d.direita(p == 0 ? tr("sem_pontos") : p == 1 ? tr("ponto") : tr("pontos", p), bx + bw, y + 20, p > 0 ? 0.85f : 0.7f, p > 0 ? OURO : APAGADO);
@@ -476,7 +477,9 @@ public class PainelScreen extends Screen {
 		float cr = 34 * base, oc = oy - 22 * base;
 		d.jogo("advancements/challenge_frame_obtained", ox - cr / 2, oc - cr / 2, cr, cr);
 		float en = Math.max(0.8f, 1.35f * base);
-		d.centro(Text.literal(String.valueOf(f.nivel)), ox, oc - 4 * en, en, BRANCO);
+		Text nivel = Text.literal(String.valueOf(f.nivel));
+		en = Math.min(en, cr * 0.72f / Desenho.largura(nivel, 1));
+		d.centro(nivel, ox, oc - 4 * en, en, BRANCO);
 		for (Hab.Arvore a : Hab.Arvore.values()) {
 			List<Hab> l = ramo(f, a);
 			for (int i = 0; i < l.size(); i++) no(f, l.get(i), lugar(l.get(i), i), i, ox, oy, base, aw);
@@ -620,7 +623,7 @@ public class PainelScreen extends Screen {
 		cartao(x, y, lado, ch, 0, cor);
 		d.centro(tr("tl.livres", livres), x + lado / 2, y + 7, Math.min(0.95f, (lado - 12) / Desenho.largura(tr("tl.livres", livres), 1)), livres > 0 ? VERDE : CINZA);
 		Text prox = tr("tl.proximo", com.swordmasters.classe.Talentos.proximo(f));
-		if (f.nivel < 200) d.centro(prox, x + lado / 2, y + 18, Math.min(0.7f, (lado - 12) / Desenho.largura(prox, 1)), APAGADO);
+		if (com.swordmasters.classe.Talentos.ganhos(f) < com.swordmasters.classe.Talentos.TUDO) d.centro(prox, x + lado / 2, y + 18, Math.min(0.7f, (lado - 12) / Desenho.largura(prox, 1)), APAGADO);
 		com.swordmasters.classe.Talentos.No e = null;
 		for (var n : nos) if (n.i() == talento) e = n;
 		if (e == null) d.paragrafo(tr("tl.ajuda"), x + 9, y + 36, lado - 18, 0.75f, CINZA);

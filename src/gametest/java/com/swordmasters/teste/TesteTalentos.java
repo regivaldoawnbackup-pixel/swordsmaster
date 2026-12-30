@@ -64,10 +64,13 @@ public class TesteTalentos implements FabricGameTest {
 		c.assertTrue(f.talentos[0] == 3 && Math.abs(f.bonus("dano") - Classes.crescimento(f).getOrDefault("dano", 0f) - 6) < 0.01f, "três pontos no máximo: " + f.talentos[0] + " " + f.bonus("dano"));
 		for (int n = 0; n < 60; n++) for (int i = 0; i < 15; i++) Talentos.aprender(p, i);
 		c.assertTrue(Talentos.gastos(f) == 24, "gastou além do que tem: " + Talentos.gastos(f));
+		f.nivel = 5000;
+		for (int n = 0; n < 60; n++) for (int i = 0; i < 15; i++) Talentos.aprender(p, i);
+		c.assertTrue(Talentos.ganhos(f) == Talentos.TUDO && Talentos.gastos(f) == Talentos.TUDO && Talentos.da("guerreiro").stream().mapToInt(Talentos.No::max).sum() == Talentos.TUDO, "a árvore inteira: " + Talentos.gastos(f));
 		Ficha copia = Ficha.ler(f.gravar());
 		c.assertTrue(java.util.Arrays.equals(copia.talentos, f.talentos), "os talentos não foram salvos");
 		Talentos.zerar(p);
-		c.assertTrue(Talentos.gastos(f) == 24, "refazer sem moedas");
+		c.assertTrue(Talentos.gastos(f) == Talentos.TUDO, "refazer sem moedas");
 		p.giveItemStack(new ItemStack(com.swordmasters.vila.Loja.item("moeda_alma"), 10));
 		Talentos.zerar(p);
 		c.assertTrue(Talentos.gastos(f) == 0 && p.getInventory().count(com.swordmasters.vila.Loja.item("moeda_alma")) == 0, "refazer");

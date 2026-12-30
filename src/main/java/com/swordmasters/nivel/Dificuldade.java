@@ -19,7 +19,11 @@ public final class Dificuldade {
 
 	/** 0 até o nível 10, 1 no nível 100; depois disso continua subindo devagar. */
 	private static float quanto(Ficha f) {
-		return Math.max(0, (f.nivel - COMECA) / 90f);
+		return quanto(f.nivel);
+	}
+
+	private static float quanto(int nivel) {
+		return Math.max(0, (nivel - COMECA) / 90f);
 	}
 
 	private static boolean monstro(Entity e) {
@@ -45,17 +49,31 @@ public final class Dificuldade {
 	private static final double ARMAS = 1.2;
 	private static final double[][] FORCA = {{1, 1}, {10, 1.35}, {30, 3.9}, {50, 8}, {100, 26}, {200, 56}};
 
+	/** Até aqui a força dos chefes vem da tabela medida; daqui em diante, dos pontos que cada nível dá. */
+	private static final int MEDIDO = 200;
+
+	/** A Força que se espera de quem está neste nível. */
+	private static float esperada(double nivel) {
+		return (float) (Math.min(nivel, 100) * 0.42 + Math.max(0, nivel - 100) * 0.3);
+	}
+
+	/** Do 200 em diante não há mais arma nova, só pontos: os chefes crescem um pouco menos do que quem joga. */
+	private static double alem(double nivel) {
+		return nivel <= MEDIDO ? 1 : Math.pow(Hab.forca(esperada(nivel) * Hab.FOCO) / Hab.forca(esperada(MEDIDO) * Hab.FOCO), 0.9);
+	}
+
 	public static int feitoPara(String chefe) {
 		return FEITO_PARA.getOrDefault(chefe, 45);
 	}
 
 	/** Até o nível do chefe ele acompanha você por inteiro; daí em diante, só 40%. */
 	private static double nivelDaLuta(Ficha f, Monstro c) {
-		int feito = feitoPara(c.especie.id());
-		return f.nivel <= feito ? f.nivel : feito + (f.nivel - feito) * 0.4;
+		int feito = feitoPara(c.especie.id()), nivel = Math.min(f.nivel, MEDIDO);
+		return nivel <= feito ? nivel : feito + (nivel - feito) * 0.4;
 	}
 
 	public static double forca(double nivel) {
+		if (nivel > MEDIDO) return FORCA[FORCA.length - 1][1] * alem(nivel);
 		for (int i = 1; i < FORCA.length; i++) {
 			if (nivel > FORCA[i][0] && i < FORCA.length - 1) continue;
 			double k = (nivel - FORCA[i - 1][0]) / (FORCA[i][0] - FORCA[i - 1][0]);
@@ -67,7 +85,7 @@ public final class Dificuldade {
 	/** A Força deste jogador comparada com a que se espera no nível dele. */
 	public static float empenho(PlayerEntity p) {
 		Ficha f = Niveis.de(p);
-		float certo = Math.min(f.nivel, 100) * 0.42f + Math.max(0, f.nivel - 100) * 0.3f;
+		float certo = esperada(f.nivel);
 		if (!f.classe.isEmpty()) certo *= Hab.FOCO; // toda classe tem um atributo principal que rende mais
 		return (float) Math.max(0.84, 0.92 * Math.pow(f.poder(true) / Hab.forca(certo), 0.4));
 	}
@@ -95,7 +113,8 @@ public final class Dificuldade {
 		Ficha f = Niveis.de(p);
 		if (bruto <= 0 || fora <= 0) return passou;
 		double resta = Math.max(0.0005, Math.min(1, passou / (bruto * fora)));
-		double parte = com.swordmasters.mundo.Revanche.dano(c.revanche) * bruto * 0.008 * Math.pow(resta, 0.2) * fora * new double[]{0.5, 1, 1.3}[f.dif] * Math.sqrt(nivelDaLuta(f, c) / f.nivel);
+		double parte = com.swordmasters.mundo.Revanche.dano(c.revanche) * bruto * 0.008 * Math.pow(resta, 0.2) * fora * new double[]{0.5, 1, 1.3}[f.dif] * Math.sqrt(nivelDaLuta(f, c) / Math.min(f.nivel, MEDIDO));
+		if (f.nivel > MEDIDO) parte *= (1 + quanto(MEDIDO) * ESCALA[f.dif] * 0.6) / (1 + quanto(f) * ESCALA[f.dif] * 0.6); // já é uma parte da vida, que cresce junto
 		parte *= switch (p.getWorld().getDifficulty()) {
 			case EASY -> 0.7;
 			case HARD -> 1.2;
@@ -117,7 +136,7 @@ public final class Dificuldade {
 
 	private static float vidaBase(PlayerEntity p, LivingEntity e) {
 		Ficha f = Niveis.de(p);
-		if (e instanceof Monstro c && c.especie.chefe()) return (float) ((1 + quanto(f) * ESCALA[f.dif] * 1.5f) * VIDA[f.dif] * VIDA[f.dif] * LuaDeSangue.vida(e) * (1 + 0.7f * grupo(e)) * couraca(p, c));
+		if (e instanceof Monstro c && c.especie.chefe()) return (float) ((1 + quanto(Math.min(f.nivel, MEDIDO)) * ESCALA[f.dif] * 1.5f) * VIDA[f.dif] * VIDA[f.dif] * LuaDeSangue.vida(e) * (1 + 0.7f * grupo(e)) * couraca(p, c) * Math.pow(alem(f.nivel), f.dif == 0 ? 0.7 : 1));
 		return (1 + quanto(f) * ESCALA[f.dif] * (Bonus.chefe(e) ? 1.5f : 1)) * VIDA[f.dif] * LuaDeSangue.vida(e) * (Bonus.chefe(e) ? 1 + 0.7f * grupo(e) : 1);
 	}
 

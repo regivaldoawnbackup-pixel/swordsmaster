@@ -606,7 +606,17 @@ public class TesteNovidades implements FabricGameTest {
 		Ficha f = Niveis.de(p);
 		f.dif = 0;
 		for (int i = 0; i < 900; i++) Niveis.darXp(p, 1_000_000);
-		c.assertTrue(f.nivel == 200, "nível máximo: " + f.nivel);
+		c.assertTrue(f.nivel > 5000, "o nível não tem mais limite: " + f.nivel);
+		int era = f.nivel;
+		c.assertTrue(Niveis.darNiveis(p, 5) == 5 && f.nivel == era + 5, "o Barril de XP continua dando níveis");
+		Ficha volta = Ficha.ler(f.gravar());
+		c.assertTrue(volta.nivel == f.nivel && volta.xp == f.xp && volta.pontos() == f.pontos() && f.pontos() >= Ficha.ganhos(f.nivel), "nível alto não foi salvo: " + volta.nivel);
+		f.nivel = 200; // quem já estava no 200 volta a ganhar XP e sobe
+		f.xp = 0;
+		Niveis.darXp(p, 4100);
+		c.assertTrue(f.nivel == 201 && f.xp > 0 && f.xp < Ficha.custo(201), "do 200 para o 201: " + f.nivel + " " + f.xp);
+		Niveis.darNiveis(p, 900);
+
 		for (Hab h : Hab.values()) f.melhorar(h, 99);
 		for (Hab h : Hab.values()) c.assertTrue(f.hab(h) <= h.limite(), "limite de " + h);
 		// força, vida e mana não têm limite; as outras param em 100

@@ -85,8 +85,11 @@ public final class Talentos {
 		return ARVORES.getOrDefault(classe, List.of());
 	}
 
+	/** A árvore inteira: nove nós de três pontos e seis de um. Quem chega lá não ganha mais pontos de talento. */
+	public static final int TUDO = 33;
+
 	public static int ganhos(Ficha f) {
-		return (f.nivel < COMECO ? 0 : (f.nivel - COMECO) / CADA + 1) + f.talentoExtra;
+		return Math.min(TUDO, (f.nivel < COMECO ? 0 : (f.nivel - COMECO) / CADA + 1) + f.talentoExtra);
 	}
 
 	public static int gastos(Ficha f) {

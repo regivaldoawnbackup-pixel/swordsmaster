@@ -14,7 +14,6 @@ import java.util.Set;
 
 /** Nível, pontos e missões de um jogador. O servidor guarda; o painel recebe uma cópia. */
 public class Ficha {
-	public static final int NIVEL_MAX = 200;
 	private static final int[] TITULOS = {200, 175, 150, 125, 100, 75, 50, 35, 20, 10, 1};
 
 	public int nivel = 1;
@@ -121,9 +120,9 @@ public class Ficha {
 		return bonus.getOrDefault(k, 0f);
 	}
 
-	/** XP que falta para sair do nível n. */
+	/** XP que falta para sair do nível n. O nível não tem limite; aqui só se evita passar do maior número que cabe na ficha. */
 	public static int custo(int n) {
-		return 40 + n * 20;
+		return (int) Math.min(Integer.MAX_VALUE, 40 + n * 20L);
 	}
 
 	public static int ganhos(int nivel) {
@@ -291,7 +290,7 @@ public class Ficha {
 	public static Ficha ler(NbtCompound n) {
 		Ficha f = new Ficha();
 		if (n == null || !n.contains("nivel")) return f;
-		f.nivel = Math.max(1, Math.min(NIVEL_MAX, n.getInt("nivel")));
+		f.nivel = Math.max(1, n.getInt("nivel"));
 		f.xp = Math.max(0, n.getInt("xp"));
 		f.frutoVida = n.getInt("frutoVida");
 		f.frutoMana = n.getInt("frutoMana");

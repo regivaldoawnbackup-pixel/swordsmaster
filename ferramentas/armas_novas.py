@@ -82,5 +82,5 @@ for k,a,b in(('aba.cla','Clã','Clan'),('op.dif','Dificuldade dos monstros','Mon
  ('op.lua','Lua de Sangue','Blood Moon'),('op.lua.diz','Algumas noites ficam vermelhas: monstros mais fortes, XP em dobro e o Conde Rubro.','Some nights turn red: stronger monsters, double XP and the Crimson Count.'),('titulo.125','Transcendente','Transcendent'),('titulo.150','Divino','Divine')):tt(k,a,b)
 
 for i in('runa_saque_4','runa_saque_5'):simples(i);novos.add(i)
-for k,a,b in(('aviso.barril','Barril de XP: +%s níveis de habilidade e +%s níveis de XP','XP Barrel: +%s skill levels and +%s XP levels'),('aviso.barril_cheio','Você já está no nível máximo. +%s níveis de XP','You are already at max level. +%s XP levels'),
+for k,a,b in(('aviso.barril','Barril de XP: +%s níveis de habilidade e +%s níveis de XP','XP Barrel: +%s skill levels and +%s XP levels'),
  ('aviso.runa','Pilhagem %s gravada em %s!','Looting %s engraved on %s!'),('aviso.runa_falta','Você precisa de uma arma com Pilhagem %s','You need a weapon with Looting %s'),('dica.runa','Use para levar uma arma de Pilhagem %s para %s','Use to raise a weapon from Looting %s to %s')):tt(k,a,b)

@@ -37,6 +37,8 @@ public class TesteEquilibrio implements FabricGameTest {
 			new Perfil("nivel 50", 50, "espada_fogo_4", "fogo_3", Map.of(Hab.FORCA, 24, Hab.VIDA, 14, Hab.CRITICO, 10, Hab.DEFESA, 8, Hab.VELOCIDADE, 4), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali")),
 			new Perfil("nivel 100", 100, "espada_dragao_5", "dragao_5", Map.of(Hab.FORCA, 40, Hab.VIDA, 24, Hab.CRITICO, 20, Hab.DEFESA, 12, Hab.VELOCIDADE, 14, Hab.EXECUCAO, 10), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali", "medalhao_laminas", "coleira_infernal", "presa_conde", "eco_profundo")),
 			new Perfil("nivel 200", 200, "espada_supremo_5", "vazio_5", Map.of(Hab.FORCA, 50, Hab.VIDA, 60, Hab.CRITICO, 25, Hab.DEFESA, 25, Hab.VELOCIDADE, 25, Hab.EXECUCAO, 25, Hab.ROUBO, 15, Hab.RECARGA, 15), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali", "medalhao_laminas", "coleira_infernal", "presa_conde", "eco_profundo", "coroa_pesadelo", "brasa_real", "elo_almas", "areia_eterna")),
+			new Perfil("nivel 500", 500, "espada_supremo_5", "vazio_5", Map.of(Hab.FORCA, 170, Hab.VIDA, 250, Hab.CRITICO, 40, Hab.DEFESA, 40, Hab.VELOCIDADE, 40, Hab.EXECUCAO, 30, Hab.ROUBO, 15, Hab.RECARGA, 15), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali", "medalhao_laminas", "coleira_infernal", "presa_conde", "eco_profundo", "coroa_pesadelo", "brasa_real", "elo_almas", "areia_eterna")),
+			new Perfil("nivel 1000", 1000, "espada_supremo_5", "vazio_5", Map.of(Hab.FORCA, 330, Hab.VIDA, 560, Hab.CRITICO, 40, Hab.DEFESA, 40, Hab.VELOCIDADE, 40, Hab.EXECUCAO, 30, Hab.ROUBO, 15, Hab.RECARGA, 15), List.of("ferrao_magma", "presa_hoglin", "coracao_ferro", "olho_basilisco", "grilhao_partido", "runa_javali", "medalhao_laminas", "coleira_infernal", "presa_conde", "eco_profundo", "coroa_pesadelo", "brasa_real", "elo_almas", "areia_eterna")),
 			new Perfil("fraco 100", 100, "espada_fogo_3", "fogo_2", Map.of(Hab.FORCA, 15, Hab.VIDA, 50, Hab.DEFESA, 15), List.of()),
 			new Perfil("pesadelo 100", 100, "espada_dragao_5", "dragao_5", Map.of(Hab.FORCA, 40, Hab.VIDA, 24, Hab.CRITICO, 20, Hab.DEFESA, 12, Hab.VELOCIDADE, 14, Hab.EXECUCAO, 10), List.of("medalhao_laminas", "coleira_infernal", "presa_conde", "eco_profundo")),
 			new Perfil("tranquila 50", 50, "espada_fogo_4", "fogo_3", Map.of(Hab.FORCA, 24, Hab.VIDA, 14, Hab.CRITICO, 10, Hab.DEFESA, 8), List.of()));
@@ -72,7 +74,7 @@ public class TesteEquilibrio implements FabricGameTest {
 		p.setHealth(p.getMaxHealth());
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "equilibrio", tickLimit = 20000)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "equilibrio", tickLimit = 26000)
 	public void duracaoDasLutas(TestContext c) {
 		lutas(c, PERFIS, List.of("arauto", "mestre", "soberano_2", "forjador"));
 	}

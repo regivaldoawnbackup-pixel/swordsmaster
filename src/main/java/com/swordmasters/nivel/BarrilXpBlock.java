@@ -29,7 +29,7 @@ public class BarrilXpBlock extends Block {
 		if (!m.removeBlock(pos, false)) return ActionResult.PASS; // some antes de dar os níveis: nunca vale duas vezes
 		p.addExperienceLevels(NIVEIS);
 		int n = Niveis.darNiveis(p, NIVEIS);
-		Barra.avisar(p, n > 0 ? Text.translatable("swordmasters.aviso.barril", n, NIVEIS) : Text.translatable("swordmasters.aviso.barril_cheio", NIVEIS));
+		Barra.avisar(p, Text.translatable("swordmasters.aviso.barril", n, NIVEIS));
 		Vec3d c = Vec3d.ofCenter(pos);
 		Util.som(m, "block.barrel.open", c, 0.8, 1.5);
 		Util.som(m, "entity.experience_orb.pickup", c, 0.7, 1);
