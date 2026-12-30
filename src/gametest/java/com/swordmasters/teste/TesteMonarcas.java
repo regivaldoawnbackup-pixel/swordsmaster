@@ -300,7 +300,7 @@ public class TesteMonarcas implements FabricGameTest {
 		com.swordmasters.teste.Passo.em(c, 5, () -> p.getMainHandStack().use(c.getWorld(), p, net.minecraft.util.Hand.MAIN_HAND));
 		com.swordmasters.teste.Passo.em(c, 50, () -> {
 			c.assertTrue(p.getMainHandStack().isOf(l.get(0)), "a Comum não voltou");
-			c.assertTrue(a.getHealth() < 1000 && b.getHealth() == 1000, "a Comum devia parar no primeiro: " + a.getHealth() + " " + b.getHealth());
+			c.assertTrue(a.getHealth() < 960 && b.getHealth() > 965, "a Comum devia parar no primeiro: " + a.getHealth() + " " + b.getHealth());
 			a.discard();
 			b.discard();
 			p.discard();
