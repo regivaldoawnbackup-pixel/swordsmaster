@@ -32,7 +32,7 @@ public final class Alvos {
 
 	private Alvos() {}
 
-	static void ferir(PlayerEntity p, LivingEntity e, double n) {
+	public static void ferir(PlayerEntity p, LivingEntity e, double n) {
 		if (!vale(p) || !vale(e)) return;
 		boolean antes = habilidade;
 		habilidade = true;

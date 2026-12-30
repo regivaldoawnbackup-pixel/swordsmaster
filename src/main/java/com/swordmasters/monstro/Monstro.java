@@ -274,6 +274,14 @@ public class Monstro extends HostileEntity {
 		return super.isImmobile() || tonto > 0 || cura > 0;
 	}
 
+	private boolean executado;
+
+	/** O Golpe Final só vale uma vez a cada vez que a postura quebra. */
+	public boolean executar() {
+		if (!especie.chefe() || tonto <= 0 || executado) return false;
+		return executado = true;
+	}
+
 	/** Bloqueio perfeito e golpes especiais tiram uma parte da postura de uma vez. */
 	public void abalar(float parte) {
 		if (especie.chefe() && isAlive()) sofrer(limite() * parte);
@@ -302,6 +310,7 @@ public class Monstro extends HostileEntity {
 		quebras++;
 		cura = 0;
 		tonto = TONTO;
+		executado = false;
 		folga = TONTO + 200;
 		espera = Math.max(espera, 45);
 		getNavigation().stop();

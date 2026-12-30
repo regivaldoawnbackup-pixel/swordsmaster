@@ -176,11 +176,12 @@
 175 0 ampulheta_celeste
 176 0 redeas_lobo redeas_cavalo redeas_cervo
 177 0 luva_desafio
-178 1 diario_iris
-179 1 memoria_ferrugem
-180 0 coracao_fortaleza
-181 0 berrante_eras
-182 1 coracao_eras
-183 1 lua_errante_1 lua_errante_2 lua_errante_3 lua_errante_4 lua_errante_5 lua_errante_6 lua_errante
-184 0 coroa_vazia
-185 0 espelho_almas
+178 1 juramento
+179 1 diario_iris
+180 1 memoria_ferrugem
+181 0 coracao_fortaleza
+182 0 berrante_eras
+183 1 coracao_eras
+184 1 lua_errante_1 lua_errante_2 lua_errante_3 lua_errante_4 lua_errante_5 lua_errante_6 lua_errante
+185 0 coroa_vazia
+186 0 espelho_almas

@@ -76,7 +76,7 @@ public final class Corpo {
 		else {
 			FEITOS.keySet().removeIf(k -> mc.world.getEntityById(k) == null);
 			if (mc.isPaused()) return;
-			for (AbstractClientPlayerEntity p : mc.world.getPlayers()) {
+			for (AbstractClientPlayerEntity p : CampeaoRenderer.todos(mc.world)) {
 				Feito c = FEITOS.get(p.getId());
 				if (c == null || !p.isOnGround()) continue;
 				if (c.pende < -5.5f && c.corre > 0.12f) poeira(p, 2, 0.06); // freando: o pé raspa no chão
@@ -157,12 +157,12 @@ public final class Corpo {
 		}
 		float s = MathHelper.sin(MathHelper.TAU * (c.fase - 0.02f)), dois = MathHelper.cos(2 * MathHelper.TAU * (c.fase - 0.12f)), respira = MathHelper.sin(idade * 0.08f) * (1 - anda), sobe = (c.sobe + 1) / 2;
 		// parado há um tempo, o peso passa de uma perna para a outra; caindo de muito alto, o corpo se debate
-		float peso = vitrine ? 0 : MathHelper.sin(idade * 0.031f) * c.ocio, cai = vitrine ? 0 : c.queda, boia = vitrine ? 0 : c.boia, paira = vitrine ? 0 : c.paira, tres = vitrine || bate ? 0 : c.tres * (1 - 0.6f * anda), rema = MathHelper.sin(idade * 0.16f);
+		float peso = vitrine ? 0 : MathHelper.sin(idade * 0.031f) * c.ocio, cai = vitrine ? 0 : c.queda, boia = vitrine ? 0 : c.boia, paira = vitrine ? 0 : c.paira, tonto = vitrine ? 0 : GuardaCliente.tonto(e, delta), tensa = !vitrine && e.isUsingItem() && e.getActiveItem().getUseAction() == net.minecraft.util.UseAction.BOW ? 1 - 0.7f * anda : 0, tres = vitrine || bate ? 0 : c.tres * (1 - 0.6f * anda), rema = MathHelper.sin(idade * 0.16f);
 		float avante = -c.frente; // 1 para a frente, -1 de costas
 
 		// o tronco
-		float inc = (armado ? arma.inclina() : 1.5f) + (bate ? 0 : mais(corre, 4, armado ? 11 : 17) * anda * (avante > 0 ? avante : avante * 0.5f)) + c.agacha * 17 + c.amassa * 16 - dano * 14 + ar * (1 - boia) * (1 - paira) * mais(sobe, -2, 6) + rola * 30 + (vitrine ? 0 : c.pende * (bate ? 0.4f : 1)) + tres * 44 + cai * 14 + boia * (6 + 16 * anda * avante) + paira * 24 * anda * avante + MathHelper.sin(idade * 0.08f + 0.9f) * 0.7f * (1 - anda);
-		float tr = (armado ? arma.tronco() : 0) + anda * (bate ? 0.5f : 1) * s * mais(corre, 5, 9) * avante + olha * (armado ? 0.8f : 0.3f) + dano * 9 + peso * 3.4f + tres * 16;
+		float inc = (armado ? arma.inclina() : 1.5f) + (bate ? 0 : mais(corre, 4, armado ? 11 : 17) * anda * (avante > 0 ? avante : avante * 0.5f)) + c.agacha * 17 + c.amassa * 16 - dano * 14 + ar * (1 - boia) * (1 - paira) * mais(sobe, -2, 6) + rola * 30 + (vitrine ? 0 : c.pende * (bate ? 0.4f : 1)) + tres * 44 + cai * 14 + boia * (6 + 16 * anda * avante) + paira * 24 * anda * avante + tonto * (armado ? 4 + 3 * MathHelper.sin(idade * 0.22f) : 30 + 4 * MathHelper.sin(idade * 0.22f)) - tensa * 3 + MathHelper.sin(idade * 0.08f + 0.9f) * 0.7f * (1 - anda);
+		float tr = (armado ? arma.tronco() : 0) + anda * (bate ? 0.5f : 1) * s * mais(corre, 5, 9) * avante + olha * (armado ? 0.8f : 0.3f) + dano * 9 + peso * 3.4f + tres * 16 + tonto * 5 * MathHelper.sin(idade * 0.13f) + tensa * 30 * (e.getActiveHand() == Hand.OFF_HAND == (e.getMainArm() == Arm.RIGHT) ? -1 : 1);
 		float soco = e.getHandSwingProgress(delta);
 		if (!armado && soco > 0) tr += MathHelper.sin(MathHelper.sqrt(soco) * MathHelper.TAU) * 11.5f * (braco(e) == Arm.LEFT ? -1 : 1);
 		tr = MathHelper.clamp(tr, -75, 75);
@@ -187,6 +187,7 @@ public final class Corpo {
 				// virar parado também: os pés ficam onde estavam e acompanham um de cada vez
 				b.rotateY(-rad(preso)).add(0, Math.max(0, MathHelper.sin(idade * 0.62f + i * MathHelper.PI)) * c.gira * 1.9f * (1 - anda), 0);
 				b.lerp(new Vector3f(l * 2.8f, 0, i == 0 ? 6.4f : -4.2f), tres);
+				b.lerp(new Vector3f(l * 2.6f, 0, i == 0 ? 4.8f : -4.8f), tensa);
 			}
 			float f = (c.fase + i * 0.5f) % 1, lado = Math.abs(c.lado), abre = mais(corre, 6.6f, 8.6f) * mais(c.agacha, 1, 0.72f) * (avante < 0 ? 0.8f : 1) * (1 - 0.45f * lado), chao = mais(corre, 0.54f, 0.40f), z, h = 0;
 			if (f < chao) z = -abre + 2 * abre * f / chao;
@@ -207,7 +208,7 @@ public final class Corpo {
 			pes[i] = b;
 		}
 		longe = Math.min(longe, 7.6f);
-		float chao = 1 - ar, desce = (12 - MathHelper.sqrt(11.85f * 11.85f - longe * longe)) * chao + (armado ? 0.9f : 0.25f) * chao + c.agacha * 3.4f + c.amassa * 4.2f + dano * 1.2f + respira * 0.12f + 0.12f + mais(corre, 0.35f, 1) * dois * anda * chao + tres * 6.4f * chao + GuardaCliente.quanto(e, delta) * 1.1f * chao + Math.abs(peso) * 0.35f + boia * 0.7f * rema;
+		float chao = 1 - ar, desce = (12 - MathHelper.sqrt(11.85f * 11.85f - longe * longe)) * chao + (armado ? 0.9f : 0.25f) * chao + c.agacha * 3.4f + c.amassa * 4.2f + dano * 1.2f + respira * 0.12f + 0.12f + mais(corre, 0.35f, 1) * dois * anda * chao + tres * 6.4f * chao + GuardaCliente.quanto(e, delta) * 1.1f * chao + tonto * 2.2f * chao + Math.abs(peso) * 0.35f + boia * 0.7f * rema;
 		desce = Math.max(0.05f, desce);
 		Vector3f quadril = torso.transform(new Vector3f(0, 12, 0));
 		float tx = -quadril.x * 0.55f, tz = -quadril.z * 0.55f;
@@ -247,11 +248,18 @@ public final class Corpo {
 				alcanca(c.bracoE, ombroE, cabo, 4, 4.6f, -1, poloE, 1);
 			}
 		} else for (int i = 0; i < 2; i++) {
+			boolean lendo = e.getMainArm() == Arm.RIGHT && e.getMainHandStack().getItem() instanceof com.swordmasters.classe.MagicoItem mq && mq.tipo == com.swordmasters.classe.MagicoItem.Tipo.LIVRO;
 			float l = i == 0 ? -1 : 1, w = -s * l * avante; // braço contrário à perna
+			boolean livro = i == 0 && e.getMainHandStack().getItem() instanceof com.swordmasters.classe.MagicoItem mg && mg.tipo == com.swordmasters.classe.MagicoItem.Tipo.LIVRO;
 			boolean leva = !(i == 0 == (e.getMainArm() == Arm.RIGHT) ? e.getMainHandStack() : e.getOffHandStack()).isEmpty() && !Postura.naBainha(e, e.getMainHandStack().getItem());
 			float k = corre * anda;
 			Vector3f v = new Vector3f(l * mais(corre, 0.9f, 0.2f), mais(k, leva ? 7.6f : 8.45f, 5.4f) - Math.abs(w) * anda * 0.6f - 1.6f * Math.max(0, w) * k + respira * 0.12f, -mais(k, leva ? 2.8f : 0.9f, 3) - mais(corre, leva ? 2.2f : 3.8f, 5.2f) * w * anda);
 			v.lerp(new Vector3f(l * 4.6f, mais(sobe, 3.4f, 6.4f), -1.5f), ar * (leva ? 0.4f : 0.8f));
+			if (lendo) { // o livro aberto na altura do peito; a outra mão lança a magia
+				float solta = MathHelper.sin(MathHelper.sqrt(soco) * MathHelper.PI);
+				if (livro) v.lerp(new Vector3f(1.8f, 5.2f - 0.6f * solta, -5.6f), 1 - 0.6f * k);
+				else v.lerp(new Vector3f(-1.6f, 5.6f - 5.2f * solta, -3.4f - 4.6f * solta), Math.max(0.55f * (1 - k), solta));
+			}
 			v.add(l * cai * 1.2f, cai * 2.2f * MathHelper.sin(idade * 1.1f + i * 2.2f), cai * 2.4f * MathHelper.cos(idade * 1.1f + i * 2.2f));
 			v.lerp(new Vector3f(l * (4.6f + 1.6f * rema), 4.6f, -3.6f + 2.2f * MathHelper.cos(idade * 0.16f)), boia * (leva ? 0.5f : 1));
 			v.lerp(new Vector3f(l * 3, 7.2f, 2.4f * anda * avante), paira * (leva ? 0.4f : 0.9f));
@@ -431,6 +439,7 @@ public final class Corpo {
 	/** Antes de o jogo posar: desfaz o que só este corpo mexe. O mesmo modelo serve a todos os jogadores. */
 	public static void limpa(PlayerEntityModel<?> m) {
 		for (ModelPart p : new ModelPart[]{m.rightArm, m.leftArm, m.rightLeg, m.leftLeg, m.rightSleeve, m.leftSleeve, m.rightPants, m.leftPants}) Dobravel.dobrar(p, 0, 0);
+		m.head.roll = m.hat.roll = 0;
 		m.rightLeg.pivotX = -1.9f;
 		m.leftLeg.pivotX = 1.9f;
 		m.rightArm.pivotY = m.leftArm.pivotY = 2;
@@ -446,13 +455,18 @@ public final class Corpo {
 			for (ModelPart p : new ModelPart[]{m.rightArm, m.leftArm}) Dobravel.dobrar(p, escada ? -0.7f : -0.3f, COTOVELO);
 		} else {
 			m.head.pivotY = 0;
+			float cai = GuardaCliente.tonto(e, MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(true));
+			if (cai > 0) {
+				m.head.pitch = mais(cai, m.head.pitch, 0.62f + 0.10f * MathHelper.sin(idade * 0.22f));
+				m.head.roll = cai * 0.16f * MathHelper.sin(idade * 0.17f);
+			}
 			m.body.pivotY = 0;
 			m.body.pitch = c.inclina;
 			m.body.yaw = c.tronco;
 			m.body.roll = c.rola;
 			poe(m.rightLeg, c.pernaD, JOELHO);
 			poe(m.leftLeg, c.pernaE, JOELHO);
-			boolean soco = m.handSwingProgress > 0;
+			boolean soco = m.handSwingProgress > 0 && !(e.getMainHandStack().getItem() instanceof com.swordmasters.classe.MagicoItem g && g.tipo == com.swordmasters.classe.MagicoItem.Tipo.LIVRO);
 			c.livreD = braco(m.rightArm, c.bracoD, c.livreD, c.dt, c.vale || livre(m.rightArmPose, m.leftArmPose) && !(soco && braco(e) == Arm.RIGHT), c.vale);
 			c.livreE = braco(m.leftArm, c.bracoE, c.livreE, c.dt, c.vale || livre(m.leftArmPose, m.rightArmPose) && !(soco && braco(e) == Arm.LEFT), c.vale);
 			c.dt = 0;

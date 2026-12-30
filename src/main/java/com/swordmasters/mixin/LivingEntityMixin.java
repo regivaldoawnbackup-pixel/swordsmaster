@@ -44,7 +44,7 @@ public abstract class LivingEntityMixin {
 	/** O atributo Cura: tudo o que cura o jogador rende mais. */
 	@ModifyVariable(method = "heal", at = @At("HEAD"), argsOnly = true)
 	private float swordmasters$cura(float n) {
-		return (Object) this instanceof net.minecraft.entity.player.PlayerEntity p && !p.getWorld().isClient ? n * (1 + Niveis.de(p).rende(com.swordmasters.nivel.Hab.CURA) / 100) : n;
+		return (Object) this instanceof net.minecraft.entity.player.PlayerEntity p && !p.getWorld().isClient ? n * (1 + Niveis.de(p).rende(com.swordmasters.nivel.Hab.CURA) / 100) * com.swordmasters.mundo.Coliseu.cura(p) : n;
 	}
 
 	/** Última conta do dano, depois da armadura. */
@@ -52,6 +52,7 @@ public abstract class LivingEntityMixin {
 	private void swordmasters$pisoDoChefe(DamageSource fonte, float dano, CallbackInfoReturnable<Float> r) {
 		if ((Object) this instanceof net.minecraft.entity.player.PlayerEntity p && !p.getWorld().isClient && r.getReturnValueF() > 0 && fonte.getAttacker() instanceof com.swordmasters.monstro.Monstro c && c.especie.chefe())
 			r.setReturnValue(com.swordmasters.nivel.Dificuldade.piso(p, c, r.getReturnValueF()));
+		if ((Object) this instanceof net.minecraft.entity.player.PlayerEntity p && !p.getWorld().isClient && fonte.getAttacker() instanceof com.swordmasters.monstro.Campeao c) r.setReturnValue(c.fere(p));
 	}
 
 	/** Os golens de ferro não estranham guardas, soldados nem companheiros. */

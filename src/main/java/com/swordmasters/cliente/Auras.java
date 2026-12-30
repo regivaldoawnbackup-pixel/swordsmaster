@@ -102,7 +102,9 @@ final class Auras {
 	/** Chamado ao desenhar: a matriz já está no corpo do monstro, em relação à câmera. */
 	static void monstro(Monstro m, Malha a, MatrixStack p) {
 		MinecraftClient mc = MinecraftClient.getInstance();
-		if (mc.world == null || mc.isPaused() || mc.world.getEntityById(m.getId()) != m || m.isInvisible()) return;
+		if (mc.world == null || mc.world.getEntityById(m.getId()) != m || m.isInvisible()) return;
+		fitas(m, a, p);
+		if (mc.isPaused()) return;
 		Integer ja = TICK.put(m, m.age);
 		if (ja != null && ja == m.age) return;
 		// o golpe de perto aparece quando o braço começa a descer
@@ -148,6 +150,29 @@ final class Auras {
 
 	private static Po tamanho(Po p, float t) {
 		return t == 1 ? p : new Po(p.tipo(), p.cor(), p.tamanho() * Math.min(1.7f, 0.5f + t * 0.5f));
+	}
+
+	/** A fita de luz da arma dos monstros, igual à de quem joga; nos chefes ela é maior e dura um pouco mais. */
+	private static void fitas(Monstro m, Malha a, MatrixStack p) {
+		if (Estado.ficha.efeitos > 1 || m.squaredDistanceTo(MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) > 40 * 40) return;
+		boolean golpe = m.handSwingProgress > 0 || CorpoMonstro.golpeando(m);
+		for (Fonte f : de(m.especie.id())) {
+			if (!f.rastro || !Rastro.quer(m, f.osso, golpe)) continue;
+			int o = a.indice(f.osso);
+			if (o < 0) continue;
+			Vector3f[] l = a.lamina(o);
+			Matrix4f x = a.matriz(o, p.peek().getPositionMatrix());
+			Rastro.monstro(m, f.osso, x.transformPosition(new Vector3f(l[0])), x.transformPosition(new Vector3f(l[1])), golpe, clara(f.po.cor()));
+		}
+	}
+
+	private static int clara(int c) {
+		int n = 0;
+		for (int s = 16; s >= 0; s -= 8) {
+			int v = c >> s & 255;
+			n |= v + (255 - v) / 4 << s;
+		}
+		return n;
 	}
 
 	/** Risca o ar entre a posição de antes e a de agora, ao longo da lâmina. */
@@ -217,7 +242,7 @@ final class Auras {
 
 	static void jogadores(MinecraftClient mc) {
 		if (mc.world == null || mc.player == null || mc.isPaused()) return;
-		for (AbstractClientPlayerEntity p : mc.world.getPlayers()) {
+		for (AbstractClientPlayerEntity p : CampeaoRenderer.todos(mc.world)) {
 			if (p.isInvisible() || p.isSpectator() || p.squaredDistanceTo(mc.player) > 48 * 48) continue;
 			boolean eu = p == mc.player && mc.options.getPerspective().isFirstPerson();
 			Random r = p.getRandom();

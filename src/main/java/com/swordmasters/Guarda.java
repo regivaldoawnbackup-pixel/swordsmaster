@@ -36,7 +36,7 @@ import java.util.UUID;
  */
 public final class Guarda {
 	/** O que os jogos de quem está perto precisam desenhar. */
-	public static final int BAIXOU = 0, ERGUEU = 1, SEGUROU = 2, APAROU = 3, QUEBROU = 4;
+	public static final int BAIXOU = 0, ERGUEU = 1, SEGUROU = 2, APAROU = 3, QUEBROU = 4, CARREGOU = 5, SOLTOU = 6, TONTEOU = 7, ACORDOU = 8, FINAL = 9;
 	public static final int APARO = 6;
 	/** Quanto volta por tique, e quanto tempo depois do último golpe começa a voltar. */
 	public static final float VOLTA = 1.2f;
@@ -61,11 +61,13 @@ public final class Guarda {
 
 	private static final class Estado {
 		boolean erguida;
-		long desde = -1000, baixou = -1000, golpe = -1000, quebrada = -1000;
+		long desde = -1000, baixou = -1000, golpe = -1000, quebrada = -1000, segurou = -1000;
 		float firmeza = 100;
 	}
 
 	private static final Map<UUID, Estado> QUEM = new HashMap<>();
+	/** Quem teve o golpe aparado há pouco e ainda está sem equilíbrio. */
+	private static final Map<LivingEntity, Long> ABALADOS = new java.util.WeakHashMap<>();
 
 	private Guarda() {}
 
@@ -79,7 +81,7 @@ public final class Guarda {
 
 	/** Armas de perto do mod: as que têm lâmina ou cabo para cruzar na frente do corpo. */
 	public static boolean arma(Item i) {
-		return i instanceof EspadaItem || i instanceof ReliquiaItem || i instanceof ArmaItem || i instanceof MagicoItem m && m.tipo == MagicoItem.Tipo.ARMA && !m.arco();
+		return i instanceof EspadaItem || i instanceof ReliquiaItem || i instanceof ArmaItem || i instanceof MagicoItem m && m.tipo == MagicoItem.Tipo.ARMA && !m.arco() && !m.nome.equals("orbe_laminas");
 	}
 
 	private static boolean pode(PlayerEntity p) {
@@ -139,6 +141,43 @@ public final class Guarda {
 		if (p instanceof ServerPlayerEntity q && q.networkHandler != null && ServerPlayNetworking.canSend(q, Sinal.ID)) ServerPlayNetworking.send(q, s);
 	}
 
+	/** Mostra a quem está perto um gesto que não muda a guarda. */
+	static void mostrar(PlayerEntity p, int que) {
+		mandar(p, de(p), que);
+	}
+
+	static boolean abalado(LivingEntity e) {
+		Long t = ABALADOS.get(e);
+		return t != null && t > Agenda.agora();
+	}
+
+	/** Quanto do golpe que acabou de chegar passou pela guarda. */
+	public static float fator(PlayerEntity p) {
+		Estado e = QUEM.get(p.getUuid());
+		return e != null && e.segurou == Agenda.agora() ? 1 - corta(p) : 1;
+	}
+
+	private static float corta(PlayerEntity p) {
+		return com.swordmasters.mundo.Coliseu.sabe(p, "guardiao") ? 0.75f : CORTA;
+	}
+
+	/** Um golpe carregado passa por cima de uma guarda parada; só o aparo o detém. */
+	public static void esmagar(PlayerEntity p) {
+		Estado e = QUEM.get(p.getUuid());
+		if (e == null || !e.erguida || Agenda.agora() - e.desde < APARO) return;
+		quebrar(p, e);
+	}
+
+	private static void quebrar(PlayerEntity p, Estado e) {
+		e.firmeza = 40;
+		e.quebrada = Agenda.agora();
+		e.erguida = false;
+		lento(p, false);
+		Util.efeito(p, StatusEffects.SLOWNESS, 1.5, 1);
+		if (p.getWorld() instanceof ServerWorld m) Util.som(m, "item.shield.break", p.getPos(), 0.8, 1);
+		mandar(p, e, QUEBROU);
+	}
+
 	/** A cada tick de cada jogador. */
 	static void cuidar(PlayerEntity p) {
 		Estado e = QUEM.get(p.getUuid());
@@ -177,13 +216,16 @@ public final class Guarda {
 			Util.som(m, "block.anvil.land", p.getPos(), 1.95, 0.45);
 		}
 		if (d.getAttacker() instanceof LivingEntity a && !(a instanceof PlayerEntity)) {
-			if (a instanceof Monstro c && c.especie.chefe()) c.abalar(0.13f);
+			if (a instanceof com.swordmasters.monstro.Campeao c) c.aparado();
+			else if (a instanceof Monstro c && c.especie.chefe()) c.abalar(0.13f);
 			else {
 				Util.efeito(a, StatusEffects.SLOWNESS, 2, 4);
 				Util.efeito(a, StatusEffects.WEAKNESS, 2, 1);
+				ABALADOS.put(a, Agenda.agora() + 50);
 				if (a.squaredDistanceTo(p) < 30) a.takeKnockback(0.75, p.getX() - a.getX(), p.getZ() - a.getZ());
 			}
 		}
+		if (com.swordmasters.mundo.Coliseu.sabe(p, "sanguinario")) p.heal(p.getMaxHealth() * 0.06f);
 		Missoes.anotar(p, "perfeito");
 		mandar(p, e, APAROU);
 		return true;
@@ -195,7 +237,7 @@ public final class Guarda {
 		Estado e = de(p);
 		if (Agenda.agora() - e.desde < APARO) return dano; // este vai ser aparado
 		e.golpe = Agenda.agora();
-		e.firmeza -= 10 + Math.min(60, 90 * dano / Math.max(1, p.getMaxHealth()));
+		e.firmeza -= d.getAttacker() instanceof com.swordmasters.monstro.Campeao ? 17 : 10 + Math.min(60, 90 * dano / Math.max(1, p.getMaxHealth()));
 		if (p.getWorld() instanceof ServerWorld m) {
 			Vec3d c = p.getPos().add(0, 1.1, 0).add(Vec3d.fromPolar(0, p.getYaw()).multiply(0.7));
 			m.spawnParticles(Po.de("faisca", 0xFFC060, 1), c.x, c.y, c.z, 8, 0.12, 0.2, 0.12, 0.2);
@@ -203,17 +245,12 @@ public final class Guarda {
 		}
 		if (!p.isCreative()) p.getMainHandStack().damage(1, p, net.minecraft.entity.EquipmentSlot.MAINHAND);
 		if (e.firmeza <= 0) {
-			e.firmeza = 40;
-			e.quebrada = Agenda.agora();
-			e.erguida = false;
-			lento(p, false);
-			Util.efeito(p, StatusEffects.SLOWNESS, 1.5, 1);
-			if (p.getWorld() instanceof ServerWorld m) Util.som(m, "item.shield.break", p.getPos(), 0.8, 1);
-			mandar(p, e, QUEBROU);
-			return dano * (1 - CORTA * 0.5f);
+			quebrar(p, e);
+			return dano * (1 - corta(p) * 0.5f);
 		}
+		e.segurou = Agenda.agora();
 		mandar(p, e, SEGUROU);
-		return dano * (1 - CORTA);
+		return dano * (1 - corta(p));
 	}
 
 	static void esquecer(UUID id) {
@@ -222,5 +259,6 @@ public final class Guarda {
 
 	static void limpar() {
 		QUEM.clear();
+		ABALADOS.clear();
 	}
 }

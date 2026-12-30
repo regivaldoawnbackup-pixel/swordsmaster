@@ -413,7 +413,53 @@ public class Dupla implements ModInitializer {
 			// ---- quem cai da internet no meio do duelo perde, e o outro volta
 			case 3320 -> manda(b, "sair");
 			case 3380 -> certo("Bento saiu e a Ana venceu", b == null && Duelo.fase(a) == Duelo.FIM, Duelo.fase(a), moedas(a));
+			// ---- o Coliseu: entra, luta, vence, aprende e volta; depois perde e volta inteira
 			case 3500 -> {
+				var f = Niveis.de(a);
+				f.nivel = 30;
+				f.fez.removeIf(k -> k.startsWith("col_"));
+				Niveis.salvar(a);
+				a.setInvulnerable(false);
+				a.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(item("espada_raio_3")));
+				com.swordmasters.mundo.Coliseu.agir(a, "lutar", "7 0");
+				certo("o último campeão está fechado", !com.swordmasters.mundo.Coliseu.dentro(a));
+				com.swordmasters.mundo.Coliseu.agir(a, "lutar", "0 0");
+			}
+			case 3540 -> {
+				certo("entrou no Coliseu", com.swordmasters.mundo.Coliseu.fase(a) == 0 && a.getServerWorld().getRegistryKey() == Masmorra.MUNDO && com.swordmasters.mundo.Coliseu.campeao(a).isAlive(), com.swordmasters.mundo.Coliseu.fase(a));
+				manda(a, "olha Brasa");
+				manda(a, "foto 16-ana-coliseu");
+			}
+			case 3700 -> {
+				var e = com.swordmasters.mundo.Coliseu.campeao(a);
+				certo("o campeão luta de verdade", com.swordmasters.mundo.Coliseu.fase(a) != 1 || a.getHealth() < a.getMaxHealth() || e.distanceTo(a) < 6, a.getHealth(), a.getMaxHealth(), e == null ? -1 : e.distanceTo(a));
+				manda(a, "foto 17-ana-luta-com-brasa");
+				a.setHealth(a.getMaxHealth());
+			}
+			case 3730 -> {
+				var e = com.swordmasters.mundo.Coliseu.campeao(a);
+				x[0] = moedas(a);
+				e.setHealth(1);
+				for (int k = 0; k < 20 && e.isAlive(); k++) {
+					com.swordmasters.mundo.Coliseu.descansar(e);
+					e.damage(a.getDamageSources().playerAttack(a), 50);
+				}
+				certo("venceu, aprendeu a técnica e recebeu as moedas", !e.isAlive() && com.swordmasters.mundo.Coliseu.sabe(a, "guerreiro") && moedas(a) - x[0] == 12, moedas(a) - x[0]);
+				manda(a, "foto 18-ana-venceu-coliseu");
+			}
+			case 3850 -> {
+				certo("voltou para casa", a.getServerWorld() == m && !com.swordmasters.mundo.Coliseu.dentro(a) && a.isAlive(), a.getPos());
+				com.swordmasters.mundo.Coliseu.agir(a, "lutar", "1 0");
+			}
+			case 3960 -> {
+				var e = com.swordmasters.mundo.Coliseu.campeao(a);
+				a.setHealth(1);
+				a.timeUntilRegen = 0;
+				a.damage(a.getDamageSources().mobAttack(e), 6);
+				certo("quem cai perde sem morrer", com.swordmasters.mundo.Coliseu.fase(a) == 2 && a.isAlive() && !com.swordmasters.mundo.Coliseu.sabe(a, "guardiao"), com.swordmasters.mundo.Coliseu.fase(a), a.getHealth());
+			}
+			case 4090 -> certo("perdendo também volta, com a espada na mão", a.getServerWorld() == m && !com.swordmasters.mundo.Coliseu.dentro(a) && a.getMainHandStack().isOf(item("espada_raio_3")), a.getPos());
+			case 4120 -> {
 				certo("a Ana voltou para casa", a.getServerWorld() == m && Duelo.fase(a) == -1);
 				System.out.println("DUPLA terminou");
 				fim(s);

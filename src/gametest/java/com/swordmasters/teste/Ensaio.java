@@ -2169,7 +2169,94 @@ public class Ensaio implements ClientModInitializer {
 		}, p -> MinecraftClient.getInstance().execute(com.swordmasters.cliente.Figuras::comeca));
 	}
 
+	private void roteiroColiseu() {
+		// os oito campeões contra o jogador, na arena de verdade
+		for (int i = 0; i < 8; i++) {
+			int n = i;
+			filme("w-col-" + com.swordmasters.mundo.Coliseu.TODOS.get(i).id(), Perspective.THIRD_PERSON_BACK, 86, 200, 2 / 3.0, (s, k) -> {
+				var e = MinecraftClient.getInstance().player;
+				if (e == null) return new Vec3d[]{base, base.add(1, 0, 0)};
+				float d = (float) Filme.resto();
+				Vec3d eu = e.getLerpedPos(d), ele = eu.add(7, 0, 0);
+				for (var x : e.clientWorld.getEntities()) if (x instanceof com.swordmasters.monstro.Campeao q) ele = q.getLerpedPos(d);
+				Vec3d meio = eu.lerp(ele, 0.5);
+				centro = centro == null || centro.distanceTo(meio) > 12 ? meio : centro.lerp(meio, 0.12);
+				double a = Math.toRadians(20 + 60 * k), r = 5.2;
+				return new Vec3d[]{centro.add(Math.sin(a) * r, 2.1, Math.cos(a) * r), centro.add(0, 1.0, 0)};
+			}, p -> {
+				hora(p, 6000);
+				centro = null;
+				var f = Niveis.de(p);
+				f.classe = f.segunda = f.monarca = f.vocacao = "";
+				f.nivel = 60;
+				f.semNumeros = true;
+				Niveis.salvar(p);
+				p.changeGameMode(GameMode.SURVIVAL);
+				p.setInvulnerable(false);
+				vestir(p, "dragao_5", "espada_luz_5", null);
+				com.swordmasters.mundo.Coliseu.comecar(p, n, 1);
+			}, p -> {
+				com.swordmasters.Agenda.repetir(150, 1, t -> p.setHealth(p.getMaxHealth()));
+				aperta(com.swordmasters.cliente.SwordMastersCliente.MIRAR.getDefaultKey());
+				// o herói ataca, defende e carrega, para o campeão ter o que responder
+				com.swordmasters.Agenda.repetir(6, 13, t -> aperta(MinecraftClient.getInstance().options.attackKey.getDefaultKey()));
+				com.swordmasters.Agenda.depois(84, () -> MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(true)));
+				com.swordmasters.Agenda.depois(118, () -> MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(false)));
+				com.swordmasters.Agenda.depois(190, () -> com.swordmasters.mundo.Coliseu.esquecer(p));
+			});
+		}
+		// golpe carregado e golpe final, cajado, livro e arco
+		String[][] g = {{"guerreiro", "espada_fogo_5"}, {"dragao_5", "juramento"}, {"arcano", "cajado_raio_2"}, {"arcano", "livro_magia_4"}, {"guerreiro", "espada_gelo_5"}};
+		anima("carga", 0, 190, 0.5, (s, k) -> new Vec3d[]{PALCO.add(0.3, 1.5, -4.2), PALCO.add(0, 1.0, 0)}, null, () -> {
+			for (int i = 0; i < g.length; i++) {
+				int n = i;
+				com.swordmasters.cliente.Figuras.nova(g[i][0], g[i][1], null, PALCO.x + 4 - i * 2, PALCO.y, PALCO.z, 160, (f, t) -> {
+					if (n < 2) {
+						if (t == 6 || t == 54) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.CARREGOU);
+						if (t == 34 || t == 82) {
+							com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.SOLTOU);
+							f.bate(false);
+						}
+						if (t == 39) f.acertou();
+					} else if (n < 4) {
+						if (t % 24 == 10) f.bate(false);
+					} else {
+						if (t == 1) f.bate(false);
+						if (t == 20) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.TONTEOU);
+						if (t == 76) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.ACORDOU);
+					}
+				});
+			}
+		});
+		filme("z-olho-9", Perspective.FIRST_PERSON, 0, 150, 2 / 3.0, null, p -> {
+			hora(p, 5000);
+			noCampo(p, "cerejeira", 0, "guerreiro", "juramento", null, GameMode.CREATIVE);
+		}, p -> {
+			var ataca = MinecraftClient.getInstance().options.attackKey;
+			com.swordmasters.Agenda.depois(8, () -> {
+				aperta(ataca.getDefaultKey());
+				MinecraftClient.getInstance().execute(() -> ataca.setPressed(true));
+			});
+			com.swordmasters.Agenda.depois(58, () -> MinecraftClient.getInstance().execute(() -> ataca.setPressed(false)));
+		});
+		for (int k = 0; k < 2; k++) {
+			int n = k;
+			cena("tela-coliseu-" + k, Perspective.FIRST_PERSON, false, p -> {
+				var f = Niveis.de(p);
+				f.nivel = n == 0 ? 30 : 90;
+				f.fez.removeIf(x -> x.startsWith("col_"));
+				if (n == 1) for (var q : com.swordmasters.mundo.Coliseu.TODOS) if (!q.id().equals("final")) f.fez.add("col_" + q.id());
+				if (n == 1) f.fez.addAll(List.of("col_guerreiro_1", "col_guerreiro_2", "col_assassino_1"));
+				Niveis.salvar(p);
+				com.swordmasters.mundo.Coliseu.abrir(p);
+			});
+		}
+	}
+
+	private static Vec3d centro;
+
 	private void roteiroMovimento() {
+		roteiroColiseu();
 		String[][] q = {{null, null}, {"dragao_5", "espada_dragao_5"}, {"guerreiro", "espada_agua_5"}, {"guerreiro", "espada_astral_5"}};
 		// andar, parar, correr, frear: a câmera vai junto
 		anima("anda", 0, 200, 2 / 3.0, (s, k) -> {

@@ -42,6 +42,8 @@
 3 bestiario 1 joia_4*1 moeda_alma*10
 3 evento 1 joia_3*1 moeda_alma*8
 3 montaria 1 joia_3*1 moeda_alma*6
+3 golpe_final 1 joia_3*2 moeda_alma*6
+3 coliseu 1 joia_3*2 moeda_alma*8
 3 cerco 1 joia_3*1 moeda_alma*12
 4 andar5 1 chave_masmorra*2 essencia*1 moeda_alma*10
 4 monarca 1 essencia*1 moeda_alma*12
@@ -70,5 +72,6 @@
 6 criaturas 1 joia_5*1 moeda_alma*25
 6 paginas 1 essencia*6 joia_5*1
 6 rei_partido 1 essencia*12 coracao_vida*4 cristal_mana*4
+6 coliseu_final 1 joia_5*2 moeda_alma*25
 6 historia_fim 1 essencia*8 joia_6*1 coracao_vida*2
 6 tita_eras 1 coracao_eras*1 joia_6*1 essencia*10

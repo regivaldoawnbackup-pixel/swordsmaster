@@ -111,7 +111,7 @@ public final class Despertar {
 	}
 
 	private static String impede(PlayerEntity p) {
-		return p.getWorld().getDifficulty() == Difficulty.PEACEFUL ? "paz" : !p.isAlive() || p.isSpectator() || Masmorra.dentro(p) || Duelo.fase(p) >= 0 || Historia.dentro(p) || de(p) != null || p.getWorld().getRegistryKey() == Masmorra.MUNDO ? "ocupado" : null;
+		return p.getWorld().getDifficulty() == Difficulty.PEACEFUL ? "paz" : !p.isAlive() || p.isSpectator() || Masmorra.dentro(p) || Coliseu.dentro(p) || Duelo.fase(p) >= 0 || Historia.dentro(p) || de(p) != null || p.getWorld().getRegistryKey() == Masmorra.MUNDO ? "ocupado" : null;
 	}
 
 	// ---------- a arena ----------

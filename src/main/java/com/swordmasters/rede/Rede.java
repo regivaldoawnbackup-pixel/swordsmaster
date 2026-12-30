@@ -95,7 +95,8 @@ public final class Rede {
 		PayloadTypeRegistry.playC2S().register(AcaoPayload.ID, AcaoPayload.CODEC);
 		PayloadTypeRegistry.playC2S().register(TextoPayload.ID, TextoPayload.CODEC);
 		ServerPlayNetworking.registerGlobalReceiver(TextoPayload.ID, (a, c) -> {
-			if (a.acao.startsWith("duelo:")) com.swordmasters.mundo.Duelo.agir(c.player(), a.acao.substring(6), a.texto);
+			if (a.acao.startsWith("coliseu:")) com.swordmasters.mundo.Coliseu.agir(c.player(), a.acao.substring(8), a.texto);
+			else if (a.acao.startsWith("duelo:")) com.swordmasters.mundo.Duelo.agir(c.player(), a.acao.substring(6), a.texto);
 			else com.swordmasters.vila.Clas.agir(c.player(), a.acao, a.texto);
 		});
 		ServerPlayNetworking.registerGlobalReceiver(AcaoPayload.ID, (a, c) -> agir(c.player(), a));
@@ -171,6 +172,10 @@ public final class Rede {
 					p.swingHand(net.minecraft.util.Hand.MAIN_HAND, false);
 				}
 				else p.resetLastAttackedTicks();
+				return;
+			}
+			case "carga" -> {
+				com.swordmasters.Carga.pedir(p, a.alvo);
 				return;
 			}
 			case "guarda" -> {

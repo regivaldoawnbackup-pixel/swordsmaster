@@ -174,6 +174,8 @@ public class SwordMastersCliente implements ClientModInitializer {
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(Mira::desenhar);
 		ClientTickEvents.END_CLIENT_TICK.register(Auras::jogadores);
 		EntityRendererRegistry.register(com.swordmasters.lendario.TridenteLancado.TIPO, TridenteRenderer::new);
+		EntityRendererRegistry.register(com.swordmasters.monstro.Campeao.TIPO, CampeaoRenderer::new);
+		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(Rastro::mundo);
 		EntityRendererRegistry.register(com.swordmasters.classe.FlechaElemental.TIPO, FlechaRenderer::new);
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.lendario.Trindade.Orbita.ID, (o, x) -> x.client().execute(() -> OrbitaCliente.nova(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.rede.Simbolos.Selo.ID, (s, x) -> x.client().execute(() -> Magico.novo(s)));
@@ -193,6 +195,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.vila.Loja.Abrir.ID, (o, x) -> x.client().execute(() -> LojaScreen.abrir(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.vila.Pedidos.Conversa.ID, (o, x) -> x.client().execute(() -> ConversaScreen.abrir(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mundo.LuaDeSangue.Ceu.ID, (o, x) -> x.client().execute(() -> Estado.lua = o.vermelho()));
+		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mundo.Coliseu.Abrir.ID, (o, x) -> x.client().execute(() -> ColiseuScreen.abrir(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mundo.Duelo.Abrir.ID, (o, x) -> x.client().execute(() -> DueloScreen.abrir(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mundo.Fortaleza.Abrir.ID, (o, x) -> x.client().execute(() -> FortalezaScreen.abrir(o.dados())));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mundo.Historia.Abrir.ID, (o, x) -> x.client().execute(() -> HistoriaScreen.abrir(o.iris())));

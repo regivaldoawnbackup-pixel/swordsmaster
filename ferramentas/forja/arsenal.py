@@ -785,6 +785,21 @@ def oitava(e,n=5,b=None,**kw):
         u=np.array([sin(g),cos(g)]);w=np.array([u[1],-u[0]]);o=np.array([0,29.]);E_=o+u*6;p.placa([E_-w*2.2,E_+u*z*.75-w*1.9,E_+u*z,E_+u*z*.75+w*1.9,E_+w*2.2],[(0,.2),(1.2,1.3)],metal(c['B'][1:],mais=.05),desloca=0);m=E_+u*1.5;p.placa([m-w*4-u*1,m+w*4-u*1,m+w*4.6+u*1,m-w*4.6+u*1],[(0,1.0),(.7,1.8)],metal(OURO))
     a=78;g=radians(a);u=np.array([sin(g),cos(g)]);w=np.array([u[1],-u[0]]);E_=np.array([0,29.])+u*6;p.placa([E_-w*2.2,E_+u*14-w*1.9,E_+u*19,E_+u*14+w*1.9,E_+w*2.2],[(0,.2),(1.2,1.3)],metal(c['B'][1:],mais=.05));m=E_+u*1.5;p.placa([m-w*4-u,m+w*4-u,m+w*4.6+u,m-w*4.6+u],[(0,1.0),(.7,1.8)],metal(OURO))
     p.placa([(9*cos(a),29+9*sin(a)) for a in np.linspace(0,2*pi,16,endpoint=False)],[(0,1.8),(1.4,3.2),(2.8,3.6)],metal(OURO,friso=c['E']));p.gema(0,29,4.0,c['G'],1.1,3.6,.5,8);cabo(p,c,4,21,2.0,'ito');anel(p,20.4,2.8,OURO,2.2);anel(p,12,2.6,OURO,1.6);pomo(p,c);return p
+def juramento(e,n=5,b=None,**kw):
+    """Juramento: aço negro com as oito joias dos campeões na lâmina e um louro de ouro por guarda"""
+    p=Peca();c=cores('luz',5,B=['0c0d14','1a1d2a','30364a','525c78','8894b0','d0daea'],E=['07080d','10131e','1c2234','303a54'],V=('ffc83c','fff4c0'),G=['7a4a08','c8881c','ffd050','fff0b0','ffffff'],M=OURO,C=['241410','3a221a','5a382a']);L=106;Y0=31
+    D=[(0,5.2),(.05,7.0),(.14,5.6),(.60,6.4),(.80,7.0),(.88,5.4),(1,.02)]
+    p.lamina(lambda t:(0,Y0+L*t),D,D,aco(c,L,'LR',.44,0,(.05,.80),1.35,False,semente=4),2.0,'LR',.5,n=26)
+    for i,k in enumerate((('fogo','d83c10','ff8a20','ffe0a0'),('luz','c8a040','ffe890','ffffff'),('sangue','a00c24','ff3850','ffb0b8'),('sombra','4a1c8a','9a50f0','e0c0ff'),('vento','1c8a74','50e0c0','d0fff4'),('raio','2a4ac8','6c9cff','e0ecff'),('astral','1a7a9a','50d8f0','e0fcff'))):
+        y=Y0+11+i*10.6;R=list(k[1:]);p.placa([(0,y-4.4),(3.0,y),(0,y+4.4),(-3.0,y)],[(0,1.7),(.8,2.2)],metal(OURO));p.cristal((0,y-3.3,1.9),(0,y+3.3,1.9),2.1,[R[0],R[1],R[1],R[2],'ffffff'],4,.5,True);p.cristal((0,y-3.3,-1.9),(0,y+3.3,-1.9),2.1,[R[0],R[1],R[1],R[2],'ffffff'],4,.5,True)
+    for s in(1,-1): # o louro: um ramo de cada lado, folha por folha
+        cam=suave([(s*2,28,0),(s*10,25,0),(s*17,28,0),(s*20,36,0),(s*18,44,0)],6);p.tubo(cam,lambda t:1.3*(1-t*.6),OURO,6)
+        for j,i in enumerate(range(3,len(cam),3)):
+            a=np.array(cam[i][:2]);d=np.array(cam[min(i+1,len(cam)-1)][:2])-np.array(cam[i-1][:2]);d=d/(np.linalg.norm(d)+1e-9);w=np.array([d[1],-d[0]])
+            for z in(1,-1):
+                h=(6.4-.25*j)*(1 if z*s>0 else .85);t=d*.62+w*z*.78;t/=np.linalg.norm(t);u=np.array([t[1],-t[0]]);p.placa([a,a+t*h*.35+u*1.5,a+t*h*.75+u*1.2,a+t*h,a+t*h*.75-u*1.2,a+t*h*.35-u*1.5],[(0,.25),(.8,1.0)],metal(OURO,mais=.08 if z>0 else -.06))
+    p.placa(par([(0,22),(5,23.4),(7,28),(5.4,33),(2.6,37.6),(0,41)]),[(0,1.6),(1.4,2.9),(2.6,3.4)],metal(OURO,friso=c['E']));p.gema(0,29.4,3.3,c['G'],1.3,3.4,.6,8)
+    cabo(p,c,4,22.4,2.0,'couro');anel(p,22,2.8,OURO,2.2);anel(p,13,2.5,OURO,1.6);pomo(p,c);return p
 def eras(e,n=5,b=None,**kw):
     """Quebra-Eras: um pedaço do Titã com cabo; a ampulheta no meio guarda o tempo que ele parou"""
     PE=['141a28','28324a','414e68','62728e','8c9cb6','bccade'];p=Peca();c=cores('terra',5,R=PE[:5],B=PE,E=['0c1220','1a2438','2c3a54','44546e'],L=['b08030','e8b83e','ffe08a','fff8d8'],V=('5ce0ff','e0fcff'),G=['8a4a08','d88a18','ffb43a','ffe08a','fff8e0'],M=OURO,C=['201408','3e2a14','644420']);L=102;Y0=31
@@ -883,7 +898,7 @@ def lunar(e,n=7,b=None,lado=1,**kw):
 # ---------- quem é quem ----------
 _dr=dict(guarda='chifres',ponta='folha',larga=1.45,comp=1.05,cabo_='escama',pomo_='garra',R=['3a0a10','741018','a81c22','d8483a','f8a878'],E=['16060a','2c0c12','4a141a','701c20'])
 ARMA=dict({e:(katana,{}) for e in KAT},luz=(reta,dict(guarda='asas',ponta='lanca',larga=1.05)),terra=(reta,dict(guarda='raiz',ponta='laje',larga=1.35)),dragao=(reta,_dr),gelo=(glacial,{}),veneno=(presa,{}),sombra=(sombria,{}),caos=(caotica,{}),supremo=(vazia,{}),vazio=(foice,{}),wither=(tridente,{}),astral=(lanca,{}),
- lamina_brasas=(brasas,{}),lamina_primordial=(primordial,{}),lamina_partida=(partida,{}),oitava_lamina=(oitava,{}),quebra_eras=(eras,{}),foice_estelar=(estelar,{}),presa_hidra=(hidra,{}),lua_errante=(lunar,{}),lua_vitrine=(lunar,dict(lado=-1)),corroida=(corroida,{}),carrasco=(carrasco,{}),rustica=(lambda e,n=5,b=None,**k:foice('terra',1,None,True),{}))
+ lamina_brasas=(brasas,{}),lamina_primordial=(primordial,{}),lamina_partida=(partida,{}),oitava_lamina=(oitava,{}),juramento=(juramento,{}),quebra_eras=(eras,{}),foice_estelar=(estelar,{}),presa_hidra=(hidra,{}),lua_errante=(lunar,{}),lua_vitrine=(lunar,dict(lado=-1)),corroida=(corroida,{}),carrasco=(carrasco,{}),rustica=(lambda e,n=5,b=None,**k:foice('terra',1,None,True),{}))
 for _a,_b in(('partida','lamina_partida'),('oitava','oitava_lamina'),('eras','quebra_eras')):ARMA[_a]=ARMA[_b] # como os monstros as chamam
 NOME={'luz','terra','dragao'}
 def faz(e,n=5,par=None):
@@ -901,7 +916,7 @@ def trindade():
 LONGAS=('vazio','wither','astral','foice_estelar','carrasco','rustica');RETOS=('arco','vendaval','escudo','orbita');SOLTO=CORDAO=True
 def guarda_em(e):
     """onde o cabo acaba e a guarda começa; None para quem não tem guarda"""
-    return 26.6 if e in KAT else {'sombra':23,'partida':23,'lamina_partida':23,'caos':23.4,'supremo':22,'adaga':17.8,'kunai':21.8,'lamina_brasas':18.2,'oitava_lamina':19.6,'quebra_eras':18.4,'eras':18.4,'presa_hidra':16.4}.get(e,24)
+    return 26.6 if e in KAT else {'sombra':23,'partida':23,'lamina_partida':23,'caos':23.4,'supremo':22,'adaga':17.8,'kunai':21.8,'lamina_brasas':18.2,'oitava_lamina':19.6,'juramento':21.6,'quebra_eras':18.4,'eras':18.4,'presa_hidra':16.4}.get(e,24)
 ENCORPA=False # nas armas do jogador, o cabo é mais comprido e mais grosso; nas dos monstros, empunha.py cuida disso
 _HASTES=('vazio','wither','astral','foice_estelar','lua_errante','lua_vitrine','martelo','cajado','guerra','maca','ceifa')
 def encorpa(q,e):

@@ -12,14 +12,14 @@ import java.util.Map;
 /** A guarda no jogo de quem vê: quem está com a arma cruzada, o tranco de cada golpe segurado e a barra de firmeza. */
 public final class GuardaCliente {
 	private static final class Vista {
-		boolean erguida;
-		int desde = -1000, evento = -1000, que;
+		boolean erguida, tonto;
+		int desde = -1000, evento = -1000, que, carga = -1, solta = -1000, desdeTonto = -1000;
 	}
 
 	private static final Map<Integer, Vista> VISTAS = new HashMap<>();
 	private static boolean pediu;
 	private static float firmeza = 100;
-	private static int golpe = -1000, quebrada = -1000, brilho;
+	private static int golpe = -1000, quebrada = -1000, brilho, brilhoFinal;
 
 	private GuardaCliente() {}
 
@@ -32,7 +32,7 @@ public final class GuardaCliente {
 	}
 
 	private static boolean pode(ClientPlayerEntity p) {
-		return p.isAlive() && !p.isSpectator() && !p.hasVehicle() && !p.isUsingItem() && !p.isFallFlying() && !com.swordmasters.Atordoar.tonto(p) && Guarda.arma(p.getMainHandStack().getItem()) && !RolamentoCliente.rola(p) && !Esgrima.batendo();
+		return p.isAlive() && !p.isSpectator() && !p.hasVehicle() && !p.isUsingItem() && !p.isFallFlying() && !com.swordmasters.Atordoar.tonto(p) && Guarda.arma(p.getMainHandStack().getItem()) && !RolamentoCliente.rola(p) && !Esgrima.batendo() && !Esgrima.carregando();
 	}
 
 	static void passo(MinecraftClient mc) {
@@ -40,6 +40,7 @@ public final class GuardaCliente {
 		if (p == null || mc.world == null) return;
 		VISTAS.keySet().removeIf(k -> mc.world.getEntityById(k) == null);
 		if (brilho > 0) brilho--;
+		if (brilhoFinal > 0) brilhoFinal--;
 		if (p.age < golpe) golpe = -1000; // renasceu ou mudou de mundo
 		if (p.age < quebrada) quebrada = -1000;
 		if (firmeza < 100 && p.age > golpe + Guarda.ESPERA && p.age > quebrada + Guarda.QUEBRADA) firmeza = Math.min(100, firmeza + (pediu ? Guarda.VOLTA * 0.3f : Guarda.VOLTA));
@@ -60,13 +61,14 @@ public final class GuardaCliente {
 		if (e == null) return;
 		if (e == mc.player) {
 			firmeza = s.resta();
-			if (s.que() >= Guarda.SEGUROU) golpe = e.age;
+			if (s.que() >= Guarda.SEGUROU && s.que() <= Guarda.QUEBROU) golpe = e.age;
 			if (s.que() == Guarda.QUEBROU) {
 				quebrada = e.age;
 				pediu = false;
 			}
 			if (s.que() == Guarda.APAROU) brilho = 14;
-			if (s.que() <= Guarda.ERGUEU) return; // o desenho dele já mudou quando a tecla foi apertada
+			if (s.que() == Guarda.FINAL) brilhoFinal = 22;
+			if (s.que() <= Guarda.ERGUEU || s.que() == Guarda.CARREGOU || s.que() == Guarda.SOLTOU) return; // o desenho dele já mudou quando a tecla foi apertada
 		}
 		ver(e, s.que());
 	}
@@ -74,9 +76,16 @@ public final class GuardaCliente {
 	public static void ver(Entity e, int que) {
 		Vista v = VISTAS.computeIfAbsent(e.getId(), k -> new Vista());
 		boolean antes = v.erguida;
-		v.erguida = que != Guarda.BAIXOU && que != Guarda.QUEBROU;
+		if (que == Guarda.CARREGOU) v.carga = e.age;
+		else if (que != Guarda.FINAL) v.carga = -1;
+		if (que == Guarda.SOLTOU) v.solta = e.age;
+		if (que == Guarda.TONTEOU || que == Guarda.ACORDOU) {
+			v.tonto = que == Guarda.TONTEOU;
+			v.desdeTonto = e.age;
+		}
+		v.erguida = que == Guarda.ERGUEU || que == Guarda.SEGUROU || que == Guarda.APAROU;
 		if (antes != v.erguida) v.desde = e.age;
-		if (que >= Guarda.SEGUROU) {
+		if (que >= Guarda.SEGUROU && que <= Guarda.QUEBROU) {
 			v.evento = e.age;
 			v.que = que;
 			if (e instanceof net.minecraft.entity.LivingEntity l) Fisica.tranco(l, false, que == Guarda.SEGUROU ? 0.5f : 0.25f);
@@ -86,6 +95,31 @@ public final class GuardaCliente {
 	public static boolean erguida(Entity e) {
 		Vista v = VISTAS.get(e.getId());
 		return v != null && v.erguida;
+	}
+
+	/** Há quantos tiques este corpo junta força; -1 se não junta. */
+	static float carga(Entity e, float delta) {
+		Vista v = e == null ? null : VISTAS.get(e.getId());
+		return v == null || v.carga < 0 ? -1 : Math.max(0, e.age + delta - v.carga);
+	}
+
+	/** Acabou de soltar a carga: o próximo golpe é o pesado. */
+	static boolean soltou(Entity e) {
+		Vista v = VISTAS.get(e.getId());
+		return v != null && Math.abs(e.age - v.solta) < 5;
+	}
+
+	/** Sem equilíbrio, de 0 a 1. */
+	static float tonto(Entity e, float delta) {
+		Vista v = e == null ? null : VISTAS.get(e.getId());
+		float k = v == null ? 0 : MathHelper.clamp((e.age + delta - v.desdeTonto) / 6, 0, 1);
+		k = v == null ? 0 : v.tonto ? k : 1 - k;
+		return e instanceof net.minecraft.entity.LivingEntity l && com.swordmasters.Atordoar.tonto(l) ? 1 : k * k * (3 - 2 * k);
+	}
+
+	static boolean aberto(Entity e) {
+		Vista v = e == null ? null : VISTAS.get(e.getId());
+		return v != null && v.tonto || e instanceof com.swordmasters.monstro.Monstro m && m.especie.chefe() && m.especial.equals("tonto") && m.age - m.especialDesde < 80;
 	}
 
 	/** De 0 (solta) a 1 (arma cruzada na frente). */
@@ -118,8 +152,24 @@ public final class GuardaCliente {
 			float k = brilho / 14f;
 			new Desenho(c).centro(net.minecraft.text.Text.translatable("swordmasters.aparo"), w / 2f, h / 2f + 22 - (1 - k) * 6, 1, Desenho.alfa(0xFFFFE6A0, Math.min(1, k * 2)));
 		}
-		ClientPlayerEntity p = MinecraftClient.getInstance().player;
-		if (p == null || firmeza >= 100 && !pediu) return;
+		MinecraftClient mc = MinecraftClient.getInstance();
+		ClientPlayerEntity p = mc.player;
+		if (p == null) return;
+		if (brilhoFinal > 0) {
+			float k = brilhoFinal / 22f;
+			new Desenho(c).centro(net.minecraft.text.Text.translatable("swordmasters.golpe_final"), w / 2f, h / 2f - 46 - (1 - k) * 8, 1.7f, Desenho.alfa(0xFFFFC84A, Math.min(1, k * 2)));
+		}
+		float junta = carga(p, mc.getRenderTickCounter().getTickDelta(true));
+		Entity mira = Mira.alvo() != null ? Mira.alvo() : mc.targetedEntity;
+		if (aberto(mira) && mira.squaredDistanceTo(p) < 64) new Desenho(c).centro(net.minecraft.text.Text.translatable("swordmasters.golpe_final.dica"), w / 2f, h / 2f + 26, 0.9f, 0xFFFFE6A0);
+		if (junta >= 0) {
+			int x = w / 2 - 14, y = h / 2 + 17;
+			float k = Math.min(1, junta / com.swordmasters.Carga.cheia(com.swordmasters.mundo.Coliseu.sabe(Estado.ficha, "arqueira")));
+			c.fill(x, y, x + 28, y + 3, 0x90000000);
+			c.fill(x + 1, y + 1, x + 1 + Math.round(26 * k), y + 2, k >= 1 ? (p.age / 2 % 2 == 0 ? 0xFFFFFFFF : 0xFFFFC84A) : 0xFFFF8A3A);
+			return;
+		}
+		if (firmeza >= 100 && !pediu) return;
 		boolean ruim = p.age <= quebrada + Guarda.QUEBRADA;
 		int x = w / 2 - 14, y = h / 2 + 17;
 		c.fill(x, y, x + 28, y + 3, 0x90000000);

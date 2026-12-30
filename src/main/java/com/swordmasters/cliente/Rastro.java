@@ -34,11 +34,13 @@ final class Rastro {
 	/** Quem luta com o corpo articulado deixa a fita; sem ele, continua o arco de antes. */
 	static boolean deixa(net.minecraft.client.network.AbstractClientPlayerEntity e, net.minecraft.item.Item i) {
 		boolean dentro = e == MinecraftClient.getInstance().player && MinecraftClient.getInstance().options.getPerspective().isFirstPerson();
-		return Pegada.segura(i) && Estado.ficha.efeitos < 2 && (dentro || !Estado.ficha.semCorpo);
+		return com.swordmasters.Guarda.arma(i) && Pegada.segura(i) && Estado.ficha.efeitos < 2 && (dentro || !Estado.ficha.semCorpo);
 	}
 
 	static void limpar() {
 		PONTOS.clear();
+		DELES.clear();
+		CORES.clear();
 	}
 
 	/** A matriz está no modelo da arma. Guarda onde a lâmina está agora, se ela está cortando, e desenha a fita. */
@@ -65,24 +67,70 @@ final class Rastro {
 			if (l.isEmpty()) PONTOS.remove(c);
 			return;
 		}
-		VertexConsumer v = vcp.getBuffer(RenderLayer.getEntityTranslucentEmissive(BRANCO));
+		desenha(l, vcp.getBuffer(RenderLayer.getEntityTranslucentEmissive(BRANCO)), agora, olho, VIDA, RAPIDO, cor, beira);
+	}
+
+	private static void desenha(List<Ponto> l, VertexConsumer v, float agora, Vec3d olho, float vida, float rapido, int cor, int beira) {
 		for (int i = 0; i + 1 < l.size(); i++) {
 			Ponto a = l.get(Math.max(0, i - 1)), b = l.get(i), d = l.get(i + 1), f = l.get(Math.min(l.size() - 1, i + 2));
 			double anda = b.ponta.distanceTo(d.ponta);
-			if (anda < 0.01 || anda > 6) continue;
-			int n = MathHelper.clamp((int) Math.ceil(anda / 0.12), 1, 14);
-			float vai = (float) anda / Math.max(0.05f, d.t - b.t), forca = MathHelper.clamp((vai - RAPIDO) / 0.7f, 0, 1);
+			if (anda < 0.01 || anda > 9) continue;
+			int n = MathHelper.clamp((int) Math.ceil(anda / 0.12), 1, 18);
+			float vai = (float) anda / Math.max(0.05f, d.t - b.t), forca = MathHelper.clamp((vai - rapido) / 0.7f, 0, 1);
 			if (forca <= 0) continue;
 			Vec3d[] antes = null;
 			float ka = 0;
 			for (int s = 0; s <= n; s++) {
-				float x = s / (float) n, k = forca * brilho(1 - (agora - MathHelper.lerp(x, b.t, d.t)) / VIDA);
+				float x = s / (float) n, k = forca * brilho(1 - (agora - MathHelper.lerp(x, b.t, d.t)) / vida);
 				Vec3d[] q = {passa(a.base, b.base, d.base, f.base, x).subtract(olho), passa(a.ponta, b.ponta, d.ponta, f.ponta, x).subtract(olho)};
 				if (antes != null) fita(v, antes, q, ka, k, cor, beira);
 				antes = q;
 				ka = k;
 			}
 		}
+	}
+
+	// ---------- as armas dos monstros ----------
+
+	private record Dono(int quem, String osso) {}
+
+	private static final Map<Dono, List<Ponto>> DELES = new HashMap<>();
+	private static final Map<Dono, Integer> CORES = new HashMap<>();
+	private static final float VIDA_DELES = 5;
+
+	static boolean quer(net.minecraft.entity.Entity e, String osso, boolean golpe) {
+		return golpe || DELES.containsKey(new Dono(e.getId(), osso));
+	}
+
+	/** Meio e ponta em relação à câmera. */
+	static void monstro(net.minecraft.entity.Entity e, String osso, Vector3f meio, Vector3f ponta, boolean corta, int cor) {
+		Dono d = new Dono(e.getId(), osso);
+		if (!corta) return;
+		Vec3d olho = MinecraftClient.getInstance().gameRenderer.getCamera().getPos();
+		float agora = e.age + MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(true);
+		List<Ponto> l = DELES.computeIfAbsent(d, k -> new ArrayList<>());
+		CORES.put(d, cor);
+		Ponto novo = new Ponto(agora, olho.add(meio.x, meio.y, meio.z), olho.add(ponta.x, ponta.y, ponta.z));
+		if (!l.isEmpty() && agora - l.getLast().t < 0.02f) l.set(l.size() - 1, novo);
+		else l.add(novo);
+		if (l.size() > 60) l.removeFirst();
+	}
+
+	/** Depois de todos os bichos: as fitas que ainda não sumiram. */
+	static void mundo(net.fabricmc.fabric.api.client.rendering.v1.WorldRenderContext c) {
+		MinecraftClient mc = MinecraftClient.getInstance();
+		if (DELES.isEmpty() || c.consumers() == null || mc.world == null) return;
+		Vec3d olho = c.camera().getPos();
+		VertexConsumer v = c.consumers().getBuffer(RenderLayer.getEntityTranslucentEmissive(BRANCO));
+		DELES.entrySet().removeIf(q -> {
+			net.minecraft.entity.Entity e = mc.world.getEntityById(q.getKey().quem);
+			if (e == null) return true;
+			float agora = e.age + c.tickCounter().getTickDelta(true);
+			List<Ponto> l = q.getValue();
+			l.removeIf(x -> agora - x.t > VIDA_DELES || agora < x.t);
+			if (l.size() > 1) desenha(l, v, agora, olho, VIDA_DELES, 0.5f, CORES.getOrDefault(q.getKey(), 0xFFFFFF), 0xFFFFFF);
+			return l.isEmpty();
+		});
 	}
 
 	private static float brilho(float k) {

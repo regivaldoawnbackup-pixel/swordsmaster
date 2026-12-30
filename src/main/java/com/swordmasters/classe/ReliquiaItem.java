@@ -39,7 +39,7 @@ import static com.swordmasters.classe.Alvos.*;
 /** As armas dos chefes da 2.1 e do Forjador: o golpe tem efeito próprio e o botão direito solta o ataque do dono dela. */
 public class ReliquiaItem extends SwordItem {
 	public static final List<ReliquiaItem> ITENS = new ArrayList<>();
-	private static final java.util.Map<java.util.UUID, Integer> GOLPES = new java.util.HashMap<>();
+	private static final java.util.Map<java.util.UUID, Integer> GOLPES = new java.util.HashMap<>(), JURAS = new java.util.HashMap<>();
 	private static final int MANA = 40;
 	public static final double ESPERA = 12;
 	/** O machado que volta sozinho para a mão. */
@@ -73,6 +73,7 @@ public class ReliquiaItem extends SwordItem {
 		por("lamina_partida", Elemento.VAZIO, 585, -2.5f);
 		por("oitava_lamina", Elemento.LUZ, 624, -2.4f);
 		por("quebra_eras", Elemento.TERRA, 819, -3f);
+		por("juramento", Elemento.LUZ, 760, -2.5f);
 		for (int k = 1; k <= 7; k++) por(k == 7 ? LUA : LUA + "_" + k, Elemento.ASTRAL, FORCA_LUA[k - 1], -2.8f);
 	}
 
@@ -156,6 +157,28 @@ public class ReliquiaItem extends SwordItem {
 				for (LivingEntity x : perto(m, o, 4.2)) if (x != alvo) {
 					ferir(p, x, n * 0.6);
 					empurrarDe(x, o, 0.5, 0.4);
+				}
+			}
+			case "juramento" -> { // cada golpe leva a cor de um dos campeões; o sétimo chama todos
+				List<String> l = com.swordmasters.classe.Classes.LISTA.stream().filter(k -> !k.equals("especialista") && !k.equals("conjurador")).toList();
+				int qual = JURAS.merge(p.getUuid(), 1, Integer::sum) % l.size();
+				Elemento e = Classes.cor(l.get(qual));
+				Habilidades.corte(m, e, peito(alvo), qual * 0.8, 1.7);
+				ferir(p, alvo, n * 0.35);
+				if (qual != 0) break;
+				som(m, "block.bell.resonate", o, 1.2, 1);
+				for (int i = 0; i < l.size(); i++) {
+					double g = i * Math.PI * 2 / l.size();
+					Vec3d de = o.add(Math.cos(g) * 4, 1.2, Math.sin(g) * 4);
+					Elemento c = Classes.cor(l.get(i));
+					Agenda.depois(2 + i * 2, () -> {
+						if (!aqui(p, m)) return;
+						risco(m, c, de, o.add(0, 1, 0), 0.4);
+						for (LivingEntity x : perto(m, o, 3.4)) {
+							x.timeUntilRegen = 0;
+							ferir(p, x, n * 0.32);
+						}
+					});
 				}
 			}
 			case "oitava_lamina" -> { // cada golpe é uma memória; na quarta, todas voltam
@@ -395,6 +418,28 @@ public class ReliquiaItem extends SwordItem {
 						}
 					}
 				});
+			}
+			case "juramento" -> { // o círculo dos campeões: oito lâminas em volta, que se abrem e varrem tudo
+				som(m, "block.bell.use", o, 0.6, 1.6);
+				List<String> l = com.swordmasters.classe.Classes.LISTA.stream().filter(k -> !k.equals("especialista") && !k.equals("conjurador")).toList();
+				for (int i = 0; i < 8; i++) {
+					double g = i * Math.PI / 4;
+					Elemento e = i == 7 ? Elemento.LUZ : Classes.cor(l.get(i % l.size()));
+					Vec3d x = o.add(Math.cos(g) * 3.2, 0, Math.sin(g) * 3.2);
+					Agenda.depois(1 + i * 2, () -> com.swordmasters.rede.Golpes.zona(m, "espada", e, x, 1.6, 10, x));
+				}
+				for (int k = 0; k < 3; k++) {
+					double r = 4.5 + k * 3.5;
+					Agenda.depois(18 + k * 6, () -> {
+						if (!aqui(p, m)) return;
+						onda(m, Elemento.LUZ, o, r);
+						for (LivingEntity y : perto(m, o, r)) {
+							y.timeUntilRegen = 0;
+							ferir(p, y, n * 0.8);
+							empurrarDe(y, o, 0.7, 0.3);
+						}
+					});
+				}
 			}
 			case "oitava_lamina" -> {
 				Vec3d q = ponto(p, 28);

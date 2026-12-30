@@ -242,7 +242,7 @@ public final class Duelo {
 	}
 
 	private static String impede(PlayerEntity p) {
-		return !p.isAlive() || p.isSpectator() || Historia.dentro(p) || Despertar.dentro(p) ? "ocupado" : Masmorra.dentro(p) || p.getWorld().getRegistryKey() == Masmorra.MUNDO ? "masmorra" : de(p) != null ? "lutando" : null;
+		return !p.isAlive() || p.isSpectator() || Historia.dentro(p) || Despertar.dentro(p) || Coliseu.dentro(p) ? "ocupado" : Masmorra.dentro(p) || p.getWorld().getRegistryKey() == Masmorra.MUNDO ? "masmorra" : de(p) != null ? "lutando" : null;
 	}
 
 	public static void abrir(ServerPlayerEntity p, String alvo) {

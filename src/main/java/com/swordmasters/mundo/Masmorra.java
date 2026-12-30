@@ -186,7 +186,7 @@ public final class Masmorra {
 	// ---------- Entrar ----------
 	/** No meio de um duelo, de um capítulo ou do Titã: entrar aqui faria a pessoa perder o lugar de volta. */
 	private static boolean ocupado(PlayerEntity p) {
-		return Duelo.fase(p) >= 0 || Historia.dentro(p) || Despertar.dentro(p);
+		return Duelo.fase(p) >= 0 || Coliseu.dentro(p) || Historia.dentro(p) || Despertar.dentro(p);
 	}
 
 	public static void entrar(PlayerEntity quem, int andar) {
@@ -526,7 +526,7 @@ public final class Masmorra {
 	/** Cair lá dentro não mata: a pessoa volta para casa com os itens. Devolve false para impedir a morte. */
 	public static boolean podeMorrer(PlayerEntity p) {
 		if (p.getWorld().getRegistryKey() != MUNDO || !(p instanceof ServerPlayerEntity)) return true;
-		if (Duelo.caiu(p) || Historia.caiu(p) || Despertar.caiu(p)) return false;
+		if (Coliseu.caiu(p) || Duelo.caiu(p) || Historia.caiu(p) || Despertar.caiu(p)) return false;
 		p.setHealth(Math.max(1, p.getMaxHealth() / 2));
 		p.extinguish();
 		Sessao s = de(p);

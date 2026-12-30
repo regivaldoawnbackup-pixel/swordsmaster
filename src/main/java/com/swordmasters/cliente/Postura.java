@@ -58,6 +58,21 @@ public final class Postura {
 	private static final Pose CRUZADA = q(0, -4.6f, 6.6f, -8.6f, 0.86f, -0.46f, -0.18f, 0.18f, -0.06f, -0.98f, 10, 9, 26, -26);
 	private static final Pose VARRIDA = q(0, -9, 3.4f, -7.4f, -0.34f, -0.66f, -0.66f, -0.86f, -0.10f, -0.50f, 36, 3, 24, -30);
 	private static final Pose CRUZADA_HASTE = q(0, -5.4f, 7.4f, -7.6f, 0.80f, -0.58f, -0.14f, 0.12f, -0.06f, -0.99f, 12, 9, 26, -26);
+	/** Juntando força: o corpo torce para trás com a lâmina por cima do ombro; soltando, ele dá a volta inteira com ela. */
+	private static final Pose CARREGADA = q(0, -7.4f, 1.6f, 2.2f, 0.16f, -0.44f, 0.88f, -0.30f, -0.86f, -0.40f, 58, 10, 32, -30);
+	private static final Pose[] PESADO = {
+			w(0.10f, -7.6f, 1.2f, 2.8f, 0.10f, -0.36f, 0.93f, -0.30f, -0.88f, -0.36f, 62, 12, 34, -30, 0),
+			w(0.30f, -4, 4.6f, -9, -0.30f, -0.06f, -0.95f, 0.95f, 0.02f, -0.30f, 6, 18, -36, 34, 200),
+			w(0.48f, 5, 8.6f, -7.2f, 0.88f, 0.36f, -0.30f, 0.30f, 0.05f, 0.95f, -46, 24, -50, 42, 360),
+			w(0.80f, 5.4f, 9, -6.4f, 0.90f, 0.40f, -0.14f, 0.16f, 0.05f, 0.98f, -48, 24, -48, 40, 360)};
+	/** Sem equilíbrio: a ponta cai no chão e a arma segura o corpo. */
+	private static final Pose CAIDA = q(0, -4.6f, 12.4f, -6.4f, -0.10f, 0.94f, -0.32f, 0, -0.32f, -0.94f, 8, 30, 26, -20);
+	/** Cajado: em pé ao lado do corpo; a magia sai na pancada para a frente. */
+	private static final Pose CAJADO = q(0, -7.2f, 8.4f, -4.4f, 0.03f, -0.99f, -0.10f, 0, 0.10f, -0.99f, 10, 2, 8, -10);
+	private static final Pose[] CONJURO = {
+			q(0.20f, -6.4f, 2.6f, -1, 0.10f, -0.92f, 0.38f, 0, -0.38f, -0.92f, 24, -7, 20, -12),
+			q(0.40f, -4, 3.6f, -9.6f, -0.02f, -0.72f, -0.69f, 0, 0.69f, -0.72f, -6, 13, -26, 24),
+			q(0.72f, -4.2f, 4, -9.2f, -0.02f, -0.76f, -0.65f, 0, 0.65f, -0.76f, -4, 12, -24, 22)};
 	/** Adaga sozinha: a mão da frente baixa e adiantada, o corpo de lado. */
 	private static final Pose CURTA = q(0, -4.4f, 8.6f, -7.8f, 0.26f, -0.36f, -0.89f, 0, 0.92f, -0.38f, 24, 9, 24, -26);
 	private static final Pose[] SAQUE = {
@@ -114,6 +129,11 @@ public final class Postura {
 
 	private static Pose q(float t, float x, float y, float z, float px, float py, float pz, float fx, float fy, float fz, float tronco, float inclina, float d, float e) {
 		return new Pose(t, new Vector3f(x, y, z), Pegada.giro(new Vector3f(px, py, pz), new Vector3f(fx, fy, fz)), tronco, inclina, d, e, 0);
+	}
+
+	private static Pose w(float t, float x, float y, float z, float px, float py, float pz, float fx, float fy, float fz, float tronco, float inclina, float d, float e, float volta) {
+		Pose p = q(t, x, y, z, px, py, pz, fx, fy, fz, tronco, inclina, d, e);
+		return new Pose(p.t, p.mao, p.giro, p.tronco, p.inclina, p.direita, p.esquerda, volta);
 	}
 
 	private static Pose entre(Pose a, Pose b, float k) {
@@ -202,6 +222,7 @@ public final class Postura {
 	// ---------- a cada tique: quem bateu, quem guardou ----------
 
 	static void passo(MinecraftClient mc) {
+		CampeaoRenderer.passo(mc);
 		Corpo.passo(mc);
 		if (mc.world == null) {
 			LUTAS.clear();
@@ -209,7 +230,7 @@ public final class Postura {
 		}
 		if (mc.isPaused()) return;
 		LUTAS.keySet().removeIf(k -> mc.world.getEntityById(k) == null);
-		for (AbstractClientPlayerEntity p : mc.world.getPlayers()) {
+		for (AbstractClientPlayerEntity p : CampeaoRenderer.todos(mc.world)) {
 			Item i = p.getMainHandStack().getItem();
 			Luta l = LUTAS.computeIfAbsent(p.getId(), k -> new Luta());
 			if (l.item != i) {
@@ -230,7 +251,7 @@ public final class Postura {
 			if (novo && p.age - l.inicio > DURA * 0.55f) {
 				boolean saca = katana(i) && guardada(p, 0) > 0.4f;
 				boolean alto = !p.isOnGround() && !p.isTouchingWater() && !p.isFallFlying() && !p.isClimbing() && !p.getAbilities().flying && p.getY() - p.prevY < 0.12;
-				l.vez = saca ? 0 : alto ? 5 : p.isSprinting() && p.isOnGround() ? 4 : p.age - l.inicio > 32 || l.vez < 0 ? 1 : l.vez % 3 + 1;
+				l.vez = GuardaCliente.soltou(p) ? 6 : saca ? 0 : alto ? 5 : p.isSprinting() && p.isOnGround() ? 4 : p.age - l.inicio > 32 || l.vez < 0 ? 1 : l.vez % 3 + 1;
 				l.inicio = p.age;
 				l.travou = -1;
 				if (saca) som(p, 1.75f);
@@ -283,9 +304,17 @@ public final class Postura {
 		}
 		boolean haste = haste(i);
 		Pose[] dela = CorpoMonstro.daArma(i, "luta");
-		Pose parada = g > 0 ? BAINHA : corre ? CORRIDA : dela != null && dela.length > 0 && !dupla ? dela[0] : haste ? HASTE : dupla ? DUPLA : pesada(i) ? PESADA : Pegada.curta(i) ? CURTA : GUARDA;
+		boolean cajado = Pegada.cajado(i);
+		Pose parada = g > 0 ? BAINHA : corre ? CORRIDA : cajado ? CAJADO : dela != null && dela.length > 0 && !dupla ? dela[0] : haste ? HASTE : dupla ? DUPLA : pesada(i) ? PESADA : Pegada.curta(i) ? CURTA : GUARDA;
 		float guarda = GuardaCliente.quanto(e, delta);
 		if (guarda > 0) parada = entre(parada, defesa(e, delta, haste || foice(i)), guarda);
+		float junta = GuardaCliente.carga(e, delta), tonto = GuardaCliente.tonto(e, delta);
+		if (junta >= 0) {
+			float treme = Math.min(1, junta / com.swordmasters.Carga.CHEIA) * 0.16f, x = e.age + delta;
+			parada = new Pose(0, new Vector3f(CARREGADA.mao).add(treme * MathHelper.sin(x * 5), treme * MathHelper.cos(x * 6.1f), 0), CARREGADA.giro, CARREGADA.tronco + Math.min(8, junta * 0.35f), CARREGADA.inclina + Math.min(6, junta * 0.25f), CARREGADA.direita, CARREGADA.esquerda, 0);
+			guarda = Math.max(guarda, 0.25f);
+		}
+		if (tonto > 0) parada = entre(parada, CAIDA, tonto);
 		if (l.agora == null) l.agora = parada;
 		if (u >= 0 && u < 1) {
 			if (l.visto != l.inicio) {
@@ -293,7 +322,7 @@ public final class Postura {
 				l.de = l.agora;
 			}
 			Pose[] unico = l.vez > 0 && l.vez < 4 ? CorpoMonstro.daArma(i, new String[]{"A", "B", "C"}[(l.vez - 1) % 3]) : null;
-			l.agora = golpe(unico != null && unico.length > 0 ? unico : l.vez == 0 ? SAQUE : l.vez == 4 ? haste ? INVESTIDA_HASTE : INVESTIDA : l.vez == 5 ? MERGULHO : haste ? ESTOCADAS[(l.vez - 1) % 2] : CORTES[Pegada.batedor(i) ? new int[]{2, 1, 0}[(l.vez - 1) % 3] : (l.vez - 1) % 3], l.de, parada, u);
+			l.agora = golpe(unico != null && unico.length > 0 ? unico : l.vez == 0 ? SAQUE : l.vez == 6 ? PESADO : cajado ? CONJURO : l.vez == 4 ? haste ? INVESTIDA_HASTE : INVESTIDA : l.vez == 5 ? MERGULHO : haste ? ESTOCADAS[(l.vez - 1) % 2] : CORTES[Pegada.batedor(i) ? new int[]{2, 1, 0}[(l.vez - 1) % 3] : (l.vez - 1) % 3], l.de, parada, u);
 		} else {
 			if (l.agora.volta != 0) l.agora = new Pose(0, l.agora.mao, l.agora.giro, l.agora.tronco, l.agora.inclina, l.agora.direita, l.agora.esquerda, 0); // completou a volta
 			l.agora = entre(l.agora, parada, 1 - (float) Math.exp(-dt * mais(guarda, 13, 60)));
@@ -358,7 +387,7 @@ public final class Postura {
 	static boolean umaMao(AbstractClientPlayerEntity e, float delta, boolean corre) {
 		Luta l = LUTAS.get(e.getId());
 		boolean ataca = golpeando(e, delta) > 0;
-		return l != null && l.vez == 0 && ataca || estilo(e.getMainHandStack().getItem()) == Elemento.Estilo.ADAGA || corre && !ataca;
+		return l != null && l.vez == 0 && ataca || estilo(e.getMainHandStack().getItem()) == Elemento.Estilo.ADAGA || Pegada.cajado(e.getMainHandStack().getItem()) || corre && !ataca;
 	}
 
 	/** Durante o saque, a mão esquerda ainda segura a bainha. */

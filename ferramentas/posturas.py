@@ -50,6 +50,7 @@ RELIQUIAS={
  'foice_estelar':(BASE['guarda_crepusculo'][1],(A,S,B),'b192ff 48f0d8 2 astral,runa#b192ff,faisca#ffffff'),
  'lamina_primordial':(P((-5.6,3.2,-3),(.04,-.62,.78),(0,-.78,-.62),26,5,22,-22),(C,A,S),'ffb428 48f0d8 2 fogo,vento,sangue,runa#ffd257'),
  'lamina_partida':(BASE['rei_partido'][1],(A,B,D),'fff2b0 8a5cff 2 luz,vazio,faisca#e8c8ff'),
+ 'juramento':(BASE['rei_partido'][1],(A,S,C),'ffe6a0 ffffff 2 luz,faisca#ffd050,runa#ffe6a0'),
  'oitava_lamina':(BASE['mestre'][1],(A,B,S),'ffffff 6cc8ff 2 pena#ffffff,luz,agua'),
  'quebra_eras':(BASE['ferrugem'][1][:13]+('c',),(C,A,C),'ff9a30 8ff0e0 1 terra,brasa#ff9a30,runa#8ff0e0'),
  **{'lua_errante'+(f'_{k}' if k<7 else ''):(P((-4.8,6.4,-6.2),(.46,-.78,-.42),(-.25,.4,-.88),24,6,22,-22,'h'),(A,C,S),c) for k,c in enumerate(('c8ccd4 8a8e98 1 faisca#c8ccd4','5be06a d8ffdc 1 faisca#5be06a','4f8cff dce8ff 1 faisca#4f8cff,runa#dce8ff','b45cff f4e0ff 2 astral,faisca#b45cff,runa#f4e0ff','ffb92e fff6d0 2 luz,faisca#ffb92e,brasa#ffe08a','ff2844 ffd0cc 2 petala#d22a48,faisca#ff2844,brasa#ff5c6c','fff2b8 c880ff 2 astral,luz,faisca#fff2b8,runa#c880ff'),1)},

@@ -117,7 +117,12 @@ public class TesteCaminhos implements FabricGameTest {
 				var e = Prova.eco(p[0]);
 				Ficha f = Niveis.de(p[0]);
 				c.assertTrue(e != null && f.classe.equals(base), "a prova acabou sozinha: " + nova);
-				e.damage(p[0].getDamageSources().playerAttack(p[0]), 100000);
+				e.setHealth(1);
+				com.swordmasters.mundo.Coliseu.descansar(e);
+				for (int k = 0; k < 20 && e.isAlive(); k++) {
+					com.swordmasters.mundo.Coliseu.descansar(e);
+					e.damage(p[0].getDamageSources().playerAttack(p[0]), 100000);
+				}
 				c.assertTrue(f.classe.equals(nova) && !Prova.lutando(p[0]), "não evoluiu: " + f.classe);
 				c.assertTrue(Classes.ativas(f, 0).size() == 8 && Classes.ativas(f, 0).get(6).chave().equals(base + "0"), "herança de " + nova);
 				c.assertTrue(p[0].getInventory().containsAny(Set.of(item(com.swordmasters.classe.Magia.arma(nova)))), "arma de " + nova);

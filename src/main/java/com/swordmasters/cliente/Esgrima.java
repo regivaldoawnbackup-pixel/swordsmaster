@@ -26,7 +26,7 @@ import net.minecraft.util.math.Vec3d;
 public final class Esgrima {
 	/** Em que tique do golpe a lâmina passa pela frente: de fora, as poses do corpo inteiro demoram um pouco mais. */
 	private static final int OLHO = 3, CORPO = 4, DURA = 7, ESPERA = 30;
-	private static int inicio = -1000, bate, dura, fila;
+	private static int inicio = -1000, bate, dura, fila, segura, carga = -1;
 	private static boolean ativo, bateu;
 	private static Item arma;
 	private static Entity marcado;
@@ -35,9 +35,15 @@ public final class Esgrima {
 
 	static void limpar() {
 		ativo = false;
-		fila = 0;
+		fila = segura = 0;
+		carga = -1;
 		marcado = null;
 		arma = null;
+	}
+
+	/** Juntando força para o golpe pesado. */
+	static boolean carregando() {
+		return carga >= 0;
 	}
 
 	/** No meio de um golpe: a guarda espera. */
@@ -46,13 +52,14 @@ public final class Esgrima {
 	}
 
 	private static boolean pode(ClientPlayerEntity p) {
-		return !Estado.ficha.semEsgrima && Pegada.segura(p.getMainHandStack().getItem()) && com.swordmasters.classe.Porte.pode(p, p.getMainHandStack()) && p.isAlive() && !p.isSpectator() && !p.hasVehicle() && !p.isUsingItem() && !Atordoar.tonto(p)
+		return !Estado.ficha.semEsgrima && com.swordmasters.Guarda.arma(p.getMainHandStack().getItem()) && Pegada.segura(p.getMainHandStack().getItem()) && com.swordmasters.classe.Porte.pode(p, p.getMainHandStack()) && p.isAlive() && !p.isSpectator() && !p.hasVehicle() && !p.isUsingItem() && !Atordoar.tonto(p)
 				&& ClientPlayNetworking.canSend(Rede.AcaoPayload.ID);
 	}
 
 	/** Chamado antes de o jogo tratar o botão de ataque. Verdadeiro: o golpe é daqui, e o jogo não faz nada. */
 	static boolean clique(MinecraftClient mc, ClientPlayerEntity p, int cliques) {
 		if (!pode(p) || mc.interactionManager == null) return false;
+		if (carga >= 0) return true;
 		if (cliques == 0) return ativo; // botão preso: não quebra bloco no meio do golpe
 		Entity alvo = procurar(mc, p, 1.7);
 		if (!ativo && alvo == null && mc.crosshairTarget != null && mc.crosshairTarget.getType() == HitResult.Type.BLOCK) return false; // sem inimigo por perto, a espada mexe no bloco
@@ -68,6 +75,19 @@ public final class Esgrima {
 			return;
 		}
 		if (mc.isPaused()) return;
+		boolean preso = mc.options.attackKey.isPressed() && mc.currentScreen == null;
+		if (carga >= 0) {
+			carregar(mc, p, preso);
+			return;
+		}
+		segura = preso && !ativo && fila == 0 ? segura + 1 : 0;
+		if (segura >= 4 && pode(p) && !RolamentoCliente.rola(p) && (mc.crosshairTarget == null || mc.crosshairTarget.getType() != HitResult.Type.BLOCK || procurar(mc, p, 2.5) != null)) {
+			segura = 0;
+			carga = p.age;
+			SwordMastersCliente.pedir("carga", 1, 0);
+			GuardaCliente.ver(p, com.swordmasters.Guarda.CARREGOU);
+			return;
+		}
 		if (ativo && (!pode(p) || p.getMainHandStack().getItem() != arma || p.age < inicio)) limpar();
 		if (ativo) {
 			int t = p.age - inicio;
@@ -85,6 +105,30 @@ public final class Esgrima {
 				comecar(mc, p, procurar(mc, p, 1.7));
 			}
 		}
+	}
+
+	/** Com o botão preso a força sobe; soltar descarrega. Rolar ou trocar de arma desperdiça. */
+	private static void carregar(MinecraftClient mc, ClientPlayerEntity p, boolean preso) {
+		int foi = p.age - carga, cheia = com.swordmasters.Carga.cheia(com.swordmasters.mundo.Coliseu.sabe(Estado.ficha, "arqueira"));
+		if (!pode(p) || RolamentoCliente.rola(p) || foi < 0) {
+			carga = -1;
+			SwordMastersCliente.pedir("carga", 0, 0);
+			GuardaCliente.ver(p, com.swordmasters.Guarda.BAIXOU);
+			return;
+		}
+		if (foi == cheia) {
+			p.playSound(net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.7f);
+			p.playSound(net.minecraft.sound.SoundEvents.ITEM_TRIDENT_RETURN, 0.5f, 1.4f);
+		}
+		if (preso) return;
+		carga = -1;
+		boolean vale = foi >= 5;
+		SwordMastersCliente.pedir("carga", vale ? 2 : 0, 0);
+		GuardaCliente.ver(p, vale ? com.swordmasters.Guarda.SOLTOU : com.swordmasters.Guarda.BAIXOU);
+		if (!vale) return;
+		comecar(mc, p, procurar(mc, p, 2.4));
+		dura = 9;
+		bate = mc.options.getPerspective().isFirstPerson() ? 4 : 5;
 	}
 
 	private static void comecar(MinecraftClient mc, ClientPlayerEntity p, Entity alvo) {
@@ -111,8 +155,9 @@ public final class Esgrima {
 		if (longe < 1e-3) return;
 		d = d.multiply(1 / longe);
 		double forca = 0.2;
-		if (p.isSprinting()) forca = 0.34; // a investida entra mais fundo
-		if (alvo != null) forca = MathHelper.clamp((longe - alvo.getWidth() / 2 - 1.3) * 0.42, 0, p.isSprinting() ? 0.68 : 0.56);
+		boolean pesado = GuardaCliente.soltou(p);
+		if (p.isSprinting() || pesado) forca = 0.34; // a investida entra mais fundo
+		if (alvo != null) forca = MathHelper.clamp((longe - alvo.getWidth() / 2 - 1.3) * 0.42, 0, p.isSprinting() || pesado ? 0.72 : 0.56);
 		if (forca < 0.03) return;
 		Box b = p.getBoundingBox().offset(d.multiply(forca * 2.2));
 		if (p.getWorld().isSpaceEmpty(p, b.offset(0, -1.3, 0).union(b))) return;

@@ -183,7 +183,7 @@ public final class Rolamento {
 			Util.som(m, "entity.player.attack.crit", alvo.getPos(), 0.8, 1.2);
 			Util.anel(m, 0x9FF0FF, alvo.getPos(), 1.8);
 		}
-		return dano * (1.5f + Niveis.de(p).bonus("contra") / 100);
+		return dano * (1.5f + Niveis.de(p).bonus("contra") / 100 + (com.swordmasters.mundo.Coliseu.sabe(p, "assassino") ? 0.3f : 0));
 	}
 
 	static void esquecer(UUID id) {

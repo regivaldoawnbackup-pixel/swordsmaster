@@ -71,6 +71,7 @@ public class DueloScreen extends Screen {
 		d.blocos("polished_blackstone_bricks", x0 + 5, y0 + 5, L - 10, A - 10, 0.55f);
 		d.blocos("red_nether_bricks", x0 + 5, y0 + 5, L - 10, 20, 0.75f);
 		d.texto(title, x0 + 12, y0 + 11, 1, OURO);
+		botao(d, x0 + L - 132, y0 + 7, 72, Text.translatable("swordmasters.col.titulo"), OURO, true, false, mx, my, () -> SwordMastersCliente.pedir("coliseu:abrir", ""));
 		ItemStack moeda = new ItemStack(Loja.item("moeda_alma"));
 		int tenho = client == null || client.player == null ? 0 : client.player.getInventory().count(moeda.getItem());
 		d.item(moeda, x0 + L - 26, y0 + 7, 16);

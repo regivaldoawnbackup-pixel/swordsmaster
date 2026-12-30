@@ -146,6 +146,8 @@ public class SwordMasters implements ModInitializer {
 		com.swordmasters.mundo.Eventos.registrar(MATERIAIS);
 		Rolamento.registrar();
 		Guarda.registrar();
+		com.swordmasters.monstro.Campeao.registrar();
+		com.swordmasters.mundo.Coliseu.registrar();
 		Numeros.registrar();
 		com.swordmasters.mundo.Duelo.registrar();
 		MATERIAIS.add(com.swordmasters.mundo.Duelo.luva);
@@ -325,6 +327,7 @@ public class SwordMasters implements ModInitializer {
 				Combate.cuidar(p, Agenda.agora());
 				Rolamento.cuidar(p);
 				Guarda.cuidar(p);
+				Carga.cuidar(p);
 				Passivas.cuidar(p, Agenda.agora());
 				if (Agenda.agora() % 60 == 0) Lugares.cuidar(p);
 				Arsenal.cuidar(p);
@@ -352,6 +355,7 @@ public class SwordMasters implements ModInitializer {
 			if (Agenda.agora() % 100 == 0) Loja.passar(servidor);
 			if (Agenda.agora() % 10 == 0) Masmorra.passar();
 			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Duelo.passar();
+			if (Agenda.agora() % 5 == 0) com.swordmasters.mundo.Coliseu.passar();
 			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Historia.passar(servidor);
 			com.swordmasters.mundo.Fortaleza.passar(servidor);
 			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Despertar.passar();
@@ -375,6 +379,7 @@ public class SwordMasters implements ModInitializer {
 			Niveis.anotarGolpe(morto, fonte);
 			Niveis.aoMorrer(morto, fonte);
 			com.swordmasters.classe.Prova.morreu(morto);
+			com.swordmasters.mundo.Coliseu.morreu(morto);
 			com.swordmasters.mundo.Historia.matou(morto, fonte);
 			saqueDeChefe(morto, fonte);
 			if (morto instanceof PlayerEntity) Mana.esquecer(morto.getUuid());
@@ -383,6 +388,7 @@ public class SwordMasters implements ModInitializer {
 			UUID quem = rede.player.getUuid();
 			com.swordmasters.lendario.TridenteLancado.recolher(rede.player);
 			com.swordmasters.mundo.Duelo.esquecer(rede.player);
+			com.swordmasters.mundo.Coliseu.esquecer(rede.player);
 			com.swordmasters.mundo.Historia.esquecer(rede.player);
 			com.swordmasters.mundo.Despertar.esquecer(rede.player);
 			com.swordmasters.mundo.Fortaleza.esquecer(quem);
@@ -394,6 +400,7 @@ public class SwordMasters implements ModInitializer {
 			Combate.esquecer(quem);
 			Rolamento.esquecer(quem);
 			Guarda.esquecer(quem);
+			Carga.esquecer(quem);
 			Mana.esquecer(quem);
 			Niveis.esquecer(quem);
 			Bonus.esquecer(quem);
@@ -413,6 +420,8 @@ public class SwordMasters implements ModInitializer {
 			Combate.limpar();
 			Rolamento.limpar();
 			Guarda.limpar();
+			Carga.limpar();
+			com.swordmasters.mundo.Coliseu.limpar();
 			Niveis.limpar();
 			Estados.limpar();
 			Monarcas.limpar();

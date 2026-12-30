@@ -1,5 +1,6 @@
 package com.swordmasters.classe;
 
+import com.swordmasters.monstro.Campeao;
 import com.swordmasters.Agenda;
 import com.swordmasters.Elemento;
 import com.swordmasters.SwordMasters;
@@ -34,9 +35,9 @@ import static com.swordmasters.classe.Alvos.*;
 /** A prova do nível 10: vencer o Eco, uma sombra que luta como a especialização escolhida. */
 public final class Prova {
 	private static final String MARCA = "swordmasters_eco";
-	private static final int TEMPO = 20 * 180, RITMO = 70;
+	private static final int TEMPO = 20 * 180;
 
-	private record Luta(PlayerEntity quem, MobEntity eco, String classe, long ate) {}
+	private record Luta(PlayerEntity quem, Campeao eco, String classe, long ate) {}
 
 	private static final Map<UUID, Luta> LUTAS = new HashMap<>();
 
@@ -66,19 +67,9 @@ public final class Prova {
 	}
 
 	/** O Eco deste jogador, ou null. */
-	public static MobEntity eco(PlayerEntity p) {
+	public static Campeao eco(PlayerEntity p) {
 		Luta l = LUTAS.get(p.getUuid());
 		return l == null ? null : l.eco;
-	}
-
-	private static void atributo(LivingEntity e, RegistryEntry<EntityAttribute> a, double v) {
-		var x = e.getAttributeInstance(a);
-		if (x != null) x.setBaseValue(v);
-	}
-
-	private static ItemStack item(String id) {
-		Item i = Registries.ITEM.get(SwordMasters.id(id));
-		return new ItemStack(i);
 	}
 
 	static void comecar(PlayerEntity p, String classe) {
@@ -91,30 +82,20 @@ public final class Prova {
 			avisar(p, "selo.agora_nao");
 			return;
 		}
-		MobEntity e = EntityType.SKELETON.create(m);
-		if (e == null) return;
+		Campeao e = new Campeao(Campeao.TIPO, m);
 		Vec3d onde = lugar(p, m, e);
 		e.addCommandTag(MARCA);
-		e.setPersistent();
+		e.rival = p;
+		e.classe = classe;
+		e.golpes = classe.equals("guardiao") ? 22 : 17;
+		e.forca = 0.055f;
 		e.setCustomName(Classes.tr("prova.eco", Classes.nome(classe)).withColor(Classes.cor(classe).cor));
 		e.setCustomNameVisible(true);
-		boolean longe = classe.equals("arqueira");
-		String[] pecas = {"elmo", "peitoral", "calcas", "botas"};
-		EquipmentSlot[] lugar = {EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET};
-		for (int i = 0; i < 4; i++) e.equipStack(lugar[i], item("traje_" + pecas[i] + "_" + classe));
-		e.equipStack(EquipmentSlot.MAINHAND, longe ? new ItemStack(Items.BOW) : item(Magia.arma(classe)));
-		for (EquipmentSlot s : EquipmentSlot.values()) e.setEquipmentDropChance(s, 0);
-		atributo(e, EntityAttributes.GENERIC_MAX_HEALTH, classe.equals("guardiao") ? 130 : 95);
-		atributo(e, EntityAttributes.GENERIC_ATTACK_DAMAGE, 3);
-		atributo(e, EntityAttributes.GENERIC_MOVEMENT_SPEED, classe.equals("assassino") ? 0.33 : 0.27);
-		atributo(e, EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE, 0.6);
-		atributo(e, EntityAttributes.GENERIC_FOLLOW_RANGE, 48);
-		e.setHealth(e.getMaxHealth());
+		e.vestir(classe, classe.equals("arcano") ? "cajado_agua" : Magia.arma(classe), null);
 		e.refreshPositionAndAngles(onde.x, onde.y, onde.z, p.getYaw() + 180, 0);
 		Luta l = new Luta(p, e, classe, Agenda.agora() + TEMPO);
 		LUTAS.put(p.getUuid(), l);
 		m.spawnEntity(e);
-		e.setTarget(p);
 		Elemento c = Classes.cor(classe);
 		onda(m, c, onde, 7);
 		Agenda.repetir(8, 3, i -> roda(m, c, onde, 1.6 - i * 0.12, 8, i * 0.5, i * 0.3));
@@ -144,22 +125,20 @@ public final class Prova {
 				if (vale(p)) avisar(p, "eco_fugiu");
 				return;
 			}
-			if (l.eco.getTarget() != p) l.eco.setTarget(p);
-			if ((n + 1) * 10 % RITMO == 0) golpe(l, m, p);
 			passo(l, m, n + 1);
 		});
 	}
 
-	private static void ferirJogador(Luta l, ServerWorld m, PlayerEntity p, float n) {
-		if (vale(p) && l.eco.isAlive()) p.damage(m.getDamageSources().mobAttack(l.eco), n);
+	private static void ferirJogador(MobEntity e, ServerWorld m, PlayerEntity p, float n) {
+		if (vale(p) && e.isAlive()) p.damage(m.getDamageSources().mobAttack(e), n);
 	}
 
-	private static void golpe(Luta l, ServerWorld m, PlayerEntity p) {
-		MobEntity e = l.eco;
-		Elemento c = Classes.cor(l.classe);
+	/** O golpe próprio de cada classe, com aviso antes; também serve aos campeões do Coliseu. */
+	public static void golpe(MobEntity e, String classe, ServerWorld m, PlayerEntity p) {
+		Elemento c = Classes.cor(classe);
 		Vec3d de = e.getPos(), v = p.getPos().subtract(de).multiply(1, 0, 1).normalize();
 		som(m, "block.note_block.bell", de, 0.7, 1);
-		switch (l.classe) {
+		switch (classe) {
 			case "guardiao" -> { // avisa o caminho e atropela
 				for (int i = 1; i <= 9; i++) faisca(m, c, de.add(v.multiply(i)).add(0, 0.3, 0));
 				Agenda.depois(16, () -> {
@@ -170,7 +149,7 @@ public final class Prova {
 					Agenda.repetir(9, 1, i -> {
 						if (ja[0] || !vale(p) || !e.isAlive() || e.squaredDistanceTo(p) > 4.5) return;
 						ja[0] = true;
-						ferirJogador(l, m, p, 6);
+						ferirJogador(e, m, p, 6);
 						empurrarDe(p, e.getPos(), 1.1, 0.35);
 					});
 				});
@@ -184,7 +163,7 @@ public final class Prova {
 					som(m, "entity.wither.shoot", o, 1.5, 0.7);
 					Vec3d q = p.getPos().subtract(o).multiply(1, 0, 1);
 					if (q.length() < 7.5 && q.normalize().dotProduct(w) > 0.6) {
-						ferirJogador(l, m, p, 6);
+						ferirJogador(e, m, p, 6);
 						e.heal(8);
 					}
 				});
@@ -202,7 +181,7 @@ public final class Prova {
 				Agenda.depois(26, () -> {
 					if (e.isAlive() && vale(p) && e.squaredDistanceTo(p) < 9) {
 						Habilidades.corte(m, c, peito(p), 0.6, 1.8);
-						ferirJogador(l, m, p, 7);
+						ferirJogador(e, m, p, 7);
 					}
 				});
 			}
@@ -229,7 +208,7 @@ public final class Prova {
 				Agenda.depois(18, () -> {
 					explosao(m, q);
 					onda(m, c, q, 2.4);
-					if (vale(p) && p.getPos().distanceTo(q) < 2.4) ferirJogador(l, m, p, 5);
+					if (vale(p) && p.getPos().distanceTo(q) < 2.4) ferirJogador(e, m, p, 5);
 				});
 			});
 			default -> Agenda.repetir(3, 7, i -> { // três lâminas, uma de cada lado, caem no jogador
@@ -239,7 +218,7 @@ public final class Prova {
 				Agenda.depois(14, () -> {
 					risco(m, c, o, q.add(0, 0.3, 0), 0.5);
 					som(m, "item.trident.throw", q, 1.6, 0.8);
-					if (vale(p) && p.getPos().distanceTo(q) < 1.7) ferirJogador(l, m, p, 5);
+					if (vale(p) && p.getPos().distanceTo(q) < 1.7) ferirJogador(e, m, p, 5);
 				});
 			});
 		}
