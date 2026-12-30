@@ -2308,6 +2308,129 @@ public class Ensaio implements ClientModInitializer {
 				for (int i = 0; i < g.length; i++) com.swordmasters.cliente.Figuras.nova(g[i][0], g[i][1], g[i][2], base.x + (i - 3) * 1.45, base.y, base.z - Math.abs(i - 3) * 0.55, (float) (i - 3) * -4, (f, t) -> {});
 			}));
 		}, p -> {});
+		// ---------- segunda tomada ----------
+		filme("x-tita", fora, 4, 170, 2 / 3.0, (s, k) -> vai(k, new Vec3d(2.6, 0.55, 3.9), new Vec3d(-1.5, 1.0, 3.3), new Vec3d(-0.2, 4.6, -9), new Vec3d(0, 6.4, -9)), p -> {
+			titaNaArena(p);
+			base = new Vec3d(9000.5, 41, 6003.5);
+			p.changeGameMode(GameMode.CREATIVE);
+			p.setInvulnerable(true);
+			vestir(p, "dragao_5", "espada_vazio_5", null);
+			p.getAbilities().flying = false;
+			p.sendAbilitiesUpdate();
+			p.teleport(p.getServer().getWorld(com.swordmasters.mundo.Masmorra.MUNDO), base.x, base.y, base.z, 180, -14);
+			com.swordmasters.Agenda.depois(100, () -> MinecraftClient.getInstance().execute(() -> {
+				com.swordmasters.cliente.Figuras.nova("guerreiro", "espada_fogo_5", null, base.x - 1.9, 41, base.z + 0.5, 176, (f, t) -> {});
+				com.swordmasters.cliente.Figuras.nova("arqueira", "vendaval_4", null, base.x + 1.8, 41, base.z + 0.7, -176, (f, t) -> {});
+			}));
+		}, p -> {
+			var b = boneco(p, 0.5);
+			b.setPosition(9003.5, 41, 5996.5);
+			AjudaChefe.soltar(ATORES.get(0), b, false, 1);
+			com.swordmasters.Agenda.depois(58, () -> AjudaChefe.soltar(ATORES.get(0), b, false, 0));
+		});
+		Object[][] duelo = {{"soberano", "soberano_2", false, 3, 0, "dragao_5", "espada_luz_5"}, {"rei_partido", "rei_partido", false, 0, 0, "guerreiro", "espada_fogo_5"}, {"mestre", "mestre", false, 1, 3500, "vazio_5", "espada_raio_5"}, {"colosso", "colosso", false, 1, 0, "guerreiro", "espada_gelo_5"}};
+		Vec3d[] frente = {Vec3d.ZERO};
+		for (int j = 0; j < duelo.length; j++) {
+			Object[] q = duelo[j];
+			double lado = j % 2 == 0 ? 1 : -1;
+			filme("x-duelo-" + q[1], fora, 0, 170, 2 / 3.0, (s, k) -> {
+				var e = MinecraftClient.getInstance().player;
+				Vec3d h = e == null ? base : base.lerp(e.getLerpedPos((float) Filme.resto()), 0.8), v = frente[0], l = new Vec3d(-v.z, 0, v.x).multiply(lado);
+				return new Vec3d[]{h.add(v.multiply(-3.5 + 0.8 * k)).add(l.multiply(2.7 - 3.6 * k)).add(0, 1.0 + 0.7 * k, 0), h.lerp(mira, 0.55).add(0, 0.25, 0)};
+			}, p -> {
+				hora(p, (int) q[4]);
+				chefe(p, (String) q[0], (String) q[1], 0);
+				Monstro m = ATORES.get(0);
+				m.resiste = 60;
+				Vec3d olha = p.getPos().subtract(m.getPos()).multiply(1, 0, 1).normalize();
+				frente[0] = olha.multiply(-1);
+				Vec3d h = m.getPos().add(olha.multiply(m.getWidth() / 2 + 4.6));
+				ServerWorld w = (ServerWorld) m.getWorld();
+				int y = chao(w, (int) Math.floor(h.x), (int) Math.floor(h.z), (int) m.getY() + 5, (int) m.getY() - 4);
+				base = new Vec3d(h.x, y == -999 ? m.getY() : y, h.z);
+				mira = m.getPos().add(0, m.getHeight() * 0.55, 0);
+				float yaw = (float) Math.toDegrees(Math.atan2(-frente[0].x, frente[0].z));
+				m.setYaw(yaw + 180);
+				m.setBodyYaw(yaw + 180);
+				m.setHeadYaw(yaw + 180);
+				var f = Niveis.de(p);
+				f.classe = f.segunda = f.monarca = f.vocacao = "";
+				f.nivel = 100;
+				Niveis.salvar(p);
+				p.changeGameMode(GameMode.SURVIVAL);
+				p.setInvulnerable(true);
+				vestir(p, (String) q[5], (String) q[6], null);
+				com.swordmasters.Mana.somar(p, 9999);
+				p.teleport(w, base.x, base.y, base.z, yaw, -4);
+			}, p -> {
+				Monstro m = ATORES.get(0);
+				m.setAiDisabled(false);
+				m.setNoGravity(false);
+				m.setTarget(p);
+				AjudaChefe.soltar(m, p, (boolean) q[2], (int) q[3]);
+				com.swordmasters.Agenda.depois(62, () -> AjudaChefe.soltar(m, p, true, (int) q[3]));
+				com.swordmasters.Agenda.repetir(11, 9, i -> aperta(MinecraftClient.getInstance().options.attackKey.getDefaultKey()));
+				com.swordmasters.Agenda.depois(48, () -> {
+					if (p.getMainHandStack().getItem() instanceof com.swordmasters.EspadaItem x) x.poder(p.getWorld(), p, true);
+				});
+			});
+		}
+		String[][] forca = {{"armeiro", "invocador", "vazia"}, {"elementalista", "arcano", "gelida"}, {"paladino", "guardiao", "calabouco"}, {"hemomante", "sanguinario", "fornalha"}, {"berserker", "guerreiro", "fornalha"}, {"atiradora", "arqueira", "calabouco"}};
+		for (int j = 0; j <= forca.length; j++) {
+			boolean lua = j == forca.length;
+			String[] q = lua ? new String[]{"lua", "guerreiro", "vazia"} : forca[j];
+			int onde = 12000 + j * 200;
+			filme("y-" + q[0], fora, 0, lua ? 95 : 125, 2 / 3.0, (s, k) -> lua ? vai(k, new Vec3d(-5.6, 1.5, 2.2), new Vec3d(-5.0, 1.9, 3.4), new Vec3d(0, 1.1, 3.4), new Vec3d(0, 1.2, 3.8))
+					: vai(k, new Vec3d(2.9, 0.9, -2.5), new Vec3d(-1.6, 1.9, -3.7), new Vec3d(-0.5, 1.2, 3), new Vec3d(0.2, 1.4, 4)), p -> {
+				ServerWorld w = p.getServer().getWorld(com.swordmasters.mundo.Masmorra.MUNDO);
+				BlockPos o = new BlockPos(onde, 40, 0);
+				for (int x = -3; x <= 3; x++) for (int z = -3; z <= 3; z++) w.getChunk((o.getX() >> 4) + x, z);
+				com.swordmasters.mundo.AjudaMundo.planta(w, "masmorra_" + q[2], o);
+				base = Vec3d.ofBottomCenter(o).add(0, 1, -5);
+				p.changeGameMode(lua ? GameMode.SURVIVAL : GameMode.CREATIVE);
+				p.setInvulnerable(true);
+				p.getAbilities().flying = false;
+				p.sendAbilitiesUpdate();
+				vestir(p, lua ? "guerreiro" : q[1], lua ? "lua_errante" : com.swordmasters.classe.Magia.arma(q[1]).replace("_1", "") + "_4", null);
+				p.teleport(w, base.x, base.y, base.z, 0, lua ? 0 : 14);
+				var f = Niveis.de(p);
+				f.nivel = 100;
+				f.classe = f.segunda = f.monarca = f.vocacao = "";
+				Niveis.salvar(p);
+				if (!lua) vocacionar(p, com.swordmasters.classe.Vocacao.LISTA.stream().filter(x -> x.id().equals(q[0])).findFirst().orElseThrow());
+				com.swordmasters.Mana.somar(p, 9999);
+				String[] quem = {"enferrujado", "samurai", "armadura_vazia"};
+				for (int i = 0; i < (lua ? 4 : 6); i++) {
+					Monstro m = inimigo(p, quem[i % 3], lua ? base.add(i % 2 * 0.3 - 0.1, 0, 3.4 + i * 1.6) : base.add((i % 3 - 1) * 2.1, 0, 4.4 + i / 3 * 2.2), false);
+					m.resiste = 400;
+				}
+			}, p -> com.swordmasters.Agenda.depois(4, () -> {
+				if (lua) p.getMainHandStack().use(p.getWorld(), p, net.minecraft.util.Hand.MAIN_HAND);
+				else com.swordmasters.classe.Habilidades.usarNa(p, com.swordmasters.classe.Classes.TECLA[3]);
+			}));
+		}
+		filme("y-turma", olho, 0, 220, 2 / 3.0, (s, k) -> vai(k, new Vec3d(3.5, 0.75, 3.4), new Vec3d(4.1, 1.15, -2.6), new Vec3d(0, 1.35, 1.6), new Vec3d(0, 1.55, -0.9)), p -> {
+			hora(p, 12650);
+			BlockPos c = campo(p, "planicie", 19);
+			ServerWorld w = p.getServer().getOverworld();
+			for (BlockPos q : BlockPos.iterate(c.add(-9, 0, -9), c.add(9, 0, 9))) w.setBlockState(q, Blocks.AIR.getDefaultState(), 2 | 16);
+			base = Vec3d.ofBottomCenter(c);
+			camera(p, w, base.add(7, 2, 0), base.add(0, 1.4, 0));
+			com.swordmasters.Agenda.depois(120, () -> MinecraftClient.getInstance().execute(() -> {
+				String[][] g = {{"guardiao", "maca_sagrada_4", null}, {"sanguinario", "ceifa_rubra_4", null}, {"arqueira", "vendaval_4", null}, {"guerreiro", "espada_fogo_5", null}, {"assassino", "adaga_vazio_2", "adaga_fogo_2"}, {"arcano", "livro_magia_4", null}, {"invocador", "orbe_laminas_4", null}};
+				for (int i = 0; i < g.length; i++) com.swordmasters.cliente.Figuras.nova(g[i][0], g[i][1], g[i][2], base.x - Math.abs(i - 3) * 0.5, base.y, base.z + (3 - i) * 1.3, -90 + (i - 3) * 5, (f, t) -> {});
+			}));
+		}, p -> {});
+		filme("y-asas", fora, 10, 110, 2 / 3.0, (s, k) -> {
+			var e = MinecraftClient.getInstance().player;
+			Vec3d m = e == null ? base : e.getLerpedPos((float) Filme.resto());
+			double a = Math.toRadians(-45 - 50 + 75 * k), r = 3.5;
+			return new Vec3d[]{m.add(Math.sin(a) * r, 1.9 - 0.8 * k, Math.cos(a) * r), m.add(0, 1.0, 0)};
+		}, p -> {
+			hora(p, 12000);
+			asas(p, "cerejeira", 0);
+			base = p.getPos();
+		}, p -> teclaAndar(true, false));
 	}
 
 	private void roteiroAntigo() {
