@@ -2038,6 +2038,7 @@ public class Ensaio implements ClientModInitializer {
 		for (String n : List.of("basilisco", "salamandra", "cogumelao", "golem", "sentinela", "cavaleiro_gelo")) bichoAtaca(n, 0, 27);
 		for (String n : List.of("vigia", "medusa")) bichoAtaca(n, 0, 26);
 		for (String n : List.of("farao", "necromante", "fenix", "espantalho", "ent", "carrasco", "samurai")) bichoAtaca(n, 0, 23);
+		roteiroFilmes();
 		roteiroAntigo();
 		String so = System.getenv("ENSAIO_SO");
 		if (so != null && so.contains("[so:")) {
@@ -2045,6 +2046,268 @@ public class Ensaio implements ClientModInitializer {
 			cenas.removeIf(c -> !c.nome.matches("zz-aquece|" + x));
 			System.out.println("CENAS " + cenas.size());
 		}
+	}
+
+	// ---------- filme de divulgação ----------
+	private static final Map<String, Filme.Tomada> FILMES = new HashMap<>();
+	private static final Map<String, BlockPos> CAMPOS = new HashMap<>();
+	/** De onde a cena parte e para onde olha; quem monta a cena preenche. */
+	private static volatile Vec3d base = Vec3d.ZERO, mira = Vec3d.ZERO;
+
+	private void filme(String n, Perspective o, int pula, int quadros, double passo, Filme.Lente l, Consumer<ServerPlayerEntity> monta, Consumer<ServerPlayerEntity> solta) {
+		FILMES.put("filme-" + n, new Filme.Tomada(pula, quadros, passo, l));
+		cenas.add(new Cena("filme-" + n, o, monta, false, solta, new int[0], 0));
+	}
+
+	private static Vec3d[] vai(double k, Vec3d de, Vec3d ate, Vec3d olhaDe, Vec3d olhaAte) {
+		return new Vec3d[]{base.add(de.lerp(ate, k)), base.add(olhaDe.lerp(olhaAte, k))};
+	}
+
+	/** Em volta de base: ângulo em graus, 0 é o sul. */
+	private static Vec3d[] volta(double graus, double raio, double alto, double olha) {
+		double a = Math.toRadians(graus);
+		return new Vec3d[]{base.add(Math.sin(a) * raio, alto, Math.cos(a) * raio), base.add(0, olha, 0)};
+	}
+
+	/** Um campo aberto de verdade perto da vila, aplainado só onde se pisa. Devolve o chão, onde se fica em pé. */
+	private static BlockPos campo(ServerPlayerEntity p, String estilo, int raio) {
+		ServerWorld w = p.getServer().getOverworld();
+		return CAMPOS.computeIfAbsent(estilo, e -> {
+			BlockPos c = praca(p, estilo), melhor = null;
+			var tipo = net.minecraft.world.Heightmap.Type.MOTION_BLOCKING_NO_LEAVES;
+			double nota = -1e9;
+			for (int x = -144; x <= 144; x += 16) for (int z = -144; z <= 144; z += 16) {
+				if (Math.hypot(x, z) < 78) continue;
+				int baixo = 999, alto = -999, ruim = 0;
+				for (int a = -20; a <= 20; a += 5) for (int b = -20; b <= 20; b += 5) {
+					int px = c.getX() + x + a, pz = c.getZ() + z + b;
+					w.getChunk(px >> 4, pz >> 4);
+					int y = w.getTopY(tipo, px, pz);
+					BlockState s = w.getBlockState(new BlockPos(px, y - 1, pz));
+					if (!s.isOf(Blocks.GRASS_BLOCK) && !s.isOf(Blocks.SNOW_BLOCK)) ruim++;
+					baixo = Math.min(baixo, y);
+					alto = Math.max(alto, y);
+				}
+				double n = -(alto - baixo) * 2 - ruim * 1.5 - Math.hypot(x, z) * 0.01;
+				if (n > nota) {
+					nota = n;
+					int m = (baixo + alto) / 2;
+					melhor = new BlockPos(c.getX() + x, m, c.getZ() + z);
+				}
+			}
+			System.out.println("CENA campo " + estilo + " " + melhor + " nota " + nota);
+			for (int a = -raio; a <= raio; a++) for (int b = -raio; b <= raio; b++) {
+				if (a * a + b * b > raio * raio) continue;
+				BlockPos q = melhor.add(a, 0, b);
+				for (int y = 9; y >= 0; y--) w.setBlockState(q.up(y), Blocks.AIR.getDefaultState(), 2 | 16);
+				for (int y = 1; y <= 5; y++) {
+					if (y > 1 && w.getBlockState(q.down(y)).isOpaque()) break;
+					w.setBlockState(q.down(y), (y == 1 ? Blocks.GRASS_BLOCK : Blocks.DIRT).getDefaultState(), 2 | 16);
+				}
+				int r = (a * 31 + b * 17) & 15;
+				if (r == 3 || r == 9) w.setBlockState(q, Blocks.SHORT_GRASS.getDefaultState(), 2 | 16);
+			}
+			return melhor;
+		});
+	}
+
+	private static void vestir(ServerPlayerEntity p, String traje, String mao, String outra) {
+		String[] peca = {"botas", "calcas", "peitoral", "elmo"};
+		EquipmentSlot[] slot = {EquipmentSlot.FEET, EquipmentSlot.LEGS, EquipmentSlot.CHEST, EquipmentSlot.HEAD};
+		for (int k = 0; k < 4; k++) p.equipStack(slot[k], item(Character.isDigit(traje.charAt(traje.length() - 1)) ? peca[k] + "_" + traje : "traje_" + peca[k] + "_" + traje));
+		p.getInventory().selectedSlot = 0;
+		p.equipStack(EquipmentSlot.MAINHAND, item(mao));
+		if (outra != null) p.equipStack(EquipmentSlot.OFFHAND, item(outra));
+	}
+
+	/** O herói num campo, pronto para lutar. */
+	private static void noCampo(ServerPlayerEntity p, String estilo, float giro, String traje, String mao, String outra, GameMode modo) {
+		BlockPos c = campo(p, estilo, 19);
+		var f = Niveis.de(p);
+		f.classe = f.segunda = f.monarca = f.vocacao = "";
+		f.nivel = 100;
+		f.semNumeros = true;
+		Niveis.salvar(p);
+		p.changeGameMode(modo);
+		p.setInvulnerable(true);
+		p.getAbilities().flying = false;
+		p.sendAbilitiesUpdate();
+		vestir(p, traje, mao, outra);
+		base = Vec3d.ofBottomCenter(c);
+		p.teleport(p.getServer().getOverworld(), base.x, base.y, base.z, giro, 0);
+	}
+
+	private static Monstro inimigo(ServerPlayerEntity p, String n, Vec3d onde, boolean vivo) {
+		Vec3d v = base.subtract(onde);
+		Monstro m = ator(p.getServerWorld(), n, onde, (float) Math.toDegrees(Math.atan2(-v.x, v.z)));
+		m.setNoGravity(false);
+		m.setAiDisabled(!vivo);
+		if (vivo) m.setTarget(p);
+		return m;
+	}
+
+	private static void aperta(net.minecraft.client.util.InputUtil.Key k) {
+		MinecraftClient.getInstance().execute(() -> net.minecraft.client.option.KeyBinding.onKeyPressed(k));
+	}
+
+	private void roteiroFilmes() {
+		var olho = Perspective.FIRST_PERSON;
+		var fora = Perspective.THIRD_PERSON_BACK;
+		// a: o herói
+		filme("a-tita", fora, 6, 165, 2 / 3.0, (s, k) -> vai(k, new Vec3d(3.4, 0.9, 7.4), new Vec3d(-1.2, 2.2, 5.4), new Vec3d(-0.4, 5.5, -10), new Vec3d(0, 8.5, -12)), p -> {
+			titaNaArena(p);
+			base = new Vec3d(9000.5, 41, 6010.5);
+			p.changeGameMode(GameMode.CREATIVE);
+			p.setInvulnerable(true);
+			vestir(p, "dragao_5", "espada_vazio_5", null);
+			p.getAbilities().flying = false;
+			p.sendAbilitiesUpdate();
+			p.teleport(p.getServer().getWorld(com.swordmasters.mundo.Masmorra.MUNDO), base.x, base.y, base.z, 180, -10);
+			com.swordmasters.Agenda.depois(100, () -> MinecraftClient.getInstance().execute(() -> {
+				com.swordmasters.cliente.Figuras.nova("guerreiro", "espada_fogo_5", null, base.x - 3, 41, base.z + 0.8, 176, (f, t) -> {});
+				com.swordmasters.cliente.Figuras.nova("arqueira", "vendaval_4", null, base.x + 2.9, 41, base.z + 1.1, -176, (f, t) -> {});
+			}));
+		}, p -> {
+			var b = boneco(p, 0.5);
+			b.setPosition(9003.5, 41, 5998.5);
+			AjudaChefe.soltar(ATORES.get(0), b, false, 1);
+			com.swordmasters.Agenda.depois(62, () -> AjudaChefe.soltar(ATORES.get(0), b, false, 0));
+		});
+		for (int v = 0; v < 2; v++) {
+			boolean noite = v == 1;
+			filme("a-luta-" + v, fora, 0, 200, 2 / 3.0, (s, k) -> {
+				var e = MinecraftClient.getInstance().player;
+				Vec3d m = e == null ? base : base.lerp(e.getLerpedPos((float) Filme.resto()), 0.85);
+				double a = Math.toRadians(noite ? 215 - 75 * k : 130 + 70 * k), r = 4.6 - 0.7 * k;
+				return new Vec3d[]{m.add(Math.sin(a) * r, 1.5 + 0.5 * k, Math.cos(a) * r), m.add(0, 1.15, 0.5)};
+			}, p -> {
+				hora(p, noite ? 13300 : 5000);
+				noCampo(p, noite ? "savana" : "planicie", 0, noite ? "vazio_5" : "guerreiro", noite ? "espada_astral_5" : "espada_fogo_5", null, GameMode.SURVIVAL);
+				String[] q = noite ? new String[]{"armadura_vazia", "forjado", "lamina_viva", "armadura_vazia"} : new String[]{"enferrujado", "samurai", "enferrujado", "samurai"};
+				for (int i = 0; i < 4; i++) inimigo(p, q[i], base.add((i - 1.5) * 2.1, 0, 5.2 + i % 2 * 2.4), false);
+			}, p -> {
+				for (Monstro m : ATORES) {
+					m.setAiDisabled(false);
+					m.setTarget(p);
+				}
+				aperta(com.swordmasters.cliente.SwordMastersCliente.MIRAR.getDefaultKey());
+				com.swordmasters.Agenda.repetir(13, 9, i -> aperta(MinecraftClient.getInstance().options.attackKey.getDefaultKey()));
+				com.swordmasters.Agenda.repetir(5, 24, i -> {
+					if (i > 0) p.getServer().execute(() -> {
+						com.swordmasters.Mana.somar(p, 999);
+						if (p.getMainHandStack().getItem() instanceof com.swordmasters.EspadaItem x && i == 3) x.poder(p.getWorld(), p, false);
+					});
+				});
+			});
+		}
+		filme("a-katana", fora, 0, 100, 2 / 3.0, (s, k) -> volta(38 - 62 * k, 3.1 - 0.5 * k, 1.0 + 0.4 * k, 1.05), p -> {
+			hora(p, 5000);
+			noCampo(p, "cerejeira", 0, "guerreiro", "espada_agua_5", null, GameMode.CREATIVE);
+		}, p -> com.swordmasters.Agenda.repetir(60, 1, i -> {
+			if (i == 6 || i == 18 || i == 30 || i == 44) p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
+		}));
+		filme("a-lua", fora, 0, 100, 2 / 3.0, (s, k) -> vai(k, new Vec3d(-2.6, 1.7, -3.2), new Vec3d(-4.6, 2.3, -1.4), new Vec3d(0.6, 1.1, 6), new Vec3d(0.4, 1.2, 4)), p -> {
+			hora(p, 5000);
+			noCampo(p, "planicie", 0, "guerreiro", "lua_errante", null, GameMode.SURVIVAL);
+			for (int i = 0; i < 5; i++) inimigo(p, i % 2 == 0 ? "enferrujado" : "samurai", base.add(i % 2 == 0 ? -0.15 : 0.2, 0, 4.5 + i * 2.2), false);
+		}, p -> com.swordmasters.Agenda.depois(8, () -> p.getMainHandStack().use(p.getWorld(), p, net.minecraft.util.Hand.MAIN_HAND)));
+		// b: o poder das classes
+		String[][] poder = {{"armeiro", "invocador", "cerejeira", "5000"}, {"elementalista", "arcano", "savana", "13300"}, {"paladino", "guardiao", "planicie", "5000"}, {"hemomante", "sanguinario", "savana", "13500"}, {"atiradora", "arqueira", "cerejeira", "5000"}};
+		for (String[] q : poder) filme("b-" + q[0], fora, 0, 115, 2 / 3.0, (s, k) -> vai(k, new Vec3d(4.6, 1.5, -3.6), new Vec3d(3.2, 2.6, -5), new Vec3d(-0.2, 1.4, 3.4), new Vec3d(0, 1.6, 4)), p -> {
+			hora(p, Integer.parseInt(q[3]));
+			noCampo(p, q[2], 0, q[1], com.swordmasters.classe.Magia.arma(q[1]).replace("_1", "_4"), null, GameMode.CREATIVE);
+			p.teleport(p.getServerWorld(), base.x, base.y, base.z, 0, 14);
+			vocacionar(p, com.swordmasters.classe.Vocacao.LISTA.stream().filter(x -> x.id().equals(q[0])).findFirst().orElseThrow());
+			com.swordmasters.Mana.somar(p, 9999);
+			for (int i = 0; i < 6; i++) inimigo(p, i % 2 == 0 ? "enferrujado" : "samurai", base.add((i % 3 - 1) * 2.3, 0, 5 + i / 3 * 2.3), false).setHealth(400);
+		}, p -> com.swordmasters.Agenda.depois(4, () -> com.swordmasters.classe.Habilidades.usarNa(p, com.swordmasters.classe.Classes.TECLA[3])));
+		// c: os chefes; a câmera avança e escorrega para o lado
+		Object[][] chefes = {{"soberano", "soberano_2", false, 4, 0, 24, 90}, {"devorador", "devorador", false, 0, 0, 22, 84}, {"colosso", "colosso", true, 0, 0, 6, 84}, {"forjador", "forjador", false, 4, 0, 20, 96}, {"tita_areia", "guarda_tempestade", true, 0, 13400, 8, 80},
+				{"rei_partido", "rei_partido", true, 4, 0, 10, 84}, {"senhor_brasas", "senhor_brasas", false, 0, 0, 10, 80}, {"hidra", "hidra", true, 0, 3500, 6, 80}, {"mestre", "mestre", false, 2, 3500, 4, 66}, {"mestre", "guarda_lua", false, 3, 17500, 10, 70}};
+		for (int j = 0; j < chefes.length; j++) {
+			Object[] q = chefes[j];
+			double lado = j % 2 == 0 ? 1 : -1;
+			filme("c-" + q[1], olho, (int) q[5], (int) q[6], 2 / 3.0, (s, k) -> {
+				Vec3d v = mira.subtract(base), l = new Vec3d(-v.z, 0, v.x).multiply(lado * 0.2);
+				return new Vec3d[]{base.add(v.multiply(-0.06 + 0.24 * k)).add(l.multiply(k * 2 - 1)).add(0, -0.25 + 0.4 * k, 0), mira.add(0, 0.3 * k, 0)};
+			}, p -> {
+				hora(p, (int) q[4]);
+				longe = 1.35;
+				chefe(p, (String) q[0], (String) q[1], 0);
+				longe = 1;
+				base = p.getPos().add(0, 1.62, 0);
+				Monstro m = ATORES.get(0);
+				mira = m.getPos().add(0, m.getHeight() * 0.52, 0);
+			}, p -> AjudaChefe.soltar(ATORES.get(0), boneco(p, 0.48), (boolean) q[2], (int) q[3]));
+		}
+		// d: o mundo
+		for (String e : new String[]{"cerejeira", "deserto"}) filme("d-vila-" + e, olho, 0, 100, 2 / 3.0, (s, k) -> {
+			Vec3d v = mira.subtract(base);
+			return new Vec3d[]{base.add(v.multiply(0.3 * k)).add(new Vec3d(-v.z, 0, v.x).multiply(0.22 * k)).add(0, -1.5 * k, 0), mira};
+		}, p -> {
+			hora(p, e.equals("deserto") ? 12300 : 5000);
+			vila(p, e, 34, 20, -36);
+			base = p.getPos().add(0, 1.62, 0);
+			BlockPos c = praca(p, e);
+			mira = Vec3d.ofCenter(c).add(0, 4, 0);
+		}, p -> {});
+		for (String b : com.swordmasters.mundo.Reino.BIOMAS) filme("d-reino-" + b, olho, 0, 100, 2 / 3.0, (s, k) -> {
+			Vec3d v = mira.subtract(base).normalize();
+			return new Vec3d[]{base.add(v.x * 7 * k, 1.5 * k, v.z * 7 * k), mira.add(v.x * 7 * k, 1.5 * k, v.z * 7 * k)};
+		}, p -> {
+			paisagem(p, b, 1);
+			base = p.getPos().add(0, 1.62, 0);
+			mira = base.add(p.getRotationVector().multiply(20));
+		}, p -> {});
+		filme("d-forte", olho, 0, 150, 6, (s, k) -> volta(205 - 65 * k, 44 - 4 * k, 24 - 3 * k, 4), p -> {
+			hora(p, 4200);
+			base = new Vec3d(5000.5, 150, 5000.5);
+			fortaleza(p, 0).vitorias = 99;
+			p.getAbilities().flying = true;
+			p.sendAbilitiesUpdate();
+			p.teleport(p.getServer().getOverworld(), 5000.5, 163, 4980.5, 0, 20);
+		}, p -> com.swordmasters.Agenda.repetir(200, 5, i -> {
+			var f = com.swordmasters.mundo.Fortaleza.da(p);
+			if (f == null) f = com.swordmasters.mundo.Fortaleza.em(p.getServerWorld(), new BlockPos(5000, 150, 5000));
+			if (f == null || f.nivel >= 4 || com.swordmasters.mundo.Fortaleza.emObra(f)) return;
+			com.swordmasters.mundo.Fortaleza.agir(p, com.swordmasters.mundo.Fortaleza.ERGUER, 0);
+		}));
+		filme("d-meteoro", fora, 0, 135, 2 / 3.0, (s, k) -> vai(k, new Vec3d(-1.6, 0.8, -4.4), new Vec3d(1.2, 1.3, -3.8), new Vec3d(0, 4.6, 8), new Vec3d(0, 2.4, 8)), p -> {
+			ServerWorld w = p.getServer().getOverworld();
+			if (!com.swordmasters.mundo.LuaDeSangue.desligada(p.getServer())) com.swordmasters.mundo.LuaDeSangue.trocar(p.getServer());
+			hora(p, 15000);
+			noCampo(p, "planicie", 0, "assassino", "adaga_fogo_2", "adaga_vazio_2", GameMode.CREATIVE);
+			p.setPitch(-20);
+			if (com.swordmasters.mundo.Eventos.atual() != null) com.swordmasters.mundo.Eventos.acabar(w, false);
+			com.swordmasters.mundo.Eventos.comecar(w, com.swordmasters.mundo.Eventos.Tipo.METEOROS, p);
+		}, p -> {
+			ServerWorld w = p.getServerWorld();
+			BlockPos c = BlockPos.ofFloored(base);
+			int[][] onde = {{0, 4, 14}, {14, -8, 17}, {26, 9, 18}, {40, -2, 11}, {52, 6, 16}};
+			for (int[] o : onde) com.swordmasters.Agenda.depois(1 + o[0], () -> com.swordmasters.mundo.Eventos.cair(w, new BlockPos(c.getX() + o[1], c.getY(), c.getZ() + o[2])));
+			com.swordmasters.Agenda.depois(100, () -> com.swordmasters.mundo.Eventos.acabar(w, false));
+		});
+		filme("d-asas", fora, 10, 110, 2 / 3.0, (s, k) -> {
+			var e = MinecraftClient.getInstance().player;
+			Vec3d m = e == null ? base : e.getLerpedPos((float) Filme.resto());
+			double a = Math.toRadians(-45 + 180 - 40 + 70 * k), r = 5.4;
+			return new Vec3d[]{m.add(Math.sin(a) * r, 2.6 - 1.2 * k, Math.cos(a) * r), m.add(0, 0.9, 0)};
+		}, p -> {
+			hora(p, 5000);
+			asas(p, "cerejeira", 0);
+			base = p.getPos();
+		}, p -> teclaAndar(true, false));
+		// e: a turma no fim do dia
+		filme("e-turma", olho, 0, 210, 2 / 3.0, (s, k) -> vai(k, new Vec3d(3.6, 0.8, 5.2), new Vec3d(-2.6, 1.25, 6.2), new Vec3d(1.4, 1.35, 0), new Vec3d(-0.5, 1.5, 0)), p -> {
+			hora(p, 12250);
+			BlockPos c = campo(p, "planicie", 19);
+			base = Vec3d.ofBottomCenter(c);
+			camera(p, p.getServer().getOverworld(), base.add(0, 2, 7), base.add(0, 1.4, 0));
+			com.swordmasters.Agenda.depois(120, () -> MinecraftClient.getInstance().execute(() -> {
+				String[][] g = {{"guardiao", "maca_sagrada_4", null}, {"sanguinario", "ceifa_rubra_4", null}, {"guerreiro", "espada_fogo_5", null}, {"arqueira", "vendaval_4", null}, {"assassino", "adaga_vazio_2", "adaga_fogo_2"}, {"arcano", "livro_magia_4", null}, {"invocador", "orbe_laminas_4", null}};
+				for (int i = 0; i < g.length; i++) com.swordmasters.cliente.Figuras.nova(g[i][0], g[i][1], g[i][2], base.x + (i - 3) * 1.45, base.y, base.z - Math.abs(i - 3) * 0.55, (float) (i - 3) * -4, (f, t) -> {});
+			}));
+		}, p -> {});
 	}
 
 	private void roteiroAntigo() {
@@ -2062,6 +2325,7 @@ public class Ensaio implements ClientModInitializer {
 	public void onInitializeClient() {
 		if (!Boolean.getBoolean("swordmasters.ensaio")) return;
 		System.setProperty("swordmasters.guia", "60000");
+		Filme.registrar();
 		roteiro();
 		ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (!criou && mc.currentScreen instanceof TitleScreen && mc.getOverlay() == null) {
@@ -2101,6 +2365,27 @@ public class Ensaio implements ClientModInitializer {
 			if (c.golpe && t == ESPERA - 4) servidor(mc, p -> ATORES.forEach(m -> com.swordmasters.Util.circulo((ServerWorld) m.getWorld(), golpe, m.getPos(), 2 + m.getWidth(), 14, 0)));
 			if (c.nome.startsWith("heroi") && t == ESPERA - 3) mc.player.swingHand(net.minecraft.util.Hand.MAIN_HAND);
 			mc.options.getGamma().setValue(0.75);
+			Filme.Tomada tomada = FILMES.get(c.nome);
+			if (tomada != null) {
+				if (t == 5) Filme.prepara(c.nome, tomada);
+				if (t == ESPERA - 10) Filme.comeca();
+				if (t == ESPERA) Filme.tarefa = () -> {
+					try {
+						c.solta.accept(mc.getServer().getPlayerManager().getPlayerList().get(0));
+					} catch (RuntimeException e) {
+						System.out.println("CENA falhou " + c.nome + ": " + e);
+						e.printStackTrace();
+					}
+				};
+				if (t >= ESPERA + 1 + tomada.pula() && !Filme.gravando() && !Filme.acabou()) Filme.grava();
+				if (t > ESPERA && Filme.acabou()) {
+					Filme.para();
+					teclaAndar(false, false);
+					if (i == cenas.size() - 1) mc.scheduleStop();
+					else passa(mc);
+				}
+				return;
+			}
 			if (c.solta != null) {
 				if (t == ESPERA - 6) servidor(mc, p -> ritmo(p, 4));
 				if (t == ESPERA) servidor(mc, p -> {

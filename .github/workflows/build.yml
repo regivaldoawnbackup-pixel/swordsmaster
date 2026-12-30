@@ -67,7 +67,7 @@ jobs:
           grep -E 'CERTO|NASCEU reino' cliente.log | tail -25
           tail -5 cliente.log
           ls -la /tmp/som.wav && ffmpeg -v error -i /tmp/som.wav -ac 1 -b:a 64k build/ensaio/screenshots/som.mp4 < /dev/null || true
-          cd build/ensaio/screenshots; for n in $(ls f_*_000.png 2>/dev/null | sed 's/_000.png//'); do ffmpeg -v error -framerate 20 -i "${n}_%03d.png" -vf scale=1280:-2 -c:v libx264 -crf 24 -pix_fmt yuv420p "$n.mp4" < /dev/null || true; done; rm -f f_*.png; cd ../../..
+          cd build/ensaio/screenshots; for n in $(ls f_*_000.png 2>/dev/null | sed 's/_000.png//'); do case "$n" in f_filme-*) v="-framerate 30"; q="-crf 19 -preset slow";; *) v="-framerate 20"; q="-vf scale=1280:-2 -crf 24";; esac; ffmpeg -v error $v -i "${n}_%03d.png" -c:v libx264 $q -pix_fmt yuv420p "$n.mp4" < /dev/null || true; done; rm -f f_*.png; cd ../../..
           for f in build/ensaio/screenshots/*.mp4; do [ -f "$f" ] || continue; echo "IMAGEM $(basename $f)"; base64 -w 2000 "$f" > /tmp/b; for v in 1 2; do awk '{print "B64 " NR " " $0}' /tmp/b; done; done
           for f in build/ensaio/screenshots/*.png; do echo "IMAGEM $(basename $f)"; convert "$f" -quality 88 jpg:- | base64 -w 2000 > /tmp/b; for v in 1 2; do awk '{print "B64 " NR " " $0}' /tmp/b; done; done
   # Um servidor e dois jogos de verdade ao mesmo tempo: só roda quando a mensagem do commit tem [dupla]

@@ -3,5 +3,6 @@
   "package": "com.swordmasters.teste.mixin",
   "compatibilityLevel": "JAVA_21",
   "server": ["OrigemMixin"],
+  "client": ["RelogioMixin", "LenteMixin", "QuadroMixin"],
   "injectors": { "defaultRequire": 1 }
 }
