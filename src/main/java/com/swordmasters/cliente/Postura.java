@@ -245,7 +245,7 @@ public final class Postura {
 	private static Elemento.Estilo estilo(Item i) {
 		if (Pegada.curta(i)) return Elemento.Estilo.ADAGA;
 		if (com.swordmasters.Foice.eh(i)) return Elemento.Estilo.FOICE;
-		if (i instanceof EspadaItem e && e.tipo.estilo != Elemento.Estilo.FOICE) return e.tipo.estilo; // a Suprema tem o poder da foice, mas é um espadão
+		if (i instanceof EspadaItem e) return e.tipo.estilo;
 		return Elemento.Estilo.MONTANTE;
 	}
 

@@ -2313,13 +2313,12 @@ public class Ensaio implements ClientModInitializer {
 		anima("lamina-jogo", 0, 120, 0.5, (s, k) -> new Vec3d[]{PALCO.add(0.4, 1.4, -3.6), PALCO.add(0, 1.0, 0)}, null, () -> {
 			String[] a = {"minecraft:iron_sword", "minecraft:diamond_axe", "minecraft:netherite_sword", "minecraft:trident"};
 			for (int i = 0; i < a.length; i++) {
-				var f0 = com.swordmasters.cliente.Figuras.nova(i % 2 == 0 ? null : "guerreiro", "espada_luz_5", null, PALCO.x + 3 - i * 2, PALCO.y, PALCO.z, 160, (f, t) -> {
+				com.swordmasters.cliente.Figuras.nova(i % 2 == 0 ? null : "guerreiro", a[i], null, PALCO.x + 3 - i * 2, PALCO.y, PALCO.z, 160, (f, t) -> {
 					if (t == 10) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.ERGUEU);
 					if (t == 24) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.SEGUROU);
 					if (t == 36) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.APAROU);
 					if (t == 50) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.BAIXOU);
 				});
-				f0.e.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Registries.ITEM.get(net.minecraft.util.Identifier.of(a[i]))));
 			}
 		});
 		// pelos olhos: a foice, e depois a espada de ferro aparando um zumbi de verdade
@@ -2343,7 +2342,7 @@ public class Ensaio implements ClientModInitializer {
 		filme("z-olho-aparo", Perspective.FIRST_PERSON, 0, 150, 2 / 3.0, null, p -> {
 			hora(p, 5000);
 			noCampo(p, "cerejeira", 0, "guerreiro", "espada_luz_5", null, GameMode.SURVIVAL);
-			p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Items.IRON_SWORD));
+			p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(net.minecraft.item.Items.IRON_SWORD));
 			p.setPitch(6);
 			var z = net.minecraft.entity.EntityType.HUSK.create(p.getServerWorld());
 			Vec3d q = p.getPos().add(Vec3d.fromPolar(0, p.getYaw()).multiply(2.1));

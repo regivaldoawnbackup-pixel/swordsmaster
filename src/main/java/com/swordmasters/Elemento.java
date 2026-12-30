@@ -18,7 +18,7 @@ public enum Elemento {
 	WITHER (2.98f,  7,   40, Estilo.TRIDENTE, 0x5D6A75),
 	DRAGAO (3.06f,  8,   40, Estilo.MONTANTE, 0x5A4672),
 	CAOS   (2.89f,  4,   45, Estilo.ESPADA,   0xC04DFF),
-	SUPREMO(4.00f,  6,   40, Estilo.FOICE,    0xC04DFF),
+	SUPREMO(4.00f,  6,   40, Estilo.MONTANTE, 0xC04DFF),
 	/** Só existe como parceiro da Espada do Vazio + Trindade. */
 	TRINDADE(0,     0,    0, Estilo.ESPADA,   0xFF4058);
 

@@ -72,6 +72,18 @@ public class TesteAparo implements FabricGameTest {
 		c.complete();
 	}
 
+	/** A Espada do Vazio é um espadão; a Foice do Vazio é que é foice. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vazio_nomes")
+	public void espadaNaoEhFoice(TestContext c) {
+		for (Item i : Registries.ITEM) {
+			var id = Registries.ITEM.getId(i);
+			if (!id.getNamespace().equals(SwordMasters.MOD_ID)) continue;
+			if (id.getPath().startsWith("espada_supremo")) c.assertTrue(!Foice.eh(i) && ((com.swordmasters.EspadaItem) i).tipo.estilo == com.swordmasters.Elemento.Estilo.MONTANTE, id + " age como foice");
+			if (id.getPath().startsWith("espada_vazio")) c.assertTrue(Foice.eh(i), id + " não age como foice");
+		}
+		c.complete();
+	}
+
 	/** O bicho fica parado pouco mais de um segundo e depois volta a atacar. */
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "aparo_tempo", tickLimit = 200)
 	public void duraPouco(TestContext c) {
@@ -137,7 +149,7 @@ public class TesteAparo implements FabricGameTest {
 		c.getWorld().spawnEntity(p);
 		Foice.cuidar(p);
 		double antes = p.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE);
-		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("espada_vazio_3")));
+		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("ceifa_rubra_4")));
 		Foice.cuidar(p);
 		c.assertTrue(p.getAttributeValue(EntityAttributes.PLAYER_ENTITY_INTERACTION_RANGE) > antes + 0.8, "o alcance da foice");
 		LivingEntity[] e = new LivingEntity[3];
