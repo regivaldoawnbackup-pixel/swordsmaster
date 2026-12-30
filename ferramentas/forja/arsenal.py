@@ -800,65 +800,64 @@ LUAS=[ # uma fase da lua para cada raridade: tamanho, arco da lua grande, largur
  dict(k=1.0,arco=(90,268),w=13,fase=1,tras=1,marca='luz',B=['3e1e06','6e3c0c','a4661a','d2962c','f0c050','ffe498'],E=['8a6420','c89c3c','f0d070','fff0b4','ffffff'],L=['ffe49c','fff4cc','ffffff','ffffff'],V=('ffb92e','fff6d0'),G=['7a3c04','c87c10','f8b42c','ffe07c','fffbe4'],M=['3c0c10','70181c','a82c2c','d85440','f49c78'],C=['240a0c','44141a','6c2228']),
  dict(k=1.05,arco=(84,274),w=13.5,fase=1,tras=1.05,marca='sangue',B=['0c0406','1a080c','300c14','4c121e','70182a','9c2438'],E=['5c0a18','9c1428','dc2840','ff5c68','ffc4c0'],L=['ff6c74','ffa8a4','ffe0d8','ffffff'],V=('ff2844','ffd0cc'),G=['3c0410','8c0c24','dc1c3c','ff5c6c','ffd4d0'],M=['120e12','262026','443a42','6c5e68','a08e9a'],C=['0c0608','1c0c12','34141e']),
  dict(k=1.10,arco=(78,284),w=14.5,fase=2,tras=1.12,marca='astral',B=['4c4868','7c7898','b0acc8','dcd8ea','f4f2fa','ffffff'],E=['a87818','dca830','fcd86c','fff0b0','ffffff'],L=['ffe08c','fff4c8','ffffff','ffffff'],V=('fff2b8','ffffff'),G=['5a3408','b47814','f4c03c','fff0a4','ffffff'],M=OURO,C=['1a1624','302a44','4e4668'])]
-def lunar(e,n=7,b=None,**kw):
-    """Lua Errante: a lua grande corta e a pequena é o contrapeso que faz voltar; o disco no meio enche de Comum a Lendária, sangra na Mítica e vira eclipse na Divina"""
-    n=max(1,min(7,n));q=LUAS[n-1];k=q['k'];Y=90;R=27*k;el=q['marca'] or 'astral'
-    c=cores(el,(1,2,3,4,5,5,5)[n-1],R=q['B'][:5],B=q['B'],E=q['E'],L=q['L'],V=q['V'],G=q['G'],M=q['M'],C=q['C']);M=q['M'];B=q['B'];p=Peca()
-    c['F']=(['2c2620','4a4036','6e6254','94866f'],['16301e','285238','3e7a54','74b088'],['1c2450','30408c','4c64c0','8ca4ec'],['34184e','5a2c84','8648bc','bc84e8'],['5c1218','8c2024','c03c38','f08060'],['3c0a14','6c1424','a82438','e85860'],['8a7858','bca880','e4d4ac','fffae4'])[n-1]
-    cir=lambda r,g,x=0:(x+r*cos(np.radians(g)),Y+r*sin(np.radians(g)))
-    haste(p,c,Y-12*k,1.75+.05*n)
-    # ---- a lua grande ----
-    a0,a1=q['arco'];w=q['w']*k
-    fora=[(0,.02),(.2,.55),(.5,1),(.8,.55),(1,.02)]
-    if n==1:fora=[(0,.02),(.18,.5),(.30,.74),(.32,.40),(.35,.80),(.5,1),(.62,.86),(.64,.5),(.67,.80),(.82,.5),(1,.02)] # lascada de tanto uso
-    if n==6:fora=[(0,.02)]+[z for i in range(7) for t in(.10+i*.115,) for z in((t,.35+.75*sin(pi*t)),(t+.085,.75+1.15*sin(pi*(t+.085))),(t+.095,.35+.75*sin(pi*(t+.095))))]+[(1,.02)] # presas
-    lam_livre(p,c,suave([cir(R*(1+.10*abs(t-.5)),a0+(a1-a0)*t) for t in np.linspace(0,1,9)],6),[(0,.02),(.2,w*.55),(.5,w),(.8,w*.55),(1,.02)],[(t,x*w*.42) for t,x in fora],'R',1.8+.08*n,.40,(.1,.9),bool(q['marca']),34 if n!=6 else 60)
-    # ---- a lua de trás ----
-    if q['tras']:
-        T=q['tras'];g=(34,42,48,54,58,64,70)[n-1];lam_livre(p,c,suave([cir(24*k*(.92+.08*T),g-2*g*t) for t in np.linspace(0,1,7)],6),[(0,.02),(.5,5.2*T),(1,.02)],[(0,.02),(.5,3*T),(1,.02)],'L',1.7,.40,(.1,.8),False,24)
-    else:p.placa([(9,Y-3.4),(17,Y-2.4),(21,Y),(17,Y+2.4),(9,Y+3.4)],[(0,1.2),(1.2,2.6)],metal(B[1:])) # só um contrapeso de ferro
-    if n>=6: # a terceira lua, embaixo, abraça o cabo
-        lam_livre(p,c,suave([(12*k,Y-19*k),(7*k,Y-27*k),(0,Y-30*k),(-5*k,Y-29*k)],6),[(0,.02),(.5,3.2),(1,.02)],[(0,.02),(.5,2),(1,.02)],'R',1.5,.4,(.1,.8),False,18)
-    # ---- o aro e o disco com a fase ----
-    r1,r0=13.4*k,10.2*k
-    p.placa(Polygon(_disco(r1,28,0,Y)).difference(Polygon(_disco(r0,24,0,Y))),[(0,2.2),(1.3,3.8)],metal(M,friso=None if n<3 else B[1:4]))
-    f=q['fase'];LU=[hx(z) for z in q['G']];CR=((-3,3,2.2),(3.6,-2.4,1.8),(1,5.4,1.3),(-4.6,-3.4,1.4),(4.8,3.6,1.1),(-.6,-5.8,1.2))
+FIO_LUA=(['2c2620','4a4036','6e6254','94866f'],['16301e','285238','3e7a54','74b088'],['1c2450','30408c','4c64c0','8ca4ec'],['34184e','5a2c84','8648bc','bc84e8'],['5c1218','8c2024','c03c38','f08060'],['3c0a14','6c1424','a82438','e85860'],['8a7858','bca880','e4d4ac','fffae4'])
+def lunar(e,n=7,b=None,lado=1,**kw):
+    """Lua Errante: machado de uma lâmina, vazado em meia-lua da Rara em diante; a lua da raridade é a joia da cabeça. lado=1 deixa o corte virado para o inimigo"""
+    import shapely
+    from shapely.geometry import LineString
+    n=max(1,min(7,n));q=LUAS[n-1];M=q['M'];B=q['B'];C=q['C'];F=FIO_LUA[n-1];k=(.88,.91,.94,.97,1,1.03,1.06)[n-1];Y=100;p=Peca();K=lambda P:[(-lado*x*k,Y+y*k) for x,y in P];cu=lambda P,m=8:[tuple(z) for z in suave(K(P),m)]
+    # ---- o cabo ----
+    r=2.35;topo=Y+9
+    def pau(g,v,kk,S):
+        o=tom(C+[C[-1]],kk);a=np.mod(g/(2*pi),1);z=(v>10)&(v<40);d=np.mod(v+a*7,7);o[z]=tom(F,kk-.05)[z];t=z&(d<1.2);o[t]=tom(F,kk-.45)[t];ac=np.zeros(v.shape,bool)
+        if n>3:h=(v>48)&(v<S-26)&(np.abs(np.mod(v+a*16,16)-2)<.6);o[h]=hx(q['V'][0]);ac=h
+        return o,ac
+    p.tubo([(0,y,0) for y in np.linspace(1,topo,10)],lambda t:r*(1+.10*np.sin(pi*min(1,t*2.2))-.10*t),C,10,1.15,pau)
+    for y in(9,41)+((66,) if n>2 else ()):anel(p,y,r+1.1,M,2.8)
+    p.torno([(-3.4,1.4),(-1.8,r+1.0),(1.6,r+1.6),(3.4,r+.9)],M,10)
+    if n>3:p.gema(0,0,1.7,q['G'],1.1,r+1.9,.6)
+    # ---- o aço: o corte é a única borda clara ----
+    def aco_(fio,larg,marca=None):
+        L=LineString(fio)
+        def f(X,Z,D_,L_):
+            d=shapely.distance(shapely.points(X.ravel(),Z.ravel()),L).reshape(X.shape);o=tom(B[1:],.34+.42*L_+.10*mancha(X,Z));e=d<larg;o[e]=tom(q['E'][1:],.30+.5*L_+.35*(1-d/larg))[e];e=d<1.1;o[e]=tom(q['L'],.5+.5*L_)[e];e=(d>larg)&(d<larg+1);o[e]=tom(B[:3],.3+0*L_)[e];ac=np.zeros(X.shape,bool)
+            if marca:m=marca(-X*lado,Z,d)&(d>larg+1.6)&(D_>1.4);o[m]=hx(q['V'][0]);ac=m
+            return o,ac
+        return f
+    pts=[(-19,31),(-29,20),(-34,4),(-33,-12),(-26,-27)]
+    fio=cu(pts)
+    if n==1:fio=[(x-(lado*1.9 if i in(9,22) else 0),y) for i,(x,y) in enumerate(fio)] # dentes de tanto uso
+    if n==6: # a Lua de Sangue tem presas
+        o=[]
+        for i,(x,y) in enumerate(fio):o.append((x+lado*2.6*(i%5)/4*(3<i<len(fio)-3),y+(1.2*(i%5)/4)))
+        fio=o
+    if n==7:fio=[(x+lado*1.2*sin(pi*i/(len(fio)-1)),y) for i,(x,y) in enumerate(fio)]
+    P=Polygon(fio+cu([(0,-9),(-10,-10),(-18,-16),(-26,-27)])[::-1]+cu([(-19,31),(-17,20),(-10,11),(0,9)])[::-1]).buffer(0)
+    furo=Polygon(cu([(-14,9),(-21,5),(-23,-3),(-19,-10)],6)+cu([(-19,-10),(-17,-4),(-16.5,2),(-14,9)],6)).buffer(0)
+    if n>2:P=P.difference(furo)
+    def grava(X,Z,d):
+        m=(np.abs(d-7.4)<.55)&(np.mod(np.floor(Z-Y),9)<6)
+        if n>3: # estrelas de quatro pontas acima e abaixo do vazado
+            for a,b_ in((-13.5*k,Y+14.5*k),(-20*k,Y-14*k)):u,v=np.abs(X-a),np.abs(Z-b_);m|=((u<.6)&(v<2.6))|((v<.6)&(u<2.6))
+        return m
+    p.placa(P,[(0,.12),(3.4,1.3),(8,2.5)],aco_(fio,4.4 if n<7 else 5,grava if n>1 else None))
+    if n>4:p.placa(furo.buffer(1.7).difference(furo.buffer(.1)),[(0,2.2),(.8,3.1)],metal(M)) # o aro da meia-lua
+    # ---- o bico de trás ----
+    t=(1,1.05,1.15,1.25,1.35,1.45,1.5)[n-1];b1=cu([(0,6),(9*t,7.5*t),(17*t,12*t)],6);b2=cu([(17*t,12*t),(13*t,2),(7*t,-3),(0,-5)],6);p.placa(Polygon(b1+b2).buffer(0),[(0,.3),(2.4,1.8),(4.5,2.6)],aco_(b1,2.2))
+    # ---- a luva de ferro e a lua ----
+    p.placa(par([(0,Y-15*k),(3.6,Y-13*k),(5.4,Y-7*k),(5.4,Y+8*k),(3.4,Y+13*k),(0,Y+(16 if n<4 else 22)*k)]),[(0,2.4),(1.6,4.4)],metal(M,friso=B[1:4] if n>2 else None))
+    f=q['fase'];R=3.6*k;p.placa(Polygon(_disco(R+1.7,20,0,Y)),[(0,3.4),(1.0,4.6)],metal(M))
     def lua(X,Z,D_,L_):
-        x,y=X/k,(Z-Y)/k;h=np.sqrt(np.maximum(0,106-y*y));cratera=np.zeros(x.shape,bool)
-        for a,b_,z in CR:cratera|=np.hypot(x-a,y-b_)<z
-        o=tom(q['G'][:2] if n>1 else B[:3],.35+.3*L_-.25*cratera)
-        if f==2:o=tom(q['G'][2:],.35+.6*np.hypot(x,y)/10.4);return o,np.ones(x.shape,bool)
-        ac=(x>(1-2*f)*h) if f>0 else np.zeros(x.shape,bool);t=tom(q['G'][2:],.62-.42*cratera+.25*(x+y)/12);o[ac]=t[ac];return o,ac
-    p.placa(Polygon(_disco(r0+.3,24,0,Y)),[(0,2.4),(1.6,3.0)],lua)
-    if f==2:p.gema(0,Y,7.4*k,['08070c','121018','221e2c','3a3448','6a6280'],1.0,3.6,.7) # o eclipse
-    for i in range((0,4,6,8,8,8,12)[n-1]):
-        t=2*pi*i/(4,4,6,8,8,8,12)[n-1]+pi/8;p.placa([(u+11.8*k*cos(t),z+Y+11.8*k*sin(t)) for u,z in _giro([(-1.3,-1.1),(1.3,-1.1),(1.3,1.1),(-1.3,1.1)],t)],[(0,3.4),(.5,4.2)],metal(M))
-    if n in(5,7): # a coroa de raios por trás do aro
-        m=16 if n==7 else 12
-        for i in range(m):
-            t=2*pi*(i+.5)/m;L=(8.4 if i%2 else 5)*k*(1 if n==5 else 1.15);p.placa([(r1*k**0*.96*cos(t+z)+0,Y+r1*.96*sin(t+z)) for z in(-.10,.10)]+[((r1+L)*cos(t),Y+(r1+L)*sin(t))],[(0,.5),(.8,1.3)],lambda X,Z,D_,L_:(tom(q['G'][1:],.35+.5*L_),D_>.45))
-    # ---- braços que seguram as luas ----
-    bra=lambda pts,h=2.6:p.placa(pts,[(0,1.4),(1.1,h)],metal(B[1:] if n<7 else ['8a5c14','c48c24','ecc050','fff0b0'],friso=M if n>2 else None))
-    bra([(-12*k,Y+3.6*k),(-20*k,Y+6*k),(-20*k,Y-6*k),(-12*k,Y-3.6*k)])
-    if n>1:bra([(12*k,Y+3*k),(21.5*k,Y+2.4*k),(21.5*k,Y-2.4*k),(12*k,Y-3*k)])
-    if n>2:bra([cir(12.6*k,110),cir(12.6*k,126),cir(23*k,128),cir(23*k,116)]);bra([cir(12.6*k,234),cir(12.6*k,250),cir(23*k,244),cir(23*k,232)])
-    # ---- a gola do cabo ----
-    p.placa(par([(0,Y-29*k),(2.8,Y-26*k),(5*k,Y-17.4*k),(4.8*k,Y-11.8*k),(0,Y-10.6*k)]),[(0,1.8),(1.4,3.6)],metal(B[1:] if n<7 else M,friso=M if 2<n<7 else B[1:4] if n==7 else None))
-    if n>1:p.gema(0,Y-19*k,2.0+.12*n,q['G'],1.3,3.8,.6)
-    for y in((34,),(34,),(30,50),(30,50),(28,40,52),(28,40,52),(26,38,50))[n-1]:anel(p,y,2.7+.05*n,M,1.8)
-    if n>=3: # guarda em meia-lua acima da mão, e no fim do cabo uma lua presa
-        p.placa(par([(0,37),(3,37.6),(6.4,40.6),(8.4+.3*n,45.4),(5,43.4),(2.6,42.4),(0,42.2)]),[(0,1.3),(1,2.6)],metal(M,friso=B[1:4]))
-        p.gema(0,39.8,1.7,q['G'],1.2,3.0,.6)
-    if n>=5:p.tubo([(3.4*sin(t),1.4-3.4*cos(t),0) for t in np.linspace(-2.4,2.4,13)],lambda t:.95*(1-abs(2*t-1)**3)+.1,M,6)
-    # ---- o que flutua: luas pequenas em volta ----
-    if n>=4:
-        for i,(g,r,z) in enumerate(((64,34,1.7),(22,37,1.3),(-44,34,1.5),(-66,31,1.1),(44,40,1.),(0,42,.9))[:(0,0,0,2,3,4,6)[n-1]]):
-            x,y=cir(r*k,g);p.gema(x,y,z*1.5,q['G'] if n<7 else ['b8b4c8','dcd8ea','f4f0ff','ffffff','ffffff'],1.0,1.2,.6)
+        a,b_=X/R,(Z-Y)/R;h=np.sqrt(np.maximum(0,1-b_*b_));ac=np.ones(X.shape,bool) if f==2 else (a>(1-2*f)*h) if f>0 else np.zeros(X.shape,bool);o=tom(q['G'][:2],.4+.3*L_);w=tom(q['G'][2:],.55+.35*L_);o[ac]=w[ac];return o,ac
+    p.placa(Polygon(_disco(R,20,0,Y)),[(0,4.6),(R*.6,5.6)],lua)
+    if f==2:p.gema(0,Y,R*.62,['08070c','121018','221e2c','3a3448','6a6280'],1.0,5.9,.7)
+    if n>4:
+        for s in(1,-1):p.placa([(lado*6,Y+s*4*k),(lado*13*k,Y+s*9*k),(lado*12*k,Y+s*6*k),(lado*6,Y+s*1.6*k)],[(0,2.4),(.8,3.4)],metal(M))
     return p
 # ---------- quem é quem ----------
 _dr=dict(guarda='chifres',ponta='folha',larga=1.45,comp=1.05,cabo_='escama',pomo_='garra',R=['3a0a10','741018','a81c22','d8483a','f8a878'],E=['16060a','2c0c12','4a141a','701c20'])
 ARMA=dict({e:(katana,{}) for e in KAT},luz=(reta,dict(guarda='asas',ponta='lanca',larga=1.05)),terra=(reta,dict(guarda='raiz',ponta='laje',larga=1.35)),dragao=(reta,_dr),gelo=(glacial,{}),veneno=(presa,{}),sombra=(sombria,{}),caos=(caotica,{}),supremo=(vazia,{}),vazio=(foice,{}),wither=(tridente,{}),astral=(lanca,{}),
- lamina_brasas=(brasas,{}),lamina_primordial=(primordial,{}),lamina_partida=(partida,{}),oitava_lamina=(oitava,{}),quebra_eras=(eras,{}),foice_estelar=(estelar,{}),presa_hidra=(hidra,{}),lua_errante=(lunar,{}),corroida=(corroida,{}),carrasco=(carrasco,{}),rustica=(lambda e,n=5,b=None,**k:foice('terra',1,None,True),{}))
+ lamina_brasas=(brasas,{}),lamina_primordial=(primordial,{}),lamina_partida=(partida,{}),oitava_lamina=(oitava,{}),quebra_eras=(eras,{}),foice_estelar=(estelar,{}),presa_hidra=(hidra,{}),lua_errante=(lunar,{}),lua_vitrine=(lunar,dict(lado=-1)),corroida=(corroida,{}),carrasco=(carrasco,{}),rustica=(lambda e,n=5,b=None,**k:foice('terra',1,None,True),{}))
 for _a,_b in(('partida','lamina_partida'),('oitava','oitava_lamina'),('eras','quebra_eras')):ARMA[_a]=ARMA[_b] # como os monstros as chamam
 NOME={'luz','terra','dragao'}
 def faz(e,n=5,par=None):
@@ -878,7 +877,7 @@ def guarda_em(e):
     """onde o cabo acaba e a guarda começa; None para quem não tem guarda"""
     return 26.6 if e in KAT else {'sombra':23,'partida':23,'lamina_partida':23,'caos':23.4,'supremo':22,'adaga':17.8,'kunai':21.8,'lamina_brasas':18.2,'oitava_lamina':19.6,'quebra_eras':18.4,'eras':18.4,'presa_hidra':16.4}.get(e,24)
 ENCORPA=False # nas armas do jogador, o cabo é mais comprido e mais grosso; nas dos monstros, empunha.py cuida disso
-_HASTES=('vazio','wither','astral','foice_estelar','lua_errante','martelo','cajado','guerra','maca','ceifa')
+_HASTES=('vazio','wither','astral','foice_estelar','lua_errante','lua_vitrine','martelo','cajado','guerra','maca','ceifa')
 def encorpa(q,e):
     """estica o cabo para baixo, com a guarda parada, e engrossa; o pomo acompanha sem se deformar"""
     if e in RETOS:return q

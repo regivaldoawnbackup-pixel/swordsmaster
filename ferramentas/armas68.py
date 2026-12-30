@@ -17,7 +17,7 @@ def compacta(nome,Q,ac):
 def grava(x):
     malha,tex,e,n,par,icones=x
     if malha:q,im,ac=A.no_jogo(e,n,par);compacta(malha,q,ac);im.convert('RGB').save(AS+f'textures/{tex if "/" in tex else "arma/"+tex}.png',optimize=True)
-    for nome,br in icones:A.icone(e,n,par,br,nome).save(AS+f'textures/item/{nome}.png',optimize=True)
+    for nome,br in icones:A.icone('lua_vitrine' if e=='lua_errante' else e,n,par,br,nome).save(AS+f'textures/item/{nome}.png',optimize=True)
     return len(q) if malha else 0
 def lista():
     itens=sorted(f[:-5] for f in os.listdir(AS+'models/item'));L={}

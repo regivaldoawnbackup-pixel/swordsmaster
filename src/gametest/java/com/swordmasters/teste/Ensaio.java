@@ -1870,6 +1870,22 @@ public class Ensaio implements ClientModInitializer {
 			p.changeGameMode(GameMode.SURVIVAL);
 			p.getMainHandStack().use(p.getWorld(), p, net.minecraft.util.Hand.MAIN_HAND);
 		}, 2, 5, 9, 14, 20, 26);
+		ataque("lua-lado", 0, p -> { // de lado: o giro e o machado cravado
+			hora(p, 5000);
+			ServerWorld w = p.getServer().getOverworld();
+			BlockPos c = BlockPos.ofFloored(PALCO);
+			for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) w.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
+			caixa(w, c.add(-14, -1, -8), c.add(14, -1, 14), Blocks.GRASS_BLOCK.getDefaultState());
+			caixa(w, c.add(6, 0, 1), c.add(6, 4, 4), Blocks.OAK_PLANKS.getDefaultState());
+			camera(p, w, PALCO.add(0, 2, -5.5), PALCO.add(0, 1.6, 2));
+		}, p -> {
+			ServerWorld w = p.getServerWorld();
+			var b = net.fabricmc.fabric.api.entity.FakePlayer.get(w);
+			b.refreshPositionAndAngles(PALCO.x - 6, PALCO.y, PALCO.z + 2.5, -90, 0);
+			b.setHealth(20);
+			b.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Registries.ITEM.get(SwordMasters.id("lua_errante_5"))));
+			com.swordmasters.lendario.TridenteLancado.lancar(b, w, b.getMainHandStack());
+		}, 3, 4, 5, 6, 14);
 		ataque("lua-poder", 0, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "lua_errante", null), p -> {
 			p.setSneaking(true);
 			com.swordmasters.Mana.somar(p, 999);
