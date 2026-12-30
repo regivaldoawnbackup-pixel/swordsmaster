@@ -1852,7 +1852,7 @@ public class Ensaio implements ClientModInitializer {
 		}
 		String[] fila = new String[28];
 		for (int i = 0; i < 28; i++) fila[i] = i < 13 ? "pedra_" + com.swordmasters.raridade.Raridade.PEDRAS[i] + "_7" : i < 19 ? "pedra_fogo_" + (i - 12) : i < 26 ? "joia_" + (i - 18) : i == 26 ? "coroa_vazia" : "barra_celestanio";
-		cena("runas-todas", olho, false, p -> vitrine(p, fila));
+		cena("runas-todas", olho, false, p -> vitrine(p, fila, 7, 1.1));
 		String[] telas = {":1", "guerreiro:12", "especialista:4", "conjurador:10", "guardiao:62", "arqueira:62", "#guerreiro:90", "#guardiao:90", "#arqueira:90", "#invocador:90", "#assassino:90:arcano", "#:12", "=arcano:90"};
 		for (int k = 0; k < telas.length; k++) {
 			String[] x = telas[k].replaceAll("[#=]", "").split(":", -1);
