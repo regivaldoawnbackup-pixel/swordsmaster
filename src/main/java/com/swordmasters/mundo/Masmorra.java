@@ -437,6 +437,7 @@ public final class Masmorra {
 			for (int falta = q; falta > 0; falta -= i.getMaxCount()) Util.dar(p, new ItemStack(i, Math.min(falta, i.getMaxCount())));
 		});
 		for (int k : new int[]{1, 5, 10}) if (n >= k) f.fez.add("andar" + k);
+		Niveis.salvar(p); // o andar vencido vale mesmo se o jogo fechar antes de sair
 		titulo(p, tr("ms.vencido", n).copy().formatted(Formatting.GOLD), tr(novo ? "ms.recorde" : "ms.premios").copy().formatted(Formatting.GREEN), 3);
 		p.sendMessage(tr("ms.escolha", Text.keybind("key.swordmasters.painel")).copy().formatted(Formatting.YELLOW), false);
 	}
