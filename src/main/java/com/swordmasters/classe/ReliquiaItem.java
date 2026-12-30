@@ -42,6 +42,8 @@ public class ReliquiaItem extends SwordItem {
 	private static final java.util.Map<java.util.UUID, Integer> GOLPES = new java.util.HashMap<>();
 	private static final int MANA = 40;
 	public static final double ESPERA = 12;
+	/** O machado que volta sozinho para a mão. */
+	public static final String LUA = "lua_errante";
 	private final String nome;
 	public final Elemento tipo;
 	private final int dano;
@@ -55,14 +57,15 @@ public class ReliquiaItem extends SwordItem {
 	}
 
 	public static void registrar() {
-		por("presa_hidra", Elemento.VENENO, 91, -1.7f);
-		por("punho_tita", Elemento.TERRA, 247, -3.1f);
-		por("lamina_brasas", Elemento.FOGO, 208, -2.6f);
-		por("foice_estelar", Elemento.ASTRAL, 221, -2.7f);
-		por("lamina_primordial", Elemento.SUPREMO, 325, -2.5f);
-		por("lamina_partida", Elemento.VAZIO, 390, -2.5f);
-		por("oitava_lamina", Elemento.LUZ, 416, -2.4f);
-		por("quebra_eras", Elemento.TERRA, 546, -3f);
+		por("presa_hidra", Elemento.VENENO, 136, -1.7f);
+		por("punho_tita", Elemento.TERRA, 370, -3.1f);
+		por("lamina_brasas", Elemento.FOGO, 312, -2.6f);
+		por("foice_estelar", Elemento.ASTRAL, 332, -2.7f);
+		por("lamina_primordial", Elemento.SUPREMO, 488, -2.5f);
+		por("lamina_partida", Elemento.VAZIO, 585, -2.5f);
+		por("oitava_lamina", Elemento.LUZ, 624, -2.4f);
+		por("quebra_eras", Elemento.TERRA, 819, -3f);
+		por(LUA, Elemento.ASTRAL, 780, -2.9f);
 	}
 
 	private static void por(String nome, Elemento e, int dano, float v) {
@@ -154,6 +157,23 @@ public class ReliquiaItem extends SwordItem {
 					}
 				});
 			}
+			case LUA -> { // o corte da lua grande pega quem está em volta; logo depois de voltar para a mão, bate dobrado
+				boolean volta = Estados.ligado(p, "lua_volta");
+				Estados.desligar(p, "lua_volta");
+				Agenda.depois(1, () -> Combate.golpear(Elemento.ASTRAL, p, alvo));
+				roda(m, Elemento.ASTRAL, p.getPos(), 3, 14, 0, 1.1);
+				som(m, "entity.player.attack.sweep", o, 0.6, 1);
+				if (volta) {
+					onda(m, Elemento.ASTRAL, o, 4);
+					som(m, "item.mace.smash_ground", o, 0.8, 1);
+				}
+				Agenda.depois(3, () -> {
+					if (aqui(p, m)) for (LivingEntity x : perto(m, o, volta ? 4 : 3)) if (volta || x != alvo) {
+						x.timeUntilRegen = 0;
+						ferir(p, x, n * (volta ? 1 : 0.45));
+					}
+				});
+			}
 			case "lamina_primordial" -> { // um dos três elementos da Trindade por golpe
 				Elemento e = new Elemento[]{Elemento.FOGO, Elemento.VENTO, Elemento.SANGUE}[p.getRandom().nextInt(3)];
 				Agenda.depois(1, () -> Combate.golpear(e, p, alvo));
@@ -203,6 +223,11 @@ public class ReliquiaItem extends SwordItem {
 				com.swordmasters.rede.Golpes.zona(m, "queda", Elemento.TERRA, o, 3.4, 9, o);
 				fecho(p, m, "rachadura", Elemento.TERRA, o, 4.4, 9, n * 0.9, y -> efeito(y, StatusEffects.SLOWNESS, 2, 5));
 			}
+			case LUA -> { // as duas luas se cruzam em cima do alvo
+				som(m, "block.amethyst_block.resonate", o, 0.7, 1.6);
+				fecho(p, m, "giro", Elemento.ASTRAL, o, 3.8, 5, n * 0.5, y -> efeito(y, StatusEffects.SLOWNESS, 2, 2));
+				fecho(p, m, "cupula", Elemento.SUPREMO, o, 3, 11, n * 0.5, y -> {});
+			}
 			case "lamina_primordial" -> { // as três lâminas da Trindade caem em volta
 				som(m, "block.anvil.land", o, 1.3, 0.6);
 				Elemento[] e = {Elemento.FOGO, Elemento.VENTO, Elemento.SANGUE};
@@ -250,6 +275,10 @@ public class ReliquiaItem extends SwordItem {
 	public TypedActionResult<ItemStack> use(World mundo, PlayerEntity p, Hand h) {
 		ItemStack s = p.getStackInHand(h);
 		if (h != Hand.MAIN_HAND) return TypedActionResult.pass(s);
+		if (nome.equals(LUA) && !p.isSneaking()) { // lança: não gasta mana e não tem recarga, só o tempo de ir e voltar
+			if (mundo instanceof ServerWorld m) com.swordmasters.lendario.TridenteLancado.lancar(p, m, s);
+			return TypedActionResult.success(mundo.isClient ? s : p.getStackInHand(h), mundo.isClient);
+		}
 		if (!(mundo instanceof ServerWorld m)) return TypedActionResult.success(s, true);
 		if (falta(p) > 0) return TypedActionResult.fail(s);
 		int custo = p.isCreative() ? 0 : (int) Math.ceil(MANA * Niveis.de(p).fatorCusto() * Maestria.custo(p));
@@ -359,6 +388,28 @@ public class ReliquiaItem extends SwordItem {
 					});
 				}
 			}
+			case LUA -> { // oito luas saem em volta, abrem e voltam para a mão
+				som(m, "item.trident.riptide_2", o, 0.7, 1.5);
+				java.util.Set<LivingEntity> ida = new java.util.HashSet<>(), volta = new java.util.HashSet<>();
+				Agenda.repetir(26, 1, i -> {
+					if (!aqui(p, m)) return;
+					boolean vai = i < 13;
+					double r = 1 + (vai ? i : 25 - i) * 0.95;
+					Vec3d eu = p.getPos();
+					for (int k = 0; k < 8; k++) {
+						double g = k * Math.PI / 4 + i * 0.13;
+						Vec3d q = eu.add(Math.cos(g) * r, 1, Math.sin(g) * r);
+						if (i % 2 == 0) Habilidades.corte(m, Elemento.ASTRAL, q, i * 0.9 + k, 0.8);
+						else faisca(m, Elemento.SUPREMO, q);
+						for (LivingEntity e : perto(m, q.add(0, -1, 0), 1.9)) if ((vai ? ida : volta).add(e)) {
+							e.timeUntilRegen = 0;
+							ferir(p, e, n * (vai ? 0.9 : 1.2));
+							if (!vai && !com.swordmasters.equipamento.Bonus.chefe(e)) empurrarDe(e, eu, -0.6, 0.15);
+						}
+					}
+					if (i == 13) som(m, "item.trident.return", eu, 0.8, 2);
+				});
+			}
 			case "lamina_primordial" -> {
 				Vec3d q = ponto(p, 28);
 				som(m, "block.smithing_table.use", o, 0.5, 1.5);
@@ -393,7 +444,7 @@ public class ReliquiaItem extends SwordItem {
 
 	@Override
 	public void appendTooltip(ItemStack s, Item.TooltipContext c, List<Text> l, TooltipType t) {
-		l.add(Classes.tr("dica.reliquia").formatted(Formatting.GOLD));
+		l.add(Classes.tr(nome.equals(LUA) ? "dica.lua" : "dica.reliquia").formatted(Formatting.GOLD));
 		l.add(Text.translatable("swordmasters.dica.golpe", Classes.tr("reliquia." + nome + ".golpe")).formatted(Formatting.GRAY));
 		l.add(Text.translatable("swordmasters.dica.poder", Classes.tr("reliquia." + nome + ".poder")).formatted(Formatting.LIGHT_PURPLE));
 	}

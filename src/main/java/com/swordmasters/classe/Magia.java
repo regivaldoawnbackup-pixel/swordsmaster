@@ -40,6 +40,8 @@ import static com.swordmasters.Util.*;
 
 /** Cajados, livros de magia e armas de classe. */
 public final class Magia {
+	/** 7.5: as armas de classe acompanham as outras. */
+	private static final float FORCA_DAS_ARMAS = 3.5f;
 	public record Livro(int mana, float regenMana, int magia, int magias) {}
 
 	private record Marca(LivingEntity e, long ate) {}
@@ -68,7 +70,7 @@ public final class Magia {
 			if (c[0].startsWith("forca_")) FORCA.put(Elemento.de(c[0].substring(6)), Float.parseFloat(c[3]));
 			if (!c[0].startsWith("item_")) continue;
 			String id = c[0].substring(5);
-			ITENS.add(Registry.register(Registries.ITEM, SwordMasters.id(id), new MagicoItem(id, Integer.parseInt(c[1]), Integer.parseInt(c[2]))));
+			ITENS.add(Registry.register(Registries.ITEM, SwordMasters.id(id), new MagicoItem(id, Math.round(Integer.parseInt(c[1]) * (id.startsWith("cajado_") ? 1 : FORCA_DAS_ARMAS)), Integer.parseInt(c[2]))));
 		}
 	}
 

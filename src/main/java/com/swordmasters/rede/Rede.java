@@ -220,6 +220,7 @@ public final class Rede {
 
 	/** O poder da arma na mão pela tecla, sem precisar agachar para o superpoder. */
 	private static void poder(PlayerEntity p, boolean forte) {
+		if (com.swordmasters.lendario.TridenteLancado.chamar(p)) return; // chama de volta o que ainda está no ar
 		var s = p.getMainHandStack();
 		var i = s.getItem();
 		if (!p.isAlive() || p.isSpectator() || !(i instanceof EspadaItem || i instanceof MagicoItem || i instanceof com.swordmasters.classe.ArmaItem || i instanceof com.swordmasters.classe.ReliquiaItem || i instanceof com.swordmasters.lendario.TrindadeItem)) return;

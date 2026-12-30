@@ -34,6 +34,7 @@ public final class Porte {
 			"haste", List.of("guardiao", "sanguinario", "arcano", "arqueira"),
 			"adaga", List.of("assassino", "sanguinario", "arqueira", "especialista"),
 			"martelo", List.of("guerreiro", "guardiao"),
+			"machado", List.of("guerreiro", "guardiao", "sanguinario"),
 			"cajado", List.of("arcano", "invocador", "conjurador"),
 			"arco", List.of("arqueira", "especialista"),
 			"escudo", List.of("guerreiro", "guardiao"));
@@ -59,6 +60,7 @@ public final class Porte {
 			case "presa_hidra" -> "adaga";
 			case "punho_tita", "quebra_eras" -> "martelo";
 			case "foice_estelar" -> "haste";
+			case ReliquiaItem.LUA -> "machado";
 			default -> "espada";
 		};
 		return "";

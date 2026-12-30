@@ -1212,7 +1212,7 @@ public class Ensaio implements ClientModInitializer {
 				}
 			});
 		}
-		for (String[] n : new String[][]{{"adaga_agua_2", "adaga_fogo_2"}, {"martelo_raio_2", "escudo_dragao_2"}, {"arco_luz_2", null}, {"cajado_dragao_2", "escudo_astral_2"}, {"vendaval_4", null}, {"quebra_eras", null}})
+		for (String[] n : new String[][]{{"adaga_agua_2", "adaga_fogo_2"}, {"martelo_raio_2", "escudo_dragao_2"}, {"arco_luz_2", null}, {"cajado_dragao_2", "escudo_astral_2"}, {"vendaval_4", null}, {"quebra_eras", null}, {"lua_errante", null}, {"adaga_sombra_2", "adaga_luz_2"}})
 			cena("v68-heroi-" + n[0], Perspective.THIRD_PERSON_FRONT, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n[0], n[1]));
 		for (String n : new String[]{"adaga_agua_2", "arco_luz_2", "escudo_dragao_2", "cajado_dragao_2"}) cena("ataque-hud-v68-" + n, olho, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, null));
 		for (int k = 0; k < lisas.length; k++) {
@@ -1850,6 +1850,21 @@ public class Ensaio implements ClientModInitializer {
 				});
 			});
 		}
+		// 7.5: o machado na mão, no ar e de volta
+		cena("ataque-hud-lua-mao", olho, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "lua_errante", null));
+		ataque("lua-voa", 0, p -> {
+			heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "lua_errante", null);
+			p.setPitch(2);
+		}, p -> {
+			p.changeGameMode(GameMode.SURVIVAL);
+			p.getMainHandStack().use(p.getWorld(), p, net.minecraft.util.Hand.MAIN_HAND);
+		}, 2, 5, 9, 14, 20, 26);
+		ataque("lua-poder", 0, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "lua_errante", null), p -> {
+			p.setSneaking(true);
+			com.swordmasters.Mana.somar(p, 999);
+			p.getMainHandStack().use(p.getWorld(), p, net.minecraft.util.Hand.MAIN_HAND);
+			p.setSneaking(false);
+		}, 6, 12, 20);
 		String[] fila = new String[28];
 		for (int i = 0; i < 28; i++) fila[i] = i < 13 ? "pedra_" + com.swordmasters.raridade.Raridade.PEDRAS[i] + "_7" : i < 19 ? "pedra_fogo_" + (i - 12) : i < 26 ? "joia_" + (i - 18) : i == 26 ? "coroa_vazia" : "barra_celestanio";
 		cena("runas-todas", olho, false, p -> vitrine(p, fila, 7, 1.1));

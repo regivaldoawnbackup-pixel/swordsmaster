@@ -42,7 +42,7 @@ public enum Raridade {
 		// materiais que já existiam
 		String[] m = {"", "graveto_divino elixir_vida elixir_mana", "poeira_alma laco_almas pergaminho_xp orbe_xp", "laminita espelho_almas primordita fragmento_wither chave_masmorra apito_almas berrante_guerra sino_mercador",
 				"essencia coroa_vazia soberanita dragonita coracao_vida cristal_mana fragmento_pesadelo coracao_hidra nucleo_areia coroa_quebrada olho_devorador orbe_lunar ovo_dragonita elo_carcereiro lamina_vazio punhal_primordial cabo_mestre",
-				"coracao_forja selo_forjador art_bigorna_eterna art_coroa_pesadelo"};
+				"coracao_forja selo_forjador art_bigorna_eterna art_coroa_pesadelo", "lua_errante"};
 		for (int i = 0; i < m.length; i++) for (String s : m[i].split(" ")) LISTA.put(s, i + 1);
 	}
 

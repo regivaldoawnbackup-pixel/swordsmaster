@@ -30,7 +30,7 @@ import static com.swordmasters.Util.*;
 import static com.swordmasters.classe.Alvos.*;
 import static com.swordmasters.classe.Estados.*;
 
-/** Duas Lâminas: o Guerreiro e o Assassino lutam com uma arma em cada mão. */
+/** Duas Lâminas: o Guerreiro e o Assassino lutam com uma arma em cada mão; duas adagas são de quem souber usar adaga, e o dano delas se soma. */
 public final class Duplo {
 	private static final Identifier RAPIDO = SwordMasters.id("duas_laminas");
 	private static final int CRUZADO = 5;
@@ -40,7 +40,7 @@ public final class Duplo {
 
 	/** Espadas elementais e adagas; martelo e Trindade precisam das duas mãos. */
 	public static boolean lamina(ItemStack s) {
-		return s.getItem() instanceof EspadaItem || s.getItem() instanceof ArmaItem a && !a.martelo;
+		return s.getItem() instanceof EspadaItem || adaga(s);
 	}
 
 	public static boolean sabe(Ficha f) {
@@ -48,23 +48,30 @@ public final class Duplo {
 	}
 
 	public static boolean tem(PlayerEntity p) {
-		return lamina(p.getMainHandStack()) && lamina(p.getOffHandStack()) && Porte.pode(p, p.getMainHandStack()) && Porte.pode(p, p.getOffHandStack()) && sabe(Niveis.de(p));
+		return lamina(p.getMainHandStack()) && lamina(p.getOffHandStack()) && Porte.pode(p, p.getMainHandStack()) && Porte.pode(p, p.getOffHandStack()) && (adagas(p) || sabe(Niveis.de(p)));
+	}
+
+	private static boolean adaga(ItemStack s) {
+		return s.getItem() instanceof ArmaItem a && !a.martelo || s.isOf(net.minecraft.registry.Registries.ITEM.get(SwordMasters.id("presa_hidra")));
+	}
+
+	public static boolean adagas(PlayerEntity p) {
+		return adaga(p.getMainHandStack()) && adaga(p.getOffHandStack());
 	}
 
 	private static double dano(ItemStack s) {
-		return s.getItem() instanceof EspadaItem e ? e.getMaterial().getAttackDamage() + 1 : s.getItem() instanceof ArmaItem a ? a.dano() : 1;
+		return s.getItem() instanceof EspadaItem e ? e.getMaterial().getAttackDamage() + 1 : s.getItem() instanceof ArmaItem a ? a.dano() : s.getItem() instanceof ReliquiaItem r ? r.getMaterial().getAttackDamage() + 1 : 1;
 	}
 
 	private static Elemento cor(ItemStack s) {
-		return s.getItem() instanceof EspadaItem e ? e.tipo : s.getItem() instanceof ArmaItem a ? a.tipo : Elemento.LUZ;
+		return s.getItem() instanceof EspadaItem e ? e.tipo : s.getItem() instanceof ArmaItem a ? a.tipo : s.getItem() instanceof ReliquiaItem r ? r.tipo : Elemento.LUZ;
 	}
 
 	/** Quanto a segunda mão fere: cada classe tem a arma em que é melhor. */
 	public static float forca(PlayerEntity p) {
 		Ficha f = Niveis.de(p);
-		boolean adagas = p.getMainHandStack().getItem() instanceof ArmaItem && p.getOffHandStack().getItem() instanceof ArmaItem;
 		boolean espadas = p.getMainHandStack().getItem() instanceof EspadaItem && p.getOffHandStack().getItem() instanceof EspadaItem;
-		if (adagas && Classes.tem(f, "assassino")) return 0.8f * Classes.auge(f, "assassino");
+		if (adagas(p)) return Classes.tem(f, "assassino") ? Math.max(1, 0.8f * Classes.auge(f, "assassino")) : 1; // o golpe vale a soma das duas
 		if (espadas && Classes.tem(f, "guerreiro")) return 0.7f * Classes.auge(f, "guerreiro");
 		return 0.5f;
 	}
@@ -81,7 +88,7 @@ public final class Duplo {
 			if (!aqui(p, m) || !vale(alvo) || p.getOffHandStack() != s || alvo.squaredDistanceTo(p) > 42) return;
 			p.swingHand(Hand.OFF_HAND, true);
 			int n = GOLPES.merge(p.getUuid(), 1, Integer::sum);
-			boolean cruz = n >= CRUZADO;
+			boolean cruz = n >= CRUZADO && sabe(Niveis.de(p));
 			if (cruz) GOLPES.put(p.getUuid(), 0);
 			Vec3d c = peito(alvo);
 			som(m, "entity.player.attack.sweep", c, cruz ? 0.8 : 1.4, 0.8);
@@ -108,7 +115,7 @@ public final class Duplo {
 	public static void cuidar(PlayerEntity p) {
 		var v = p.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_SPEED);
 		if (v == null) return;
-		boolean deve = p.isAlive() && tem(p), ja = v.hasModifier(RAPIDO);
+		boolean deve = p.isAlive() && tem(p) && sabe(Niveis.de(p)), ja = v.hasModifier(RAPIDO);
 		if (deve == ja) return;
 		if (deve) v.addTemporaryModifier(new EntityAttributeModifier(RAPIDO, 0.25, EntityAttributeModifier.Operation.ADD_MULTIPLIED_BASE));
 		else v.removeModifier(RAPIDO);

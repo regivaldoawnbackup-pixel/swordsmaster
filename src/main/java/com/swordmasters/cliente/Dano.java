@@ -30,5 +30,7 @@ final class Dano {
 	static void dica(ItemStack s, List<Text> l) {
 		Item i = s.getItem();
 		if (i instanceof EspadaItem || i instanceof ArmaItem || i instanceof ReliquiaItem) l.add(Text.translatable("swordmasters.dica.com_forca", comForca(s), Estado.ficha.hab(Hab.FORCA)).formatted(Formatting.GOLD));
+		var p = net.minecraft.client.MinecraftClient.getInstance().player;
+		if (p != null && s == p.getMainHandStack() && com.swordmasters.classe.Duplo.adagas(p) && com.swordmasters.classe.Duplo.tem(p)) l.add(Text.translatable("swordmasters.dica.soma", comForca(s) + comForca(p.getOffHandStack())).formatted(Formatting.YELLOW));
 	}
 }

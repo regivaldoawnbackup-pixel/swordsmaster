@@ -192,4 +192,75 @@ public class TesteMonarcas implements FabricGameTest {
 			});
 		}
 	}
+
+	/** 7.5: o machado vai, atravessa, volta para o mesmo lugar da mão e fere nas duas passagens. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "machado", tickLimit = 300)
+	public void machadoQueVolta(TestContext c) {
+		PlayerEntity p = jogador(c, "guerreiro", 60);
+		p.setYaw(0);
+		p.setPitch(0);
+		c.getWorld().spawnEntity(p);
+		var lua = Registries.ITEM.get(SwordMasters.id("lua_errante"));
+		LivingEntity[] e = {alvo(c), c.spawnEntity(EntityType.HUSK, new BlockPos(4, 1, 6))};
+		for (LivingEntity x : e) {
+			((MobEntity) x).setAiDisabled(true);
+			x.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(100000);
+			x.getAttributeInstance(EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE).setBaseValue(1);
+			x.setHealth(100000);
+		}
+		var a = c.spawnEntity(EntityType.VILLAGER, new BlockPos(4, 1, 5));
+		a.setAiDisabled(true);
+		float[] v = new float[2];
+		p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(lua));
+		com.swordmasters.teste.Passo.em(c, 5, () -> {
+			p.getMainHandStack().use(c.getWorld(), p, net.minecraft.util.Hand.MAIN_HAND);
+			c.assertTrue(p.getMainHandStack().isEmpty(), "o machado não saiu da mão");
+		});
+		com.swordmasters.teste.Passo.em(c, 12, () -> {
+			for (int i = 0; i < 2; i++) {
+				v[i] = e[i].getHealth();
+				c.assertTrue(v[i] < 100000 - 700, "não atravessou o alvo " + i + ": " + v[i]);
+			}
+		});
+		com.swordmasters.teste.Passo.em(c, 90, () -> {
+			c.assertTrue(p.getMainHandStack().isOf(lua), "o machado não voltou: " + p.getMainHandStack());
+			for (int i = 0; i < 2; i++) c.assertTrue(e[i].getHealth() < v[i] - 500, "não feriu na volta " + i + ": " + v[i] + " " + e[i].getHealth());
+			c.assertTrue(a.getHealth() == a.getMaxHealth(), "feriu o aldeão");
+			for (LivingEntity x : e) x.discard();
+			a.discard();
+			// agora contra a parede: crava e só volta antes da hora se for chamado
+			for (BlockPos b : BlockPos.iterate(new BlockPos(2, 1, 7), new BlockPos(6, 4, 7))) c.setBlockState(b, net.minecraft.block.Blocks.STONE);
+			p.getMainHandStack().use(c.getWorld(), p, net.minecraft.util.Hand.MAIN_HAND);
+		});
+		com.swordmasters.teste.Passo.em(c, 100, () -> {
+			c.assertTrue(p.getMainHandStack().isEmpty(), "voltou sem ser chamado");
+			Rede.agir(p, new Rede.AcaoPayload("poder", 0, 0));
+		});
+		com.swordmasters.teste.Passo.em(c, 113, () -> {
+			c.assertTrue(p.getMainHandStack().isOf(lua), "não atendeu ao chamado");
+			p.discard();
+			Niveis.esquecer(p.getUuid());
+			c.complete();
+		});
+	}
+
+	/** Duas adagas: qualquer classe que usa adaga, e o golpe vale a soma das duas. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "duas_adagas", tickLimit = 200)
+	public void duasAdagas(TestContext c) {
+		PlayerEntity p = jogador(c, "arqueira", 1);
+		Ficha f = Niveis.de(p);
+		p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(Registries.ITEM.get(SwordMasters.id("adaga_fogo_2"))));
+		p.setStackInHand(net.minecraft.util.Hand.OFF_HAND, new ItemStack(Registries.ITEM.get(SwordMasters.id("adaga_gelo_2"))));
+		for (String x : new String[]{"arqueira", "sanguinario", "especialista", "assassino", "guardiao", "arcano"}) {
+			f.classe = x;
+			boolean deve = !x.equals("guardiao") && !x.equals("arcano");
+			c.assertTrue(com.swordmasters.classe.Duplo.tem(p) == deve, "duas adagas de " + x);
+			if (deve) c.assertTrue(com.swordmasters.classe.Duplo.forca(p) >= 1, "não soma para " + x);
+		}
+		f.classe = "arqueira";
+		p.setStackInHand(net.minecraft.util.Hand.OFF_HAND, new ItemStack(Registries.ITEM.get(SwordMasters.id("espada_fogo_2"))));
+		c.assertTrue(!com.swordmasters.classe.Duplo.tem(p), "espada na outra mão da Arqueira");
+		Niveis.esquecer(p.getUuid());
+		c.complete();
+	}
 }

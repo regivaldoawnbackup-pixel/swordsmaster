@@ -4,7 +4,7 @@ exec(open(LOC+'bichos.py',encoding='utf-8').read());exec(open(LOC+'lugares21.py'
 _g=dict(ARTE);exec(open(LOC+'arte21.py',encoding='utf-8').read(),_g);ITEM21,ART21,ARMA21=_g['ITEM21'],_g['ART21'],_g['ARMA21']
 ARTE['desenha']({**ITEM21,**{'art_'+k:v for k,v in ART21.items()}})
 # ---------- força: cada nível vale bem mais que o anterior ----------
-_f=(1.2,1.6,2.1,2.8,3.7);_l=[];MAIS=1.3 # 7.1: todas as armas batem 30% mais
+_f=(1.2,1.6,2.1,2.8,3.7);_l=[];MAIS=1.95 # 7.1: todas as armas batem 30% mais; 7.5: outros 50%
 _b1={l.split()[0].split('_')[1]:int(l.split()[1]) for l in open(R+'espadas.txt') if len(l.split()[0].split('_'))==2}
 for l in open(R+'espadas.txt').read().split('\n'):
     c=l.split(' ')

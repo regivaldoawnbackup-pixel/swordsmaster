@@ -129,6 +129,7 @@ public final class Pegada {
 			case "lamina_primordial" -> new int[]{2, 0, 1};
 			case "lamina_partida" -> new int[]{0, 1, 3};
 			case "quebra_eras" -> new int[]{2, 0, 2};
+			case "lua_errante" -> new int[]{0, 2, 1};
 			default -> new int[]{0, 1, 2};
 		};
 		return ordem[vez] == 3 ? ESTOCADA : CORTES[ordem[vez]];

@@ -41,6 +41,8 @@ public final class Dificuldade {
 	private static final java.util.Map<String, Integer> FEITO_PARA = java.util.Map.ofEntries(java.util.Map.entry("arauto", 20), java.util.Map.entry("carcereiro", 30), java.util.Map.entry("conde", 30), java.util.Map.entry("hidra", 40),
 			java.util.Map.entry("mestre", 50), java.util.Map.entry("tita_areia", 55), java.util.Map.entry("colosso", 70), java.util.Map.entry("senhor_brasas", 80), java.util.Map.entry("soberano", 100), java.util.Map.entry("ferrugem", 110), java.util.Map.entry("tita_eras", 140), java.util.Map.entry("devorador", 110), java.util.Map.entry("soberano_2", 120), java.util.Map.entry("forjador", 150), java.util.Map.entry("rei_partido", 170));
 	/** Quanto cresce o dano de quem joga: medido no TesteEquilibrio com o equipamento de cada nível. */
+	/** 7.5: as armas batem 50% mais; os chefes aguentam só uma parte disso, e a luta fica mais curta. */
+	private static final double ARMAS = 1.2;
 	private static final double[][] FORCA = {{1, 1}, {10, 1.35}, {30, 3.9}, {50, 8}, {100, 26}, {200, 56}};
 
 	public static int feitoPara(String chefe) {
@@ -74,6 +76,7 @@ public final class Dificuldade {
 	public static double couraca(PlayerEntity p, Monstro c) {
 		Ficha f = Niveis.de(p);
 		double n = forca(nivelDaLuta(f, c));
+		n *= ARMAS;
 		if (f.dif == 0) n = Math.pow(n, 0.7);
 		if (c instanceof com.swordmasters.monstro.Tita) return Math.pow(n, 0.65); // só apanha quando está caído
 		return c.getWorld().getRegistryKey() == com.swordmasters.mundo.Masmorra.MUNDO ? Math.sqrt(n) : n; // lá quem cresce é o andar

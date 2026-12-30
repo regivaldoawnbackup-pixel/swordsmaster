@@ -45,6 +45,9 @@ public class TridenteLancado extends PersistentProjectileEntity {
 	private float dano;
 	private boolean volta, copia, virou;
 	private int voltando;
+	/** O machado gira, atravessa quem encontra e fere de novo na volta. */
+	private final Set<UUID> ida = new HashSet<>(), naVolta = new HashSet<>();
+	private static final int CURVA = 16, CRAVADO = 16;
 
 	public TridenteLancado(EntityType<? extends TridenteLancado> t, World m) {
 		super(t, m);
@@ -60,6 +63,24 @@ public class TridenteLancado extends PersistentProjectileEntity {
 		Registry.register(Registries.ENTITY_TYPE, SwordMasters.id("tridente_lancado"), TIPO);
 	}
 
+	/** Traz de volta na hora; falso se não há nada longe da mão. */
+	public static boolean chamar(PlayerEntity p) {
+		boolean tem = false;
+		for (TridenteLancado t : Set.copyOf(VOANDO)) if (!t.isRemoved() && t.machado() && p.getUuid().equals(t.quem)) {
+			t.volta = true;
+			tem = true;
+		}
+		return tem;
+	}
+
+	public boolean machado() {
+		return item().getItem() instanceof com.swordmasters.classe.ReliquiaItem;
+	}
+
+	public boolean parado() {
+		return inGround && !isNoClip();
+	}
+
 	public static TridenteLancado lancar(PlayerEntity p, ServerWorld m, ItemStack s) {
 		float dano = (float) p.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE) * 1.1f;
 		s.damage(1, p, EquipmentSlot.MAINHAND);
@@ -69,7 +90,7 @@ public class TridenteLancado extends PersistentProjectileEntity {
 		t.copia = p.isCreative();
 		t.pickupType = t.copia ? PickupPermission.CREATIVE_ONLY : PickupPermission.ALLOWED;
 		t.vaga = p.getInventory().selectedSlot;
-		t.setVelocity(p, p.getPitch(), p.getYaw(), 0, 2.6f, 0.4f);
+		t.setVelocity(p, p.getPitch(), p.getYaw(), 0, t.machado() ? 1.7f : 2.6f, t.machado() ? 0 : 0.4f);
 		m.spawnEntity(t);
 		if (!t.copia) p.getInventory().removeOne(s);
 		VOANDO.add(t);
@@ -108,6 +129,11 @@ public class TridenteLancado extends PersistentProjectileEntity {
 			if (vaga >= 0 && vaga < 9 && i.getStack(vaga).isEmpty()) i.setStack(vaga, s);
 			else if (!i.insertStack(s)) p.dropItem(s, false);
 		}
+		if (machado()) {
+			com.swordmasters.classe.Estados.ligar(p, "lua_volta", 2); // o golpe logo depois de pegar vale dobrado
+			p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
+			getWorld().playSound(null, p.getBlockPos(), SoundEvents.ITEM_MACE_SMASH_AIR, SoundCategory.PLAYERS, 0.8f, 1.3f);
+		}
 		getWorld().playSound(null, p.getBlockPos(), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.6f, 0.8f);
 		discard();
 	}
@@ -121,7 +147,13 @@ public class TridenteLancado extends PersistentProjectileEntity {
 	@Override
 	public void tick() {
 		boolean abismo = getY() < getWorld().getBottomY() - 6;
-		if (inGroundTime > 2 || age > LONGE || abismo) volta = true;
+		boolean gira = machado();
+		if (inGroundTime > (gira ? CRAVADO : 2) || age > (gira && !inGround ? CURVA : LONGE) || abismo) volta = true;
+		if (gira && getWorld() instanceof ServerWorld m && !parado()) {
+			com.swordmasters.Util.faisca(m, com.swordmasters.Elemento.ASTRAL, getPos());
+			if (age % 5 == 0) m.playSoundFromEntity(null, this, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 0.7f, 0.7f);
+			if (volta && dono() instanceof PlayerEntity p) for (LivingEntity e : m.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(1.1), x -> x.isAlive() && x != p && serve(x))) if (naVolta.add(e.getUuid())) bater(p, e, 0.8f);
+		}
 		if (volta || isNoClip()) {
 			PlayerEntity p = getWorld().isClient ? (getOwner() instanceof PlayerEntity q ? q : null) : dono();
 			if (p != null && !getWorld().isClient) {
@@ -160,7 +192,7 @@ public class TridenteLancado extends PersistentProjectileEntity {
 
 	@Override
 	protected double getGravity() {
-		return volta || isNoClip() ? 0 : super.getGravity();
+		return volta || isNoClip() || machado() ? 0 : super.getGravity();
 	}
 
 	@Override
@@ -168,9 +200,35 @@ public class TridenteLancado extends PersistentProjectileEntity {
 		return volta || isNoClip() ? null : super.getEntityCollision(a, b);
 	}
 
+	private void bater(PlayerEntity p, Entity e, float parte) {
+		e.timeUntilRegen = 0;
+		if (!e.damage(getDamageSources().trident(this, p), dano * parte)) return;
+		if (e instanceof LivingEntity a) {
+			knockback(a, getDamageSources().trident(this, p));
+			getItemStack().getItem().postHit(getItemStack(), a, p);
+		}
+		playSound(SoundEvents.ITEM_TRIDENT_HIT, 1, 0.8f);
+	}
+
+	/** Só monstros e quem o dono já podia ferir; quem já levou o golpe da ida não leva de novo. */
+	@Override
+	protected boolean canHit(Entity e) {
+		if (!machado()) return super.canHit(e);
+		return super.canHit(e) && !ida.contains(e.getUuid()) && serve(e);
+	}
+
+	/** Bichos, aldeões e aliados ficam de fora. */
+	private static boolean serve(Entity e) {
+		return e instanceof net.minecraft.entity.mob.Monster && !(e instanceof com.swordmasters.monstro.Soldado) || e instanceof PlayerEntity || e instanceof net.minecraft.entity.boss.dragon.EnderDragonPart;
+	}
+
 	@Override
 	protected void onEntityHit(EntityHitResult h) {
 		if (getWorld().isClient) return;
+		if (machado()) {
+			if (ida.add(h.getEntity().getUuid()) && dono() instanceof PlayerEntity p) bater(p, h.getEntity(), 1);
+			return;
+		}
 		Entity e = h.getEntity(), d = getOwner();
 		volta = true;
 		if (e.damage(getDamageSources().trident(this, d == null ? this : d), dano) && e instanceof LivingEntity a && d instanceof PlayerEntity p && getItemStack().getItem() instanceof EspadaItem x) {

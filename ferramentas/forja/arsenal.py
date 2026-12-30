@@ -792,10 +792,31 @@ def carrasco(e,n=5,b=None,**kw):
     p=Peca();c=cores('fogo',5,B=['120e14','241e28','3c3440','5c5262','8a7e90','bcb0c0'],E=['3a0a04','7a1c08','b8340c'],M=V.BRONZE);Y=92;haste(p,c,Y+14,1.9)
     lam_livre(p,c,suave([(-13,Y+27),(-24,Y+15),(-28,Y),(-24,Y-16),(-12,Y-29)],8),[(0,.02),(.22,8),(.38,17),(.5,24),(.62,17),(.78,8),(1,.02)],[(0,.02),(.25,5),(.5,8),(.75,5),(1,.02)],'R',2.0,.40,(.1,.9),False,28)
     p.placa(par([(0,Y-14),(5,Y-12),(7,Y-4),(7,Y+6),(5,Y+13),(2,Y+17),(0,Y+26)]),[(0,1.8),(1.4,3.6)],metal(c['M'],friso=c['R']));p.placa([(4,Y-5),(14,Y-2),(24,Y-8),(18,Y+3),(12,Y+7),(4,Y+7)],[(0,.5),(1.6,2.4)],metal(c['B'][1:]));p.gema(0,Y+1,3.2,c['G'],1.3,3.6,.6);return p
+def lunar(e,n=5,b=None,**kw):
+    """Lua Errante: machado de duas luas em volta de um eclipse; a grande corta, a pequena é o contrapeso que faz voltar"""
+    PR=['e8b83e','f8d878','fff2b8','ffffff'];NO=['0c0a1e','191434','2a2252','43367c','6452a8','9684d8']
+    p=Peca();c=cores('astral',5,R=NO[1:],B=NO,E=['4a4468','8a86ac','c4c4dc','f2f2ff','ffffff'],L=['b8a0ff','e8dcff','ffffff','ffffff'],V=('c880ff','f8e4ff'),G=['3a0a5a','8a2cc8','c86cff','f0b8ff','ffffff'],M=OURO,C=['120e26','2a2046','4a3a70']);Y=92
+    haste(p,c,Y-13,1.9)
+    # a lua grande: do alto, dá a volta por fora e desce em ponta
+    cam=suave([(5,Y+33),(-10,Y+30),(-23,Y+18),(-28,Y-1),(-23,Y-19),(-9,Y-34),(9,Y-40)],10)
+    lam_livre(p,c,cam,[(0,.02),(.2,7),(.5,13),(.8,7),(1,.02)],[(0,.02),(.2,3),(.5,5.4),(.8,3),(1,.02)],'R',2.2,.40,(.1,.9),True,40)
+    # a pequena, virada para trás
+    lam_livre(p,c,suave([(12,Y+22),(22,Y+12),(25,Y),(21,Y-12),(11,Y-21)],8),[(0,.02),(.5,5.6),(1,.02)],[(0,.02),(.5,3.2),(1,.02)],'L',1.8,.40,(.1,.8),False,26)
+    # o eclipse: aro de ouro, disco escuro e a coroa que acende por trás dele
+    p.placa(Polygon(_disco(14.2,28,0,Y)).difference(Polygon(_disco(10.6,24,0,Y))),[(0,2.2),(1.3,3.8)],metal(OURO,friso=NO[1:4]))
+    p.placa(Polygon(_disco(10.9,24,0,Y)),[(0,1.4),(.5,1.6)],lambda X,Z,D_,L_:(tom(c['G'][1:],.35+.5*(np.hypot(X,Z-Y)/11)),D_>-1))
+    p.gema(0,Y,7.2,NO[:5],1.0,3.4,.7)
+    for i in range(8):t=i*pi/4+pi/8;p.placa([(u+12.4*cos(t),w+Y+12.4*sin(t)) for u,w in _giro([(-1.5,-1.2),(1.5,-1.2),(1.5,1.2),(-1.5,1.2)],t)],[(0,3.4),(.5,4.3)],metal(OURO))
+    # braços que seguram as luas no aro
+    for q in([(-13,Y+4),(-22,Y+7),(-22,Y-7),(-13,Y-4)],[(13,Y+3.4),(22.4,Y+2.6),(22.4,Y-2.6),(13,Y-3.4)],[(-4,Y+13),(-7,Y+27),(1,Y+29),(3.4,Y+13)]):p.placa(q,[(0,1.4),(1.1,2.6)],metal(NO[1:],friso=OURO))
+    p.placa(par([(0,Y-30),(3,Y-27),(5.4,Y-18),(5,Y-12.4),(0,Y-11)]),[(0,1.8),(1.4,3.6)],metal(NO[1:],friso=OURO));p.gema(0,Y-20,2.2,c['G'],1.3,3.8,.6)
+    p.placa(_giro([(-2.6,0),(0,-7),(2.6,0),(0,14)],0) and [(x-1,z+Y+18) for x,z in [(-2.4,0),(2.4,0),(.4,17)]],[(0,.6),(1.2,2.2)],metal(['8a86ac','c4c4dc','f2f2ff','ffffff']))
+    for y in(30,50):anel(p,y,2.9,OURO,1.8)
+    return p
 # ---------- quem é quem ----------
 _dr=dict(guarda='chifres',ponta='folha',larga=1.45,comp=1.05,cabo_='escama',pomo_='garra',R=['3a0a10','741018','a81c22','d8483a','f8a878'],E=['16060a','2c0c12','4a141a','701c20'])
 ARMA=dict({e:(katana,{}) for e in KAT},luz=(reta,dict(guarda='asas',ponta='lanca',larga=1.05)),terra=(reta,dict(guarda='raiz',ponta='laje',larga=1.35)),dragao=(reta,_dr),gelo=(glacial,{}),veneno=(presa,{}),sombra=(sombria,{}),caos=(caotica,{}),supremo=(vazia,{}),vazio=(foice,{}),wither=(tridente,{}),astral=(lanca,{}),
- lamina_brasas=(brasas,{}),lamina_primordial=(primordial,{}),lamina_partida=(partida,{}),oitava_lamina=(oitava,{}),quebra_eras=(eras,{}),foice_estelar=(estelar,{}),presa_hidra=(hidra,{}),corroida=(corroida,{}),carrasco=(carrasco,{}),rustica=(lambda e,n=5,b=None,**k:foice('terra',1,None,True),{}))
+ lamina_brasas=(brasas,{}),lamina_primordial=(primordial,{}),lamina_partida=(partida,{}),oitava_lamina=(oitava,{}),quebra_eras=(eras,{}),foice_estelar=(estelar,{}),presa_hidra=(hidra,{}),lua_errante=(lunar,{}),corroida=(corroida,{}),carrasco=(carrasco,{}),rustica=(lambda e,n=5,b=None,**k:foice('terra',1,None,True),{}))
 for _a,_b in(('partida','lamina_partida'),('oitava','oitava_lamina'),('eras','quebra_eras')):ARMA[_a]=ARMA[_b] # como os monstros as chamam
 NOME={'luz','terra','dragao'}
 def faz(e,n=5,par=None):
@@ -815,7 +836,7 @@ def guarda_em(e):
     """onde o cabo acaba e a guarda começa; None para quem não tem guarda"""
     return 26.6 if e in KAT else {'sombra':23,'partida':23,'lamina_partida':23,'caos':23.4,'supremo':22,'adaga':17.8,'kunai':21.8,'lamina_brasas':18.2,'oitava_lamina':19.6,'quebra_eras':18.4,'eras':18.4,'presa_hidra':16.4}.get(e,24)
 ENCORPA=False # nas armas do jogador, o cabo é mais comprido e mais grosso; nas dos monstros, empunha.py cuida disso
-_HASTES=('vazio','wither','astral','foice_estelar','martelo','cajado','guerra','maca','ceifa')
+_HASTES=('vazio','wither','astral','foice_estelar','lua_errante','martelo','cajado','guerra','maca','ceifa')
 def encorpa(q,e):
     """estica o cabo para baixo, com a guarda parada, e engrossa; o pomo acompanha sem se deformar"""
     if e in RETOS:return q
