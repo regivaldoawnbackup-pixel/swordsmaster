@@ -34,6 +34,9 @@ public record FusaoRecipe(RawShapedRecipe formato, ItemStack resultado) implemen
 		if (resultado.getItem() instanceof EspadaItem)
 			for (ItemStack s : entrada.getStacks())
 				if (s.getItem() instanceof EspadaItem) return s.copyComponentsToNewStack(resultado.getItem(), resultado.getCount());
+		if (resultado.getItem() instanceof com.swordmasters.classe.ReliquiaItem)
+			for (ItemStack s : entrada.getStacks())
+				if (s.getItem() instanceof com.swordmasters.classe.ReliquiaItem) return s.copyComponentsToNewStack(resultado.getItem(), 1);
 		if (resultado.getItem() instanceof ArmaduraItem a) return armadura(entrada, a);
 		return resultado.copy();
 	}

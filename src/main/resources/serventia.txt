@@ -181,6 +181,6 @@
 180 0 coracao_fortaleza
 181 0 berrante_eras
 182 1 coracao_eras
-183 0 lua_errante
+183 1 lua_errante_1 lua_errante_2 lua_errante_3 lua_errante_4 lua_errante_5 lua_errante_6 lua_errante
 184 0 coroa_vazia
 185 0 espelho_almas

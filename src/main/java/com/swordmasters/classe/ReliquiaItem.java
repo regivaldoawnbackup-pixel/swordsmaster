@@ -44,7 +44,13 @@ public class ReliquiaItem extends SwordItem {
 	public static final double ESPERA = 12;
 	/** O machado que volta sozinho para a mão. */
 	public static final String LUA = "lua_errante";
+	private static final int[] FORCA_LUA = {45, 75, 120, 190, 300, 470, 780}, ATRAVESSA = {1, 2, 3, 5, 8, 99, 99};
+	private static final int[] COR_LUA = {0xC8CCD4, 0x5BE06A, 0x4F8CFF, 0xB45CFF, 0xFFB92E, 0xFF2844, 0xFFF2B8};
 	private final String nome;
+	/** O nome sem a fase: as sete luas lutam do mesmo jeito. */
+	private final String jeito;
+	/** De 1 (Comum) a 7 (Divina); 0 nas outras armas. */
+	public final int fase;
 	public final Elemento tipo;
 	private final int dano;
 
@@ -52,6 +58,8 @@ public class ReliquiaItem extends SwordItem {
 		super(m, new Item.Settings().rarity(Rarity.EPIC).fireproof().component(DataComponentTypes.UNBREAKABLE, new UnbreakableComponent(false))
 				.attributeModifiers(SwordItem.createAttributeModifiers(m, 0, velocidade)));
 		this.nome = nome;
+		fase = !nome.startsWith(LUA) ? 0 : nome.equals(LUA) ? 7 : nome.charAt(nome.length() - 1) - '0';
+		jeito = fase > 0 ? LUA : nome;
 		this.tipo = tipo;
 		this.dano = dano;
 	}
@@ -65,12 +73,27 @@ public class ReliquiaItem extends SwordItem {
 		por("lamina_partida", Elemento.VAZIO, 585, -2.5f);
 		por("oitava_lamina", Elemento.LUZ, 624, -2.4f);
 		por("quebra_eras", Elemento.TERRA, 819, -3f);
-		por(LUA, Elemento.ASTRAL, 780, -2.9f);
+		for (int k = 1; k <= 7; k++) por(k == 7 ? LUA : LUA + "_" + k, Elemento.ASTRAL, FORCA_LUA[k - 1], -2.8f);
 	}
 
 	private static void por(String nome, Elemento e, int dano, float v) {
 		var m = new EspadaItem.Material(1_000_000, dano, 22, () -> Ingredient.ofItems(Items.NETHERITE_INGOT), 9);
 		ITENS.add(Registry.register(Registries.ITEM, SwordMasters.id(nome), new ReliquiaItem(nome, e, dano, v, m)));
+	}
+
+	/** Quantos inimigos a lua atravessa antes de voltar. */
+	public int atravessa() {
+		return ATRAVESSA[Math.max(1, fase) - 1];
+	}
+
+	/** Quantos ticks ela voa antes de voltar. */
+	public int alcance() {
+		return 9 + fase;
+	}
+
+	/** Faísca da cor da raridade. */
+	public void brilho(ServerWorld m, Vec3d q, int n) {
+		m.spawnParticles(com.swordmasters.Po.de("faisca", COR_LUA[Math.max(1, fase) - 1], 1.1f), q.x, q.y, q.z, n, 0.2, 0.2, 0.2, 0.03);
 	}
 
 	String nome() {
@@ -92,7 +115,7 @@ public class ReliquiaItem extends SwordItem {
 		if (!nome.equals("oitava_lamina") && GOLPES.merge(p.getUuid(), 1, Integer::sum) % 4 == 0) Agenda.depois(3, () -> {
 			if (aqui(p, m)) arremate(p, m, o, n);
 		});
-		switch (nome) {
+		switch (jeito) {
 			case "presa_hidra" -> {
 				for (int i = 1; i <= 2; i++) Agenda.depois(i * 4, () -> morder(p, m, alvo, n * 0.4));
 				Agenda.depois(1, () -> Combate.golpear(Elemento.VENENO, p, alvo));
@@ -194,7 +217,7 @@ public class ReliquiaItem extends SwordItem {
 	/** O quarto golpe seguido solta o que restou do dono da arma. */
 	private void arremate(PlayerEntity p, ServerWorld m, Vec3d o, double n) {
 		Vec3d v = plana(p), eu = p.getPos();
-		switch (nome) {
+		switch (jeito) {
 			case "presa_hidra" -> { // três cabeças mordem do chão
 				som(m, "entity.evoker_fangs.attack", o, 0.7, 1.4);
 				for (int i = 0; i < 3; i++) {
@@ -275,7 +298,7 @@ public class ReliquiaItem extends SwordItem {
 	public TypedActionResult<ItemStack> use(World mundo, PlayerEntity p, Hand h) {
 		ItemStack s = p.getStackInHand(h);
 		if (h != Hand.MAIN_HAND) return TypedActionResult.pass(s);
-		if (nome.equals(LUA) && !p.isSneaking()) { // lança: não gasta mana e não tem recarga, só o tempo de ir e voltar
+		if (fase > 0 && !p.isSneaking()) { // lança: não gasta mana e não tem recarga, só o tempo de ir e voltar
 			if (mundo instanceof ServerWorld m) com.swordmasters.lendario.TridenteLancado.lancar(p, m, s);
 			return TypedActionResult.success(mundo.isClient ? s : p.getStackInHand(h), mundo.isClient);
 		}
@@ -298,7 +321,7 @@ public class ReliquiaItem extends SwordItem {
 	private boolean poder(PlayerEntity p, ServerWorld m) {
 		double n = forca(p);
 		Vec3d o = p.getPos();
-		switch (nome) {
+		switch (jeito) {
 			case "presa_hidra" -> {
 				List<LivingEntity> l = naFrente(p, 24, 0.4);
 				if (l.isEmpty()) return semAlvo(p);
@@ -388,7 +411,7 @@ public class ReliquiaItem extends SwordItem {
 					});
 				}
 			}
-			case LUA -> { // oito luas saem em volta, abrem e voltam para a mão
+			case LUA -> { // uma lua a mais para cada raridade, de duas a oito: saem em volta, abrem e voltam para a mão
 				som(m, "item.trident.riptide_2", o, 0.7, 1.5);
 				java.util.Set<LivingEntity> ida = new java.util.HashSet<>(), volta = new java.util.HashSet<>();
 				Agenda.repetir(26, 1, i -> {
@@ -396,11 +419,11 @@ public class ReliquiaItem extends SwordItem {
 					boolean vai = i < 13;
 					double r = 1 + (vai ? i : 25 - i) * 0.95;
 					Vec3d eu = p.getPos();
-					for (int k = 0; k < 8; k++) {
-						double g = k * Math.PI / 4 + i * 0.13;
+					for (int k = 0; k <= fase; k++) {
+						double g = k * Math.PI * 2 / (fase + 1) + i * 0.13;
 						Vec3d q = eu.add(Math.cos(g) * r, 1, Math.sin(g) * r);
 						if (i % 2 == 0) Habilidades.corte(m, Elemento.ASTRAL, q, i * 0.9 + k, 0.8);
-						else faisca(m, Elemento.SUPREMO, q);
+						else brilho(m, q, 3);
 						for (LivingEntity e : perto(m, q.add(0, -1, 0), 1.9)) if ((vai ? ida : volta).add(e)) {
 							e.timeUntilRegen = 0;
 							ferir(p, e, n * (vai ? 0.9 : 1.2));
@@ -444,8 +467,8 @@ public class ReliquiaItem extends SwordItem {
 
 	@Override
 	public void appendTooltip(ItemStack s, Item.TooltipContext c, List<Text> l, TooltipType t) {
-		l.add(Classes.tr(nome.equals(LUA) ? "dica.lua" : "dica.reliquia").formatted(Formatting.GOLD));
-		l.add(Text.translatable("swordmasters.dica.golpe", Classes.tr("reliquia." + nome + ".golpe")).formatted(Formatting.GRAY));
-		l.add(Text.translatable("swordmasters.dica.poder", Classes.tr("reliquia." + nome + ".poder")).formatted(Formatting.LIGHT_PURPLE));
+		l.add((fase == 0 ? Classes.tr("dica.reliquia") : fase > 5 ? Classes.tr("dica.lua.todos") : Classes.tr("dica.lua", atravessa())).formatted(Formatting.GOLD));
+		l.add(Text.translatable("swordmasters.dica.golpe", Classes.tr("reliquia." + jeito + ".golpe")).formatted(Formatting.GRAY));
+		l.add(Text.translatable("swordmasters.dica.poder", Classes.tr("reliquia." + jeito + ".poder", fase + 1)).formatted(Formatting.LIGHT_PURPLE));
 	}
 }

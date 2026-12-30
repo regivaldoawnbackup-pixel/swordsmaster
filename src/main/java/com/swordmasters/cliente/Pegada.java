@@ -122,6 +122,7 @@ public final class Pegada {
 	private static Quadro[] golpe(Item i, int vez) {
 		if (estocada(i)) return ESTOCADA;
 		if (!(i instanceof ReliquiaItem)) return CORTES[vez];
+		if (((ReliquiaItem) i).fase > 0) return CORTES[new int[]{0, 2, 1}[vez]];
 		int[] ordem = switch (Registries.ITEM.getId(i).getPath()) { // 3 é a estocada
 			case "presa_hidra" -> new int[]{3, 1, 3};
 			case "lamina_brasas" -> new int[]{1, 0, 2};
@@ -129,7 +130,6 @@ public final class Pegada {
 			case "lamina_primordial" -> new int[]{2, 0, 1};
 			case "lamina_partida" -> new int[]{0, 1, 3};
 			case "quebra_eras" -> new int[]{2, 0, 2};
-			case "lua_errante" -> new int[]{0, 2, 1};
 			default -> new int[]{0, 1, 2};
 		};
 		return ordem[vez] == 3 ? ESTOCADA : CORTES[ordem[vez]];

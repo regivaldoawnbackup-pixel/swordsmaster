@@ -792,26 +792,68 @@ def carrasco(e,n=5,b=None,**kw):
     p=Peca();c=cores('fogo',5,B=['120e14','241e28','3c3440','5c5262','8a7e90','bcb0c0'],E=['3a0a04','7a1c08','b8340c'],M=V.BRONZE);Y=92;haste(p,c,Y+14,1.9)
     lam_livre(p,c,suave([(-13,Y+27),(-24,Y+15),(-28,Y),(-24,Y-16),(-12,Y-29)],8),[(0,.02),(.22,8),(.38,17),(.5,24),(.62,17),(.78,8),(1,.02)],[(0,.02),(.25,5),(.5,8),(.75,5),(1,.02)],'R',2.0,.40,(.1,.9),False,28)
     p.placa(par([(0,Y-14),(5,Y-12),(7,Y-4),(7,Y+6),(5,Y+13),(2,Y+17),(0,Y+26)]),[(0,1.8),(1.4,3.6)],metal(c['M'],friso=c['R']));p.placa([(4,Y-5),(14,Y-2),(24,Y-8),(18,Y+3),(12,Y+7),(4,Y+7)],[(0,.5),(1.6,2.4)],metal(c['B'][1:]));p.gema(0,Y+1,3.2,c['G'],1.3,3.6,.6);return p
-def lunar(e,n=5,b=None,**kw):
-    """Lua Errante: machado de duas luas em volta de um eclipse; a grande corta, a pequena é o contrapeso que faz voltar"""
-    PR=['e8b83e','f8d878','fff2b8','ffffff'];NO=['0c0a1e','191434','2a2252','43367c','6452a8','9684d8']
-    p=Peca();c=cores('astral',5,R=NO[1:],B=NO,E=['4a4468','8a86ac','c4c4dc','f2f2ff','ffffff'],L=['b8a0ff','e8dcff','ffffff','ffffff'],V=('c880ff','f8e4ff'),G=['3a0a5a','8a2cc8','c86cff','f0b8ff','ffffff'],M=OURO,C=['120e26','2a2046','4a3a70']);Y=92
-    haste(p,c,Y-13,1.9)
-    # a lua grande: do alto, dá a volta por fora e desce em ponta
-    cam=suave([(5,Y+33),(-10,Y+30),(-23,Y+18),(-28,Y-1),(-23,Y-19),(-9,Y-34),(9,Y-40)],10)
-    lam_livre(p,c,cam,[(0,.02),(.2,7),(.5,13),(.8,7),(1,.02)],[(0,.02),(.2,3),(.5,5.4),(.8,3),(1,.02)],'R',2.2,.40,(.1,.9),True,40)
-    # a pequena, virada para trás
-    lam_livre(p,c,suave([(12,Y+22),(22,Y+12),(25,Y),(21,Y-12),(11,Y-21)],8),[(0,.02),(.5,5.6),(1,.02)],[(0,.02),(.5,3.2),(1,.02)],'L',1.8,.40,(.1,.8),False,26)
-    # o eclipse: aro de ouro, disco escuro e a coroa que acende por trás dele
-    p.placa(Polygon(_disco(14.2,28,0,Y)).difference(Polygon(_disco(10.6,24,0,Y))),[(0,2.2),(1.3,3.8)],metal(OURO,friso=NO[1:4]))
-    p.placa(Polygon(_disco(10.9,24,0,Y)),[(0,1.4),(.5,1.6)],lambda X,Z,D_,L_:(tom(c['G'][1:],.35+.5*(np.hypot(X,Z-Y)/11)),D_>-1))
-    p.gema(0,Y,7.2,NO[:5],1.0,3.4,.7)
-    for i in range(8):t=i*pi/4+pi/8;p.placa([(u+12.4*cos(t),w+Y+12.4*sin(t)) for u,w in _giro([(-1.5,-1.2),(1.5,-1.2),(1.5,1.2),(-1.5,1.2)],t)],[(0,3.4),(.5,4.3)],metal(OURO))
-    # braços que seguram as luas no aro
-    for q in([(-13,Y+4),(-22,Y+7),(-22,Y-7),(-13,Y-4)],[(13,Y+3.4),(22.4,Y+2.6),(22.4,Y-2.6),(13,Y-3.4)],[(-4,Y+13),(-7,Y+27),(1,Y+29),(3.4,Y+13)]):p.placa(q,[(0,1.4),(1.1,2.6)],metal(NO[1:],friso=OURO))
-    p.placa(par([(0,Y-30),(3,Y-27),(5.4,Y-18),(5,Y-12.4),(0,Y-11)]),[(0,1.8),(1.4,3.6)],metal(NO[1:],friso=OURO));p.gema(0,Y-20,2.2,c['G'],1.3,3.8,.6)
-    p.placa(_giro([(-2.6,0),(0,-7),(2.6,0),(0,14)],0) and [(x-1,z+Y+18) for x,z in [(-2.4,0),(2.4,0),(.4,17)]],[(0,.6),(1.2,2.2)],metal(['8a86ac','c4c4dc','f2f2ff','ffffff']))
-    for y in(30,50):anel(p,y,2.9,OURO,1.8)
+LUAS=[ # uma fase da lua para cada raridade: tamanho, arco da lua grande, largura, luz do disco, lua de trás, elemento da marca e cores
+ dict(k=.80,arco=(118,238),w=8.5,fase=0,tras=0,marca=None,B=['15161a','23252b','363940','4d5159','686d76','868b94'],E=['4a4c52','6a6e76','8c9098','a8acb4','c0c4ca'],L=['9a9ea6','b4b8c0','ccd0d6','e2e4e8'],V=('8a8e98','c8ccd4'),G=['1a1b20','33363e','555a64','7c828e','b0b6c0'],M=['1c1d22','34373e','555a62','7e848e','b0b6be'],C=['16120f','2a221c','42372e']),
+ dict(k=.86,arco=(108,246),w=10,fase=.22,tras=.62,marca=None,B=['0d1815','1a2c27','2b453c','426556','5f8a76','88b29c'],E=['5a6c68','84989a','aabcbc','ccdada','eef6f4'],L=['b4ccc4','d4e6de','ecf6f2','ffffff'],V=('5be06a','d8ffdc'),G=['0a3a18','1c7a34','3cb850','7cec8c','e0ffe4'],M=['20262a','414b50','6e7c80','a4b2b4','dce6e4'],C=['0e1714','1c2c26','30463c']),
+ dict(k=.91,arco=(102,254),w=11,fase=.5,tras=.8,marca='astral',B=['080d26','101a44','1a2c6c','284496','3e64bc','6a90dc'],E=['5c5f78','8a8ea8','b4b8cc','dadeea','ffffff'],L=['b8c4e0','dce4f4','f4f8ff','ffffff'],V=('4f8cff','dce8ff'),G=['0a1a5a','1c3cb0','4470f0','8cb0ff','eaf0ff'],M=['3a200c','6e4414','a87828','d8ac50','f6e0a0'],C=['0a0f24','172040','28356a']),
+ dict(k=.96,arco=(96,262),w=12,fase=.78,tras=.9,marca='astral',B=['120822','241040','3c1c68','5a2e94','8048c0','ac7ae4'],E=['4c4468','8a80b0','c4bcdc','eee8fa','ffffff'],L=['ccb4f4','e8dcff','faf4ff','ffffff'],V=('b45cff','f4e0ff'),G=['2c0850','6a20b0','a850f0','d49cff','fbf0ff'],M=['2a2438','544a6c','8a80a4','bcb4d0','eeeaf8'],C=['120a20','241638','3e2860']),
+ dict(k=1.0,arco=(90,268),w=13,fase=1,tras=1,marca='luz',B=['3e1e06','6e3c0c','a4661a','d2962c','f0c050','ffe498'],E=['8a6420','c89c3c','f0d070','fff0b4','ffffff'],L=['ffe49c','fff4cc','ffffff','ffffff'],V=('ffb92e','fff6d0'),G=['7a3c04','c87c10','f8b42c','ffe07c','fffbe4'],M=['3c0c10','70181c','a82c2c','d85440','f49c78'],C=['240a0c','44141a','6c2228']),
+ dict(k=1.05,arco=(84,274),w=13.5,fase=1,tras=1.05,marca='sangue',B=['0c0406','1a080c','300c14','4c121e','70182a','9c2438'],E=['5c0a18','9c1428','dc2840','ff5c68','ffc4c0'],L=['ff6c74','ffa8a4','ffe0d8','ffffff'],V=('ff2844','ffd0cc'),G=['3c0410','8c0c24','dc1c3c','ff5c6c','ffd4d0'],M=['120e12','262026','443a42','6c5e68','a08e9a'],C=['0c0608','1c0c12','34141e']),
+ dict(k=1.10,arco=(78,284),w=14.5,fase=2,tras=1.12,marca='astral',B=['4c4868','7c7898','b0acc8','dcd8ea','f4f2fa','ffffff'],E=['a87818','dca830','fcd86c','fff0b0','ffffff'],L=['ffe08c','fff4c8','ffffff','ffffff'],V=('fff2b8','ffffff'),G=['5a3408','b47814','f4c03c','fff0a4','ffffff'],M=OURO,C=['1a1624','302a44','4e4668'])]
+def lunar(e,n=7,b=None,**kw):
+    """Lua Errante: a lua grande corta e a pequena é o contrapeso que faz voltar; o disco no meio enche de Comum a Lendária, sangra na Mítica e vira eclipse na Divina"""
+    n=max(1,min(7,n));q=LUAS[n-1];k=q['k'];Y=90;R=27*k;el=q['marca'] or 'astral'
+    c=cores(el,(1,2,3,4,5,5,5)[n-1],R=q['B'][:5],B=q['B'],E=q['E'],L=q['L'],V=q['V'],G=q['G'],M=q['M'],C=q['C']);M=q['M'];B=q['B'];p=Peca()
+    c['F']=(['2c2620','4a4036','6e6254','94866f'],['16301e','285238','3e7a54','74b088'],['1c2450','30408c','4c64c0','8ca4ec'],['34184e','5a2c84','8648bc','bc84e8'],['5c1218','8c2024','c03c38','f08060'],['3c0a14','6c1424','a82438','e85860'],['8a7858','bca880','e4d4ac','fffae4'])[n-1]
+    cir=lambda r,g,x=0:(x+r*cos(np.radians(g)),Y+r*sin(np.radians(g)))
+    haste(p,c,Y-12*k,1.75+.05*n)
+    # ---- a lua grande ----
+    a0,a1=q['arco'];w=q['w']*k
+    fora=[(0,.02),(.2,.55),(.5,1),(.8,.55),(1,.02)]
+    if n==1:fora=[(0,.02),(.18,.5),(.30,.74),(.32,.40),(.35,.80),(.5,1),(.62,.86),(.64,.5),(.67,.80),(.82,.5),(1,.02)] # lascada de tanto uso
+    if n==6:fora=[(0,.02)]+[z for i in range(7) for t in(.10+i*.115,) for z in((t,.35+.75*sin(pi*t)),(t+.085,.75+1.15*sin(pi*(t+.085))),(t+.095,.35+.75*sin(pi*(t+.095))))]+[(1,.02)] # presas
+    lam_livre(p,c,suave([cir(R*(1+.10*abs(t-.5)),a0+(a1-a0)*t) for t in np.linspace(0,1,9)],6),[(0,.02),(.2,w*.55),(.5,w),(.8,w*.55),(1,.02)],[(t,x*w*.42) for t,x in fora],'R',1.8+.08*n,.40,(.1,.9),bool(q['marca']),34 if n!=6 else 60)
+    # ---- a lua de trás ----
+    if q['tras']:
+        T=q['tras'];g=(34,42,48,54,58,64,70)[n-1];lam_livre(p,c,suave([cir(24*k*(.92+.08*T),g-2*g*t) for t in np.linspace(0,1,7)],6),[(0,.02),(.5,5.2*T),(1,.02)],[(0,.02),(.5,3*T),(1,.02)],'L',1.7,.40,(.1,.8),False,24)
+    else:p.placa([(9,Y-3.4),(17,Y-2.4),(21,Y),(17,Y+2.4),(9,Y+3.4)],[(0,1.2),(1.2,2.6)],metal(B[1:])) # só um contrapeso de ferro
+    if n>=6: # a terceira lua, embaixo, abraça o cabo
+        lam_livre(p,c,suave([(12*k,Y-19*k),(7*k,Y-27*k),(0,Y-30*k),(-5*k,Y-29*k)],6),[(0,.02),(.5,3.2),(1,.02)],[(0,.02),(.5,2),(1,.02)],'R',1.5,.4,(.1,.8),False,18)
+    # ---- o aro e o disco com a fase ----
+    r1,r0=13.4*k,10.2*k
+    p.placa(Polygon(_disco(r1,28,0,Y)).difference(Polygon(_disco(r0,24,0,Y))),[(0,2.2),(1.3,3.8)],metal(M,friso=None if n<3 else B[1:4]))
+    f=q['fase'];LU=[hx(z) for z in q['G']];CR=((-3,3,2.2),(3.6,-2.4,1.8),(1,5.4,1.3),(-4.6,-3.4,1.4),(4.8,3.6,1.1),(-.6,-5.8,1.2))
+    def lua(X,Z,D_,L_):
+        x,y=X/k,(Z-Y)/k;h=np.sqrt(np.maximum(0,106-y*y));cratera=np.zeros(x.shape,bool)
+        for a,b_,z in CR:cratera|=np.hypot(x-a,y-b_)<z
+        o=tom(q['G'][:2] if n>1 else B[:3],.35+.3*L_-.25*cratera)
+        if f==2:o=tom(q['G'][2:],.35+.6*np.hypot(x,y)/10.4);return o,np.ones(x.shape,bool)
+        ac=(x>(1-2*f)*h) if f>0 else np.zeros(x.shape,bool);t=tom(q['G'][2:],.62-.42*cratera+.25*(x+y)/12);o[ac]=t[ac];return o,ac
+    p.placa(Polygon(_disco(r0+.3,24,0,Y)),[(0,2.4),(1.6,3.0)],lua)
+    if f==2:p.gema(0,Y,7.4*k,['08070c','121018','221e2c','3a3448','6a6280'],1.0,3.6,.7) # o eclipse
+    for i in range((0,4,6,8,8,8,12)[n-1]):
+        t=2*pi*i/(4,4,6,8,8,8,12)[n-1]+pi/8;p.placa([(u+11.8*k*cos(t),z+Y+11.8*k*sin(t)) for u,z in _giro([(-1.3,-1.1),(1.3,-1.1),(1.3,1.1),(-1.3,1.1)],t)],[(0,3.4),(.5,4.2)],metal(M))
+    if n in(5,7): # a coroa de raios por trás do aro
+        m=16 if n==7 else 12
+        for i in range(m):
+            t=2*pi*(i+.5)/m;L=(8.4 if i%2 else 5)*k*(1 if n==5 else 1.15);p.placa([(r1*k**0*.96*cos(t+z)+0,Y+r1*.96*sin(t+z)) for z in(-.10,.10)]+[((r1+L)*cos(t),Y+(r1+L)*sin(t))],[(0,.5),(.8,1.3)],lambda X,Z,D_,L_:(tom(q['G'][1:],.35+.5*L_),D_>.45))
+    # ---- braços que seguram as luas ----
+    bra=lambda pts,h=2.6:p.placa(pts,[(0,1.4),(1.1,h)],metal(B[1:] if n<7 else ['8a5c14','c48c24','ecc050','fff0b0'],friso=M if n>2 else None))
+    bra([(-12*k,Y+3.6*k),(-20*k,Y+6*k),(-20*k,Y-6*k),(-12*k,Y-3.6*k)])
+    if n>1:bra([(12*k,Y+3*k),(21.5*k,Y+2.4*k),(21.5*k,Y-2.4*k),(12*k,Y-3*k)])
+    if n>2:bra([cir(12.6*k,110),cir(12.6*k,126),cir(23*k,128),cir(23*k,116)]);bra([cir(12.6*k,234),cir(12.6*k,250),cir(23*k,244),cir(23*k,232)])
+    # ---- a gola do cabo ----
+    p.placa(par([(0,Y-29*k),(2.8,Y-26*k),(5*k,Y-17.4*k),(4.8*k,Y-11.8*k),(0,Y-10.6*k)]),[(0,1.8),(1.4,3.6)],metal(B[1:] if n<7 else M,friso=M if 2<n<7 else B[1:4] if n==7 else None))
+    if n>1:p.gema(0,Y-19*k,2.0+.12*n,q['G'],1.3,3.8,.6)
+    for y in((34,),(34,),(30,50),(30,50),(28,40,52),(28,40,52),(26,38,50))[n-1]:anel(p,y,2.7+.05*n,M,1.8)
+    if n>=3: # guarda em meia-lua acima da mão, e no fim do cabo uma lua presa
+        p.placa(par([(0,37),(3,37.6),(6.4,40.6),(8.4+.3*n,45.4),(5,43.4),(2.6,42.4),(0,42.2)]),[(0,1.3),(1,2.6)],metal(M,friso=B[1:4]))
+        p.gema(0,39.8,1.7,q['G'],1.2,3.0,.6)
+    if n>=5:p.tubo([(3.4*sin(t),1.4-3.4*cos(t),0) for t in np.linspace(-2.4,2.4,13)],lambda t:.95*(1-abs(2*t-1)**3)+.1,M,6)
+    # ---- o que flutua: luas pequenas em volta ----
+    if n>=4:
+        for i,(g,r,z) in enumerate(((64,34,1.7),(22,37,1.3),(-44,34,1.5),(-66,31,1.1),(44,40,1.),(0,42,.9))[:(0,0,0,2,3,4,6)[n-1]]):
+            x,y=cir(r*k,g);p.gema(x,y,z*1.5,q['G'] if n<7 else ['b8b4c8','dcd8ea','f4f0ff','ffffff','ffffff'],1.0,1.2,.6)
     return p
 # ---------- quem é quem ----------
 _dr=dict(guarda='chifres',ponta='folha',larga=1.45,comp=1.05,cabo_='escama',pomo_='garra',R=['3a0a10','741018','a81c22','d8483a','f8a878'],E=['16060a','2c0c12','4a141a','701c20'])

@@ -47,7 +47,7 @@ public class TridenteLancado extends PersistentProjectileEntity {
 	private int voltando;
 	/** O machado gira, atravessa quem encontra e fere de novo na volta. */
 	private final Set<UUID> ida = new HashSet<>(), naVolta = new HashSet<>();
-	private static final int CURVA = 16, CRAVADO = 16;
+	private static final int CRAVADO = 16;
 
 	public TridenteLancado(EntityType<? extends TridenteLancado> t, World m) {
 		super(t, m);
@@ -75,6 +75,10 @@ public class TridenteLancado extends PersistentProjectileEntity {
 
 	public boolean machado() {
 		return item().getItem() instanceof com.swordmasters.classe.ReliquiaItem;
+	}
+
+	private com.swordmasters.classe.ReliquiaItem lua() {
+		return (com.swordmasters.classe.ReliquiaItem) item().getItem();
 	}
 
 	public boolean parado() {
@@ -148,9 +152,10 @@ public class TridenteLancado extends PersistentProjectileEntity {
 	public void tick() {
 		boolean abismo = getY() < getWorld().getBottomY() - 6;
 		boolean gira = machado();
-		if (inGroundTime > (gira ? CRAVADO : 2) || age > (gira && !inGround ? CURVA : LONGE) || abismo) volta = true;
+		if (inGroundTime > (gira ? CRAVADO : 2) || age > (gira && !inGround ? lua().alcance() : LONGE) || abismo) volta = true;
 		if (gira && getWorld() instanceof ServerWorld m && !parado()) {
-			com.swordmasters.Util.faisca(m, com.swordmasters.Elemento.ASTRAL, getPos());
+			lua().brilho(m, getPos(), 3);
+			if (age % 2 == 0) com.swordmasters.Util.faisca(m, com.swordmasters.Elemento.ASTRAL, getPos());
 			if (age % 5 == 0) m.playSoundFromEntity(null, this, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 0.7f, 0.7f);
 			if (volta && dono() instanceof PlayerEntity p) for (LivingEntity e : m.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(1.1), x -> x.isAlive() && x != p && serve(x))) if (naVolta.add(e.getUuid())) bater(p, e, 0.8f);
 		}
@@ -227,6 +232,7 @@ public class TridenteLancado extends PersistentProjectileEntity {
 		if (getWorld().isClient) return;
 		if (machado()) {
 			if (ida.add(h.getEntity().getUuid()) && dono() instanceof PlayerEntity p) bater(p, h.getEntity(), 1);
+			if (ida.size() >= lua().atravessa()) volta = true;
 			return;
 		}
 		Entity e = h.getEntity(), d = getOwner();

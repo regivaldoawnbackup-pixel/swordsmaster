@@ -263,4 +263,49 @@ public class TesteMonarcas implements FabricGameTest {
 		Niveis.esquecer(p.getUuid());
 		c.complete();
 	}
+
+	/** 7.6: sete luas, cada uma mais forte; a Comum volta no primeiro inimigo, e a melhoria guarda as runas. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "luas", tickLimit = 200)
+	public void seteLuas(TestContext c) {
+		var l = com.swordmasters.classe.ReliquiaItem.ITENS.stream().filter(x -> x.fase > 0).toList();
+		c.assertTrue(l.size() == 7, "luas: " + l.size());
+		float antes = 0;
+		for (int i = 0; i < 7; i++) {
+			var x = l.get(i);
+			String n = Registries.ITEM.getId(x).getPath();
+			float d = x.getMaterial().getAttackDamage();
+			c.assertTrue(x.fase == i + 1 && d > antes * 1.4 && Raridade.de(new ItemStack(x)).numero() == i + 1, n + " fora da ordem: " + d + " " + Raridade.de(new ItemStack(x)));
+			c.assertTrue(com.swordmasters.classe.Porte.donos(x).equals(java.util.List.of("guerreiro", "guardiao", "sanguinario")), "donos de " + n);
+			c.assertTrue(SwordMasters.class.getResource("/assets/swordmasters/malhas/arma/" + n + ".bin") != null && SwordMasters.class.getResource("/assets/swordmasters/textures/item/" + n + ".png") != null, "sem arte: " + n);
+			antes = d;
+			if (i == 0) continue;
+			var r = (com.swordmasters.fusao.FusaoRecipe) c.getWorld().getRecipeManager().get(SwordMasters.id(n)).orElseThrow().value();
+			ItemStack velha = Infusao.por(new ItemStack(l.get(i - 1)), new Infusao.Pedra(com.swordmasters.Elemento.GELO, 3));
+			java.util.List<ItemStack> g = new java.util.ArrayList<>();
+			for (var q : r.getIngredients()) g.add(q.isEmpty() ? ItemStack.EMPTY : q.test(velha) ? velha : q.getMatchingStacks()[0]);
+			var mesa = net.minecraft.recipe.input.CraftingRecipeInput.create(3, 3, g);
+			c.assertTrue(r.matches(mesa, c.getWorld()), "receita de " + n);
+			ItemStack nova = r.craft(mesa, c.getWorld().getRegistryManager());
+			c.assertTrue(nova.isOf(x) && Infusao.de(nova).size() == 1, "perdeu a runa em " + n);
+		}
+		PlayerEntity p = jogador(c, "guerreiro", 10);
+		p.setYaw(0);
+		p.setPitch(0);
+		c.getWorld().spawnEntity(p);
+		LivingEntity a = alvo(c), b = c.spawnEntity(EntityType.HUSK, new BlockPos(4, 1, 7));
+		((MobEntity) b).setAiDisabled(true);
+		b.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(1000);
+		b.setHealth(1000);
+		p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(l.get(0)));
+		com.swordmasters.teste.Passo.em(c, 5, () -> p.getMainHandStack().use(c.getWorld(), p, net.minecraft.util.Hand.MAIN_HAND));
+		com.swordmasters.teste.Passo.em(c, 50, () -> {
+			c.assertTrue(p.getMainHandStack().isOf(l.get(0)), "a Comum não voltou");
+			c.assertTrue(a.getHealth() < 1000 && b.getHealth() == 1000, "a Comum devia parar no primeiro: " + a.getHealth() + " " + b.getHealth());
+			a.discard();
+			b.discard();
+			p.discard();
+			Niveis.esquecer(p.getUuid());
+			c.complete();
+		});
+	}
 }

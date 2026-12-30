@@ -56,11 +56,11 @@ public final class Porte {
 		if (i instanceof ArcoItem) return "arco";
 		if (i instanceof EscudoItem) return "escudo";
 		if (i instanceof MagicoItem x && x.tipo == MagicoItem.Tipo.CAJADO) return "cajado";
+		if (i instanceof ReliquiaItem r && r.fase > 0) return "machado";
 		if (i instanceof ReliquiaItem r) return switch (r.nome()) {
 			case "presa_hidra" -> "adaga";
 			case "punho_tita", "quebra_eras" -> "martelo";
 			case "foice_estelar" -> "haste";
-			case ReliquiaItem.LUA -> "machado";
 			default -> "espada";
 		};
 		return "";

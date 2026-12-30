@@ -35,7 +35,8 @@ def lista():
     for i,t in(('martelo_guerra','guerra'),('kunai_sombria','kunai'),('maca_sagrada','maca'),('ceifa_rubra','ceifa'),('vendaval','vendaval')):
         for v in(1,2,3,4):k=i+(f'_{v}' if v>1 else '');L[k]=(f'arma/{k}',k,t,v,'vento',[(k,0)])
     for v in(1,2,3,4):L[f'orbe{v}']=(f'arma/lamina_orbe_{v}',f'lamina_orbe_{v}','orbita',v,'gelo',[])
-    for i in('lamina_brasas','lamina_primordial','lamina_partida','oitava_lamina','quebra_eras','foice_estelar','presa_hidra','lua_errante'):L[i]=(f'arma/{i}',i,i,5,None,[(i,2)])
+    for i in('lamina_brasas','lamina_primordial','lamina_partida','oitava_lamina','quebra_eras','foice_estelar','presa_hidra'):L[i]=(f'arma/{i}',i,i,5,None,[(i,2)])
+    for k in range(1,8):i='lua_errante'+(f'_{k}' if k<7 else '');L[i]=(f'arma/{i}',i,'lua_errante',k,None,[(i,(0,0,0,1,2,3,4)[k-1])])
     for a,x in list(L.items()): # cada katana tem a sua bainha
         if x[0].startswith('espada/') and x[2] in A.KAT:L['b_'+a]=(f'bainha/{a}',f'bainha/{a}','bainha_'+x[2],x[3],x[4],[])
     return list(L.values())

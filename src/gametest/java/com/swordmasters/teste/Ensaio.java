@@ -1850,6 +1850,17 @@ public class Ensaio implements ClientModInitializer {
 				});
 			});
 		}
+		// 7.6: as sete luas, na mão e no inventário
+		corpo("luas", 0, 4.4, 0, () -> {
+			for (int k = 0; k < 7; k++) com.swordmasters.cliente.Figuras.nova(k % 2 == 0 ? "guerreiro" : null, k == 6 ? "lua_errante" : "lua_errante_" + (k + 1), null, PALCO.x + 5.1 - k * 1.7, PALCO.y, PALCO.z, 160, (f, t) -> {
+				if (t % 16 == 6) f.bate(false);
+			});
+		}, 4, 12, 28, 44);
+		cena("luas-itens", olho, false, p -> vitrine(p, new String[]{"lua_errante_1", "lua_errante_2", "lua_errante_3", "lua_errante_4", "lua_errante_5", "lua_errante_6", "lua_errante"}, 7, 1.5));
+		for (int k = 1; k < 7; k++) {
+			String n = "lua_errante_" + k;
+			cena("ataque-hud-luas-" + k, olho, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", n, null));
+		}
 		// 7.5: o machado na mão, no ar e de volta
 		cena("ataque-hud-lua-mao", olho, false, p -> heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "lua_errante", null));
 		ataque("lua-voa", 0, p -> {

@@ -158,7 +158,7 @@ public class TesteVinteUm implements FabricGameTest {
 	}
 
 	/** O quarto golpe de cada arma de chefe solta um ataque a mais, só dela. */
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "arremate", tickLimit = 1100)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "arremate", tickLimit = 1700)
 	public void arremate(TestContext c) {
 		PlayerEntity p = jogador(c);
 		c.getWorld().spawnEntity(p);
@@ -223,7 +223,7 @@ public class TesteVinteUm implements FabricGameTest {
 	public void armasDosChefes(TestContext c) {
 		PlayerEntity p = jogador(c);
 		p.setPitch(0);
-		c.assertTrue(ReliquiaItem.ITENS.size() == 9, "armas de chefe");
+		c.assertTrue(ReliquiaItem.ITENS.size() == 15, "armas de chefe");
 		for (int i = 0; i < 5; i++) {
 			ReliquiaItem r = ReliquiaItem.ITENS.get(i);
 			LivingEntity[] e = {null};
