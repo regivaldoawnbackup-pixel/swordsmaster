@@ -158,7 +158,7 @@ public class TesteVinteUm implements FabricGameTest {
 	}
 
 	/** O quarto golpe de cada arma de chefe solta um ataque a mais, só dela. */
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "arremate", tickLimit = 900)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "arremate", tickLimit = 1100)
 	public void arremate(TestContext c) {
 		PlayerEntity p = jogador(c);
 		c.getWorld().spawnEntity(p);

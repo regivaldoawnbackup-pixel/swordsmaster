@@ -52,7 +52,7 @@ RELIQUIAS={
  'lamina_partida':(BASE['rei_partido'][1],(A,B,D),'fff2b0 8a5cff 2 luz,vazio,faisca#e8c8ff'),
  'oitava_lamina':(BASE['mestre'][1],(A,B,S),'ffffff 6cc8ff 2 pena#ffffff,luz,agua'),
  'quebra_eras':(BASE['ferrugem'][1][:13]+('c',),(C,A,C),'ff9a30 8ff0e0 1 terra,brasa#ff9a30,runa#8ff0e0'),
- 'lua_errante':(BASE['ferrugem'][1][:13]+('c',),(A,C,S),'c880ff fff2b8 2 astral,runa#c880ff,faisca#fff2b8'),
+ 'lua_errante':(P((-4.8,6.4,-6.2),(.46,-.78,-.42),(-.25,.4,-.88),24,6,22,-22,'h'),(A,C,S),'c880ff fff2b8 2 astral,runa#c880ff,faisca#fff2b8'),
  'punho_tita':(None,(),'d8b070 ff9a30 1 terra,faisca#ffd860,brasa#ff9a30')}
 def quadros(n):
     """a sequência em (tique, pose, volta do corpo); a mão esquerda segue o jeito de lutar do chefe, a não ser que o golpe peça outra"""

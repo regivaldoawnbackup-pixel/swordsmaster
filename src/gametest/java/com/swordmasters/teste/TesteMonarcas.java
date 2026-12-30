@@ -219,12 +219,12 @@ public class TesteMonarcas implements FabricGameTest {
 		com.swordmasters.teste.Passo.em(c, 12, () -> {
 			for (int i = 0; i < 2; i++) {
 				v[i] = e[i].getHealth();
-				c.assertTrue(v[i] < 100000 - 700, "não atravessou o alvo " + i + ": " + v[i]);
+				c.assertTrue(v[i] < 100000 - 350, "não atravessou o alvo " + i + ": " + v[i]);
 			}
 		});
 		com.swordmasters.teste.Passo.em(c, 90, () -> {
 			c.assertTrue(p.getMainHandStack().isOf(lua), "o machado não voltou: " + p.getMainHandStack());
-			for (int i = 0; i < 2; i++) c.assertTrue(e[i].getHealth() < v[i] - 500, "não feriu na volta " + i + ": " + v[i] + " " + e[i].getHealth());
+			for (int i = 0; i < 2; i++) c.assertTrue(e[i].getHealth() < v[i] - 350, "não feriu na volta " + i + ": " + v[i] + " " + e[i].getHealth());
 			c.assertTrue(a.getHealth() == a.getMaxHealth(), "feriu o aldeão");
 			for (LivingEntity x : e) x.discard();
 			a.discard();

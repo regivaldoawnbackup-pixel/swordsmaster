@@ -1125,8 +1125,8 @@ public class Ensaio implements ClientModInitializer {
 				m.setPosition(m.getX() + 0.15, m.getY(), m.getZ());
 			}
 		}), 30, 34, 38, 42, 46, 50);
-		for (int v = 0; v < 2; v++) {
-			String[] q = v == 0 ? new String[]{"presa_hidra", "lamina_brasas", "foice_estelar", "quebra_eras"} : new String[]{"lamina_primordial", "lamina_partida", "oitava_lamina", "punho_tita"};
+		for (int v = 0; v < 3; v++) {
+			String[] q = v == 2 ? new String[]{"lua_errante", "quebra_eras", "lua_errante", "lamina_brasas"} : v == 0 ? new String[]{"presa_hidra", "lamina_brasas", "foice_estelar", "quebra_eras"} : new String[]{"lamina_primordial", "lamina_partida", "oitava_lamina", "punho_tita"};
 			corpo("reliquia-" + v, 0, 4.4, 0, () -> {
 				for (int k = 0; k < 4; k++) com.swordmasters.cliente.Figuras.nova(k % 2 == 0 ? "guerreiro" : null, q[k], null, PALCO.x + 3.9 - k * 2.6, PALCO.y, PALCO.z, 160, (f, t) -> {
 					if (t % 13 == 6) f.bate(false);
