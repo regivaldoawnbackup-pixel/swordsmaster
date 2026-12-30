@@ -81,6 +81,36 @@ public class TesteColiseu implements FabricGameTest {
 		});
 	}
 
+	/** Quem luta de longe não fica preso no canto: rola para fora. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "col_canto", tickLimit = 240)
+	public void saiDoCanto(TestContext c) {
+		PlayerEntity p = jogador(c, "espada_fogo_5");
+		Campeao e = campeao(c, p, "arqueira", 1);
+		for (int i = 0; i < 8; i++) for (int y = 1; y < 4; y++) {
+			c.setBlockState(new BlockPos(i, y, 0), Blocks.STONE);
+			c.setBlockState(new BlockPos(0, y, i), Blocks.STONE);
+			c.setBlockState(new BlockPos(i, y, 7), Blocks.STONE);
+			c.setBlockState(new BlockPos(7, y, i), Blocks.STONE);
+		}
+		var canto = c.getAbsolutePos(new BlockPos(6, 1, 6)).toBottomCenterPos();
+		e.refreshPositionAndAngles(canto.x, canto.y, canto.z, 135, 0);
+		double[] foi = {0};
+		for (int t = 1; t < 200; t++) Passo.em(c, t, () -> {
+			p.setHealth(p.getMaxHealth());
+			p.setVelocity(0, 0, 0);
+			p.setPosition(c.getAbsolutePos(new BlockPos(4, 1, 4)).toBottomCenterPos());
+			foi[0] = Math.max(foi[0], e.getPos().distanceTo(canto));
+		});
+		Passo.em(c, 200, () -> {
+			System.out.println("COLISEU saiu do canto " + foi[0]);
+			c.assertTrue(foi[0] > 2.5, "ficou preso no canto: andou " + foi[0]);
+			e.discard();
+			p.discard();
+			Niveis.esquecer(p.getUuid());
+			c.complete();
+		});
+	}
+
 	/** Fraco ou fortíssimo, quem joga precisa de um número parecido de golpes; e ninguém de fora se mete. */
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "col_medida", tickLimit = 200)
 	public void forcasIguais(TestContext c) {

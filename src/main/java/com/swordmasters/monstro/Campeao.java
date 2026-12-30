@@ -184,7 +184,10 @@ public class Campeao extends HostileEntity {
 				double d = ideal();
 				getMoveControl().strafeTo(longe > d + 1 ? 0.7f : longe < d - 0.8 ? -0.7f : 0, (float) lado * 0.55f);
 				if (horizontalCollision || random.nextInt(50) == 0) lado = -lado;
-				if (t >= dura) decidir(longe);
+				if (deLonge() && longe < d - 0.8 && reage == 0 && livre(ate.multiply(-1, 0, -1).normalize()) < 1.6) {
+					reage = 40;
+					rolar();
+				} else if (t >= dura) decidir(longe);
 			}
 			case CHEGA -> {
 				setSprinting(longe > 4.5);
@@ -357,9 +360,23 @@ public class Campeao extends HostileEntity {
 		sinal(Guarda.ERGUEU);
 	}
 
+	/** Quantos blocos há até a parede naquela direção, até seis. */
+	private double livre(Vec3d para) {
+		Vec3d de = getPos().add(0, 0.6, 0);
+		return getWorld().raycast(new net.minecraft.world.RaycastContext(de, de.add(para.multiply(6)), net.minecraft.world.RaycastContext.ShapeType.COLLIDER, net.minecraft.world.RaycastContext.FluidHandling.NONE, this)).getPos().distanceTo(de);
+	}
+
 	private void rolar() {
 		Vec3d v = rival.getPos().subtract(getPos()).multiply(1, 0, 1).normalize(), l = new Vec3d(-v.z, 0, v.x).multiply(random.nextBoolean() ? 1 : -1);
-		rolou = (random.nextFloat() < 0.35f || deLonge() ? v.multiply(-1) : l.add(v.multiply(0.25))).normalize().multiply(0.6);
+		Vec3d quer = (random.nextFloat() < 0.35f || deLonge() ? v.multiply(-1) : l.add(v.multiply(0.25))).normalize();
+		if (livre(quer) < 3) { // encurralado: rola para onde há mais espaço, nem que seja por dentro do rival
+			double melhor = -1;
+			for (Vec3d q : new Vec3d[]{l, l.multiply(-1), v, v.add(l).normalize(), v.subtract(l).normalize()}) if (livre(q) > melhor + 0.5) {
+				melhor = livre(q);
+				quer = q;
+			}
+		}
+		rolou = quer.multiply(0.6);
 		vai(Faz.ROLA, Rolamento.DURA);
 		intocavel = 9;
 		float g = (float) Math.toDegrees(Math.atan2(-rolou.x, rolou.z));
