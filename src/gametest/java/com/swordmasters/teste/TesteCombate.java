@@ -58,7 +58,7 @@ public class TesteCombate implements FabricGameTest {
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
 		p.setPosition(c.getAbsolutePos(new BlockPos(3, 1, 3)).toBottomCenterPos());
 		p.setYaw(0);
-		p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.registry.Registries.ITEM.get(com.swordmasters.SwordMasters.id("espada_raio_1"))));
+		p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.registry.Registries.ITEM.get(com.swordmasters.SwordMasters.id("espada_raio"))));
 		var frente = c.spawnEntity(EntityType.HUSK, new BlockPos(3, 1, 5));
 		var costas = c.spawnEntity(EntityType.HUSK, new BlockPos(3, 1, 1));
 		frente.setAiDisabled(true);

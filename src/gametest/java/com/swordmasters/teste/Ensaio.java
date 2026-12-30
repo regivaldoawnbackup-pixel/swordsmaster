@@ -2240,6 +2240,7 @@ public class Ensaio implements ClientModInitializer {
 				}
 				f.chao = h <= 0;
 				f.y = PALCO.y + Math.max(0, h);
+				if (t > 30 && t < 56) System.out.println("CENA pouso " + t + " " + h + " " + java.util.Arrays.toString(com.swordmasters.cliente.Corpo.estado(f.e)));
 			});
 			com.swordmasters.cliente.Figuras.nova("guerreiro", null, null, PALCO.x + 0.3, PALCO.y, PALCO.z, 180, (f, t) -> {});
 			com.swordmasters.cliente.Figuras.nova(null, null, null, PALCO.x - 2, PALCO.y, PALCO.z - 0.1, 0, (f, t) -> {

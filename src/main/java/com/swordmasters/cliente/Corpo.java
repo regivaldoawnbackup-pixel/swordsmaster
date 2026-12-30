@@ -65,6 +65,12 @@ public final class Corpo {
 		return c.inteiro ? (float) Math.toDegrees((esquerda ? c.pernaE : c.pernaD).dobra) : 0;
 	}
 
+	/** O que o corpo está fazendo, para os testes: joelho dobrado do pouso, ar, passada e inclinação. */
+	public static float[] estado(Entity e) {
+		Feito c = de(e);
+		return new float[]{c.tres, c.ar, c.anda, (float) Math.toDegrees(c.inclina), c.amassa};
+	}
+
 	static void passo(MinecraftClient mc) {
 		if (mc.world == null) FEITOS.clear();
 		else {

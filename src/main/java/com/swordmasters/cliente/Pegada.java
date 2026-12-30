@@ -51,7 +51,7 @@ public final class Pegada {
 	/** Correndo: a arma deita atravessada na frente do corpo e balança com a passada. */
 	private static final Quadro CORRIDA = q(0, 0.40f, -0.45f, -0.76f, -0.72f, 0.60f, -0.34f, -0.45f, -0.70f, -0.55f), CORRIDA_HASTE = q(0, 0.44f, -0.42f, -0.68f, -0.62f, 0.56f, -0.55f, -0.5f, -0.5f, -0.6f);
 	/** A guarda: a lâmina atravessada na altura dos olhos; no aparo ela varre para fora. */
-	private static final Quadro CRUZADA = q(0, 0.30f, -0.30f, -0.74f, -0.86f, 0.46f, -0.16f, -0.30f, -0.30f, -0.90f), VARRIDA = q(0, 0.56f, -0.10f, -0.86f, 0.30f, 0.72f, -0.62f, 0.72f, -0.30f, -0.60f);
+	private static final Quadro CRUZADA = q(0, 0.30f, -0.30f, -0.74f, -0.86f, 0.46f, -0.16f, -0.34f, -0.82f, -0.46f), VARRIDA = q(0, 0.56f, -0.10f, -0.86f, 0.30f, 0.72f, -0.62f, 0.72f, -0.30f, -0.60f);
 	private static final Quadro[][] CORTES = {
 			{ // de cima da direita para baixo da esquerda
 					q(0.12f, 0.58f, -0.14f, -0.70f, 0.42f, 0.88f, 0.22f, -0.7f, 0.1f, -0.7f),

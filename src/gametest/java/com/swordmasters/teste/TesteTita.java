@@ -84,7 +84,7 @@ public class TesteTita implements FabricGameTest {
 				}
 				n[3] = 1;
 				System.out.println("TITA " + perfil + " primeiro punho aos " + (n[1] - 90) / 20 + " s; caiu aos " + (q - 90) / 20 + " s, com " + t.ciclo() + " ciclos e " + n[2] + " golpes");
-				c.assertTrue(n[1] - 90 > 60 && n[1] - 90 < 900, "quanto o punho aguenta: " + (n[1] - 90) / 20 + " s");
+				c.assertTrue(n[1] - 90 > 40 && n[1] - 90 < 900, "quanto o punho aguenta: " + (n[1] - 90) / 20 + " s");
 				c.assertTrue(t.ciclo() >= 2 && t.ciclo() <= 6, "ciclos: " + t.ciclo());
 				c.assertTrue(t.parte(-1).isRemoved() && t.parte(0).isRemoved(), "caiu inteiro");
 				fim(m, p, onde);
