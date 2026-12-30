@@ -101,7 +101,7 @@ public final class Mineracao {
 			for (BlockPos q : mais) {
 				if (s.isEmpty() || s.getDamage() >= s.getMaxDamage() - 2) break; // nunca quebra a ferramenta no meio do veio
 				BlockState e = m.getBlockState(q);
-				if (!m.canPlayerModifyAt(p, q)) continue;
+				if (!m.canPlayerModifyAt(p, q) || !PlayerBlockBreakEvents.BEFORE.invoker().beforeBlockBreak(m, p, q, e, m.getBlockEntity(q))) continue;
 				List<ItemStack> caiu = p.canHarvest(e) ? Block.getDroppedStacks(e, m, q, null, p, s) : List.of();
 				m.breakBlock(q, false, p);
 				for (ItemStack d : caiu) soltar(m, p, f, q, d);

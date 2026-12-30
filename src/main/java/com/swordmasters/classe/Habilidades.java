@@ -262,7 +262,7 @@ public final class Habilidades {
 				Set<LivingEntity> ja = new HashSet<>();
 				Combate.proteger(p, 3);
 				ligar(p, "escudo", 1);
-				empurrar(p, f.x * 1.9, f.z * 1.9, 0.15);
+				saltar(p, f.x * 1.9, f.z * 1.9, 0.15);
 				som(m, "item.shield.block", pos, 0.7, 2);
 				Agenda.repetir(10, 1, i -> {
 					if (!aqui(p, m)) return;
@@ -420,7 +420,7 @@ public final class Habilidades {
 
 	private static void salto(PlayerEntity p, ServerWorld m, double d, Vec3d f) {
 		Combate.proteger(p, 5);
-		empurrar(p, f.x * 1.2, f.z * 1.2, 0.95);
+		saltar(p, f.x * 1.2, f.z * 1.2, 0.95);
 		som(m, "entity.iron_golem.attack", p.getPos(), 0.7, 2);
 		boolean[] caiu = {false};
 		Agenda.repetir(80, 1, i -> {

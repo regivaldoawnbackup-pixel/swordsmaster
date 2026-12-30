@@ -107,6 +107,23 @@ public class TridenteLancado extends PersistentProjectileEntity {
 		for (TridenteLancado t : Set.copyOf(VOANDO)) if (!t.isRemoved() && p.getUuid().equals(t.quem)) t.pegar(p);
 	}
 
+	/** No fim de cada tick: o dono mudou de mundo ou foi parar longe, então a arma volta na hora, antes que o lugar se descarregue. */
+	public static void passar() {
+		if (VOANDO.isEmpty()) return;
+		for (TridenteLancado t : Set.copyOf(VOANDO)) if (!t.isRemoved() && t.dono() instanceof PlayerEntity p && p.isAlive() && (p.getWorld() != t.getWorld() || p.squaredDistanceTo(t) > 96 * 96)) t.pegar(p);
+	}
+
+	/** Esvazia uma arena sem levar embora o que é dos jogadores: armas no ar voltam para a mão. */
+	public static void varrer(ServerWorld m, net.minecraft.util.math.Box b) {
+		for (Entity e : m.getOtherEntities(null, b, e -> !(e instanceof PlayerEntity))) {
+			if (e instanceof TridenteLancado t && !t.isRemoved() && t.dono() instanceof PlayerEntity p) t.pegar(p);
+			else {
+				if (e instanceof net.minecraft.entity.projectile.TridentEntity t && t.pickupType == PickupPermission.ALLOWED && t.getOwner() instanceof PlayerEntity p) com.swordmasters.Util.dar(p, t.getItemStack().copy());
+				e.discard();
+			}
+		}
+	}
+
 	public static void limpar() {
 		VOANDO.clear();
 	}

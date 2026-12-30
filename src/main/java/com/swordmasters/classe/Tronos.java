@@ -70,7 +70,7 @@ final class Tronos {
 			}
 			case "aurora1" -> {
 				Combate.proteger(p, 8);
-				empurrar(p, 0, 0, 1.1);
+				saltar(p, 0, 0, 1.1);
 				efeito(p, StatusEffects.SLOW_FALLING, 6, 0);
 				som(m, "entity.breeze.jump", pos, 0.8, 2);
 				Agenda.repetir(10, 10, i -> {

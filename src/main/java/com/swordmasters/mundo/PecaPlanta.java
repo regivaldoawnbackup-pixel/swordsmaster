@@ -130,6 +130,8 @@ public class PecaPlanta extends StructurePiece {
 	private static void por(StructureWorldAccess m, Planta p, BlockPos o, BlockBox c, BlockRotation giro) {
 		BlockPos.Mutable q = new BlockPos.Mutable();
 		int[] l = p.ops;
+		boolean pronto = m instanceof net.minecraft.server.world.ServerWorld; // sala montada com o mundo já de pé
+		var ligar = new java.util.LinkedHashSet<BlockPos>();
 		for (int i = 0; i < l.length; i += 7) {
 			BlockState s = p.blocos[l[i]].rotate(giro);
 			BlockPos a = new BlockPos(l[i + 1], l[i + 2], l[i + 3]).rotate(giro), b = new BlockPos(l[i + 4], l[i + 5], l[i + 6]).rotate(giro);
@@ -139,8 +141,14 @@ public class PecaPlanta extends StructurePiece {
 			int z0 = Math.max(c.getMinZ(), o.getZ() + Math.min(a.getZ(), b.getZ())), z1 = Math.min(c.getMaxZ(), o.getZ() + Math.max(a.getZ(), b.getZ()));
 			for (int x = x0; x <= x1; x++) for (int y = y0; y <= y1; y++) for (int z = z0; z <= z1; z++) {
 				m.setBlockState(q.set(x, y, z), s, Block.NOTIFY_LISTENERS);
-				if (liga) m.getChunk(q).markBlockForPostProcessing(q.toImmutable()); // cercas e grades se ligam depois
+				if (!liga) continue;
+				if (pronto) ligar.add(q.toImmutable());
+				else m.getChunk(q).markBlockForPostProcessing(q.toImmutable()); // cercas e grades se ligam depois
 			}
+		}
+		for (int vez = 0; vez < 2; vez++) for (BlockPos u : ligar) { // duas passadas: o muro também olha a forma do que está em cima
+			BlockState s = m.getBlockState(u), n = Block.postProcessState(s, m, u);
+			if (n != s) m.setBlockState(u, n, Block.NOTIFY_LISTENERS | Block.FORCE_STATE);
 		}
 	}
 }

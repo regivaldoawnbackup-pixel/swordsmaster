@@ -137,7 +137,7 @@ public final class Prova {
 	private static void passo(Luta l, ServerWorld m, int n) {
 		Agenda.depois(10, () -> {
 			if (LUTAS.get(l.quem.getUuid()) != l) return;
-			if (!l.eco.isAlive()) return; // quem conta a vitória é morreu()
+			if (l.eco.isDead()) return; // quem conta a vitória é morreu(); se ele só sumiu, a prova acaba logo abaixo
 			PlayerEntity p = l.quem;
 			if (!vale(p) || p.getWorld() != m || l.eco.isRemoved() || p.squaredDistanceTo(l.eco) > 56 * 56 || Agenda.agora() > l.ate) {
 				fim(p.getUuid());

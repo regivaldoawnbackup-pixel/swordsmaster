@@ -150,6 +150,9 @@ public class Dupla implements ModInitializer {
 			case 540 -> manda(a, "ataca 1");
 			case 600 -> {
 				certo("os golpes chegam no rival", b.getHealth() < x[1] || Duelo.fase(a) != Duelo.LUTA, x[1], b.getHealth());
+				Masmorra.entrar(a, 1);
+				Masmorra.sair(a, null);
+				certo("não dá para abrir a masmorra no meio do duelo", !Masmorra.dentro(a) && Duelo.fase(a) == Duelo.LUTA && a.getServerWorld().getRegistryKey() == Masmorra.MUNDO, Masmorra.dentro(a), Duelo.fase(a));
 				manda(a, "foto 4-ana-lutando");
 				manda(b, "foto 4-bento-lutando");
 			}
@@ -228,11 +231,20 @@ public class Dupla implements ModInitializer {
 				manda(b, "foto 8-bento-masmorra");
 			}
 			case 1700 -> {
+				// sai com o machado ainda no ar e um prêmio no chão da arena
+				int livre = a.getInventory().getEmptySlot();
+				a.getInventory().setStack(livre, new ItemStack(Registries.ITEM.get(SwordMasters.id("lua_errante"))));
+				com.swordmasters.lendario.TridenteLancado.lancar(a, a.getServerWorld(), a.getInventory().getStack(livre));
+				var estrela = new net.minecraft.entity.ItemEntity(b.getServerWorld(), b.getX(), b.getY() + 0.2, b.getZ(), new ItemStack(net.minecraft.item.Items.NETHER_STAR));
+				estrela.setPickupDelay(32767);
+				b.getServerWorld().spawnEntity(estrela);
 				manda(a, "acao masmorra 0 2");
 				manda(b, "acao masmorra 0 2");
 			}
 			case 1760 -> {
 				certo("saíram da masmorra", a.getServerWorld().getRegistryKey() == World.OVERWORLD && b.getServerWorld().getRegistryKey() == World.OVERWORLD);
+				int luas = a.getInventory().count(Registries.ITEM.get(SwordMasters.id("lua_errante"))), estrelas = a.getInventory().count(net.minecraft.item.Items.NETHER_STAR) + b.getInventory().count(net.minecraft.item.Items.NETHER_STAR);
+				certo("o machado no ar e o prêmio do chão vieram junto", luas == 1 && estrelas == 1, luas, estrelas);
 				for (ServerPlayerEntity p : new ServerPlayerEntity[]{a, b}) {
 					Niveis.de(p).nivel = Math.max(95, Niveis.de(p).nivel);
 					Niveis.de(p).historia = 5;

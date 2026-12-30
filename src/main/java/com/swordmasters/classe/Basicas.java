@@ -30,7 +30,7 @@ final class Basicas {
 			case "especialista0" -> {
 				Set<LivingEntity> ja = new HashSet<>();
 				Combate.proteger(p, 2);
-				empurrar(p, f.x * 1.7, f.z * 1.7, 0.12);
+				saltar(p, f.x * 1.7, f.z * 1.7, 0.12);
 				som(m, "entity.player.attack.sweep", pos, 1.5, 1.5);
 				Agenda.repetir(8, 1, i -> {
 					if (!aqui(p, m)) return;
@@ -46,7 +46,7 @@ final class Basicas {
 			case "especialista1" -> {
 				ligar(p, "intocavel", 0.7);
 				ligar(p, "contra_salto", 4);
-				empurrar(p, -f.x * 1.3, -f.z * 1.3, 0.42);
+				saltar(p, -f.x * 1.3, -f.z * 1.3, 0.42);
 				roda(m, VENTO, pos, 0.9, 10, 0, 0.2);
 				som(m, "entity.breeze.jump", pos, 1.3, 1.5);
 			}

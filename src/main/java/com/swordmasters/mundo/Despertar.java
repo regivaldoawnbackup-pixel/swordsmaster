@@ -116,7 +116,7 @@ public final class Despertar {
 
 	// ---------- a arena ----------
 	public static void montar(ServerWorld m, BlockPos c) {
-		for (Entity e : m.getOtherEntities(null, new Box(c).expand(50, 40, 50), e -> !(e instanceof PlayerEntity))) e.discard();
+		com.swordmasters.lendario.TridenteLancado.varrer(m, new Box(c).expand(50, 40, 50));
 		int r = 40;
 		PecaPlanta.por(m, Planta.de("arena_tita"), c, new BlockBox(c.getX() - r, c.getY() - 30, c.getZ() - r, c.getX() + r, c.getY() + 40, c.getZ() + r));
 	}
@@ -232,9 +232,9 @@ public final class Despertar {
 		for (ServerPlayerEntity p : gente(l)) {
 			Ficha f = Niveis.de(p);
 			boolean novo = f.fez.add("tita_eras");
-			p.getInventory().offerOrDrop(new ItemStack(Loja.item("coracao_eras"), novo ? 2 : 1));
-			p.getInventory().offerOrDrop(new ItemStack(Loja.item("moeda_alma"), novo ? 60 : 30));
-			if (novo) p.getInventory().offerOrDrop(new ItemStack(Loja.item("coracao_vida"), 2));
+			Util.dar(p, new ItemStack(Loja.item("coracao_eras"), novo ? 2 : 1));
+			Util.dar(p, new ItemStack(Loja.item("moeda_alma"), novo ? 60 : 30));
+			if (novo) Util.dar(p, new ItemStack(Loja.item("coracao_vida"), 2));
 			p.setHealth(p.getMaxHealth());
 			p.sendMessage(tr("volta").formatted(Formatting.GREEN), false);
 			Niveis.salvar(p);

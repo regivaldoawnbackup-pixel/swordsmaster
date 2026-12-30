@@ -93,6 +93,22 @@ public final class Util {
 		e.velocityModified = true;
 	}
 
+	/** Impulso do próprio poder: quem não pode ser empurrado também precisa conseguir avançar e saltar. */
+	public static void saltar(PlayerEntity p, double x, double z, double cima) {
+		if (!vale(p)) return;
+		p.setVelocity(x, cima, z);
+		p.velocityModified = true;
+	}
+
+	/** Entrega ao jogador; o que não couber cai no chão com o nome dele, e volta junto quando ele sai de uma arena. */
+	public static void dar(PlayerEntity p, net.minecraft.item.ItemStack s) {
+		while (!s.isEmpty()) {
+			net.minecraft.item.ItemStack q = s.split(s.getMaxCount());
+			p.getInventory().insertStack(q);
+			if (!q.isEmpty()) p.dropItem(q, false, true);
+		}
+	}
+
 	/** Força positiva afasta do centro; negativa puxa. */
 	public static void empurrarDe(LivingEntity e, Vec3d centro, double forca, double cima) {
 		double dx = e.getX() - centro.x;

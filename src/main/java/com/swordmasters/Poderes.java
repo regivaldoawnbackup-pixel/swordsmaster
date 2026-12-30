@@ -154,7 +154,7 @@ public final class Poderes {
 				});
 			}
 			case VENTO -> {
-				empurrar(p, plana.x * 3.2, plana.z * 3.2, Math.max(0.25, Math.min(0.9, dir.y)));
+				saltar(p, plana.x * 3.2, plana.z * 3.2, Math.max(0.25, Math.min(0.9, dir.y)));
 				efeitoOculto(p, StatusEffects.SLOW_FALLING, 3, 0);
 				som(m, "entity.ender_dragon.flap", pos, 1.5, 1);
 				Set<LivingEntity> feridos = new HashSet<>();
@@ -542,11 +542,11 @@ public final class Poderes {
 			}
 			case DRAGAO -> {
 				proteger(p, 12);
-				empurrar(p, 0, 0, 1.7);
+				saltar(p, 0, 0, 1.7);
 				som(m, "entity.ender_dragon.growl", pos, 0.9, 2);
 				Agenda.depois(18, () -> {
 					Vec3d d = plana(p);
-					empurrar(p, d.x * 1.2, d.z * 1.2, -2.2);
+					saltar(p, d.x * 1.2, d.z * 1.2, -2.2);
 				});
 				boolean[] caiu = {false};
 				Agenda.repetir(40, 2, i -> {

@@ -395,7 +395,7 @@ public final class Duelo {
 
 	/** Ergue a arena com o meio em c. */
 	public static void montar(ServerWorld m, BlockPos c) {
-		for (Entity e : m.getOtherEntities(null, new Box(c).expand(40, 30, 40), e -> !(e instanceof PlayerEntity))) e.discard();
+		com.swordmasters.lendario.TridenteLancado.varrer(m, new Box(c).expand(40, 30, 40));
 		BlockPos.Mutable q = new BlockPos.Mutable();
 		int r = Masmorra.LADO + 2, cx = c.getX(), cz = c.getZ(), y0 = Masmorra.CHAO;
 		for (int x = -r + 1; x < r; x++) for (int z = -r + 1; z < r; z++) {
@@ -483,7 +483,7 @@ public final class Duelo {
 			d.presas.remove(l.quem[i]);
 			int ganha = venceu < 0 ? l.aposta : venceu == i ? l.aposta * 2 : 0;
 			if (ganha == 0) continue;
-			if (p != null) p.getInventory().offerOrDrop(new ItemStack(moeda, ganha));
+			if (p != null) Util.dar(p, new ItemStack(moeda, ganha));
 			else d.presas.put(l.quem[i], ganha); // recebe quando voltar
 		}
 		d.markDirty();
@@ -545,7 +545,7 @@ public final class Duelo {
 		Integer n = d.presas.remove(p.getUuid());
 		if (n == null) return;
 		d.markDirty();
-		p.getInventory().offerOrDrop(new ItemStack(Loja.item("moeda_alma"), n));
+		Util.dar(p, new ItemStack(Loja.item("moeda_alma"), n));
 		p.sendMessage(tr("devolveu", n).formatted(Formatting.GOLD), false);
 	}
 

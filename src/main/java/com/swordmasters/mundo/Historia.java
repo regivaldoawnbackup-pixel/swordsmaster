@@ -368,6 +368,7 @@ public final class Historia {
 			double d = 11 + r.nextDouble() * 3;
 			return s.meio().add(Math.cos(g) * d, 0, Math.sin(g) * d);
 		}
+		if (gente(s).isEmpty()) return s.meio();
 		Vec3d q = chao(s.m, gente(s).get(0), 9, 15, r.nextFloat() * 360, 6);
 		return q == null ? s.meio().add(2, 0, 0) : q;
 	}
@@ -510,7 +511,7 @@ public final class Historia {
 
 	/** Ergue um lugar da história com o meio em c. */
 	public static void montar(ServerWorld m, BlockPos c, String planta) {
-		for (Entity e : m.getOtherEntities(null, new Box(c).expand(40, 30, 40), e -> !(e instanceof PlayerEntity))) e.discard();
+		com.swordmasters.lendario.TridenteLancado.varrer(m, new Box(c).expand(40, 30, 40));
 		BlockPos.Mutable q = new BlockPos.Mutable();
 		int r = Masmorra.LADO + 2, cx = c.getX(), cz = c.getZ(), y0 = Masmorra.CHAO;
 		for (int x = -r + 1; x < r; x++) for (int z = -r + 1; z < r; z++) {
@@ -828,7 +829,7 @@ public final class Historia {
 			Ficha f = Niveis.de(p);
 			if (f.historia == s.cap && f.histEtapa == 1) cumprir(p, f);
 			else if (f.historia != s.cap && !(s.cap == 6 && f.historia > 6)) {
-				p.getInventory().offerOrDrop(new ItemStack(Loja.item("moeda_alma"), 5));
+				Util.dar(p, new ItemStack(Loja.item("moeda_alma"), 5));
 				p.sendMessage(tr("ajuda").formatted(Formatting.GOLD), false);
 			}
 			if (s.lugar().isEmpty()) convidar(p);

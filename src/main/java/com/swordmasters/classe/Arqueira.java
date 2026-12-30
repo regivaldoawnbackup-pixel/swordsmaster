@@ -172,7 +172,7 @@ public final class Arqueira {
 			// salta para trás e solta um leque de flechas
 			case 1 -> {
 				ligar(p, "intocavel", 0.8);
-				empurrar(p, -f.x * 1.25, -f.z * 1.25, 0.5);
+				saltar(p, -f.x * 1.25, -f.z * 1.25, 0.5);
 				p.velocityModified = true;
 				onda(m, VENTO, pos, 3);
 				som(m, "entity.breeze.jump", pos, 1.1, 2);
@@ -294,7 +294,7 @@ public final class Arqueira {
 				onda(m, LUZ, e.getPos(), 3);
 				empurrar(e, v.x * 1.2, v.z * 1.2, 0.35);
 			}
-			empurrar(p, -v.x * 0.5, -v.z * 0.5, 0.1);
+			saltar(p, -v.x * 0.5, -v.z * 0.5, 0.1);
 			p.velocityModified = true;
 		});
 		return true;

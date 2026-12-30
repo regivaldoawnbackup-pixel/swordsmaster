@@ -184,8 +184,18 @@ public final class Masmorra {
 	}
 
 	// ---------- Entrar ----------
+	/** No meio de um duelo, de um capítulo ou do Titã: entrar aqui faria a pessoa perder o lugar de volta. */
+	private static boolean ocupado(PlayerEntity p) {
+		return Duelo.fase(p) >= 0 || Historia.dentro(p) || Despertar.dentro(p);
+	}
+
 	public static void entrar(PlayerEntity quem, int andar) {
 		if (!(quem instanceof ServerPlayerEntity p) || p.getServer() == null || de(p) != null) return;
+		if (!p.isAlive() || p.isSpectator()) return;
+		if (ocupado(p)) {
+			Barra.avisar(p, tr("hi.nao.ocupado"));
+			return;
+		}
 		ServerWorld m = p.getServer().getWorld(MUNDO);
 		if (m == null || andar < 1 || andar > Niveis.de(p).andar + 1) return;
 		if (m.getDifficulty() == Difficulty.PEACEFUL) {
@@ -207,7 +217,7 @@ public final class Masmorra {
 		montar(s);
 		int i = 0;
 		// quem está a até 8 blocos entra junto, cada um com a sua chave
-		for (ServerPlayerEntity q : p.getServerWorld().getPlayers(q -> q == p || q.squaredDistanceTo(p) <= 64 && !q.isSpectator() && de(q) == null)) {
+		for (ServerPlayerEntity q : p.getServerWorld().getPlayers(q -> q == p || q.squaredDistanceTo(p) <= 64 && !q.isSpectator() && de(q) == null && !ocupado(q))) {
 			if (!gastarChave(q)) {
 				avisar(q, "ms_fora");
 				continue;
@@ -217,6 +227,7 @@ public final class Masmorra {
 			f.volta = q.getServerWorld().getRegistryKey().getValue() + " " + q.getX() + " " + q.getY() + " " + q.getZ() + " " + q.getYaw();
 			s.membros.add(q.getUuid());
 			Niveis.salvar(q);
+			q.closeHandledScreen();
 			q.stopRiding();
 			Util.efeitoOculto(q, StatusEffects.RESISTANCE, 5, 4);
 			q.teleport(m, s.c.getX() + 0.5 + i++, s.c.getY() + 1, s.c.getZ() + 0.5, q.getYaw(), 0);
@@ -250,7 +261,7 @@ public final class Masmorra {
 		List<ItemStack> l = Tesouro.tirar(s.m, s.bau);
 		s.bau = null;
 		List<ServerPlayerEntity> g = gente(s);
-		if (!g.isEmpty()) for (int i = 0; i < l.size(); i++) g.get(i % g.size()).getInventory().offerOrDrop(l.get(i));
+		if (!g.isEmpty()) for (int i = 0; i < l.size(); i++) Util.dar(g.get(i % g.size()), l.get(i));
 	}
 
 	private static void montar(Sessao s) {
@@ -271,7 +282,7 @@ public final class Masmorra {
 	}
 
 	private static void limpar(Sessao s) {
-		for (Entity e : s.m.getOtherEntities(null, new Box(s.c).expand(40, 30, 40), e -> !(e instanceof PlayerEntity))) e.discard();
+		com.swordmasters.lendario.TridenteLancado.varrer(s.m, new Box(s.c).expand(40, 30, 40));
 		s.vivos.clear();
 	}
 
@@ -423,7 +434,7 @@ public final class Masmorra {
 			f.andar = n;
 		}
 		o.forEach((i, q) -> {
-			for (int falta = q; falta > 0; falta -= i.getMaxCount()) p.getInventory().offerOrDrop(new ItemStack(i, Math.min(falta, i.getMaxCount())));
+			for (int falta = q; falta > 0; falta -= i.getMaxCount()) Util.dar(p, new ItemStack(i, Math.min(falta, i.getMaxCount())));
 		});
 		for (int k : new int[]{1, 5, 10}) if (n >= k) f.fez.add("andar" + k);
 		titulo(p, tr("ms.vencido", n).copy().formatted(Formatting.GOLD), tr(novo ? "ms.recorde" : "ms.premios").copy().formatted(Formatting.GREEN), 3);
@@ -444,13 +455,20 @@ public final class Masmorra {
 			Util.efeitoOculto(q, StatusEffects.RESISTANCE, 5, 4);
 			q.teleport(s.m, s.c.getX() + 0.5, CHAO + 1, s.c.getZ() + 0.5, q.getYaw(), 0);
 		}
-		if (!tema(s.andar).equals(s.tema)) montar(s);
+		if (!tema(s.andar).equals(s.tema)) {
+			// a sala troca de cara, mas o que está no chão continua lá
+			List<ItemStack> chao = new ArrayList<>();
+			for (ItemEntity e : s.m.getEntitiesByClass(ItemEntity.class, new Box(s.c).expand(40, 30, 40), Entity::isAlive)) chao.add(e.getStack().copy());
+			montar(s);
+			for (ItemStack x : chao) s.m.spawnEntity(new ItemEntity(s.m, s.c.getX() + 0.5, CHAO + 1.2, s.c.getZ() + 0.5, x));
+		}
 		comecar(s);
 	}
 
 	// ---------- Sair ----------
 	public static void sair(PlayerEntity p, String aviso) {
 		Sessao s = de(p);
+		if (s == null && ocupado(p)) return;
 		if (s != null) {
 			if (s.fase == FIM && s.membros.size() == 1) guardarBau(s);
 			s.membros.remove(p.getUuid());
@@ -472,6 +490,7 @@ public final class Masmorra {
 		if (!(quem instanceof ServerPlayerEntity p) || p.getServerWorld().getRegistryKey() != MUNDO) return;
 		MinecraftServer sv = p.getServer();
 		ServerWorld m = v.length == 5 ? sv.getWorld(RegistryKey.of(RegistryKeys.WORLD, Identifier.of(v[0]))) : null;
+		List<ItemStack> chao = catar(p);
 		p.fallDistance = 0;
 		Util.efeitoOculto(p, StatusEffects.RESISTANCE, 3, 4);
 		if (m != null && m.getRegistryKey() != MUNDO) p.teleport(m, Double.parseDouble(v[1]), Double.parseDouble(v[2]), Double.parseDouble(v[3]), Float.parseFloat(v[4]), 0);
@@ -479,6 +498,19 @@ public final class Masmorra {
 			BlockPos o = sv.getOverworld().getSpawnPos();
 			p.teleport(sv.getOverworld(), o.getX() + 0.5, o.getY() + 1, o.getZ() + 0.5, 0, 0);
 		}
+		chao.forEach(x -> Util.dar(p, x));
+	}
+
+	/** O que é da pessoa e ficou no chão da arena (bolsa cheia, por exemplo) vai com ela; o último a sair leva também o que não tem dono. */
+	private static List<ItemStack> catar(ServerPlayerEntity p) {
+		ServerWorld m = p.getServerWorld();
+		boolean ultimo = m.getPlayers(q -> q != p && q.squaredDistanceTo(p) < 100 * 100).isEmpty();
+		List<ItemStack> l = new ArrayList<>();
+		for (ItemEntity e : m.getEntitiesByClass(ItemEntity.class, p.getBoundingBox().expand(60), e -> e.isAlive() && (ultimo || e.getOwner() == p))) {
+			l.add(e.getStack().copy());
+			e.discard();
+		}
+		return l;
 	}
 
 	private static void encerrar(Sessao s) {
@@ -508,6 +540,7 @@ public final class Masmorra {
 	public static void esquecer(PlayerEntity p) {
 		Sessao s = de(p);
 		if (s == null) return;
+		if (s.fase == FIM && s.membros.size() == 1) guardarBau(s); // fechou o jogo com o prêmio ainda no baú
 		s.membros.remove(p.getUuid());
 		if (s.membros.isEmpty()) encerrar(s);
 	}

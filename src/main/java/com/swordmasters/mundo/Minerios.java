@@ -158,8 +158,16 @@ public final class Minerios {
 			double x = 0, y = 0, z = 0, giro = r.nextDouble() * Math.PI * 2, sobe = (r.nextDouble() - 0.5) * 1.1;
 			for (int passo = 0; feitos.size() < quer && passo < quer * 3; passo++) {
 				BlockPos q = c.getOrigin().add((int) Math.round(x), (int) Math.round(y), (int) Math.round(z));
+				if (longe(c.getOrigin(), q)) { // só dá para escrever nos chunks vizinhos: o veio recomeça do meio
+					x = y = z = 0;
+					giro = r.nextDouble() * Math.PI * 2;
+					continue;
+				}
 				por(m, q, k.tipo, feitos);
-				if (feitos.size() < quer && r.nextFloat() < 0.75f - 0.5f * feitos.size() / quer) por(m, q.offset(Direction.random(r)), k.tipo, feitos);
+				if (feitos.size() < quer && r.nextFloat() < 0.75f - 0.5f * feitos.size() / quer) {
+					BlockPos w = q.offset(Direction.random(r));
+					if (!longe(c.getOrigin(), w)) por(m, w, k.tipo, feitos);
+				}
 				giro += (r.nextDouble() - 0.5) * 0.9;
 				sobe = Math.max(-0.9, Math.min(0.9, sobe + (r.nextDouble() - 0.5) * 0.5));
 				double plano = Math.cos(sobe);
@@ -175,8 +183,12 @@ public final class Minerios {
 				}
 			}
 			int cristais = 0;
-			for (BlockPos q : feitos) for (Direction d : Direction.values()) if (cristais < 4 && r.nextFloat() < k.cristal && brotar(m, q, d, k.tipo)) cristais++;
+			for (BlockPos q : feitos) for (Direction d : Direction.values()) if (cristais < 4 && r.nextFloat() < k.cristal && !longe(c.getOrigin(), q.offset(d)) && brotar(m, q, d, k.tipo)) cristais++;
 			return !feitos.isEmpty();
+		}
+
+		private static boolean longe(BlockPos o, BlockPos q) {
+			return Math.abs((q.getX() >> 4) - (o.getX() >> 4)) > 1 || Math.abs((q.getZ() >> 4) - (o.getZ() >> 4)) > 1;
 		}
 
 		private static void por(StructureWorldAccess m, BlockPos q, String tipo, LinkedHashSet<BlockPos> feitos) {

@@ -319,6 +319,7 @@ public class SwordMasters implements ModInitializer {
 	private static void eventos() {
 		ServerTickEvents.END_SERVER_TICK.register(servidor -> {
 			Agenda.passar();
+			com.swordmasters.lendario.TridenteLancado.passar();
 			for (var p : servidor.getPlayerManager().getPlayerList()) {
 				Combate.cuidar(p, Agenda.agora());
 				Rolamento.cuidar(p);
