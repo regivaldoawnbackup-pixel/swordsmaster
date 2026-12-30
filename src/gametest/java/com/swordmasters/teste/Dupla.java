@@ -417,7 +417,10 @@ public class Dupla implements ModInitializer {
 				a.setHealth(a.getMaxHealth());
 				a.timeUntilRegen = 0;
 				b.removeStatusEffect(com.swordmasters.Atordoar.FIRME);
+				var time = com.swordmasters.vila.Clas.de(a); // são do mesmo clã: sem isto o golpe nem chega
+				if (time != null) time.setFriendlyFireAllowed(true);
 				boolean entrou = a.damage(a.getDamageSources().playerAttack(b), 6);
+				if (time != null) time.setFriendlyFireAllowed(false);
 				certo("o machado de ferro apara o outro jogador e o atordoa", !entrou && com.swordmasters.Atordoar.tonto(b), entrou, a.getHealth());
 			}
 			case 3125 -> {
