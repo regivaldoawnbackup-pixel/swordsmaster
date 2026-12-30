@@ -402,9 +402,26 @@ public class Dupla implements ModInitializer {
 				manda(a, "foto 15-ana-apara");
 			}
 			case 3060 -> {
-				certo("o aparo aconteceu", aparou);
+				certo("o aparo aconteceu e atordoou", aparou && com.swordmasters.Atordoar.tonto(agressor), aparou);
 				manda(a, "guarda 0");
 				agressor.discard();
+				a.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(net.minecraft.item.Items.IRON_AXE));
+				aparou = false;
+			}
+			// com um machado de ferro, contra o outro jogador
+			case 3085 -> manda(a, "guarda 1");
+			case 3086, 3087, 3088, 3089, 3090, 3091, 3092, 3093, 3094 -> {
+				if (aparou || !com.swordmasters.Guarda.erguida(a)) return;
+				aparou = true;
+				a.setHealth(a.getMaxHealth());
+				a.timeUntilRegen = 0;
+				b.removeStatusEffect(com.swordmasters.Atordoar.FIRME);
+				boolean entrou = a.damage(a.getDamageSources().playerAttack(b), 6);
+				certo("o machado de ferro apara o outro jogador e o atordoa", !entrou && com.swordmasters.Atordoar.tonto(b), entrou, a.getHealth());
+			}
+			case 3125 -> {
+				certo("o aparo com machado aconteceu, e o atordoamento passou", aparou && !com.swordmasters.Atordoar.tonto(b), aparou);
+				manda(a, "guarda 0");
 				BlockPos c = a.getBlockPos().down(30);
 				a.teleport(m, c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0, 0);
 				b.teleport(m, c.getX() + 2.5, c.getY(), c.getZ() + 0.5, 90, 0);

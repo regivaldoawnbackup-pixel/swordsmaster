@@ -141,7 +141,7 @@ def _placa(k):
     if k=='fornalha':v=anda(s+3,2,15)&dentro;im=brilho(im,v,'f0600c',.5);im=poe(im,v&(g>.55),hexa('ffc050'))
     if k in('umbra','aco'):
         m=(d==4)&((a>10)|(b>10))&~((a>13)&(b>13));m=(d==4)&(((a>=9)&(b==4))|((b>=9)&(a==4)));im=brilho(im,m,veio,.35)
-    if k=='ferrugem':az=ruido(s+3,9,3);im=poe(im,(az>.62)&(d>0),cor(t+.05,rampa(veio,esc=.4,cla=1.35)))
+    if k=='ferrugem':az=ruido(s+3,9,3);im=poe(im,(az>.72)&(d>0),cor(t+.05,rampa(veio,esc=.4,cla=1.35)))
     if k=='carmim':v=anda(s,2,12)&dentro;im=poe(im,v,cor(t-.35,R));im=poe(im,rola(v,1,0)&dentro&~v,cor(t+.12,R))
     if k=='farao':
         A=rampa(veio,esc=.45,cla=1.5);im=poe(im,(d==4),cor(t+.2,A))

@@ -82,7 +82,7 @@ public final class Pegada {
 					q(0.44f, 0.24f, -0.44f, -0.82f, -0.24f, -0.20f, -0.95f, -0.1f, -0.95f, 0.2f),
 					q(0.60f, 0.25f, -0.44f, -0.82f, -0.24f, -0.10f, -0.95f, -0.1f, -0.95f, 0.2f)}};
 	/** A foice em primeira pessoa: em pé ao lado, e a lâmina atravessa a tela inteira, na horizontal. */
-	private static final Quadro FOICE = q(0, 0.50f, -0.50f, -0.88f, 0.02f, 0.92f, -0.38f, -0.30f, -0.08f, -0.95f), CORRIDA_FOICE = q(0, 0.46f, -0.50f, -0.78f, -0.55f, 0.72f, -0.42f, -0.5f, -0.1f, -0.85f);
+	private static final Quadro FOICE = q(0, 0.56f, -0.50f, -0.88f, 0.04f, 0.92f, -0.38f, -0.30f, -0.08f, -0.95f), CORRIDA_FOICE = q(0, 0.58f, -0.52f, -0.80f, -0.20f, 0.86f, -0.46f, -0.42f, -0.1f, -0.90f);
 	private static final Quadro[][] CEIFAS = {
 			{ // colhe da direita para a esquerda
 					q(0.14f, 0.66f, -0.26f, -0.62f, 0.86f, 0.34f, 0.40f, 0.42f, 0, -0.86f),

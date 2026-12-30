@@ -136,7 +136,7 @@ public final class GuardaCliente {
 		float k = quanto(e, delta);
 		if (k <= 0 || !Guarda.comum(s)) return;
 		float v = varre(e, delta), t = tranco(e, delta);
-		m.translate((-0.14f + 0.30f * v) * l * k, (0.08f + 0.10f * v - 0.05f * t) * k, (0.14f - 0.16f * v + 0.10f * t) * k);
+		m.translate((-0.24f + 0.40f * v) * l * k, (0.24f + 0.04f * v - 0.05f * t) * k, (0.14f - 0.16f * v + 0.10f * t) * k);
 		org.joml.Quaternionf q = new org.joml.Quaternionf().rotateX((float) Math.toRadians(-102)).rotateY((float) Math.toRadians(13 * l)).rotateZ((float) Math.toRadians((78 - 50 * v) * l));
 		m.multiply(new org.joml.Quaternionf().slerp(q, k));
 	}

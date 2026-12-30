@@ -2352,6 +2352,7 @@ public class Ensaio implements ClientModInitializer {
 			p.getServerWorld().spawnEntity(z);
 			husk = z;
 		}, p -> {
+			p.setInvulnerable(false);
 			for (int k = 0; k < 2; k++) {
 				int t0 = 12 + k * 46;
 				com.swordmasters.Agenda.depois(t0, () -> MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(true)));
