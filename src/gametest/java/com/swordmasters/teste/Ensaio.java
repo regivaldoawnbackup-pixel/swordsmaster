@@ -2150,9 +2150,131 @@ public class Ensaio implements ClientModInitializer {
 		MinecraftClient.getInstance().execute(() -> net.minecraft.client.option.KeyBinding.onKeyPressed(k));
 	}
 
+	/** Um filme de lado das figuras, no palco de grama: para ver o corpo quadro a quadro. */
+	private void anima(String n, int pula, int quadros, double passo, Filme.Lente l, Consumer<ServerWorld> obra, Runnable poe) {
+		filme("z-" + n, Perspective.FIRST_PERSON, pula, quadros, passo, l, p -> {
+			hora(p, 4000);
+			ServerWorld w = p.getServer().getOverworld();
+			BlockPos c = BlockPos.ofFloored(PALCO);
+			for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) w.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
+			caixa(w, c.add(-15, 0, -8), c.add(15, 12, 14), Blocks.AIR.getDefaultState());
+			caixa(w, c.add(-15, -3, -8), c.add(15, -1, 14), Blocks.GRASS_BLOCK.getDefaultState());
+			if (obra != null) obra.accept(w);
+			base = PALCO;
+			camera(p, w, PALCO.add(0, 1.8, -7), PALCO.add(0, 0.95, 0));
+			com.swordmasters.Agenda.depois(60, () -> MinecraftClient.getInstance().execute(() -> {
+				com.swordmasters.cliente.Figuras.limpa();
+				poe.run();
+			}));
+		}, p -> MinecraftClient.getInstance().execute(com.swordmasters.cliente.Figuras::comeca));
+	}
+
+	private void roteiroMovimento() {
+		String[][] q = {{null, null}, {"dragao_5", "espada_dragao_5"}, {"guerreiro", "espada_agua_5"}, {"guerreiro", "espada_astral_5"}};
+		// andar, parar, correr, frear: a câmera vai junto
+		anima("anda", 0, 200, 2 / 3.0, (s, k) -> {
+			double t = s * 20, x = t < 12 ? 0 : t < 45 ? (t - 12) * 0.216 : t < 66 ? 7.1 : t < 106 ? 7.1 + (t - 66) * 0.28 : 18.3;
+			return new Vec3d[]{PALCO.add(-9 + x * 0.93 + 0.4, 1.25, -4.6), PALCO.add(-9 + x * 0.93 + 0.4, 0.95, 0)};
+		}, w -> {
+			for (int i = 0; i < 4; i++) w.getChunk((BlockPos.ofFloored(PALCO).getX() >> 4) + i, BlockPos.ofFloored(PALCO).getZ() >> 4);
+			caixa(w, BlockPos.ofFloored(PALCO).add(-15, -1, -3), BlockPos.ofFloored(PALCO).add(22, -1, 8), Blocks.GRASS_BLOCK.getDefaultState());
+		}, () -> {
+			for (int i = 0; i < 4; i++) {
+				double x0 = PALCO.x - 12.4 + i * 2.2;
+				com.swordmasters.cliente.Figuras.nova(q[i][0], q[i][1], null, x0, PALCO.y, PALCO.z, -90, (f, t) -> {
+					if (t == 1) f.bate(false);
+					f.e.setSprinting(t >= 66 && t < 106);
+					f.x += t >= 12 && t < 45 ? 0.216 : t >= 66 && t < 106 ? 0.28 : 0;
+				});
+			}
+		});
+		// a sequência de golpes com a parada do acerto, a investida e o golpe do alto
+		String[][] g = {{"guerreiro", "espada_agua_5"}, {"dragao_5", "espada_luz_5"}, {null, "espada_astral_5"}};
+		for (int j = 0; j < 3; j++) {
+			int n = j;
+			anima("luta-" + j, 0, 220, 0.5, (s, k) -> new Vec3d[]{PALCO.add(2.4, 1.35, -3.5), PALCO.add(0.1, 1.0, 0)}, null, () -> com.swordmasters.cliente.Figuras.nova(g[n][0], g[n][1], null, PALCO.x, PALCO.y, PALCO.z + 0.3, -120, (f, t) -> {
+				int u = t < 44 ? t : -1;
+				if (u >= 0 && u % 12 == 4) f.bate(false);
+				if (u >= 0 && u % 12 == 8) f.acertou();
+				// investida: recua, corre e bate
+				if (t == 48) {
+					f.x = PALCO.x - 2.6;
+					f.z = PALCO.z + 1.8;
+				}
+				boolean corre = t >= 52 && t < 62;
+				f.e.setSprinting(corre || t == 62);
+				if (corre) {
+					f.x += 0.24;
+					f.z -= 0.14;
+				}
+				if (t == 61) f.bate(false);
+				if (t == 65) f.acertou();
+				// do alto
+				double h = 0, v = 0.42;
+				for (int i = 0; i < t - 80; i++) {
+					h += v;
+					v = (v - 0.08) * 0.98;
+				}
+				f.chao = t <= 80 || h <= 0;
+				f.y = PALCO.y + (t <= 80 ? 0 : Math.max(0, h));
+				if (t == 86) f.bate(false);
+			}));
+		}
+		// virar parado, cair de muito alto, escada, nadar em pé e voar
+		anima("resto", 0, 210, 2 / 3.0, (s, k) -> new Vec3d[]{PALCO.add(0, 1.9, -7.4), PALCO.add(0, 1.35, 0)}, w -> {
+			BlockPos c = BlockPos.ofFloored(PALCO);
+			caixa(w, c.add(-2, 0, 1), c.add(-2, 9, 1), Blocks.STONE_BRICKS.getDefaultState());
+			caixa(w, c.add(-2, 0, 0), c.add(-2, 9, 0), Blocks.LADDER.getDefaultState());
+			caixa(w, c.add(-6, 0, -1), c.add(-4, 1, 1), Blocks.GLASS.getDefaultState());
+			caixa(w, c.add(-5, 0, 0), c.add(-5, 1, 0), Blocks.WATER.getDefaultState());
+		}, () -> {
+			com.swordmasters.cliente.Figuras.nova("guerreiro", "espada_dragao_5", null, PALCO.x + 5, PALCO.y, PALCO.z, 180, (f, t) -> {
+				if (t == 1) f.bate(false);
+				if (t > 30 && t < 110) f.olha = f.corpo = 180 + 70 * (float) Math.sin((t - 30) * 0.07);
+			});
+			com.swordmasters.cliente.Figuras.nova(null, null, null, PALCO.x + 2.6, PALCO.y + 12, PALCO.z, 215, (f, t) -> {
+				double h = 12, v = 0;
+				for (int i = 0; i < t - 12; i++) {
+					v = (v - 0.08) * 0.98;
+					h += v;
+				}
+				f.chao = h <= 0;
+				f.y = PALCO.y + Math.max(0, h);
+			});
+			com.swordmasters.cliente.Figuras.nova("guerreiro", null, null, PALCO.x + 0.3, PALCO.y, PALCO.z, 180, (f, t) -> {});
+			com.swordmasters.cliente.Figuras.nova(null, null, null, PALCO.x - 2, PALCO.y, PALCO.z - 0.1, 0, (f, t) -> {
+				f.chao = false;
+				f.y = PALCO.y + 0.2 + (t < 70 ? t : 140 - t) * 0.09;
+			});
+			com.swordmasters.cliente.Figuras.nova(null, "espada_fogo_5", null, PALCO.x - 5, PALCO.y + 0.25, PALCO.z, 180, (f, t) -> {
+				f.chao = false;
+				f.y = PALCO.y + 0.35 + 0.1 * Math.sin(t * 0.12);
+			});
+		});
+		anima("voa", 0, 120, 2 / 3.0, (s, k) -> new Vec3d[]{PALCO.add(-7 + s * 7.2, 4.6, -4.4), PALCO.add(-7 + s * 7.2, 3.9, 0)}, null, () -> {
+			for (int i = 0; i < 3; i++) {
+				int n = i;
+				com.swordmasters.cliente.Figuras.nova(i == 1 ? "dragao_5" : i == 2 ? "guerreiro" : null, i == 0 ? null : i == 1 ? "espada_dragao_5" : "adaga_fogo_2", i == 2 ? "adaga_agua_2" : null, PALCO.x - 7 - i * 1.4, PALCO.y + 4.6 - i, PALCO.z, -90, (f, t) -> {
+					f.e.startFallFlying();
+					f.chao = false;
+					f.x += 0.36;
+					f.y = PALCO.y + 4.6 - n + 0.25 * Math.sin(t * 0.2);
+				});
+			}
+		});
+		// as lâminas de perto, girando devagar para o reflexo correr
+		anima("laminas", 0, 150, 2 / 3.0, (s, k) -> new Vec3d[]{PALCO.add(3.0 - 6 * k, 1.5, -2.5), PALCO.add(3.0 - 6 * k, 1.12, 0)}, null, () -> {
+			String[] a = {"espada_fogo_5", "espada_luz_5", "espada_gelo_5", "espada_supremo_5", "espada_raio_5"};
+			for (int i = 0; i < a.length; i++) com.swordmasters.cliente.Figuras.nova(i % 2 == 0 ? "guerreiro" : null, a[i], null, PALCO.x + 3.4 - i * 1.7, PALCO.y, PALCO.z, 160, (f, t) -> {
+				if (t % 46 == 1) f.bate(false);
+			});
+		});
+	}
+
 	private void roteiroFilmes() {
 		var olho = Perspective.FIRST_PERSON;
 		var fora = Perspective.THIRD_PERSON_BACK;
+		roteiroMovimento();
 		// a: o herói
 		filme("a-tita", fora, 6, 165, 2 / 3.0, (s, k) -> vai(k, new Vec3d(3.4, 0.9, 7.4), new Vec3d(-1.2, 2.2, 5.4), new Vec3d(-0.4, 5.5, -10), new Vec3d(0, 8.5, -12)), p -> {
 			titaNaArena(p);

@@ -39,7 +39,7 @@ public final class Postura {
 		Item item;
 		boolean batia, vale;
 		int antes, vez = -1;
-		float inicio = -1000, usou = -1000, visto = -2000;
+		float inicio = -1000, usou = -1000, visto = -2000, travou = -1, caiu = -3000;
 		Pose agora, de;
 	}
 
@@ -76,6 +76,22 @@ public final class Postura {
 					q(0.42f, -1, 1.6f, -10, 0, -0.35f, -0.94f, 0, 0.94f, -0.35f, 2, 14, -40, 34),
 					q(0.54f, -0.6f, 9.4f, -8, 0, 0.46f, -0.89f, 0, 0.89f, 0.46f, 0, 26, -46, 38),
 					q(0.80f, -0.6f, 9.8f, -7.6f, 0, 0.50f, -0.86f, 0, 0.86f, 0.50f, 0, 26, -44, 36)}};
+	/** Batendo no meio da corrida: um passo fundo e a lâmina rente, da esquerda para a direita. */
+	private static final Pose[] INVESTIDA = {
+			q(0.17f, 5.2f, 9, -3.6f, 0.62f, 0.34f, 0.70f, -0.30f, -0.20f, -0.93f, -48, 24, 34, -34),
+			q(0.36f, -2, 6.6f, -10, -0.12f, 0.02f, -0.99f, -0.97f, -0.10f, 0.12f, 4, 28, -46, 38),
+			q(0.52f, -10, 4.2f, -5.4f, -0.93f, -0.20f, 0.30f, -0.32f, 0, -0.95f, 46, 20, -50, 42),
+			q(0.80f, -10.2f, 3.8f, -4.6f, -0.88f, -0.26f, 0.40f, -0.40f, 0, -0.91f, 46, 18, -46, 38)};
+	private static final Pose[] INVESTIDA_HASTE = {
+			q(0.18f, -7.4f, 8.6f, 3.4f, 0.10f, 0.02f, -0.99f, 0, 0.99f, 0.02f, 50, 14, 32, -30),
+			q(0.38f, -1.6f, 5.6f, -10.2f, 0.04f, 0.04f, -1, 0, 1, 0.04f, -18, 28, -50, 44),
+			q(0.74f, -1.6f, 5.8f, -9.8f, 0.04f, 0.06f, -1, 0, 1, 0.06f, -16, 27, -48, 42)};
+	/** Batendo no ar: a arma sobe acima da cabeça e desce com o peso do corpo. */
+	private static final Pose[] MERGULHO = {
+			q(0.24f, -1, -8, -0.6f, 0, -0.16f, 0.98f, 0, -0.98f, -0.16f, 6, -16, 30, -14),
+			q(0.42f, -1, 1.6f, -10, 0, -0.28f, -0.96f, 0, 0.96f, -0.28f, 2, 22, -22, 34),
+			q(0.56f, -0.6f, 10.6f, -7.6f, 0, 0.60f, -0.80f, 0, 0.80f, 0.60f, 0, 38, -52, 46),
+			q(0.84f, -0.6f, 11, -7.2f, 0, 0.64f, -0.77f, 0, 0.77f, 0.64f, 0, 38, -50, 44)};
 	private static final Pose[][] ESTOCADAS = {
 			{
 					q(0.24f, -7, 8, 3, 0.10f, -0.05f, -0.99f, 0, 0.99f, -0.05f, 46, -4, 28, -18),
@@ -96,6 +112,71 @@ public final class Postura {
 
 	private static Pose entre(Pose a, Pose b, float k) {
 		return new Pose(0, new Vector3f(a.mao).lerp(b.mao, k), new Quaternionf(a.giro).slerp(b.giro, k), MathHelper.lerp(k, a.tronco, b.tronco), MathHelper.lerp(k, a.inclina, b.inclina), MathHelper.lerp(k, a.direita, b.direita), MathHelper.lerp(k, a.esquerda, b.esquerda), MathHelper.lerp(k, a.volta, b.volta));
+	}
+
+	// ---------- curvas ----------
+
+	private static float hermite(float a, float b, float ma, float mb, float x) {
+		float x2 = x * x, x3 = x2 * x;
+		return (2 * x3 - 3 * x2 + 1) * a + (x3 - 2 * x2 + x) * ma + (3 * x2 - 2 * x3) * b + (x3 - x2) * mb;
+	}
+
+	/** O ritmo de um ponto da curva: a inclinação entre o vizinho de trás e o da frente. Nas pontas, parado. */
+	private static float ritmo(float antes, float depois, float tempo, float trecho) {
+		return tempo <= 0 ? 0 : (depois - antes) / tempo * trecho * 0.88f;
+	}
+
+	/**
+	 * Um movimento só, em vez de retas emendadas: a mão passa pelos pontos b e c numa curva, sem parar em cada um.
+	 * a e d são os vizinhos (nulos nas pontas) e t os quatro tempos.
+	 */
+	static Vector3f curva(Vector3f a, Vector3f b, Vector3f c, Vector3f d, float[] t, float x) {
+		float l = t[2] - t[1];
+		float[] r = new float[3];
+		for (int i = 0; i < 3; i++) r[i] = hermite(b.get(i), c.get(i), a == null ? 0 : ritmo(a.get(i), c.get(i), t[2] - t[0], l), d == null ? 0 : ritmo(b.get(i), d.get(i), t[3] - t[1], l), x);
+		return new Vector3f(r[0], r[1], r[2]);
+	}
+
+	static Quaternionf curva(Quaternionf a, Quaternionf b, Quaternionf c, Quaternionf d, float[] t, float x) {
+		Quaternionf q = perto(c, b), p = a == null ? null : perto(a, b), s = d == null ? null : perto(d, q);
+		float l = t[2] - t[1];
+		float[] vb = {b.x, b.y, b.z, b.w}, vq = {q.x, q.y, q.z, q.w}, r = new float[4];
+		float[] vp = p == null ? null : new float[]{p.x, p.y, p.z, p.w}, vs = s == null ? null : new float[]{s.x, s.y, s.z, s.w};
+		for (int i = 0; i < 4; i++) r[i] = hermite(vb[i], vq[i], vp == null ? 0 : ritmo(vp[i], vq[i], t[2] - t[0], l), vs == null ? 0 : ritmo(vb[i], vs[i], t[3] - t[1], l), x);
+		Quaternionf o = new Quaternionf(r[0], r[1], r[2], r[3]);
+		return o.lengthSquared() < 1e-4f ? new Quaternionf(b).slerp(c, x) : o.normalize();
+	}
+
+	/** O mesmo giro, com o sinal que dá o caminho mais curto. */
+	private static Quaternionf perto(Quaternionf q, Quaternionf de) {
+		return q.dot(de) < 0 ? new Quaternionf(-q.x, -q.y, -q.z, -q.w) : new Quaternionf(q);
+	}
+
+	private static float curva(float a, float b, float c, float d, boolean ini, boolean fim, float[] t, float x) {
+		float l = t[2] - t[1];
+		return hermite(b, c, ini ? 0 : ritmo(a, c, t[2] - t[0], l), fim ? 0 : ritmo(b, d, t[3] - t[1], l), x);
+	}
+
+	/** O tempo do golpe com a parada do acerto: quase congela quando a lâmina entra e depois recupera o atraso. */
+	static float tempo(float x, float travou) {
+		if (travou < 0 || x <= travou) return x;
+		float y = x - travou, dura = 2.4f, anda = 0.10f;
+		if (y < dura) return travou + y * anda;
+		float r = MathHelper.clamp((y - dura) / 4, 0, 1);
+		return x - dura * (1 - anda) * (1 - r * r * (3 - 2 * r));
+	}
+
+	/** A lâmina acertou alguém agora. */
+	static void acertou(Entity e) {
+		Luta l = LUTAS.get(e.getId());
+		if (l != null && l.travou < 0 && e.age - l.inicio < DURA) l.travou = e.age - l.inicio;
+		Pegada.acertou(e);
+	}
+
+	/** O golpe de agora: 0 saque, 1 a 3 a sequência, 4 investida, 5 do alto; -1 nenhum. */
+	static int vez(Entity e) {
+		Luta l = LUTAS.get(e.getId());
+		return l == null || e.age - l.inicio > DURA ? -1 : l.vez;
 	}
 
 	static boolean katana(Item i) {
@@ -131,12 +212,19 @@ public final class Postura {
 			}
 			boolean bate = p.handSwinging && p.preferredHand != Hand.OFF_HAND, novo = bate && (!l.batia || p.handSwingTicks < l.antes);
 			l.batia = bate;
+			if (l.vez == 5 && l.inicio != l.caiu && p.isOnGround() && p.age - l.inicio < DURA + 4) { // o golpe do alto chegou ao chão
+				l.caiu = l.inicio;
+				Corpo.poeira(p, 16, 0.24);
+				p.getWorld().playSound(p.getX(), p.getY(), p.getZ(), p.getSteppingBlockState().getSoundGroup().getBreakSound(), SoundCategory.PLAYERS, 0.7f, 0.65f, false);
+			}
 			l.antes = p.handSwingTicks;
 			if (!Pegada.segura(i)) continue;
 			if (novo && p.age - l.inicio > DURA * 0.55f) {
 				boolean saca = katana(i) && guardada(p, 0) > 0.4f;
-				l.vez = saca ? 0 : p.age - l.inicio > 32 || l.vez < 0 ? 1 : l.vez % 3 + 1;
+				boolean alto = !p.isOnGround() && !p.isTouchingWater() && !p.isFallFlying() && !p.isClimbing() && !p.getAbilities().flying && p.getY() - p.prevY < 0.12;
+				l.vez = saca ? 0 : alto ? 5 : p.isSprinting() && p.isOnGround() ? 4 : p.age - l.inicio > 32 || l.vez < 0 ? 1 : l.vez % 3 + 1;
 				l.inicio = p.age;
+				l.travou = -1;
 				if (saca) som(p, 1.75f);
 			}
 			if (novo || p.isUsingItem()) l.usou = p.age;
@@ -180,7 +268,7 @@ public final class Postura {
 		l.vale = false;
 		if (!pode(e)) return null;
 		Item i = e.getMainHandStack().getItem();
-		float g = guardada(e, delta), u = (e.age + delta - l.inicio) / DURA;
+		float g = guardada(e, delta), u = tempo(e.age + delta - l.inicio, l.travou) / DURA;
 		if (g >= 1) {
 			l.agora = BAINHA;
 			return null;
@@ -194,8 +282,8 @@ public final class Postura {
 				l.visto = l.inicio;
 				l.de = l.agora;
 			}
-			Pose[] unico = l.vez > 0 ? CorpoMonstro.daArma(i, new String[]{"A", "B", "C"}[(l.vez - 1) % 3]) : null;
-			l.agora = golpe(unico != null && unico.length > 0 ? unico : l.vez == 0 ? SAQUE : haste ? ESTOCADAS[(l.vez - 1) % 2] : CORTES[(l.vez - 1) % 3], l.de, parada, u);
+			Pose[] unico = l.vez > 0 && l.vez < 4 ? CorpoMonstro.daArma(i, new String[]{"A", "B", "C"}[(l.vez - 1) % 3]) : null;
+			l.agora = golpe(unico != null && unico.length > 0 ? unico : l.vez == 0 ? SAQUE : l.vez == 4 ? haste ? INVESTIDA_HASTE : INVESTIDA : l.vez == 5 ? MERGULHO : haste ? ESTOCADAS[(l.vez - 1) % 2] : CORTES[(l.vez - 1) % 3], l.de, parada, u);
 		} else {
 			if (l.agora.volta != 0) l.agora = new Pose(0, l.agora.mao, l.agora.giro, l.agora.tronco, l.agora.inclina, l.agora.direita, l.agora.esquerda, 0); // completou a volta
 			l.agora = entre(l.agora, parada, 1 - (float) Math.exp(-dt * 13));
@@ -207,11 +295,14 @@ public final class Postura {
 	private static Pose golpe(Pose[] k, Pose de, Pose fim, float u) {
 		int n = 0;
 		while (n < k.length && k[n].t <= u) n++;
-		Pose a = n == 0 ? de : k[n - 1], b = n == k.length ? fim : k[n];
+		Pose a = n == 0 ? de : k[n - 1], b = n == k.length ? fim : k[n], z = n == 0 ? null : n == 1 ? de : k[n - 2], y = n == k.length ? null : n + 1 == k.length ? fim : k[n + 1];
 		if (n == k.length && a.volta != 0) a = new Pose(a.t, a.mao, a.giro, a.tronco, a.inclina, a.direita, a.esquerda, 0);
 		float ta = n == 0 ? 0 : a.t, tb = n == k.length ? 1 : b.t, x = MathHelper.clamp((u - ta) / (tb - ta), 0, 1);
-		if (n == 0 || n == k.length) x = x * x * (3 - 2 * x);
-		return entre(a, b, x);
+		float[] t = {n <= 1 ? 0 : k[n - 2].t, ta, tb, n + 1 >= k.length ? 1 : k[n + 1].t};
+		boolean ini = z == null, acaba = y == null;
+		Pose p = ini ? a : z, q = acaba ? b : y;
+		return new Pose(0, curva(ini ? null : z.mao, a.mao, b.mao, acaba ? null : y.mao, t, x), curva(ini ? null : z.giro, a.giro, b.giro, acaba ? null : y.giro, t, x), curva(p.tronco, a.tronco, b.tronco, q.tronco, ini, acaba, t, x), curva(p.inclina, a.inclina, b.inclina, q.inclina, ini, acaba, t, x),
+				curva(p.direita, a.direita, b.direita, q.direita, ini, acaba, t, x), curva(p.esquerda, a.esquerda, b.esquerda, q.esquerda, ini, acaba, t, x), MathHelper.lerp(x, a.volta, b.volta));
 	}
 
 	/** A segunda arma: em guarda do outro lado, ou no corte dela, tudo espelhado. */
@@ -224,7 +315,7 @@ public final class Postura {
 	/** 0 parado; de 0 a 1 durante o golpe. */
 	static float golpeando(Entity e, float delta) {
 		Luta l = LUTAS.get(e.getId());
-		float u = l == null ? 0 : (e.age + delta - l.inicio) / DURA;
+		float u = l == null ? 0 : tempo(e.age + delta - l.inicio, l.travou) / DURA;
 		return u > 0 && u < 1 ? u : 0;
 	}
 

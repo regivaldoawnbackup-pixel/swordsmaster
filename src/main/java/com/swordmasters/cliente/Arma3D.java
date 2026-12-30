@@ -88,6 +88,19 @@ public final class Arma3D {
 		for (Malha.Osso o : Malha.de(m.malha).ossos) Malha.desenhar(o, p.peek(), v, luz, sobre, -1);
 	}
 
+	/** Na mão de alguém: o veio pulsa e o aço reflete a luz conforme a lâmina gira. */
+	private static void acesa(Modelo m, ItemStack s, MatrixStack p, VertexConsumerProvider vcp, int luz, int sobre) {
+		float bate = quem.handSwinging ? MathHelper.sin(quem.getHandSwingProgress(MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(true)) * MathHelper.PI) : 0;
+		Malha a = Malha.de(m.malha);
+		VertexConsumer v = ItemRenderer.getDirectItemGlintConsumer(vcp, RenderLayer.getEntityCutoutNoCull(m.textura), true, s.hasGlint());
+		for (Malha.Osso o : a.ossos) Malha.viva(o, p.peek(), v, luz, sobre, bate);
+		if (p.peek().getPositionMatrix().getTranslation(new org.joml.Vector3f()).lengthSquared() > 24 * 24) return;
+		// no escuro quase não há o que refletir
+		float claro = Math.max(net.minecraft.client.render.LightmapTextureManager.getBlockLightCoordinates(luz), net.minecraft.client.render.LightmapTextureManager.getSkyLightCoordinates(luz)) / 15f;
+		VertexConsumer r = vcp.getBuffer(RenderLayer.getEyes(BRANCO));
+		for (Malha.Osso o : a.ossos) Malha.reflexo(o, p.peek(), r, o.alto() * 0.34f, (0.16f + 0.40f * claro) * (1 + 0.6f * bate), 0xFFFAF0);
+	}
+
 	/** As mesmas posições do escudo do jogo, com o modelo de cada elemento. */
 	private static void escudo(Modelo m, ItemStack s, ModelTransformationMode modo, boolean l, MatrixStack p, VertexConsumerProvider vcp, int luz, int sobre) {
 		boolean d = quem != null && Arsenal.defendendo(quem);
@@ -268,7 +281,8 @@ public final class Arma3D {
 			default -> { }
 		}
 		if (!pega) p.translate(-0.5f, -0.5f, -0.5f);
-		malha(m, s, p, vcp, luz, sobre);
+		if (viva && Estado.ficha.efeitos < 2) acesa(m, s, p, vcp, luz, sobre);
+		else malha(m, s, p, vcp, luz, sobre);
 		if (modo.isFirstPerson() && Postura.naBainha(quem, s.getItem())) {
 			bainha(m, s, p, vcp, luz);
 			p.pop();

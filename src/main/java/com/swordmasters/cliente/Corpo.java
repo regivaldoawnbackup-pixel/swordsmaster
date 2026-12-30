@@ -37,11 +37,16 @@ public final class Corpo {
 	static final class Feito {
 		final Membro bracoD = new Membro(), bracoE = new Membro(), pernaD = new Membro(), pernaE = new Membro();
 		Quaternionf armaD, armaE;
-		boolean vale, inteiro, leve;
+		boolean vale, inteiro, leve, levantou;
 		float quando = -1, dt, fase, anda, corre, agacha, ar, sobe, pouso, amassa, vira, rumo, frente = -1, lado, livreD = 1, livreE = 1;
+		/** Inclinação de quem arranca e freia, e a velocidade dela; quanto tempo parado; quedas, água, voo e escada. */
+		float pende, vpende, tomba, vtomba, antes, antesLado, ocio, queda, tres, boia, paira, degrau;
+		/** Para onde os pés ficaram virados, onde estavam no quadro anterior e quanto estão erguidos ao trocar de base. */
+		float plantado, gira;
+		final float[] peZ = {99, 99}, ergue = new float[2];
 		double alto;
 		int chao;
-		float tronco, inclina;
+		float tronco, inclina, rola;
 	}
 
 	private static final float JOELHO = 6, COTOVELO = 4, MACIO = 1.2f, PX = 0.9375f / 16;
@@ -62,7 +67,29 @@ public final class Corpo {
 
 	static void passo(MinecraftClient mc) {
 		if (mc.world == null) FEITOS.clear();
-		else FEITOS.keySet().removeIf(k -> mc.world.getEntityById(k) == null);
+		else {
+			FEITOS.keySet().removeIf(k -> mc.world.getEntityById(k) == null);
+			if (mc.isPaused()) return;
+			for (AbstractClientPlayerEntity p : mc.world.getPlayers()) {
+				Feito c = FEITOS.get(p.getId());
+				if (c == null || !p.isOnGround()) continue;
+				if (c.pende < -5.5f && c.corre > 0.12f) poeira(p, 2, 0.06); // freando: o pé raspa no chão
+				if (c.tres > 0.55f && !c.levantou) poeira(p, 14, 0.2);
+				c.levantou = c.tres > 0.55f;
+			}
+		}
+	}
+
+	/** O chão que voa em volta dos pés. */
+	static void poeira(AbstractClientPlayerEntity p, int quantas, double forca) {
+		var chao = p.getSteppingBlockState();
+		if (chao.isAir() || Estado.ficha.efeitos > 1) return;
+		var r = p.getRandom();
+		var po = new net.minecraft.particle.BlockStateParticleEffect(net.minecraft.particle.ParticleTypes.BLOCK, chao);
+		for (int i = 0; i < quantas; i++) {
+			double a = r.nextDouble() * MathHelper.TAU, x = Math.cos(a), z = Math.sin(a), d = 0.2 + r.nextDouble() * 0.35;
+			p.getWorld().addParticle(po, p.getX() + x * d, p.getY() + 0.08, p.getZ() + z * d, x * forca, 0.06 + r.nextDouble() * forca * 0.7, z * forca);
+		}
 	}
 
 	/** A dobra não é um corte: cresce de um pouco antes até um pouco depois da junta. */
@@ -95,9 +122,17 @@ public final class Corpo {
 		Feito c = FEITOS.computeIfAbsent(e.getId(), k -> new Feito());
 		c.vale = c.inteiro = c.leve = false;
 		c.armaD = c.armaE = null;
-		if (Estado.ficha.semCorpo || e.isSpectator() || e.isSleeping() || e.isDead() || e.isFallFlying() || e.isUsingRiptide()) return;
+		if (Estado.ficha.semCorpo || e.isSpectator() || e.isSleeping() || e.isDead() || e.isUsingRiptide()) return;
+		if (e.isFallFlying()) {
+			voa(c, e, idade, corpo, delta);
+			return;
+		}
 		boolean emPe = e.getPose() == EntityPose.STANDING || e.getPose() == EntityPose.CROUCHING;
-		if (!emPe || e.hasVehicle() || e.isClimbing() || e.isTouchingWater() && !e.isOnGround()) {
+		if (emPe && e.isClimbing() && !e.isOnGround() && !e.hasVehicle()) {
+			escala(c, e, idade, delta);
+			return;
+		}
+		if (!emPe || e.hasVehicle()) {
 			c.leve = true;
 			c.quando = -1;
 			return;
@@ -115,24 +150,38 @@ public final class Corpo {
 			dano = x < 0.2f ? x / 0.2f : 1 - (x - 0.2f) / 0.8f;
 		}
 		float s = MathHelper.sin(MathHelper.TAU * (c.fase - 0.02f)), dois = MathHelper.cos(2 * MathHelper.TAU * (c.fase - 0.12f)), respira = MathHelper.sin(idade * 0.08f) * (1 - anda), sobe = (c.sobe + 1) / 2;
+		// parado há um tempo, o peso passa de uma perna para a outra; caindo de muito alto, o corpo se debate
+		float peso = vitrine ? 0 : MathHelper.sin(idade * 0.031f) * c.ocio, cai = vitrine ? 0 : c.queda, boia = vitrine ? 0 : c.boia, paira = vitrine ? 0 : c.paira, tres = vitrine || bate ? 0 : c.tres * (1 - 0.6f * anda), rema = MathHelper.sin(idade * 0.16f);
 		float avante = -c.frente; // 1 para a frente, -1 de costas
 
 		// o tronco
-		float inc = (armado ? arma.inclina() : 1.5f) + (bate ? 0 : mais(corre, 4, armado ? 11 : 17) * anda * (avante > 0 ? avante : avante * 0.5f)) + c.agacha * 17 + c.amassa * 16 - dano * 14 + ar * mais(sobe, -2, 6) + rola * 30;
-		float tr = (armado ? arma.tronco() : 0) + anda * (bate ? 0.5f : 1) * s * mais(corre, 5, 9) * avante + olha * (armado ? 0.8f : 0.3f) + dano * 9;
+		float inc = (armado ? arma.inclina() : 1.5f) + (bate ? 0 : mais(corre, 4, armado ? 11 : 17) * anda * (avante > 0 ? avante : avante * 0.5f)) + c.agacha * 17 + c.amassa * 16 - dano * 14 + ar * (1 - boia) * (1 - paira) * mais(sobe, -2, 6) + rola * 30 + (vitrine ? 0 : c.pende * (bate ? 0.4f : 1)) + tres * 34 + cai * 14 + boia * (6 + 16 * anda * avante) + paira * 24 * anda * avante + MathHelper.sin(idade * 0.08f + 0.9f) * 0.7f * (1 - anda);
+		float tr = (armado ? arma.tronco() : 0) + anda * (bate ? 0.5f : 1) * s * mais(corre, 5, 9) * avante + olha * (armado ? 0.8f : 0.3f) + dano * 9 + peso * 3.4f + tres * 16;
 		float soco = e.getHandSwingProgress(delta);
 		if (!armado && soco > 0) tr += MathHelper.sin(MathHelper.sqrt(soco) * MathHelper.TAU) * 11.5f * (braco(e) == Arm.LEFT ? -1 : 1);
 		tr = MathHelper.clamp(tr, -75, 75);
 		c.tronco = rad(tr);
 		c.inclina = rad(inc);
-		Quaternionf torso = new Quaternionf().rotationYXZ(c.tronco, c.inclina, 0);
+		Quaternionf torso = new Quaternionf().rotationYXZ(c.tronco, c.inclina, rad(peso * 1.6f));
+		c.rola = rad(peso * 1.6f);
 
 		// os pés: a base da guarda, a passada, o ar e o rolamento
-		float firme = anda * (bate ? 0.45f : 1), longe = 0;
+		float firme = anda * (bate ? 0.45f : 1), longe = 0, preso = vitrine ? 0 : MathHelper.clamp(MathHelper.wrapDegrees(corpo - c.plantado), -40, 40) * (1 - anda) * (1 - ar);
 		Vector3f[] pes = new Vector3f[2];
 		for (int i = 0; i < 2; i++) {
 			float l = i == 0 ? -1 : 1;
 			Vector3f b = armado ? new Vector3f(l * 2.5f, 0, 11 * MathHelper.sin(rad(i == 0 ? arma.direita() : arma.esquerda()))) : new Vector3f(l * 2.1f, 0, i == 0 ? 0.9f : -0.7f);
+			if (!vitrine) { // trocar de base é dar um passo: o pé que muda de lugar sai do chão
+				float v = c.dt <= 0 || c.peZ[i] > 90 ? 0 : Math.abs(b.z - c.peZ[i]) / c.dt;
+				if (c.dt > 0) {
+					c.ergue[i] = mais(1 - (float) Math.exp(-c.dt * 0.9f), c.ergue[i], MathHelper.clamp(v * 0.75f - 0.15f, 0, 2.6f));
+					c.peZ[i] = b.z;
+				}
+				b.y += c.ergue[i];
+				// virar parado também: os pés ficam onde estavam e acompanham um de cada vez
+				b.rotateY(-rad(preso)).add(0, Math.max(0, MathHelper.sin(idade * 0.62f + i * MathHelper.PI)) * c.gira * 1.9f * (1 - anda), 0);
+				b.lerp(new Vector3f(l * 2.8f, 0, i == 0 ? 6.4f : -4.2f), tres);
+			}
 			float f = (c.fase + i * 0.5f) % 1, lado = Math.abs(c.lado), abre = mais(corre, 6.6f, 8.6f) * mais(c.agacha, 1, 0.72f) * (avante < 0 ? 0.8f : 1) * (1 - 0.45f * lado), chao = mais(corre, 0.54f, 0.40f), z, h = 0;
 			if (f < chao) z = -abre + 2 * abre * f / chao;
 			else {
@@ -143,19 +192,24 @@ public final class Corpo {
 			float x = l * mais(corre, 1.9f, 1.3f) - z * c.lado;
 			b.lerp(new Vector3f(l < 0 ? Math.min(x, -0.5f) : Math.max(x, 0.5f), h, -z * c.frente), firme);
 			b.lerp(new Vector3f(l * 2.1f, i == 0 ? mais(sobe, 1.6f, 3.4f) : mais(sobe, 3, 6.2f), i == 0 ? mais(sobe, 4.2f, 3.6f) : mais(sobe, -3.6f, -3.4f)), ar);
+			float bate2 = MathHelper.sin(idade * 0.9f + i * MathHelper.PI);
+			b.add(0, cai * bate2 * 1.4f, cai * bate2 * 2.6f);
+			b.lerp(new Vector3f(l * 2.3f, 2 + 1.3f * rema * l, 1.2f + 3.2f * rema * l + 2.4f * anda * avante), boia);
+			b.lerp(new Vector3f(l * 1.9f, (i == 0 ? 0.5f : 2.2f) + 0.3f * rema, (i == 0 ? 1.4f : 3.4f) + 3 * anda * avante), paira);
 			b.lerp(new Vector3f(l * 2.2f, 7.5f, -4.5f), rola);
 			longe = Math.max(longe, (float) Math.hypot(b.z, b.x - l * 1.9f) * (1 - suave(b.y / 3)));
 			pes[i] = b;
 		}
 		longe = Math.min(longe, 7.6f);
-		float chao = 1 - ar, desce = (12 - MathHelper.sqrt(11.85f * 11.85f - longe * longe)) * chao + (armado ? 0.9f : 0.25f) * chao + c.agacha * 3.4f + c.amassa * 4.2f + dano * 1.2f + respira * 0.12f + 0.12f + mais(corre, 0.35f, 1) * dois * anda * chao;
+		float chao = 1 - ar, desce = (12 - MathHelper.sqrt(11.85f * 11.85f - longe * longe)) * chao + (armado ? 0.9f : 0.25f) * chao + c.agacha * 3.4f + c.amassa * 4.2f + dano * 1.2f + respira * 0.12f + 0.12f + mais(corre, 0.35f, 1) * dois * anda * chao + tres * 4.6f * chao + Math.abs(peso) * 0.35f + boia * 0.7f * rema;
 		desce = Math.max(0.05f, desce);
 		Vector3f quadril = torso.transform(new Vector3f(0, 12, 0));
 		float tx = -quadril.x * 0.55f, tz = -quadril.z * 0.55f;
 
 		if (e.isInSneakingPose()) p.translate(0, 0.125f, 0); // o jogo afunda quem agacha; aqui quem desce é o joelho
-		if (!vitrine) p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-c.vira));
+		if (!vitrine) p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-c.vira - c.tomba));
 		if (armado && arma.volta() != 0) p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-arma.volta()));
+		tx += peso * 0.9f;
 		p.translate(-tx * PX, -desce * PX, tz * PX);
 
 		for (int i = 0; i < 2; i++) {
@@ -169,9 +223,10 @@ public final class Corpo {
 		Vector3f ombroD = torso.transform(new Vector3f(-5, 2, 0)), ombroE = torso.transform(new Vector3f(5, 2, 0));
 		if (armado) {
 			Quaternionf mira = new Quaternionf().rotationY(rad(olha * 0.8f));
-			Vector3f solto = new Vector3f(bate ? 0 : 0.5f * s * anda, 0.5f * dois * anda + 0.28f * respira, bate ? 0 : 0.6f * s * anda), polo = new Vector3f(-0.75f, 0.55f, 0.6f), poloE = new Vector3f(0.75f, 0.55f, 0.6f);
+			float leveza = bate ? 0 : c.ocio; // parado, a ponta desenha um oito bem devagar
+			Vector3f solto = new Vector3f((bate ? 0 : 0.5f * s * anda) + leveza * 0.5f * MathHelper.sin(idade * 0.045f), 0.5f * dois * anda + 0.28f * respira + leveza * 0.35f * MathHelper.sin(idade * 0.09f) - (bate ? 0 : 1.6f * cai) + c.amassa * 0.9f - ar * (1 - sobe) * (bate ? 0 : 1.2f), bate ? 0 : 0.6f * s * anda), polo = new Vector3f(-0.75f, 0.55f, 0.6f), poloE = new Vector3f(0.75f, 0.55f, 0.6f);
 			alcanca(c.bracoD, ombroD, mira.transform(new Vector3f(arma.mao()).add(solto)), 4, 4.3f, -1, polo, -1);
-			c.armaD = new Quaternionf(mira).mul(arma.giro());
+			c.armaD = new Quaternionf(mira).rotateX(leveza * 0.05f * MathHelper.sin(idade * 0.045f + 1)).rotateY(leveza * 0.05f * MathHelper.cos(idade * 0.045f)).mul(arma.giro());
 			c.vale = true;
 			boolean ocupada = !e.getOffHandStack().isEmpty();
 			if (dupla) {
@@ -191,8 +246,77 @@ public final class Corpo {
 			float k = corre * anda;
 			Vector3f v = new Vector3f(l * mais(corre, 0.9f, 0.2f), mais(k, leva ? 7.6f : 8.45f, 5.4f) - Math.abs(w) * anda * 0.6f - 1.6f * Math.max(0, w) * k + respira * 0.12f, -mais(k, leva ? 2.8f : 0.9f, 3) - mais(corre, leva ? 2.2f : 3.8f, 5.2f) * w * anda);
 			v.lerp(new Vector3f(l * 4.6f, mais(sobe, 3.4f, 6.4f), -1.5f), ar * (leva ? 0.4f : 0.8f));
+			v.add(l * cai * 1.2f, cai * 2.2f * MathHelper.sin(idade * 1.1f + i * 2.2f), cai * 2.4f * MathHelper.cos(idade * 1.1f + i * 2.2f));
+			v.lerp(new Vector3f(l * (4.6f + 1.6f * rema), 4.6f, -3.6f + 2.2f * MathHelper.cos(idade * 0.16f)), boia * (leva ? 0.5f : 1));
+			v.lerp(new Vector3f(l * 3, 7.2f, 2.4f * anda * avante), paira * (leva ? 0.4f : 0.9f));
+			v.lerp(i == 1 ? new Vector3f(1.6f, 8.2f, -1.6f) : new Vector3f(-5.6f, 5.4f, 3.6f), tres); // uma mão no chão, a outra para trás
 			v.lerp(new Vector3f(-l * 1.4f, 6.4f, -5), rola);
 			alcanca(i == 0 ? c.bracoD : c.bracoE, i == 0 ? ombroD : ombroE, v.add(i == 0 ? ombroD : ombroE), 4, 4.8f, -1, new Vector3f(l * 0.22f, 0.5f, 0.8f), 0);
+		}
+	}
+
+	/** De asas abertas: as pernas vão juntas para trás, balançando com o vento, e a arma acompanha o corpo. */
+	private static void voa(Feito c, AbstractClientPlayerEntity e, float idade, float corpo, float delta) {
+		float agora = e.age + delta, dt = c.quando < 0 ? 0 : MathHelper.clamp(agora - c.quando, 0, 5);
+		if (c.quando < 0) c.rumo = corpo;
+		c.quando = agora;
+		c.dt = dt;
+		if (dt > 0) {
+			c.vira = mais(1 - (float) Math.exp(-dt * 0.2f), c.vira, MathHelper.clamp(MathHelper.wrapDegrees(corpo - c.rumo) / dt * 1.6f, -14, 14));
+			c.sobe = mais(1 - (float) Math.exp(-dt * 0.2f), c.sobe, MathHelper.clamp((float) (e.getY() - e.prevY) * 2, -1, 1));
+			c.rumo = corpo;
+			c.ar = 1;
+			c.alto = e.getY();
+			c.chao = e.age - 4;
+			c.anda = c.corre = c.pouso = c.amassa = c.ocio = c.tres = c.queda = c.boia = c.paira = 0;
+		}
+		c.inteiro = true;
+		c.tronco = c.rola = 0;
+		c.inclina = rad(-5 * c.sobe);
+		float vento = MathHelper.sin(idade * 0.55f), lento = MathHelper.sin(idade * 0.13f), mergulha = Math.max(0, -c.sobe);
+		Quaternionf torso = new Quaternionf().rotationX(c.inclina);
+		Vector3f quadril = torso.transform(new Vector3f(0, 12, 0));
+		boolean arma = Pegada.segura(e.getMainHandStack().getItem()) && e.getMainArm() == Arm.RIGHT && !e.isUsingItem() && !Postura.naBainha(e, e.getMainHandStack().getItem()), dupla = arma && Pegada.segura(e.getOffHandStack().getItem());
+		c.vale = arma;
+		for (int i = 0; i < 2; i++) {
+			float l = i == 0 ? -1 : 1, treme = MathHelper.sin(idade * 0.55f + i * 2.1f) * 0.25f;
+			Vector3f de = new Vector3f(l * 1.9f, 0, 0).add(quadril);
+			alcanca(i == 0 ? c.pernaD : c.pernaE, de, new Vector3f(l * (1.7f - 0.4f * mergulha) - c.vira * 0.16f, 23.2f - (i == 0 ? 0.2f : 1.7f) * (1 - mergulha), 1.4f + (i == 0 ? 0.3f : 1.7f) * (1 - mergulha) + treme + 0.4f * lento), 6, 6, 1, new Vector3f(l * 0.2f, 0, -1), 0);
+			Vector3f ombro = torso.transform(new Vector3f(l * 5, 2, 0));
+			boolean dela = i == 0 ? arma : dupla;
+			Vector3f v = dela ? new Vector3f(l * 2.6f, 7.4f, 1.6f + 0.3f * lento) : new Vector3f(l * mais(mergulha, 3.4f, 1.2f), 7.2f + treme, mais(mergulha, 1.6f, 2.4f) + treme);
+			alcanca(i == 0 ? c.bracoD : c.bracoE, ombro, v.add(ombro), 4, 4.6f, -1, new Vector3f(l * 0.4f, 0.3f, 0.8f), dela ? l : 0);
+			if (dela) {
+				Quaternionf g = Pegada.giro(new Vector3f(-0.16f, 0.95f, 0.26f + 0.03f * vento), new Vector3f(0, 0.26f, -0.95f));
+				if (i == 0) c.armaD = g;
+				else c.armaE = Pegada.espelhado(g, true);
+			}
+		}
+	}
+
+	/** Na escada ou na trepadeira: mão e pé contrários sobem juntos, degrau por degrau. */
+	private static void escala(Feito c, AbstractClientPlayerEntity e, float idade, float delta) {
+		float agora = e.age + delta, dt = c.quando < 0 ? 0 : MathHelper.clamp(agora - c.quando, 0, 5);
+		c.quando = agora;
+		c.dt = dt;
+		c.degrau += (float) (e.getY() - e.prevY) * dt * 0.62f;
+		c.alto = e.getY();
+		c.chao = e.age;
+		c.anda = c.corre = c.ar = c.pouso = c.amassa = c.ocio = c.tres = c.queda = c.vira = c.boia = c.paira = 0;
+		c.inteiro = true;
+		float volta = MathHelper.sin(c.degrau * MathHelper.TAU);
+		c.tronco = rad(6 * volta);
+		c.inclina = rad(4);
+		c.rola = 0;
+		Quaternionf torso = new Quaternionf().rotationYXZ(c.tronco, c.inclina, 0);
+		Vector3f quadril = torso.transform(new Vector3f(0, 12, 0));
+		for (int i = 0; i < 2; i++) {
+			float l = i == 0 ? -1 : 1, f = MathHelper.floorMod(c.degrau + i * 0.5f, 1), g = MathHelper.floorMod(c.degrau + 0.5f + i * 0.5f, 1);
+			// três quartos do tempo puxando para baixo; no resto, a mão solta e vai buscar o degrau de cima
+			float puxa = f < 0.7f ? f / 0.7f : 1 - suave((f - 0.7f) / 0.3f), solta = f < 0.7f ? 0 : MathHelper.sin((f - 0.7f) / 0.3f * MathHelper.PI);
+			float pisa = g < 0.7f ? g / 0.7f : 1 - suave((g - 0.7f) / 0.3f), ergue = g < 0.7f ? 0 : MathHelper.sin((g - 0.7f) / 0.3f * MathHelper.PI);
+			alcanca(i == 0 ? c.bracoD : c.bracoE, torso.transform(new Vector3f(l * 5, 2, 0)), new Vector3f(l * 3.8f, mais(puxa, -3.4f, 4.2f), -6.4f + 1.8f * solta), 4, 4.8f, -1, new Vector3f(l * 0.9f, 0.6f, 0.2f), 0);
+			alcanca(i == 0 ? c.pernaD : c.pernaE, new Vector3f(l * 1.9f, 0, 0).add(quadril), new Vector3f(l * 2.5f, mais(pisa, 16.8f, 22.6f), -3.6f + 1.9f * ergue), 6, 6, 1, new Vector3f(l * 0.7f, 0, -1), 0);
 		}
 	}
 
@@ -207,7 +331,9 @@ public final class Corpo {
 			c.chao = e.age;
 			c.alto = e.getY();
 			c.rumo = corpo;
-			c.vira = c.pouso = c.amassa = c.ar = 0;
+			c.vira = c.pouso = c.amassa = c.ar = c.pende = c.vpende = c.tomba = c.vtomba = c.antes = c.antesLado = c.ocio = c.queda = c.tres = c.boia = c.paira = c.gira = 0;
+			c.plantado = corpo;
+			c.peZ[0] = c.peZ[1] = 99;
 			dt = 0;
 		}
 		c.quando = agora;
@@ -216,6 +342,19 @@ public final class Corpo {
 		double vx = e.getX() - e.prevX, vz = e.getZ() - e.prevZ, vy = e.getY() - e.prevY;
 		float vel = (float) Math.min(1, Math.hypot(vx, vz)), g = rad(corpo), rapido = 1 - (float) Math.exp(-dt * 0.45f);
 		boolean agachado = e.isInSneakingPose();
+		// arrancar joga o corpo para a frente, frear joga para trás, e uma mola devolve o equilíbrio
+		float vf = (float) (-vx * MathHelper.sin(g) + vz * MathHelper.cos(g)), vl = (float) (vx * MathHelper.cos(g) + vz * MathHelper.sin(g));
+		if (vel > 0.9f) vf = vl = 0;
+		boolean solo = e.isOnGround();
+		float alvo = solo ? MathHelper.clamp((vf - c.antes) * 95, -16, 13) : 0, alvoL = solo ? MathHelper.clamp((vl - c.antesLado) * 60, -9, 9) + MathHelper.clamp(vl * 14, -3, 3) : 0, h = Math.min(dt, 4) / 4;
+		for (int n = 0; n < 4; n++) {
+			c.antes = mais(1 - (float) Math.exp(-h * 0.35f), c.antes, vf);
+			c.antesLado = mais(1 - (float) Math.exp(-h * 0.35f), c.antesLado, vl);
+			c.vpende += ((alvo - c.pende) * 0.30f - c.vpende * 0.62f) * h;
+			c.pende += c.vpende * h;
+			c.vtomba += ((alvoL - c.tomba) * 0.30f - c.vtomba * 0.62f) * h;
+			c.tomba += c.vtomba * h;
+		}
 		if (vel > 0.02f) {
 			float frente = (float) (vx * MathHelper.sin(g) - vz * MathHelper.cos(g)) / vel, lado = (float) (vx * MathHelper.cos(g) + vz * MathHelper.sin(g)) / vel;
 			c.frente = mais(rapido, c.frente, frente);
@@ -227,6 +366,7 @@ public final class Corpo {
 		c.agacha = mais(rapido, c.agacha, agachado ? 1 : 0);
 		if (e.isOnGround()) {
 			double caiu = c.alto - e.getY();
+			if (c.ar > 0.3f && caiu > 4.5 && c.boia < 0.2f) c.tres = MathHelper.clamp((float) caiu * 0.11f, 0.6f, 1);
 			if (c.ar > 0.3f && caiu > 0.5) c.pouso = Math.max(c.pouso, MathHelper.clamp((float) caiu * 0.24f, 0.25f, 1));
 			c.alto = e.getY();
 			c.chao = e.age;
@@ -234,6 +374,15 @@ public final class Corpo {
 		boolean noAr = !e.isOnGround() && (e.age - c.chao >= 3 || vy > 0.2);
 		c.ar = mais(1 - (float) Math.exp(-dt * (noAr ? 0.5f : 0.9f)), c.ar, noAr ? 1 : 0);
 		c.sobe = mais(rapido, c.sobe, MathHelper.clamp((float) vy * 4, -1, 1));
+		boolean agua = e.isTouchingWater() && !e.isOnGround();
+		c.boia = mais(1 - (float) Math.exp(-dt * 0.25f), c.boia, agua ? 1 : 0);
+		c.paira = mais(1 - (float) Math.exp(-dt * 0.22f), c.paira, noAr && !agua && e.age - c.chao > 12 && Math.abs(vy) < 0.06 ? 1 : 0);
+		c.queda = mais(1 - (float) Math.exp(-dt * 0.2f), c.queda, noAr && !agua && vy < -0.75 ? 1 : 0);
+		c.tres = c.tres < 0.02f ? 0 : c.tres * (float) Math.exp(-dt * (c.tres > 0.5f ? 0.07f : 0.26f));
+		c.ocio = mais(1 - (float) Math.exp(-dt * (vel < 0.01f && e.isOnGround() && !agachado ? 0.03f : 0.4f)), c.ocio, vel < 0.01f && e.isOnGround() && !agachado ? 1 : 0);
+		float preso = Math.abs(MathHelper.wrapDegrees(corpo - c.plantado));
+		c.gira = mais(rapido, c.gira, vel < 0.05f && preso > 6 ? Math.min(1, preso / 22) : 0);
+		c.plantado += MathHelper.wrapDegrees(corpo - c.plantado) * (1 - (float) Math.exp(-dt * (vel > 0.05f ? 0.8f : 0.16f)));
 		c.pouso *= (float) Math.exp(-dt * 0.3f);
 		c.amassa = mais(1 - (float) Math.exp(-dt * 0.9f), c.amassa, c.pouso);
 		float curva = MathHelper.clamp(MathHelper.wrapDegrees(corpo - c.rumo) / Math.max(dt, 0.05f) * 0.7f, -10, 10);
@@ -294,7 +443,7 @@ public final class Corpo {
 			m.body.pivotY = 0;
 			m.body.pitch = c.inclina;
 			m.body.yaw = c.tronco;
-			m.body.roll = 0;
+			m.body.roll = c.rola;
 			poe(m.rightLeg, c.pernaD, JOELHO);
 			poe(m.leftLeg, c.pernaE, JOELHO);
 			boolean soco = m.handSwingProgress > 0;

@@ -46,6 +46,11 @@ public final class Figuras {
 			e.swingHand(outra ? Hand.OFF_HAND : Hand.MAIN_HAND);
 		}
 
+		/** A lâmina pegou em alguém. */
+		public void acertou() {
+			Postura.acertou(e);
+		}
+
 		public void rola(int giro) {
 			RolamentoCliente.rolou(new Rolamento.Rolou(e.getId(), giro));
 		}

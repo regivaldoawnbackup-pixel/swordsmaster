@@ -34,7 +34,8 @@ public final class Pegada {
 		Vector3f onde = new Vector3f();
 		Quaternionf giro = new Quaternionf(), deGiro = new Quaternionf();
 		Vector3f deOnde = new Vector3f();
-		float inicio = -100, antes, trocou = -100;
+		float inicio = -100, antes, trocou = -100, travou = -1, quando = -1, corre, anda, pouso, fase;
+		boolean chao = true;
 		int vez = -1;
 		Item item;
 	}
@@ -47,6 +48,8 @@ public final class Pegada {
 	private static final Quadro PARADA = q(0, 0.44f, -0.36f, -0.78f, -0.16f, 0.88f, -0.44f, -0.6f, -0.1f, -0.7f), LANCA = q(0, 0.42f, -0.34f, -0.70f, -0.16f, 0.62f, -0.77f, -0.6f, -0.1f, -0.7f);
 	/** Na bainha: só o cabo e a guarda aparecem no canto, com a lâmina para trás. */
 	private static final Quadro GUARDADA = q(0, -0.36f, -0.44f, -0.84f, -0.22f, -0.42f, 0.88f, 0, 0.90f, 0.42f);
+	/** Correndo: a arma deita atravessada na frente do corpo e balança com a passada. */
+	private static final Quadro CORRIDA = q(0, 0.40f, -0.45f, -0.76f, -0.72f, 0.60f, -0.34f, -0.45f, -0.70f, -0.55f), CORRIDA_HASTE = q(0, 0.44f, -0.42f, -0.68f, -0.62f, 0.56f, -0.55f, -0.5f, -0.5f, -0.6f);
 	private static final Quadro[][] CORTES = {
 			{ // de cima da direita para baixo da esquerda
 					q(0.12f, 0.58f, -0.14f, -0.70f, 0.42f, 0.88f, 0.22f, -0.7f, 0.1f, -0.7f),
@@ -169,6 +172,11 @@ public final class Pegada {
 
 	// ---------- primeira pessoa ----------
 
+	static void acertou(net.minecraft.entity.Entity e) {
+		Golpe g = GOLPES.get((long) e.getId() << 1);
+		if (g != null && g.travou < 0 && e.age - g.inicio < DURA) g.travou = Math.max(0.1f, e.age - g.inicio);
+	}
+
 	private static float suave(float u) {
 		return u * u * (3 - 2 * u);
 	}
@@ -201,8 +209,22 @@ public final class Pegada {
 		if (quem instanceof AbstractClientPlayerEntity e) {
 			Hand h = e.getMainArm() == net.minecraft.util.Arm.LEFT == esquerda ? Hand.MAIN_HAND : Hand.OFF_HAND;
 			Golpe g = GOLPES.computeIfAbsent((long) e.getId() << 1 | (esquerda ? 1 : 0), k -> new Golpe());
-			float agora = e.age + d, bate = e.preferredHand == h ? e.getHandSwingProgress(d) : 0, u = (agora - g.inicio) / DURA;
+			float agora = e.age + d, bate = e.preferredHand == h ? e.getHandSwingProgress(d) : 0, u = Postura.tempo(agora - g.inicio, g.travou) / DURA;
 			if (agora < g.inicio || agora < g.trocou) g.inicio = g.trocou = -100;
+			float dt = MathHelper.clamp(agora - g.quando, 0, 3), vel = (float) Math.hypot(e.getX() - e.prevX, e.getZ() - e.prevZ);
+			g.quando = agora;
+			g.corre += ((e.isSprinting() && e.isOnGround() && vel > 0.1f ? 1 : 0) - g.corre) * (1 - (float) Math.exp(-dt * 0.32f));
+			g.anda += (Math.min(1, vel / 0.2f) - g.anda) * (1 - (float) Math.exp(-dt * 0.4f));
+			g.fase += dt * (0.03f + vel * 0.3f) * MathHelper.TAU;
+			if (e.isOnGround() && !g.chao) g.pouso = MathHelper.clamp(-(float) e.getVelocity().y * 0.9f + 0.35f, 0.3f, 1);
+			g.chao = e.isOnGround();
+			g.pouso *= (float) Math.exp(-dt * 0.32f);
+			// a passada: o punho desenha um oito deitado, e na corrida a arma vem atravessada
+			float corre = g.corre * (1 - dentro), balanco = MathHelper.sin(g.fase) * g.anda, dois = MathHelper.cos(g.fase * 2) * g.anda;
+			Quadro la = estocada(i) || foice(i) ? CORRIDA_HASTE : CORRIDA;
+			base = new Quadro(0, new Vector3f(base.onde).lerp(la.onde, corre).add(balanco * (0.010f + 0.026f * corre), dois * (0.006f + 0.016f * corre) - g.pouso * 0.075f, 0.012f * balanco * corre), new Quaternionf(base.giro).slerp(la.giro, corre));
+			onde.set(base.onde);
+			giro.set(base.giro);
 			if (g.item != i) {
 				g.item = i;
 				g.trocou = agora;
@@ -211,7 +233,8 @@ public final class Pegada {
 			}
 			// um golpe novo só interrompe o anterior depois que a lâmina já passou
 			if (bate > 0 && (g.antes == 0 || bate < g.antes) && u > 0.5f) {
-				g.vez = dentro > 0.4f || Postura.sacando(quem) ? 1 : agora - g.inicio > 30 ? 0 : (g.vez + 1) % CORTES.length;
+				int corpo = Postura.vez(e);
+				g.vez = dentro > 0.4f || Postura.sacando(quem) || corpo == 4 ? 1 : corpo == 5 ? 2 : agora - g.inicio > 30 ? 0 : (g.vez + 1) % CORTES.length;
 				if (u >= 1) {
 					g.onde.set(base.onde);
 					g.giro.set(base.giro);
@@ -219,6 +242,7 @@ public final class Pegada {
 				g.deOnde.set(g.onde);
 				g.deGiro.set(g.giro);
 				g.inicio = agora;
+				g.travou = -1;
 				u = 0;
 			}
 			g.antes = bate;
@@ -227,10 +251,11 @@ public final class Pegada {
 				int n = 0;
 				while (n < k.length && k[n].t <= u) n++;
 				Quadro a = n == 0 ? new Quadro(0, g.deOnde, g.deGiro) : k[n - 1], b = n == k.length ? new Quadro(1, base.onde, base.giro) : k[n];
+				Quadro z = n == 0 ? null : n == 1 ? new Quadro(0, g.deOnde, g.deGiro) : k[n - 2], y = n == k.length ? null : n + 1 == k.length ? new Quadro(1, base.onde, base.giro) : k[n + 1];
 				float x = MathHelper.clamp((u - a.t) / (b.t - a.t), 0, 1);
-				if (n == 0 || n == k.length) x = suave(x);
-				onde = new Vector3f(a.onde).lerp(b.onde, x);
-				giro = new Quaternionf(a.giro).slerp(b.giro, x);
+				float[] t = {z == null ? 0 : z.t, a.t, b.t, y == null ? 1 : y.t};
+				onde = Postura.curva(z == null ? null : z.onde, a.onde, b.onde, y == null ? null : y.onde, t, x);
+				giro = Postura.curva(z == null ? null : z.giro, a.giro, b.giro, y == null ? null : y.giro, t, x);
 			}
 			g.onde.set(onde);
 			g.giro.set(giro);

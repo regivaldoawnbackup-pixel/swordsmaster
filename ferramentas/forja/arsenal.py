@@ -10,12 +10,12 @@ def cores(e,n,b=None,**k):
     PR=['0c0d12','171920','262932','3a3e4a','59606e','868e9c'];preto=lambda q:q in('fogo','sangue','sombra','vazio','wither','supremo','dragao');tinge=lambda q,R:mistura(PR if preto(q) else ACO,[R[0],R[0],R[1],R[1],R[2],R[3]],(.16 if preto(q) else .10)+f*.6+k.get('tinta',0))
     c['escuro']=preto(e);c['B']=k.get('B') or tinge(e,R);c['BB']=tinge(b or e,RB);c['E']=k.get('E') or mistura(PR[:5],R,.22);c['EB']=mistura(PR[:5],RB,.25);c['L']=k.get('L') or mistura(['98a2b0','c0c8d2','e2e8ee','ffffff'],[R[2],R[3],R[4],R[4]],.12);return c
 # ---------- veios que acendem: devolvem 0 (nada), 1 (cor) ou 2 (miolo claro) ----------
-GLIFO=['1000111110001','010111010010','110010011001011','101111101010','011110110011','111001010100111','100101110101001','010101111010']
-def runas(x,s,passo=7,ini=3):
-    """letras inventadas, de três pixels de largura"""
-    o=np.zeros(x.shape,int);k=np.floor((s-ini)/passo).astype(int);y=np.floor(s-ini-k*passo).astype(int);c=np.floor(x+1.5).astype(int)
+GLIFO=['00100 01110 10101 00100 01010 10001','11011 00100 00100 01110 10101 00100','00100 01010 10001 01010 00100 11111','10101 10101 01110 00100 00100 01110','01110 10001 00100 00100 10001 01110','10001 11011 10101 00100 00100 00100','00100 00100 11111 00100 01010 10001','11111 00100 01110 01110 00100 11111']
+def runas(x,s,passo=9,ini=3,larg=1.):
+    """letras inventadas, simétricas como um selo, de cinco pixels de largura"""
+    o=np.zeros(x.shape,int);k=np.floor((s-ini)/passo).astype(int);y=np.floor(s-ini-k*passo).astype(int);c=np.floor(x/larg+2.5).astype(int);v=(k>=0)&(c>=0)&(c<5)&(y>=0)&(y<6)
     for g in range(len(GLIFO)):
-        t=GLIFO[g];m=(k%len(GLIFO)==g)&(k>=0)&(c>=0)&(c<3)&(y>=0)&(y<5);i=np.clip(y*3+c,0,14);T=np.array([int(z) for z in t.ljust(15,'0')]);o[m]=np.maximum(o[m],T[i[m]])
+        T=np.array([[int(z) for z in l] for l in GLIFO[g].split()]);m=v&(k%len(GLIFO)==g);o[m]=np.maximum(o[m],T[y[m],c[m]])
     return o
 def tri(x):f=np.mod(x,1);return np.where(f<.5,4*f-1,3-4*f)
 def veio(e,x,s,w,L):
@@ -80,36 +80,50 @@ def _fino(b,n,passos=0):
     if passos:t=np.unique(np.concatenate([t]+[[i/passos-1e-3,i/passos+1e-3] for i in range(1,passos)]))
     return [(x,float(np.interp(x,b[:,0],b[:,1]))) for x in t if b[0,0]<=x<=b[-1,0]]
 # ---------- pintura das lâminas ----------
+def perto(m,r=1):
+    """vizinhança de uma máscara: o clarão em volta do que acende"""
+    q=np.pad(m,r);o=np.zeros(m.shape,bool);H,W=m.shape
+    for j in range(-r,r+1):
+        for i in range(-r,r+1):
+            if abs(i)+abs(j)<=r:o|=q[r+j:r+j+H,r+i:r+i+W]
+    return o
+def fogueia(c,g,z,ultimo):
+    """a cor do veio: quase branca na guarda, pura no meio e funda no fim"""
+    q=np.clip(g/max(ultimo,.01),0,1);R=c['RB'];V0,V1=c['V'];return tom([V1,V1*.5+V0*.5,V0,V0*.86+hx(R[2])*.10,V0*.62+hx(R[1])*.30],np.clip(q-.22*(z>1),0,1))
+def polido(c,b,k,U,Vv,g,semente=0,pal='B'):
+    """aço de espelho: base em facetas e dois reflexos inclinados que atravessam a lâmina"""
+    y=Vv+U*1.9+semente*7;r=.15*(np.mod(y,41)<3.2)+.09*(np.abs(np.mod(y,41)-6.2)<1.1)+.10*(np.abs(np.mod(y,67)-40)<2.0);m=mancha(U*.9,Vv*.35,semente);b=b+r*np.clip(.35+k,0,1)+.022*np.where(np.abs(m)>.55,m,0)-.16*np.exp(-Vv/7)+.12*g
+    return tom(c[pal],b)
 def aco(c,L,corte='LR',miolo=.40,meio=0.,luz=(.05,.72),fio=1.15,veios=True,escuro=True,semente=0,mistura_=True):
-    """aço de poucos tons: fio branco, chanfro claro, miolo escuro e o elemento subindo da guarda"""
-    n,e,b=c['n'],c['e'],c['b'];EB=c['escuro']
+    """aço polido: fio branco, chanfro claro separado por uma linha, facetas, miolo escuro e o elemento subindo da guarda"""
+    n,e,b=c['n'],c['e'],c['b']
     def f(U,Vv,t,uL,uR):
-        w=np.maximum(uR-uL,.1);m=mancha(U*1.4,Vv*.7,semente);gr=sorte(U*1.4,Vv*1.4,semente)*2-1;k=np.clip((U-uL)/w,0,1);cen=uL+w*(.5+meio);x=U-cen;g=(t-t.min())/(np.ptp(t)+1e-9);risco=.05*np.sin(Vv*.045+1)+.03*np.sin(Vv*.13+k*2)+.045*np.where(np.abs(m)>.5,m,0)+.018*gr
-        # aço: dorso escuro, chanfro que clareia até o fio
-        if corte=='R':base=.20+.42*k**1.5
-        elif corte=='L':base=.20+.42*(1-k)**1.5
-        else:base=np.where(k<.5,.60-.25*np.abs(k-.25),.40-.20*np.abs(k-.75))
-        base=base+risco-.12*np.exp(-Vv/9)+.06*g;o=tom(c['B'],base)
+        w=np.maximum(uR-uL,.1);k=np.clip((U-uL)/w,0,1);cen=uL+w*(.5+meio);x=U-cen;g=(t-t.min())/(np.ptp(t)+1e-9);gr=sorte(U*1.4,Vv*1.4,semente)*2-1
+        if corte=='R':base=np.where(k<.22,.50,.26+.30*k)
+        elif corte=='L':base=np.where(k>.78,.50,.26+.30*(1-k))
+        else:base=np.where(k<.5,.62-.10*k,.36+.10*(k-.5)) # a luz vem da esquerda: um lado claro, outro na sombra
+        o=polido(c,base,k,U,Vv,g,semente)
+        q=np.clip(1-g/.55,0,1)**1.6*(.0,.22,.30,.38,.46)[n-1];o=o*(1-q[...,None])+tom(c['R'],.20+.55*base)*q[...,None] # a cor do elemento nasce na guarda e some no aço
         if b and mistura_: # na fusão o segundo metal entra aos poucos, em grãos, até a ponta
-            z=np.clip((g-.34)/.34+.35*gr+.18*m,0,1)[...,None];z=np.round(z*3)/3;o=o*(1-z)+tom(c['BB'],base)*z
+            z=np.clip((g-.34)/.34+.30*gr,0,1)[...,None];z=np.round(z*3)/3;o=o*(1-z)+polido(c,base,k,U,Vv,g,semente,'BB')*z
         ml=miolo*w/2;esc=escuro and n>1
         if esc:
-            fim=luz[1]+.10;q=np.clip(1-(g-(fim-.16))/.16,0,1) if corte=='LR' else np.ones(g.shape);mm=ml*(q**.8);v=(np.abs(x)<mm)&(g<fim)
-            if corte!='LR':v=(np.abs(x)<np.minimum(ml,1.0))&(g<fim) # sulco fino das lâminas de um fio
-            o[v]=tom(c['E'],.26+.10*k+risco*1.5)[v];v2=(x<-mm+.75)&v;o[v2]=tom(c['E'],.06)
-        for lado,pe in(('R',uR-U),('L',U-uL)):
-            if lado in corte:v=pe<fio+.75;o[v]=(o*.45+tom(c['L'],.45+risco)*.55)[v];v=pe<fio*.8;o[v]=tom(c['L'],.82+.10*gr+risco)[v];v&=(gr>.82);o[v]=255.
-        ac=None
+            fim=luz[1]+.10;q=np.clip(1-(g-(fim-.16))/.16,0,1) if corte=='LR' else np.ones(g.shape);mm=ml*(q**.8) if corte=='LR' else np.minimum(ml,1.4);v=(np.abs(x)<mm)&(g<fim);E=tom(c['E'],.20+.16*k+.10*(np.mod(Vv+U*1.9,41)<3.2));o[v]=E[v]
+            a_=(x<-mm+.7)&v;o[a_]=tom(c['E'],.02);a_=(x>=mm)&(x<mm+.75)&(g<fim)&(mm>.5);o[a_]=(o*.45+tom(c['L'],.45)*.55)[a_] # a parede do sulco: uma sombra e uma luz
+        ch=np.maximum(fio*1.05,w*.17)
+        for lado,pe,cl in(('R',uR-U,0),('L',U-uL,.12)):
+            if lado in corte:
+                v=pe<ch;o[v]=(o*.30+tom(c['L'],.22+cl+.30*(1-pe/ch)+.22*(np.mod(Vv+U*1.9,41)<3.2))*.70)[v];v=(pe>=ch)&(pe<ch+.62);o[v]*=.66;v=pe<fio*.72;o[v]=tom(c['L'],.95)
         if veios and n>1:
-            Lm=Vv.max();y=(Vv-luz[0]*Lm);fim=(.30,.38,.46,.54)[n-2] if corte!='LR' else (.36,.46,.54,.60)[n-2];z=veio(c['marca'],x,y,np.maximum(ml*.8,1.2),(luz[1]-luz[0])*Lm)
-            d=(y>0)&(g<min(fim,luz[1]))&(np.abs(x)<np.maximum(ml,1.7))&(uR-U>1.6)&(U-uL>(1.6 if 'L' in corte else .5));z=np.where(d,z,0);o[z==1]=c['V'][0];o[z==2]=c['V'][1];ac=z>0
-        return (o,ac) if ac is not None else o
+            Lm=Vv.max();y=(Vv-luz[0]*Lm);fim=min((.40,.50,.60,.70)[n-2],luz[1]);z=veio(c['marca'],x,y,np.maximum(ml*.8,1.2),(luz[1]-luz[0])*Lm)
+            z=np.where((y>0)&(g<fim)&(np.abs(x)<np.maximum(ml,1.7))&(uR-U>1.6)&(U-uL>(1.6 if 'L' in corte else .5)),z,0);ac=z>0;h=perto(ac,2)&~ac&(np.abs(x)<np.maximum(ml,1.7)+.6);h1=perto(ac)&h;o[h]=(o*.86+c['V'][0]*.14)[h];o[h1]=(o*.66+c['V'][0]*.34)[h1];o[ac]=fogueia(c,g,z,fim)[ac];return o,ac
+        return o
     return f
 def metal(pal,claro=True,mais=0,s=0,runa=None,cor=None,friso=None):
     """placa de metal: borda clara de cima, escura de baixo, miolo em manchas"""
     def f(X,Y,D,L):
         m_=mancha(X,Y,s);k=.40+.06*m_*(np.abs(m_)>.4)+.03*(sorte(X,Y,s)*2-1)+mais+.004*(X-Y*.5);k=np.where(D<3.2,.44+.26*L+.04*m_,k);k=np.where((D<1.1)&claro,.58+.36*L,k);o=tom(pal,k)
-        if friso is not None:v=(D>1.9)&(D<2.9);o[v]=tom(friso,.22+.25*L)[v]
+        if friso is not None:v=(D>1.75)&(D<3.15);o[v]=tom(friso,.22+.25*L)[v]
         if runa is not None:z=runa(X,Y,D);o[z>0]=np.where((z>1)[...,None],cor[1],cor[0])[z>0];return o,z>0
         return o
     return f
@@ -119,7 +133,7 @@ def cabo(p,c,y0,y1,r=1.9,estilo='couro',chato=1.18,cen=lambda y:0):
     def pinta(g,v,k,S):
         a=np.mod(g/(2*pi),1);o=tom(P,k)
         if estilo=='ito': # fita trançada com losangos
-            z=np.abs(tri(v/7.0+np.round(a*2)*0));d=np.abs(np.mod(a*2,1)-.5)*2;l=np.abs(tri(v/14.));q=(d<.62*(1-l)+.02);l=np.abs(tri(v/9.+.25));q=d<.5*(1-l);u=np.abs(np.mod(g,pi)-pi/2)*r*chato;y=np.mod(v,5.6)-2.8;o=tom(mistura(P,['0c0e13','1c2028','343a46'],.35),k+.04-.10*(np.mod(v+u*1.2,2.8)<.9));q=(u*1.25+np.abs(y)*.95<1.9);o[q]=tom(mistura(['3c3a34','6c685c','9c9684'],F,.15),k)[q]
+            z=np.abs(tri(v/7.0+np.round(a*2)*0));d=np.abs(np.mod(a*2,1)-.5)*2;l=np.abs(tri(v/14.));q=(d<.62*(1-l)+.02);l=np.abs(tri(v/9.+.25));q=d<.5*(1-l);u=np.abs(np.mod(g,pi)-pi/2)*r*chato;y=np.mod(v,5.6)-2.8;o=tom(mistura(P,['0c0e13','1c2028','343a46'],.35),k+.04-.10*(np.mod(v+u*1.2,2.8)<.9));q=(u*1.0+np.abs(y)*.86<1.95);o[q]=tom(mistura(['5a564a','98917c','d8d0b4'],F,.18),k+.10*(y>0))[q]
         elif estilo=='couro':z=np.mod(v+a*6,6);o=tom(P,k-.05);o[z<1.6]=tom(mistura(P,F,.38),k+.05)[z<1.6];b=(z>=1.6)&(z<2.4);o[b]=tom(P,k-.28)[b]
         elif estilo=='escama':z=np.mod(v+np.floor(a*8)%2*2,4);o=tom(P,k+.16-.12*z)
         elif estilo=='osso':o=tom(OSSO,k-.02);z=np.mod(v,9)<1.2;o[z]=tom(OSSO,k-.45)[z]
@@ -158,18 +172,18 @@ KAT=dict( # curva, meia largura do dorso e do fio na base e perto da ponta
 def tsuba(p,c,e):
     """guarda deitada, vista de cima como um desenho, e com relevo de lado"""
     n=c['n'];M=c['M'];N=48;A=np.linspace(0,2*pi,N,endpoint=False);u=A/(2*pi)
-    if n<3:r=np.full(N,4.6)
-    elif e=='fogo':f=(u*6)%1;r=4.5+1.2*np.where(f<.72,f/.72,(1-f)/.28)
-    elif e=='raio':f=(u*8)%1;r=4.3+1.6*np.abs(1-2*f)
-    elif e=='agua':r=5.0+.45*np.sin(6*A)
-    elif e=='vento':f=(u*4)%1;r=4.1+1.8*f**1.4
-    else:r=4.3+1.4*np.abs(np.cos(2.5*A))**1.6
+    if n<2:r=np.full(N,4.9)
+    elif e=='fogo':f=(u*6)%1;r=5.0+1.9*np.where(f<.72,f/.72,(1-f)/.28)
+    elif e=='raio':f=(u*8)%1;r=4.8+2.0*np.abs(1-2*f)
+    elif e=='agua':r=5.7+.75*np.sin(6*A)
+    elif e=='vento':f=(u*4)%1;r=4.5+2.5*f**1.4
+    else:r=4.7+2.0*np.abs(np.cos(2.5*A))**1.6
     q=[(a*cos(g),a*sin(g)*.86) for a,g in zip(r,A)];i=len(p.q)
     def pin(X,Y,D,L):
         o=tom(M,.45+.35*L+.1*mancha(X,Y));v=D<1.1;o[v]=tom(M,.8+.2*L)[v];R_=np.hypot(X,Y/.86)
-        if n>2:z=(np.abs(R_-3.4)<.5);o[z]=tom(c['RB'],.35+.2*L)[z]
+        if n>1:z=(np.abs(R_-3.6)<.55);o[z]=tom(c['RB'],.45+.3*L)[z]
         return o
-    p.placa(q,[(0,.55),(.7,1.05)],pin);p.move(i,lambda v:np.stack([v[:,0],28.6+v[:,2],-v[:,1]],1))
+    p.placa(q,[(0,.6),(.8,1.25)],pin);p.move(i,lambda v:np.stack([v[:,0],28.6+v[:,2],-v[:,1]],1))
     p.torno([(29.3,2.9),(29.9,2.9)],c['E'],12,chato=.8);p.torno([(26.6,2.2),(27.8,2.5)],c['E'],12,chato=.95)
 def bainha(e,n,b=None):
     """a bainha de cada katana: laca na cor do elemento, boca e ponta de metal, cordão enrolado. Mesma curva da lâmina, no mesmo lugar."""
@@ -187,26 +201,38 @@ def bainha(e,n,b=None):
     if n>1:p.placa([(cen(.105)[0]-r-2.0,cen(.10)[1]-2),(cen(.105)[0]-r+.6,cen(.10)[1]-2.6),(cen(.105)[0]-r+.6,cen(.10)[1]+2.6),(cen(.105)[0]-r-2.0,cen(.10)[1]+2)],[(0,.7),(.5,1.2)],metal(M)) # a presilha do cordão
     if n>3:poe_simbolo(p,c,c['marca'],cen(.50)[0],cen(.50)[1],.22,2.0,n>4,alto=.35)
     return p
+def tempera(e,Vv):
+    """o hamon: a altura da linha da têmpera, com o desenho do elemento"""
+    if e=='fogo':f=np.mod(Vv,8.5)/8.5;return 2.3*np.where(f<.68,f/.68,(1-f)/.32)**1.3+.2 # línguas de fogo
+    if e=='raio':return 1.15+1.05*tri(Vv/7.5)
+    if e=='agua':return 1.2+.95*np.sin(Vv*.55)
+    if e=='vento':return 1.0+.8*np.sin(Vv*.22)+.35*np.sin(Vv*.51)
+    if e=='sangue':f=np.mod(Vv,11)-5.5;return .5+2.1*np.exp(-(f/1.7)**2) # gotas
+    return 1.+.6*np.sin(Vv*.36)
 def katana(e,n,b=None,comp=1.,**kw):
-    p=Peca();c=cores(e,n,b,tinta=.55 if e=='sangue' else .30,**kw);K=KAT[e];L=99*TAM[n-1]*comp*K.get('comp',1);Y0=30.5;cen=curvo(L,Y0,K['k']*TAM[n-1]);g=.86+.035*n;m=c['marca']
+    p=Peca();c=cores(e,n,b,tinta=.55 if e=='sangue' else .30,**kw);K=KAT[e];L=99*TAM[n-1]*comp*K.get('comp',1);Y0=30.5;cen=curvo(L,Y0,K['k']*TAM[n-1]);g=.98+.045*n;m=c['marca']
     d0,d1=(x*g for x in K['d']);f0,f1=(x*g for x in K['f'])
     D=[(0,d0),(.5,(d0+d1)/2),(.94,d1),(1,d1*.96)];F=[(0,f0),(.5,(f0+f1)/2),(.945,f1),(.975,f1*.35),(1,-d1*.93)]
     def pinta(U,Vv,t,uL,uR):
-        o=aco(c,L,'R',.30,-.18,(.04,.88),.85,veios=False)(U,Vv,t,uL,uR);ac=None
-        if n>1: # uma linha de sinais gravados, como numa lâmina assinada
-            z=runas((U-(uL+uR)/2-.1)*1.4,(Vv-4)*1.4,7,0);ac=(z>0)&(Vv<(0,14,24,34,46)[n-1]);o[ac]=c['V'][0]*.8+hx(c['RB'][2])*.2
-            if n>3:f=(np.abs(U-uL-(uR-uL)*.17)<.42)&(t>.06)&(t<(.45 if n<5 else .72));o[f]=hx(c['RB'][3]);ac|=f
-        # o hamon: a linha clara da têmpera, com o desenho do elemento
-        h=dict(fogo=np.maximum(0,tri(Vv/9))*1.0,raio=(np.mod(Vv,9)<4.5)*.9,agua=np.sin(Vv*.45)*.5+.4,vento=np.sin(Vv*.2)*.7+.4,sangue=np.maximum(0,1.1-np.abs(np.mod(Vv,12)-6)*.5)).get(m,np.sin(Vv*.36)*.5+.4)
-        pe=uR-U;v=(pe>=.7)&(pe<1.1+h)&(t<.985);o[v]=(o*.4+tom(c['L'],.38)*.6)[v];v=t>.955;o[v]=(o*.5+tom(c['L'],.55)*.5)[v]
-        if ac is not None:ac&=pe>1.7
-        return (o,ac) if ac is not None else o
-    ex=()
-    p.lamina(cen,D,F,pinta,1.05,'R',.42,n=34,lombo=.8)
-    p.placa([(-d0-.5,29.6),(f0+.5,29.6),(f0+.35,33.4),(-d0-.35,33.4)],[(0,1.0),(.4,1.35)],metal(c['M'])) # habaki
-    tsuba(p,c,e);cabo(p,c,0,27,1.62,'ito' if n>1 else 'couro',1.3);anel(p,26.4,1.95,c['M'],1.2,1.3);p.torno([(-1.8,1.4),(-1.3,1.9),(.8,1.95),(1.4,1.75)],c['M'],10,chato=1.3)
+        w=np.maximum(uR-uL,.1);k=np.clip((U-uL)/w,0,1);pe=uR-U;do=U-uL;lom=do<w*.30;g=t;ac=np.zeros(U.shape,bool)
+        o=polido(c,np.where(lom,.56,.24+.20*k),k,U,Vv,g,3);v=(do>=w*.30)&(do<w*.30+.6);o[v]*=.62 # shinogi: a quina que separa o dorso do plano
+        if n>1:q=np.clip(1-g/.6,0,1)**1.5*(.0,.25,.35,.45,.55)[n-1];o=o*(1-q[...,None])+tom(c['R'],.12+.5*k)*q[...,None]
+        if b:z=np.clip((g-.34)/.34+.3*(sorte(U*1.4,Vv*1.4,1)*2-1),0,1)[...,None];z=np.round(z*3)/3;o=o*(1-z)+polido(c,.24+.20*k,k,U,Vv,g,3,'BB')*z
+        # a têmpera: névoa clara e, na beira dela, a linha do elemento
+        h=1.35+tempera(m,Vv)*(.55+.09*n);v=(pe<h)&(t<.985);o[v]=(o*.22+tom(c['L'],.10+.42*(1-pe/h)+.16*(np.mod(Vv+U*1.9,41)<3.2))*.78)[v];li=(pe>=h)&(pe<h+.62)&(t<.93)&(do>w*.30+.6)
+        if n>1:o[li]=(o*.35+hx(c['RB'][3])*.65)[li]
+        if n>3:
+            z=li&(t<(.45,.80)[n-4]);ac|=z;o[z]=fogueia(c,t,np.ones(U.shape),.9)[z]
+        if n>2: # um sulco aceso junto do dorso, que afina até sumir
+            f=(np.abs(do-w*.16)<.34)&(t>.035)&(t<(.34,.50,.66)[n-3]);h_=perto(f)&~f&lom;o[h_]=(o*.62+c['V'][0]*.38)[h_];ac|=f;o[f]=fogueia(c,t,np.full(U.shape,1),(.34,.50,.66)[n-3])[f]
+        v=(t>.948)&(t<.956);o[v]*=.6;v=t>=.956;o[v]=(o*.35+tom(c['L'],.62)*.65)[v];v=(pe<.8)|(t>.95)&(pe<1.0);o[v]=tom(c['L'],.97)
+        return (o,ac) if ac.any() else o
+    p.lamina(cen,D,F,pinta,1.15,'R',.42,n=34,lombo=.8)
+    p.placa([(-d0-.6,29.4),(f0+.6,29.4),(f0+.5,32.4),(f0-.6,33.6),(0,34.4),(-d0+.6,33.6),(-d0-.5,32.4)],[(0,1.1),(.5,1.55)],metal(c['M'],mais=.08)) # habaki
+    tsuba(p,c,e);cabo(p,c,0,27,1.75,'ito' if n>1 else 'couro',1.3);anel(p,26.2,2.15,c['M'],1.5,1.3);anel(p,24.4,1.98,c['E'],.7,1.3);p.torno([(-2.4,1.2),(-1.9,2.0),(.9,2.15),(1.5,1.85)],c['M'],10,chato=1.3)
+    if n>1:p.torno([(1.5,2.0),(2.1,2.0)],c['RB'],10,chato=1.3)
     if n>2: # menuki: um enfeite pequeno preso na fita
-        for g_ in(1,-1):p.cristal((-.3,12.6,g_*2.05),(.3,16.4,g_*2.05),.7,c['M'] if n<5 else c['G'],5,.5,n>4)
+        for g_ in(1,-1):p.cristal((-.3,12.2,g_*2.2),(.3,16.8,g_*2.2),.85,c['M'] if n<5 else c['G'],5,.5,n>4)
     if b and n>2:broto(p,c,b,30.4,3.0,.40)
     return p
 # ---------- 2. foices ----------

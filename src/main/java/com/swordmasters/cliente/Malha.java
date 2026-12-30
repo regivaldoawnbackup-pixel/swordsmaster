@@ -30,7 +30,7 @@ public final class Malha {
 		public float ax, ay, az, mx, my, mz;
 		/** Joelho ou cotovelo: quanto dobra (radianos), a que distância do começo do osso e quão macia é a curva. O que está preso no osso vai junto. */
 		float dobra, junta, macio = 1;
-		private float alcance = -1;
+		private float alcance = -1, alto = -1;
 		/** Quebrado: nem ele nem o que está preso nele aparece. */
 		public boolean fora;
 		private org.joml.Vector3f meio, ponta;
@@ -50,6 +50,15 @@ public final class Malha {
 				for (int i = 0; i < dados.length; i += TAM) for (int k = 0; k < 4; k++) alcance = Math.max(alcance, dados[i + k * 5 + 1] - py);
 			}
 			return alcance;
+		}
+
+		/** Até onde a arma vai na diagonal, em x + y. */
+		float alto() {
+			if (alto < 0) {
+				alto = 1;
+				for (int i = 0; i < dados.length; i += TAM) for (int k = 0; k < 4; k++) alto = Math.max(alto, dados[i + k * 5] + dados[i + k * 5 + 1]);
+			}
+			return alto;
 		}
 
 		private Osso(DataInputStream d) throws IOException {
@@ -117,6 +126,58 @@ public final class Malha {
 			for (int k = 0; k < 4; k++) {
 				int j = i + k * 5;
 				v.vertex(m, q[j] / 16, q[j + 1] / 16, q[j + 2] / 16).color(cor).texture(q[j + 3], q[j + 4]).overlay(sobre).light(l).normal(m, q[i + 20], q[i + 21], q[i + 22]);
+			}
+		}
+	}
+
+	/** Uma arma na mão: o que acende pulsa da guarda para a ponta, como se a força corresse pela lâmina. */
+	static void viva(Osso o, MatrixStack.Entry m, VertexConsumer v, int luz, int sobre, float forca) {
+		float[] q = o.dados;
+		float t = System.currentTimeMillis() % 6_283_185 / 1000f;
+		for (int i = 0; i < q.length; i += TAM) {
+			boolean aceso = i < o.acesos;
+			for (int k = 0; k < 4; k++) {
+				int j = i + k * 5, cor = -1;
+				if (aceso) {
+					int c = (int) (255 * Math.min(1, 0.80f + 0.20f * (float) Math.sin(t * 3 - (q[j] + q[j + 1]) * 0.42f) + forca * 0.3f));
+					cor = 0xFF000000 | c << 16 | c << 8 | c;
+				}
+				v.vertex(m, q[j] / 16, q[j + 1] / 16, q[j + 2] / 16).color(cor).texture(q[j + 3], q[j + 4]).overlay(sobre).light(aceso ? net.minecraft.client.render.LightmapTextureManager.MAX_LIGHT_COORDINATE : luz).normal(m, q[i + 20], q[i + 21], q[i + 22]);
+			}
+		}
+	}
+
+	/**
+	 * O reflexo do aço: uma faixa de luz que escorrega pela lâmina conforme ela gira. Vai numa camada que soma luz, por cima do desenho.
+	 * As armas são feitas na diagonal: a guarda perto de (0,0) e a ponta para (1,1).
+	 */
+	static void reflexo(Osso o, MatrixStack.Entry m, VertexConsumer v, float guarda, float forca, int cor) {
+		float[] q = o.dados;
+		float longe = o.alto();
+		var pos = m.getPositionMatrix();
+		org.joml.Vector3f meio = pos.transformPosition(new org.joml.Vector3f(0.5f, 0.5f, 0.5f)), h = new org.joml.Vector3f(meio).negate().normalize().add(new org.joml.Vector3f(0.32f, 0.86f, 0.40f)).normalize();
+		org.joml.Vector3f eixo = pos.transformDirection(new org.joml.Vector3f(1, 1, 0)).normalize(), n = new org.joml.Vector3f();
+		float onde = 0.62f - 1.5f * eixo.dot(h);
+		int cr = cor >> 16 & 255, cg = cor >> 8 & 255, cb = cor & 255;
+		for (int i = o.acesos; i < q.length; i += TAM) {
+			if (Math.abs(q[i + 22]) < 0.45f || q[i] + q[i + 1] < guarda) continue;
+			m.transformNormal(q[i + 20], q[i + 21], q[i + 22], n);
+			float a = n.dot(h);
+			if (a < 0.12f) continue;
+			a = Math.min(1, (a - 0.12f) * 1.7f) * forca;
+			float maior = 0;
+			float[] b = new float[4];
+			for (int k = 0; k < 4; k++) {
+				int j = i + k * 5;
+				float t = (q[j] + q[j + 1] + (q[j] - q[j + 1]) * 0.5f) / longe, d = (t - onde) / 0.085f, d2 = (t - onde - 0.17f) / 0.03f;
+				b[k] = a * ((float) Math.exp(-d * d) + 0.5f * (float) Math.exp(-d2 * d2));
+				maior = Math.max(maior, b[k]);
+			}
+			if (maior < 0.02f) continue;
+			for (int k = 0; k < 4; k++) {
+				int j = i + k * 5;
+				v.vertex(m, q[j] / 16, q[j + 1] / 16, q[j + 2] / 16).color((int) (cr * b[k]), (int) (cg * b[k]), (int) (cb * b[k]), 255).texture(0.5f, 0.5f).overlay(net.minecraft.client.render.OverlayTexture.DEFAULT_UV)
+						.light(net.minecraft.client.render.LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(m, q[i + 20], q[i + 21], q[i + 22]);
 			}
 		}
 	}

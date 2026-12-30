@@ -11,9 +11,9 @@ def tom(r,k):
     """tons próximos da paleta, quatro entre cada duas cores: degradê curto, ainda em pixels"""
     R=np.array([hx(c) for c in r]);n=len(R)-1;x=np.round(np.clip(np.asarray(k,float),0,1)*n*4)/4;i=np.minimum(x.astype(int),n-1);f=(x-i)[...,None];return R[i]*(1-f)+R[i+1]*f
 def sobrio(t):
-    """a luz do Epic Fight: cor contida, sombra funda e só o fio claro"""
-    t=np.asarray(t,float);l=(t@np.array([.30,.55,.15]))[...,None];x=l+(t-l)*.66;y=l/255;return np.clip(x*(.60+.34*y**.8)+np.array([2,3,6]),0,255)
-FINO=1.4 # pixels por unidade nas lâminas
+    """a luz do Epic Fight: cor viva mas sem estourar, sombra funda e o fio claro"""
+    t=np.asarray(t,float);l=(t@np.array([.30,.55,.15]))[...,None];x=l+(t-l)*.86;y=l/255;return np.clip(x*(.66+.34*y**.7)+np.array([1,2,5]),0,255)
+FINO=1.7 # pixels por unidade nas lâminas
 def sorte(i,j,s=0):n=np.sin(np.floor(i)*127.1+np.floor(j)*311.7+s*74.7)*43758.5453;return n-np.floor(n)
 def mancha(x,y,s=0):
     """manchas de dois e três pixels, como pintadas à mão; de -1 a 1"""
@@ -101,9 +101,9 @@ class Peca:
             while i<W:
                 if not ac[j,i] or f[j,i]:i+=1;continue
                 c=tuple(tx[j,i]);a=i
-                while a+1<W and a-i<1 and ac[j,a+1] and not f[j,a+1] and tuple(tx[j,a+1])==c:a+=1
+                while a+1<W and a-i<2 and ac[j,a+1] and not f[j,a+1] and tuple(tx[j,a+1])==c:a+=1
                 b=j
-                while b+1<H and b-j<3 and all(ac[b+1,k] and not f[b+1,k] and tuple(tx[b+1,k])==c for k in range(i,a+1)):b+=1
+                while b+1<H and b-j<4 and all(ac[b+1,k] and not f[b+1,k] and tuple(tx[b+1,k])==c for k in range(i,a+1)):b+=1
                 f[j:b+1,i:a+1]=1;q=[S(i,j),S(a+1,j),S(a+1,b+1),S(i,b+1)];m=S((i+a+1)/2,(j+b+1)/2)[2]-sum(v[2] for v in q)/4;m=max(m,0)
                 for g in lados:v=[(x,y,z0+g*(z+m+.09)) for x,y,z in q];s.lisa(*(v if g>0 else v[::-1]),c,True)
                 i=a+1

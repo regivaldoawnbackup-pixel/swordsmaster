@@ -106,7 +106,8 @@ public final class Esgrima {
 		if (longe < 1e-3) return;
 		d = d.multiply(1 / longe);
 		double forca = 0.2;
-		if (alvo != null) forca = MathHelper.clamp((longe - alvo.getWidth() / 2 - 1.3) * 0.42, 0, 0.56);
+		if (p.isSprinting()) forca = 0.34; // a investida entra mais fundo
+		if (alvo != null) forca = MathHelper.clamp((longe - alvo.getWidth() / 2 - 1.3) * 0.42, 0, p.isSprinting() ? 0.68 : 0.56);
 		if (forca < 0.03) return;
 		Box b = p.getBoundingBox().offset(d.multiply(forca * 2.2));
 		if (p.getWorld().isSpaceEmpty(p, b.offset(0, -1.3, 0).union(b))) return;
@@ -125,6 +126,7 @@ public final class Esgrima {
 			return;
 		}
 		mc.interactionManager.attackEntity(p, e);
+		Postura.acertou(p);
 	}
 
 	static boolean alcanca(ClientPlayerEntity p, Entity e, double extra) {
