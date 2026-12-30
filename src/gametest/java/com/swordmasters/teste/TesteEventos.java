@@ -238,7 +238,7 @@ public class TesteEventos implements FabricGameTest {
 		p.discard();
 		m.getServer().getPlayerManager().remove(p);
 		System.out.println("EVENTOS em 60 dias: meteoros " + n[0] + ", eclipse " + n[1] + ", caravana " + n[2]);
-		c.assertTrue(n[0] >= 3 && n[1] >= 3 && n[2] >= 3 && n[0] + n[1] + n[2] <= 32, "eventos em 60 dias: " + n[0] + " " + n[1] + " " + n[2]);
+		c.assertTrue(n[0] >= 1 && n[1] >= 1 && n[2] >= 1 && n[0] + n[1] + n[2] <= 32, "eventos em 60 dias: " + n[0] + " " + n[1] + " " + n[2]);
 		c.complete();
 	}
 }

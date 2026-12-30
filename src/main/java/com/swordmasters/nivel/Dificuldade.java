@@ -60,7 +60,7 @@ public final class Dificuldade {
 	/** Do 200 em diante não há mais arma nova, só pontos: os chefes crescem um pouco menos do que quem joga. */
 	private static double alem(double nivel) {
 		// os pontos que sobram também enchem crítico, execução e velocidade, até o teto de cada um
-		return nivel <= MEDIDO ? 1 : (1 + 0.6 * Math.min(1, (nivel - MEDIDO) / 300)) * Math.pow(Hab.forca(esperada(nivel) * Hab.FOCO) / Hab.forca(esperada(MEDIDO) * Hab.FOCO), 0.9);
+		return nivel <= MEDIDO ? 1 : (1 + 1.1 * Math.min(1, (nivel - MEDIDO) / 300)) * Math.pow(Hab.forca(esperada(nivel) * Hab.FOCO) / Hab.forca(esperada(MEDIDO) * Hab.FOCO), 0.9);
 	}
 
 	public static int feitoPara(String chefe) {
@@ -117,7 +117,7 @@ public final class Dificuldade {
 		double parte = com.swordmasters.mundo.Revanche.dano(c.revanche) * bruto * 0.008 * Math.pow(resta, 0.2) * fora * new double[]{0.5, 1, 1.3}[f.dif] * Math.sqrt(nivelDaLuta(f, c) / Math.min(f.nivel, MEDIDO));
 		if (f.nivel > MEDIDO) { // já é uma parte da vida, que cresce junto: acompanha só o suficiente para o golpe ainda ser sentido
 			double cresceu = (1 + quanto(f) * ESCALA[f.dif] * 0.6) / (1 + quanto(MEDIDO) * ESCALA[f.dif] * 0.6);
-			parte *= Math.min(2, Math.sqrt(cresceu)) / cresceu;
+			parte *= Math.min(2.3, Math.pow(cresceu, 0.6)) / cresceu;
 		}
 		parte *= switch (p.getWorld().getDifficulty()) {
 			case EASY -> 0.7;
