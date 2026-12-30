@@ -19,6 +19,8 @@ public final class Foice {
 	public static final float PARTE = 0.6f;
 	private static final Identifier LONGE = SwordMasters.id("foice");
 
+	private static final java.util.Map<PlayerEntity, Long> ULTIMA = new java.util.WeakHashMap<>();
+
 	private Foice() {}
 
 	public static boolean eh(Item i) {
@@ -35,7 +37,10 @@ public final class Foice {
 
 	/** O resto do arco: todo inimigo na frente leva parte do golpe. */
 	static void ceifar(PlayerEntity p, LivingEntity alvo) {
-		if (!eh(p.getMainHandStack().getItem()) || !(p.getWorld() instanceof ServerWorld m) || p.getAttackCooldownProgress(0.5f) < 0.8f && !Carga.batendo(p)) return;
+		if (!eh(p.getMainHandStack().getItem()) || !(p.getWorld() instanceof ServerWorld m)) return;
+		// quando o dano é calculado o jogo já zerou a recarga: o que impede clicar sem parar é o intervalo entre as varridas
+		Long antes = ULTIMA.put(p, Agenda.agora());
+		if (antes != null && Agenda.agora() - antes < 7) return;
 		float dano = (float) p.getAttributeValue(EntityAttributes.GENERIC_ATTACK_DAMAGE) * PARTE;
 		Vec3d olha = Vec3d.fromPolar(0, p.getYaw());
 		Agenda.depois(1, () -> {

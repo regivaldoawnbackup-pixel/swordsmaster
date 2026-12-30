@@ -407,6 +407,7 @@ public class Dupla implements ModInitializer {
 				agressor.discard();
 				a.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(net.minecraft.item.Items.IRON_AXE));
 				aparou = false;
+				a.teleport(m, a.getX(), a.getY(), a.getZ(), -90, 0); // de frente para o Bento
 			}
 			// com um machado de ferro, contra o outro jogador
 			case 3085 -> manda(a, "guarda 1");
