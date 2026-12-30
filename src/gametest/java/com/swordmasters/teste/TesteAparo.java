@@ -114,6 +114,7 @@ public class TesteAparo implements FabricGameTest {
 	public void cadaOponente(TestContext c) {
 		PlayerEntity p = jogador(c, Items.IRON_AXE);
 		Monstro m = c.spawnEntity(Monstros.TIPOS.get("mestre"), new BlockPos(3, 1, 5));
+		m.setAiDisabled(true); // parado no lugar: solto, ele saía da frente ou começava a se curar
 		c.assertTrue(apara(p, m) && m.parado() && !Atordoar.tonto(m), "o chefe devia tropeçar");
 		Passo.em(c, Atordoar.TROPECO + 3, () -> {
 			c.assertTrue(!m.parado(), "o tropeço do chefe é curto");

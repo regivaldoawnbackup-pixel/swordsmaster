@@ -60,7 +60,7 @@ public final class Dificuldade {
 	/** Do 200 em diante não há mais arma nova, só pontos: os chefes crescem um pouco menos do que quem joga. */
 	private static double alem(double nivel) {
 		// os pontos que sobram também enchem crítico, execução e velocidade, até o teto de cada um
-		return nivel <= MEDIDO ? 1 : (1 + 1.35 * Math.min(1, (nivel - MEDIDO) / 300)) * Math.pow(Hab.forca(esperada(nivel) * Hab.FOCO) / Hab.forca(esperada(MEDIDO) * Hab.FOCO), 0.9);
+		return nivel <= MEDIDO ? 1 : (1 + 1.65 * Math.min(1, (nivel - MEDIDO) / 300)) * Math.pow(Hab.forca(esperada(nivel) * Hab.FOCO) / Hab.forca(esperada(MEDIDO) * Hab.FOCO), 0.9);
 	}
 
 	public static int feitoPara(String chefe) {
