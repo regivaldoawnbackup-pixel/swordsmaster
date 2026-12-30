@@ -27,7 +27,7 @@ final class Rastro {
 	private static final Identifier BRANCO = Identifier.ofVanilla("textures/misc/white.png");
 	private static final Map<Chave, List<Ponto>> PONTOS = new HashMap<>();
 	/** Quantos tiques dura e a partir de que velocidade da ponta, em blocos por tique, aparece. */
-	private static final float VIDA = 3.4f, RAPIDO = 0.55f;
+	private static final float VIDA = 4.4f, RAPIDO = 0.45f;
 
 	private Rastro() {}
 
@@ -87,7 +87,7 @@ final class Rastro {
 
 	private static float brilho(float k) {
 		k = MathHelper.clamp(k, 0, 1);
-		return k * k;
+		return (float) Math.pow(k, 1.35);
 	}
 
 	private static Vec3d passa(Vec3d a, Vec3d b, Vec3d c, Vec3d d, double x) {
@@ -97,7 +97,7 @@ final class Rastro {
 
 	/** De dentro para fora: some perto da guarda, enche de cor e termina num fio claro. */
 	private static void fita(VertexConsumer v, Vec3d[] a, Vec3d[] b, float ka, float kb, int cor, int beira) {
-		float[] onde = {0, 0.45f, 0.86f, 0.93f, 1}, alfa = {0, 0.20f, 0.62f, 0.95f, 0.25f};
+		float[] onde = {0, 0.45f, 0.86f, 0.93f, 1}, alfa = {0, 0.30f, 0.80f, 1, 0.45f};
 		int[] tinta = {cor, cor, cor, beira, beira};
 		for (int i = 0; i < 4; i++) {
 			ponto(v, a, onde[i], alfa[i] * ka, tinta[i]);

@@ -2625,7 +2625,7 @@ public class Ensaio implements ClientModInitializer {
 			}
 			if (mc.player == null || mc.world == null || mc.getServer() == null) return;
 			if (mc.currentScreen != null && (i < 0 || !cenas.get(i).nome.startsWith("tela"))) mc.setScreen(null);
-			mc.options.hudHidden = i < 0 || !cenas.get(i).nome.startsWith("ataque-hud");
+			mc.options.hudHidden = i < 0 || !cenas.get(i).nome.startsWith("ataque-hud") && !cenas.get(i).nome.startsWith("filme-z-olho");
 			mc.getToastManager().clear();
 			int agora = mc.getServer().getTicks();
 			if (!pronto || agora == passo && !mc.isPaused()) return;

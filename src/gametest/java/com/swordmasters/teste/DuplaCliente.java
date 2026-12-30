@@ -69,6 +69,11 @@ public class DuplaCliente implements ClientModInitializer {
 			case "comando" -> mc.getNetworkHandler().sendChatCommand(c[1] + (resto.isEmpty() ? "" : " " + resto));
 			case "habilidade" -> ClientPlayNetworking.send(new Rede.AcaoPayload("usar_n", Integer.parseInt(c[1]), 0));
 			case "ataca" -> ataca = c[1].equals("1");
+			case "guarda" -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(c[1].equals("1"));
+			case "ve-guarda" -> {
+				Entity outro = achar(mc, "outro");
+				System.out.println("DUPLA " + (outro != null && com.swordmasters.cliente.GuardaCliente.erguida(outro) ? "certo" : "ERRADO") + " um vê a guarda do outro []");
+			}
 			case "anda" -> mc.options.forwardKey.setPressed(c[1].equals("1"));
 			case "olha" -> olha = c[1];
 			case "soca" -> { // mira de verdade: vira para o punho ou para o núcleo e bate só se a mira do jogo achou

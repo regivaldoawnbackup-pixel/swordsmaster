@@ -79,6 +79,9 @@ public class Dupla implements ModInitializer {
 		Agenda.depois(60, () -> s.stop(false));
 	}
 
+	private net.minecraft.entity.mob.HuskEntity agressor;
+	private boolean aparou;
+
 	private void passo(MinecraftServer s, ServerPlayerEntity a, ServerPlayerEntity b) {
 		ServerWorld m = s.getOverworld();
 		// os slimes do mundo plano nascem antes de o teste começar
@@ -359,6 +362,52 @@ public class Dupla implements ModInitializer {
 				certo("os dois voltaram do abismo", a.getServerWorld() == m && b.getServerWorld() == m, a.getPos());
 				a.setInvulnerable(false);
 				b.setInvulnerable(false);
+			}
+			// ---- a guarda com a tecla: o servidor segura, o outro vê, e na hora exata nada passa
+			case 2940 -> {
+				var f = Niveis.de(a);
+				f.classe = f.segunda = "";
+				Niveis.salvar(a);
+				a.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(item("espada_raio_3")));
+				BlockPos c = a.getBlockPos().up(30);
+				for (BlockPos q : BlockPos.iterate(c.add(-5, -1, -5), c.add(5, -1, 5))) m.setBlockState(q, net.minecraft.block.Blocks.STONE.getDefaultState());
+				a.teleport(m, c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0, 0);
+				b.teleport(m, c.getX() + 3.5, c.getY(), c.getZ() + 0.5, 90, 0);
+				agressor = net.minecraft.entity.EntityType.HUSK.create(m);
+				agressor.setAiDisabled(true);
+				agressor.refreshPositionAndAngles(c.getX() + 0.5, c.getY(), c.getZ() + 2.5, 180, 0);
+				m.spawnEntity(agressor);
+			}
+			case 2980 -> manda(a, "guarda 1");
+			case 3000 -> {
+				manda(b, "ve-guarda");
+				manda(b, "foto 14-bento-ve-a-guarda");
+				a.setHealth(a.getMaxHealth());
+				a.timeUntilRegen = 0;
+				a.damage(a.getDamageSources().mobAttack(agressor), 6);
+				certo("a tecla ergue a guarda e ela segura o golpe", com.swordmasters.Guarda.erguida(a) && com.swordmasters.Guarda.firmeza(a) < 100, com.swordmasters.Guarda.firmeza(a), a.getHealth(), a.getMaxHealth());
+			}
+			case 3010 -> manda(a, "guarda 0");
+			case 3040 -> {
+				certo("soltar a tecla baixa a guarda", !com.swordmasters.Guarda.erguida(a));
+				manda(a, "guarda 1");
+			}
+			case 3041, 3042, 3043, 3044, 3045, 3046, 3047, 3048 -> {
+				if (aparou || !com.swordmasters.Guarda.erguida(a)) return;
+				aparou = true;
+				a.setHealth(a.getMaxHealth());
+				a.timeUntilRegen = 0;
+				boolean entrou = a.damage(a.getDamageSources().mobAttack(agressor), 6);
+				certo("na hora exata, o aparo não deixa passar nada", !entrou && a.getHealth() == a.getMaxHealth(), entrou, a.getHealth());
+				manda(a, "foto 15-ana-apara");
+			}
+			case 3060 -> {
+				certo("o aparo aconteceu", aparou);
+				manda(a, "guarda 0");
+				agressor.discard();
+				BlockPos c = a.getBlockPos().down(30);
+				a.teleport(m, c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0, 0);
+				b.teleport(m, c.getX() + 2.5, c.getY(), c.getZ() + 0.5, 90, 0);
 			}
 			case 3200 -> Duelo.comecar(a, b, 5);
 			// ---- quem cai da internet no meio do duelo perde, e o outro volta

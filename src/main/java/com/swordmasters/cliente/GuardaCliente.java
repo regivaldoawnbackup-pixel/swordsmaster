@@ -83,6 +83,11 @@ public final class GuardaCliente {
 		}
 	}
 
+	public static boolean erguida(Entity e) {
+		Vista v = VISTAS.get(e.getId());
+		return v != null && v.erguida;
+	}
+
 	/** De 0 (solta) a 1 (arma cruzada na frente). */
 	static float quanto(Entity e, float delta) {
 		Vista v = e == null ? null : VISTAS.get(e.getId());
