@@ -372,7 +372,7 @@ public final class Corpo {
 		c.agacha = mais(rapido, c.agacha, agachado ? 1 : 0);
 		if (e.isOnGround()) {
 			double caiu = c.alto - e.getY();
-			if (c.ar > 0.3f && caiu > 4.5 && c.boia < 0.2f) c.tres = MathHelper.clamp((float) caiu * 0.11f, 0.6f, 1);
+			if (c.ar > 0.3f && caiu > 4.5 && c.boia < 0.2f) c.tres = MathHelper.clamp((float) caiu * 0.13f, 0.8f, 1);
 			if (c.ar > 0.3f && caiu > 0.5) c.pouso = Math.max(c.pouso, MathHelper.clamp((float) caiu * 0.24f, 0.25f, 1));
 			c.alto = e.getY();
 			c.chao = e.age;
@@ -384,7 +384,7 @@ public final class Corpo {
 		c.boia = mais(1 - (float) Math.exp(-dt * 0.25f), c.boia, agua ? 1 : 0);
 		c.paira = mais(1 - (float) Math.exp(-dt * 0.22f), c.paira, noAr && !agua && e.age - c.chao > 12 && Math.abs(vy) < 0.06 ? 1 : 0);
 		c.queda = mais(1 - (float) Math.exp(-dt * 0.2f), c.queda, noAr && !agua && vy < -0.75 ? 1 : 0);
-		c.tres = c.tres < 0.02f ? 0 : c.tres * (float) Math.exp(-dt * (c.tres > 0.5f ? 0.07f : 0.26f));
+		c.tres = c.tres < 0.02f ? 0 : c.tres * (float) Math.exp(-dt * (c.tres > 0.6f ? 0.05f : 0.24f));
 		c.ocio = mais(1 - (float) Math.exp(-dt * (vel < 0.01f && e.isOnGround() && !agachado ? 0.03f : 0.4f)), c.ocio, vel < 0.01f && e.isOnGround() && !agachado ? 1 : 0);
 		float preso = Math.abs(MathHelper.wrapDegrees(corpo - c.plantado));
 		c.gira = mais(rapido, c.gira, vel < 0.05f && preso > 6 ? Math.min(1, preso / 22) : 0);

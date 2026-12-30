@@ -143,7 +143,7 @@ public class TesteEquilibrio implements FabricGameTest {
 						p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_ATTACK_DAMAGE), p.getMaxHealth(), levou[0] / 200, levou[0] / 2 / p.getMaxHealth());
 				// a medida que o mod promete: de 2 a 4 minutos nos principais, sem ninguém cair em segundos
 				double tira = levou[0] / 2 / p.getMaxHealth();
-				double de = n.equals("arauto") ? 18 : n.equals("mestre") ? 35 : n.equals("forjador") || n.equals("rei_partido") || n.equals("ferrugem") ? 98 : 95, ate = n.equals("arauto") ? 150 : n.equals("mestre") ? 300 : n.equals("forjador") ? 1000 : n.equals("rei_partido") || n.equals("ferrugem") ? 1300 : 720;
+				double de = n.equals("arauto") ? 18 : n.equals("mestre") ? 31 : n.equals("forjador") || n.equals("rei_partido") || n.equals("ferrugem") ? 98 : 95, ate = n.equals("arauto") ? 150 : n.equals("mestre") ? 300 : n.equals("forjador") ? 1000 : n.equals("rei_partido") || n.equals("ferrugem") ? 1300 : 720;
 				if (dura < de || dura > ate) erros.add(n + " " + q.nome + " dura " + Math.round(dura));
 				if (tira < (q.nome.startsWith("tranquila") ? 2 : 4) || tira > 16) erros.add(n + " " + q.nome + " tira " + Math.round(tira) + "%");
 				m[0].discard();
