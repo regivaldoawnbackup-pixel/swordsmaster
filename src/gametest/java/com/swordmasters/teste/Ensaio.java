@@ -2277,6 +2277,32 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.mundo.Coliseu.abrir(p);
 			});
 		}
+		// 8.2.1: o Nether com Visão Noturna, sobre o mar de lava
+		for (int k = 0; k < 2; k++) {
+			int n = k;
+			cena("nether-visao-" + k, Perspective.FIRST_PERSON, false, p -> {
+				ServerWorld w = p.getServer().getWorld(net.minecraft.world.World.NETHER);
+				Vec3d onde = new Vec3d(0.5, 60, 0.5);
+				procura:
+				for (int r = 0; r < 14; r++) for (int cx = -r; cx <= r; cx++) for (int cz = -r; cz <= r; cz++) {
+					if (Math.max(Math.abs(cx), Math.abs(cz)) != r) continue;
+					w.getChunk(cx, cz);
+					boolean serve = true;
+					for (int dx = 1; dx < 16 && serve; dx += 7) for (int dz = 1; dz < 16 && serve; dz += 7) {
+						BlockPos b = new BlockPos(cx * 16 + dx, 31, cz * 16 + dz);
+						serve = w.getBlockState(b).isOf(Blocks.LAVA);
+						for (int y = 32; y < 66 && serve; y += 3) serve = w.isAir(b.withY(y));
+					}
+					if (serve) {
+						onde = new Vec3d(cx * 16 + 8.5, 54, cz * 16 + 8.5);
+						break procura;
+					}
+				}
+				p.removeStatusEffect(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION);
+				if (n == 1) p.addStatusEffect(new net.minecraft.entity.effect.StatusEffectInstance(net.minecraft.entity.effect.StatusEffects.NIGHT_VISION, 6000, 0, true, false, true));
+				camera(p, w, onde, onde.add(10, -4, 6));
+			});
+		}
 		// 8.2: o painel de quem passou do 200
 		String[] abas = {"STATUS", "HABILIDADES", "TALENTOS", "HABILIDADES"};
 		for (int k = 0; k < abas.length; k++) {
