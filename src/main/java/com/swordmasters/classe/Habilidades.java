@@ -398,7 +398,7 @@ public final class Habilidades {
 		return true;
 	}
 
-	static void corte(ServerWorld m, Elemento c, Vec3d q, double g, double r) {
+	public static void corte(ServerWorld m, Elemento c, Vec3d q, double g, double r) {
 		risco(m, c, q.add(Math.cos(g) * r, 0.8, Math.sin(g) * r), q.add(-Math.cos(g) * r, -0.7, -Math.sin(g) * r), 0.6);
 	}
 
