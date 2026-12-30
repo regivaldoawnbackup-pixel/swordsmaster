@@ -78,7 +78,7 @@ public final class Dificuldade {
 		double n = forca(nivelDaLuta(f, c));
 		n *= 1 + (ARMAS - 1) * Math.min(1, (f.nivel - 1) / 9.0);
 		if (f.dif == 0) n = Math.pow(n, 0.7);
-		if (c instanceof com.swordmasters.monstro.Tita) return Math.pow(n, 0.65) * 1.3; // só apanha quando está caído
+		if (c instanceof com.swordmasters.monstro.Tita) return Math.pow(n, 0.65) * 1.7; // só apanha quando está caído
 		return c.getWorld().getRegistryKey() == com.swordmasters.mundo.Masmorra.MUNDO ? Math.sqrt(n) : n; // lá quem cresce é o andar
 	}
 
