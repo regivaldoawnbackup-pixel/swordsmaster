@@ -172,7 +172,7 @@ public class TesteRevisao implements FabricGameTest {
 		var h = new MesaScreenHandler(false, 1, p.getInventory(), ScreenHandlerContext.create(c.getWorld(), q));
 		h.getSlot(1).setStack(new ItemStack(item("gema_fogo")));
 		h.getSlot(2).setStack(new ItemStack(item("gema_fogo")));
-		h.getSlot(3).setStack(new ItemStack(com.swordmasters.raridade.Criacao.gemaPara(item("gema_fogo"))));
+		h.getSlot(3).setStack(new ItemStack(com.swordmasters.raridade.Raridade.joia(1)));
 		c.assertTrue(h.feito().isOf(runa) && h.feito().getCount() == 2, "duas gemas dão duas runas: " + h.feito());
 		h.onSlotClick(0, 0, SlotActionType.QUICK_MOVE, p);
 		var chao = c.getWorld().getEntitiesByClass(ItemEntity.class, new Box(q).expand(6), e -> e.getStack().isOf(runa));
