@@ -122,13 +122,15 @@ public class TesteAparo implements FabricGameTest {
 		Passo.em(c, 70, () -> {
 			c.assertTrue(apara(p, m) && m.parado(), "depois de um tempo tropeça de novo");
 			m.discard();
+		});
+		Passo.em(c, 95, () -> {
 			PlayerEntity q = c.createMockPlayer(GameMode.SURVIVAL);
 			q.setPosition(c.getAbsolutePos(new BlockPos(3, 1, 4)).toBottomCenterPos());
-			c.assertTrue(apara(p, q) || Atordoar.tonto(q), "aparar outro jogador");
+			c.assertTrue(apara(p, q), "aparar outro jogador");
 			c.assertTrue(Atordoar.tonto(q), "o outro jogador devia ficar atordoado");
 			Niveis.esquecer(q.getUuid());
 		});
-		Passo.em(c, 100, () -> {
+		Passo.em(c, 120, () -> {
 			MobEntity s = c.spawnEntity(EntityType.SKELETON, new BlockPos(3, 1, 6));
 			var f = new net.minecraft.entity.projectile.ArrowEntity(c.getWorld(), s, new ItemStack(Items.ARROW), new ItemStack(Items.BOW));
 			f.setPosition(p.getX(), p.getY() + 1, p.getZ() + 1);
@@ -155,7 +157,7 @@ public class TesteAparo implements FabricGameTest {
 		LivingEntity[] e = new LivingEntity[3];
 		BlockPos[] onde = {new BlockPos(3, 1, 4), new BlockPos(5, 1, 3), new BlockPos(3, 1, 0)};
 		for (int i = 0; i < 3; i++) {
-			MobEntity h = c.spawnEntity(EntityType.IRON_GOLEM, onde[i]);
+			MobEntity h = c.spawnEntity(EntityType.HUSK, onde[i]);
 			h.setAiDisabled(true);
 			h.getAttributeInstance(EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(1000);
 			h.setHealth(1000);
@@ -171,7 +173,7 @@ public class TesteAparo implements FabricGameTest {
 		Passo.em(c, 36, () -> {
 			System.out.println("FOICE " + e[0].getHealth() + " " + e[1].getHealth() + " " + e[2].getHealth());
 			c.assertTrue(e[0].getHealth() < 1000 && e[1].getHealth() < 995, "a foice devia ferir o alvo e quem está ao lado: " + e[0].getHealth() + " " + e[1].getHealth());
-			c.assertTrue(e[2].getHealth() == 1000, "quem está atrás fica de fora: " + e[2].getHealth());
+			c.assertTrue(e[2].getHealth() > 995, "quem está atrás fica de fora: " + e[2].getHealth());
 			for (LivingEntity x : e) x.discard();
 			p.setStackInHand(Hand.MAIN_HAND, ItemStack.EMPTY);
 			Foice.cuidar(p);

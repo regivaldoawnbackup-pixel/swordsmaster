@@ -73,7 +73,8 @@ public class TesteCombate implements FabricGameTest {
 		Guarda.pedir(p, true);
 		c.assertTrue(Guarda.erguida(p), "não ergueu a guarda");
 		c.assertTrue(!p.damage(golpe, 6) && p.getHealth() == p.getMaxHealth() && Rolamento.contra(p), "o aparo na hora não deixa passar e abre o contra-ataque");
-		c.assertTrue(frente.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS), "o aparado perde o equilíbrio");
+		c.assertTrue(com.swordmasters.Atordoar.tonto(frente), "o aparado perde o equilíbrio");
+		frente.removeStatusEffect(com.swordmasters.Atordoar.TONTO); // para os golpes seguintes do teste
 		Passo.em(c, 12, () -> {
 			p.timeUntilRegen = 0;
 			p.damage(golpe, 6);
