@@ -29,6 +29,7 @@ import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.BlockBox;
 import net.minecraft.util.math.BlockPos;
+import net.minecraft.util.math.MathHelper;
 import net.minecraft.util.math.Vec3d;
 import net.minecraft.world.Difficulty;
 import net.minecraft.world.GameMode;
@@ -2182,7 +2183,8 @@ public class Ensaio implements ClientModInitializer {
 				Vec3d meio = eu.lerp(ele, 0.5);
 				centro = centro == null || centro.distanceTo(meio) > 12 ? meio : centro.lerp(meio, 0.12);
 				double a = Math.toRadians(-10 + 50 * k), r = 2.7 + 0.62 * eu.distanceTo(ele);
-				return new Vec3d[]{centro.add(Math.sin(a) * r, 1.7, Math.cos(a) * r), centro.add(0, 1.05, 0)};
+				double meiox = Math.round(centro.x / 400) * 400 + 0.5;
+				return new Vec3d[]{new Vec3d(MathHelper.clamp(centro.x + Math.sin(a) * r, meiox - 13, meiox + 13), centro.y + 1.7, MathHelper.clamp(centro.z + Math.cos(a) * r, 7987.5, 8013.5)), centro.add(0, 1.05, 0)};
 			}, p -> {
 				hora(p, 6000);
 				centro = null;
@@ -2196,16 +2198,37 @@ public class Ensaio implements ClientModInitializer {
 				vestir(p, "dragao_5", "espada_luz_5", null);
 				com.swordmasters.mundo.Coliseu.comecar(p, n, 1);
 			}, p -> {
-				com.swordmasters.Agenda.repetir(150, 1, t -> p.setHealth(p.getMaxHealth()));
-				aperta(com.swordmasters.cliente.SwordMastersCliente.MIRAR.getDefaultKey());
-				// o herói ataca, defende e carrega, para o campeão ter o que responder
-				com.swordmasters.Agenda.repetir(6, 13, t -> aperta(MinecraftClient.getInstance().options.attackKey.getDefaultKey()));
-				com.swordmasters.Agenda.depois(84, () -> MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(true)));
-				com.swordmasters.Agenda.depois(118, () -> MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(false)));
-				var frente = MinecraftClient.getInstance().options.forwardKey;
-				MinecraftClient.getInstance().execute(() -> frente.setPressed(true));
-				com.swordmasters.Agenda.depois(100, () -> MinecraftClient.getInstance().execute(() -> frente.setPressed(false)));
-				com.swordmasters.Agenda.depois(190, () -> com.swordmasters.mundo.Coliseu.esquecer(p));
+				// o herói se vira para o campeão, chega perto, bate, defende e carrega
+				com.swordmasters.Agenda.repetir(250, 1, t -> {
+					p.setHealth(p.getMaxHealth());
+					MinecraftClient.getInstance().execute(() -> {
+						var mc = MinecraftClient.getInstance();
+						if (mc.player == null) return;
+						com.swordmasters.monstro.Campeao ele = null;
+						for (var x : mc.world.getEntities()) if (x instanceof com.swordmasters.monstro.Campeao q) ele = q;
+						if (ele == null) return;
+						Vec3d v = ele.getPos().subtract(mc.player.getPos());
+						mc.player.setYaw((float) Math.toDegrees(Math.atan2(-v.x, v.z)));
+						mc.player.setPitch(4);
+						double longe = v.horizontalLength();
+						mc.options.forwardKey.setPressed(longe > 2.7);
+						mc.options.sprintKey.setPressed(longe > 6);
+						int z = t % 90;
+						com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(z > 40 && z < 58);
+						mc.options.attackKey.setPressed(z > 60 && z < 88);
+						if (z < 40 && z % 11 == 4 || z == 60) aperta(mc.options.attackKey.getDefaultKey());
+					});
+				});
+				com.swordmasters.Agenda.depois(262, () -> {
+					com.swordmasters.mundo.Coliseu.esquecer(p);
+					MinecraftClient.getInstance().execute(() -> {
+						var o = MinecraftClient.getInstance().options;
+						o.forwardKey.setPressed(false);
+						o.sprintKey.setPressed(false);
+						o.attackKey.setPressed(false);
+						com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(false);
+					});
+				});
 			});
 		}
 		// golpe carregado e golpe final, cajado, livro e arco
