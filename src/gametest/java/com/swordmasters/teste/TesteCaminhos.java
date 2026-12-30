@@ -119,7 +119,7 @@ public class TesteCaminhos implements FabricGameTest {
 				c.assertTrue(e != null && f.classe.equals(base), "a prova acabou sozinha: " + nova);
 				e.setHealth(1);
 				com.swordmasters.mundo.Coliseu.descansar(e);
-				for (int k = 0; k < 20 && e.isAlive(); k++) {
+				for (int z = 0; z < 20 && e.isAlive(); z++) {
 					com.swordmasters.mundo.Coliseu.descansar(e);
 					e.damage(p[0].getDamageSources().playerAttack(p[0]), 100000);
 				}
