@@ -223,7 +223,7 @@ public class TesteVinteUm implements FabricGameTest {
 	public void armasDosChefes(TestContext c) {
 		PlayerEntity p = jogador(c);
 		p.setPitch(0);
-		c.assertTrue(ReliquiaItem.ITENS.size() == 15, "armas de chefe");
+		c.assertTrue(ReliquiaItem.ITENS.size() == 16, "armas de chefe");
 		for (int i = 0; i < 5; i++) {
 			ReliquiaItem r = ReliquiaItem.ITENS.get(i);
 			LivingEntity[] e = {null};

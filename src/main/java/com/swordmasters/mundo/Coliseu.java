@@ -50,9 +50,9 @@ public final class Coliseu {
 			new Lutador("arqueira", "arqueira", "arqueira", "vendaval_4", null),
 			new Lutador("arcano", "arcano", "arcano", "cajado_raio_2", null),
 			new Lutador("invocador", "invocador", "invocador", "orbe_laminas_4", null),
-			new Lutador("final", "guerreiro", "supremo_5", "espada_supremo_5", null));
+			new Lutador("final", "guerreiro", "caos_5", "espada_supremo_5", null));
 	/** As três formas do último: a cada terço da vida ele troca de arma e de jeito. */
-	private static final Lutador[] FORMAS = {TODOS.get(7), new Lutador("final", "assassino", "supremo_5", "espada_raio_5", "espada_sangue_5"), new Lutador("final", "sanguinario", "supremo_5", "espada_astral_5", null)};
+	private static final Lutador[] FORMAS = {TODOS.get(7), new Lutador("final", "assassino", "caos_5", "espada_raio_5", "espada_sangue_5"), new Lutador("final", "sanguinario", "caos_5", "espada_astral_5", null)};
 	public static final int NIVEL = 20, ESTRELAS = 3, CONTA = 0, LUTA = 1, FIM = 2;
 	private static final int VAGAS = 4, LONGE = 8000, ESPERA = 80, DESPEDE = 80, TEMPO = 20 * 300;
 
@@ -75,6 +75,7 @@ public final class Coliseu {
 		final ServerBossBar barra;
 		float vida;
 		Campeao ele;
+		boolean nasceu;
 		int fase = CONTA, forma;
 		long desde = Agenda.agora();
 		boolean dentro = true;
@@ -251,7 +252,6 @@ public final class Coliseu {
 		e.refreshPositionAndAngles(l.c.getX() + 0.5 + 7, l.c.getY() + 1, l.c.getZ() + 0.5, 90, 0);
 		e.setHeadYaw(90);
 		e.bodyYaw = 90;
-		m.spawnEntity(e);
 		Titulo.mostrar(p, nome(qual, estrelas).formatted(Formatting.GOLD), tr(TODOS.get(qual).id() + ".fala").formatted(Formatting.GRAY, Formatting.ITALIC), 3.4);
 		Util.som(m, "block.bell.resonate", p.getPos(), 0.8, 1);
 	}
@@ -271,6 +271,16 @@ public final class Coliseu {
 			ServerPlayerEntity p = l.p();
 			if (l.fase == FIM) {
 				if (foi > DESPEDE) fechar(l);
+				continue;
+			}
+			if (p != null && !l.nasceu && p.getServerWorld() == l.m) {
+				// na primeira visita a arena ainda está carregando: o campeão só entra quando o chão dele já vive
+				if (foi >= 10 && l.m.shouldTickEntity(l.ele.getBlockPos())) {
+					l.nasceu = true;
+					l.desde = Agenda.agora();
+					l.m.spawnEntity(l.ele);
+					Util.onda(l.m, Classes.cor(l.ele.classe), l.ele.getPos(), 3);
+				} else if (foi > 600) encerrar(l, false);
 				continue;
 			}
 			if (p == null || p.getServerWorld() != l.m || l.ele.isRemoved() && !l.ele.isDead() || p.squaredDistanceTo(l.c.toCenterPos()) > 45 * 45) {

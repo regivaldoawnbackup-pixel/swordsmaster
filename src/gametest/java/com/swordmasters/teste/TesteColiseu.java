@@ -165,6 +165,11 @@ public class TesteColiseu implements FabricGameTest {
 	public void tecnicas(TestContext c) {
 		PlayerEntity p = jogador(c, "espada_fogo_5");
 		Ficha f = Niveis.de(p);
+		for (var q : Coliseu.TODOS) {
+			Campeao e = new Campeao(Campeao.TIPO, c.getWorld());
+			e.vestir(q.traje(), q.mao(), q.outra());
+			for (var s : new EquipmentSlot[]{EquipmentSlot.HEAD, EquipmentSlot.CHEST, EquipmentSlot.LEGS, EquipmentSlot.FEET, EquipmentSlot.MAINHAND}) c.assertTrue(!e.getEquippedStack(s).isEmpty(), q.id() + " sem " + s);
+		}
 		c.assertTrue(!Coliseu.aberto(f, 0), "abre só no nível " + Coliseu.NIVEL);
 		f.nivel = 30;
 		c.assertTrue(Coliseu.aberto(f, 0) && !Coliseu.aberto(f, 7), "o último espera os sete");
@@ -180,7 +185,7 @@ public class TesteColiseu implements FabricGameTest {
 			Passo.em(c, 14 + k * 30, () -> {
 				p.setHealth(p.getMaxHealth());
 				p.timeUntilRegen = 0;
-				p.damage(p.getDamageSources().mobAttack(h), 8);
+				p.damage(p.getDamageSources().mobAttack(h), 3); // leve, para a firmeza aguentar os dois
 				levou[n] = p.getMaxHealth() - p.getHealth();
 				Guarda.pedir(p, false);
 			});

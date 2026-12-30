@@ -2173,7 +2173,7 @@ public class Ensaio implements ClientModInitializer {
 		// os oito campeões contra o jogador, na arena de verdade
 		for (int i = 0; i < 8; i++) {
 			int n = i;
-			filme("w-col-" + com.swordmasters.mundo.Coliseu.TODOS.get(i).id(), Perspective.THIRD_PERSON_BACK, 86, 200, 2 / 3.0, (s, k) -> {
+			filme("w-col-" + com.swordmasters.mundo.Coliseu.TODOS.get(i).id(), Perspective.THIRD_PERSON_BACK, 100, 200, 2 / 3.0, (s, k) -> {
 				var e = MinecraftClient.getInstance().player;
 				if (e == null) return new Vec3d[]{base, base.add(1, 0, 0)};
 				float d = (float) Filme.resto();
@@ -2181,8 +2181,8 @@ public class Ensaio implements ClientModInitializer {
 				for (var x : e.clientWorld.getEntities()) if (x instanceof com.swordmasters.monstro.Campeao q) ele = q.getLerpedPos(d);
 				Vec3d meio = eu.lerp(ele, 0.5);
 				centro = centro == null || centro.distanceTo(meio) > 12 ? meio : centro.lerp(meio, 0.12);
-				double a = Math.toRadians(20 + 60 * k), r = 5.2;
-				return new Vec3d[]{centro.add(Math.sin(a) * r, 2.1, Math.cos(a) * r), centro.add(0, 1.0, 0)};
+				double a = Math.toRadians(-10 + 50 * k), r = 2.7 + 0.62 * eu.distanceTo(ele);
+				return new Vec3d[]{centro.add(Math.sin(a) * r, 1.7, Math.cos(a) * r), centro.add(0, 1.05, 0)};
 			}, p -> {
 				hora(p, 6000);
 				centro = null;
@@ -2202,6 +2202,9 @@ public class Ensaio implements ClientModInitializer {
 				com.swordmasters.Agenda.repetir(6, 13, t -> aperta(MinecraftClient.getInstance().options.attackKey.getDefaultKey()));
 				com.swordmasters.Agenda.depois(84, () -> MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(true)));
 				com.swordmasters.Agenda.depois(118, () -> MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(false)));
+				var frente = MinecraftClient.getInstance().options.forwardKey;
+				MinecraftClient.getInstance().execute(() -> frente.setPressed(true));
+				com.swordmasters.Agenda.depois(100, () -> MinecraftClient.getInstance().execute(() -> frente.setPressed(false)));
 				com.swordmasters.Agenda.depois(190, () -> com.swordmasters.mundo.Coliseu.esquecer(p));
 			});
 		}

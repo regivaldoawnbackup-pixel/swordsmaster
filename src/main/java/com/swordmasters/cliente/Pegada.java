@@ -53,9 +53,9 @@ public final class Pegada {
 	/** A guarda: a lâmina atravessada na altura dos olhos; no aparo ela varre para fora. */
 	private static final Quadro CRUZADA = q(0, 0.30f, -0.30f, -0.74f, -0.86f, 0.46f, -0.16f, -0.34f, -0.82f, -0.46f), VARRIDA = q(0, 0.56f, -0.10f, -0.86f, 0.30f, 0.72f, -0.62f, 0.72f, -0.30f, -0.60f);
 	/** Juntando força: a arma recua por cima do ombro; soltando, ela atravessa a tela inteira. */
-	private static final Quadro CARREGADA = q(0, 0.62f, -0.12f, -0.60f, 0.34f, 0.74f, 0.58f, 0.5f, 0.3f, -0.8f);
+	private static final Quadro CARREGADA = q(0, 0.50f, -0.26f, -0.80f, 0.36f, 0.90f, 0.24f, 0.5f, 0.0f, -0.85f);
 	private static final Quadro[] PESADA = {
-			q(0.10f, 0.66f, -0.04f, -0.58f, 0.44f, 0.66f, 0.60f, 0.5f, 0.3f, -0.8f),
+			q(0.10f, 0.58f, -0.10f, -0.68f, 0.44f, 0.72f, 0.54f, 0.5f, 0.2f, -0.8f),
 			q(0.30f, 0.20f, -0.14f, -0.92f, -0.20f, 0.36f, -0.91f, -0.9f, -0.35f, 0.05f),
 			q(0.48f, -0.30f, -0.42f, -0.80f, -0.92f, -0.26f, -0.30f, -0.3f, -0.85f, 0.4f),
 			q(0.70f, -0.30f, -0.44f, -0.78f, -0.90f, -0.22f, -0.34f, -0.3f, -0.85f, 0.4f)};
