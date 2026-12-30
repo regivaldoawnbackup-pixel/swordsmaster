@@ -2174,7 +2174,7 @@ public class Ensaio implements ClientModInitializer {
 		// andar, parar, correr, frear: a câmera vai junto
 		anima("anda", 0, 200, 2 / 3.0, (s, k) -> {
 			double t = s * 20, x = t < 12 ? 0 : t < 45 ? (t - 12) * 0.216 : t < 66 ? 7.1 : t < 106 ? 7.1 + (t - 66) * 0.28 : 18.3;
-			return new Vec3d[]{PALCO.add(-9 + x * 0.93 + 0.4, 1.25, -4.6), PALCO.add(-9 + x * 0.93 + 0.4, 0.95, 0)};
+			return new Vec3d[]{PALCO.add(-9 + x * 0.93 + 0.4, 1.2, -3.5), PALCO.add(-9 + x * 0.93 + 0.4, 0.95, 0)};
 		}, w -> {
 			for (int i = 0; i < 4; i++) w.getChunk((BlockPos.ofFloored(PALCO).getX() >> 4) + i, BlockPos.ofFloored(PALCO).getZ() >> 4);
 			caixa(w, BlockPos.ofFloored(PALCO).add(-15, -1, -3), BlockPos.ofFloored(PALCO).add(22, -1, 8), Blocks.GRASS_BLOCK.getDefaultState());
@@ -2192,7 +2192,7 @@ public class Ensaio implements ClientModInitializer {
 		String[][] g = {{"guerreiro", "espada_agua_5"}, {"dragao_5", "espada_luz_5"}, {null, "espada_astral_5"}};
 		for (int j = 0; j < 3; j++) {
 			int n = j;
-			anima("luta-" + j, 0, 220, 0.5, (s, k) -> new Vec3d[]{PALCO.add(2.4, 1.35, -3.5), PALCO.add(0.1, 1.0, 0)}, null, () -> com.swordmasters.cliente.Figuras.nova(g[n][0], g[n][1], null, PALCO.x, PALCO.y, PALCO.z + 0.3, -120, (f, t) -> {
+			anima("luta-" + j, 0, 220, 0.5, (s, k) -> new Vec3d[]{PALCO.add(1.5, 1.3, -2.5), PALCO.add(0.1, 1.05, 0)}, null, () -> com.swordmasters.cliente.Figuras.nova(g[n][0], g[n][1], null, PALCO.x, PALCO.y, PALCO.z + 0.3, -120, (f, t) -> {
 				int u = t < 44 ? t : -1;
 				if (u >= 0 && u % 12 == 4) f.bate(false);
 				if (u >= 0 && u % 12 == 8) f.acertou();
@@ -2262,6 +2262,49 @@ public class Ensaio implements ClientModInitializer {
 				});
 			}
 		});
+		// as armas de classe com o corpo inteiro, uma de cada vez de perto
+		String[][] cl = {{"assassino", "adaga_fogo_2", "adaga_agua_2"}, {"assassino", "adaga_veneno_2", null}, {"guardiao", "martelo_terra_2", null}, {"guardiao", "maca_sagrada_4", null}, {"sanguinario", "ceifa_rubra_4", null}, {"guerreiro", "lua_errante", null}};
+		anima("classe", 0, 170, 0.5, (s, k) -> new Vec3d[]{PALCO.add(0.2, 1.5, -4.3), PALCO.add(0, 0.95, 0)}, null, () -> {
+			for (int i = 0; i < cl.length; i++) {
+				int n = i;
+				com.swordmasters.cliente.Figuras.nova(cl[i][0], cl[i][1], cl[i][2], PALCO.x + 5 - i * 2, PALCO.y, PALCO.z, 160, (f, t) -> {
+					if (t % 14 == 6) f.bate(false);
+					if (n == 0 && t % 14 == 10) f.bate(true);
+				});
+			}
+		});
+		// guarda, golpe segurado e aparo
+		anima("guarda", 0, 130, 0.5, (s, k) -> new Vec3d[]{PALCO.add(0.4, 1.4, -3.6), PALCO.add(0, 1.0, 0)}, null, () -> {
+			String[][] a = {{"guerreiro", "espada_agua_5", null}, {null, "espada_luz_5", null}, {"dragao_5", "espada_astral_5", null}, {"assassino", "adaga_fogo_2", "adaga_agua_2"}};
+			for (int i = 0; i < a.length; i++) com.swordmasters.cliente.Figuras.nova(a[i][0], a[i][1], a[i][2], PALCO.x + 3 - i * 2, PALCO.y, PALCO.z, 160, (f, t) -> {
+				if (t == 1) f.bate(false);
+				if (t == 14) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.ERGUEU);
+				if (t == 24) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.SEGUROU);
+				if (t == 38) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.APAROU);
+				if (t == 54) com.swordmasters.cliente.GuardaCliente.ver(f.e, com.swordmasters.Guarda.BAIXOU);
+			});
+		});
+		// pelos olhos de quem joga: golpes, corrida, investida e guarda
+		String[][] eu = {{"guerreiro", "espada_fogo_5", null}, {"dragao_5", "espada_luz_5", null}, {"assassino", "adaga_fogo_2", "adaga_agua_2"}, {"guardiao", "martelo_terra_2", null}};
+		for (int j = 0; j < eu.length; j++) {
+			String[] q2 = eu[j];
+			filme("z-olho-" + j, Perspective.FIRST_PERSON, 0, 190, 2 / 3.0, null, p -> {
+				hora(p, 5000);
+				noCampo(p, "cerejeira", 0, q2[0], q2[1], q2[2], GameMode.CREATIVE);
+			}, p -> {
+				for (int t : new int[]{8, 20, 32, 74}) com.swordmasters.Agenda.depois(t, () -> aperta(MinecraftClient.getInstance().options.attackKey.getDefaultKey()));
+				com.swordmasters.Agenda.depois(46, () -> MinecraftClient.getInstance().execute(() -> {
+					MinecraftClient.getInstance().options.sprintKey.setPressed(true);
+					MinecraftClient.getInstance().options.forwardKey.setPressed(true);
+				}));
+				com.swordmasters.Agenda.depois(82, () -> MinecraftClient.getInstance().execute(() -> {
+					MinecraftClient.getInstance().options.sprintKey.setPressed(false);
+					MinecraftClient.getInstance().options.forwardKey.setPressed(false);
+				}));
+				com.swordmasters.Agenda.depois(92, () -> MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(true)));
+				com.swordmasters.Agenda.depois(116, () -> MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(false)));
+			});
+		}
 		// as lâminas de perto, girando devagar para o reflexo correr
 		anima("laminas", 0, 150, 2 / 3.0, (s, k) -> new Vec3d[]{PALCO.add(3.0 - 6 * k, 1.5, -2.5), PALCO.add(3.0 - 6 * k, 1.12, 0)}, null, () -> {
 			String[] a = {"espada_fogo_5", "espada_luz_5", "espada_gelo_5", "espada_supremo_5", "espada_raio_5"};

@@ -1393,6 +1393,7 @@ public class PainelScreen extends Screen {
 			y = tecla(y, "tecla_poder", SwordMastersCliente.PODER);
 			y = tecla(y, "tecla_super", SwordMastersCliente.SUPER);
 			y = tecla(y, "tecla_rolar", SwordMastersCliente.ROLAR);
+			y = tecla(y, "tecla_aparar", SwordMastersCliente.APARAR);
 			y = tecla(y, "tecla_mirar", SwordMastersCliente.MIRAR);
 			y = tecla(y, "tecla_missoes", SwordMastersCliente.MISSOES);
 			y = opcao(y, "controles", tr("op.abrir"), OURO, () -> {

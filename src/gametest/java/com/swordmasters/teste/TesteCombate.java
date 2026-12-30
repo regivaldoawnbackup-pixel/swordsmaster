@@ -1,5 +1,6 @@
 package com.swordmasters.teste;
 
+import com.swordmasters.Guarda;
 import com.swordmasters.Mana;
 import com.swordmasters.Numeros;
 import com.swordmasters.Rolamento;
@@ -47,6 +48,68 @@ public class TesteCombate implements FabricGameTest {
 		Passo.em(c, 240, () -> {
 			// só jogadores ligados ao servidor recuperam o fôlego sozinhos; aqui basta não estourar
 			p.discard();
+			c.complete();
+		});
+	}
+
+	/** 7.7: a guarda corta o golpe da frente, o aparo não deixa passar nada, e as costas continuam abertas. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "guarda", tickLimit = 200)
+	public void guarda(TestContext c) {
+		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
+		p.setPosition(c.getAbsolutePos(new BlockPos(3, 1, 3)).toBottomCenterPos());
+		p.setYaw(0);
+		p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.registry.Registries.ITEM.get(com.swordmasters.SwordMasters.id("espada_raio_1"))));
+		var frente = c.spawnEntity(EntityType.HUSK, new BlockPos(3, 1, 5));
+		var costas = c.spawnEntity(EntityType.HUSK, new BlockPos(3, 1, 1));
+		frente.setAiDisabled(true);
+		costas.setAiDisabled(true);
+		var golpe = p.getDamageSources().mobAttack(frente);
+		float[] solto = {0};
+		p.damage(golpe, 6);
+		solto[0] = p.getMaxHealth() - p.getHealth();
+		c.assertTrue(solto[0] > 0.5f, "sem guarda o golpe entra: " + solto[0]);
+		p.setHealth(p.getMaxHealth());
+		p.timeUntilRegen = 0;
+		Guarda.pedir(p, true);
+		c.assertTrue(Guarda.erguida(p), "não ergueu a guarda");
+		c.assertTrue(!p.damage(golpe, 6) && p.getHealth() == p.getMaxHealth() && Rolamento.contra(p), "o aparo na hora não deixa passar e abre o contra-ataque");
+		c.assertTrue(frente.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS), "o aparado perde o equilíbrio");
+		Passo.em(c, 12, () -> {
+			p.timeUntilRegen = 0;
+			p.damage(golpe, 6);
+			float levou = p.getMaxHealth() - p.getHealth();
+			c.assertTrue(levou > 0 && levou < solto[0] * 0.5f, "a guarda corta mais da metade: " + levou + " de " + solto[0]);
+			c.assertTrue(Guarda.firmeza(p) < 100, "segurar gasta firmeza");
+			p.setHealth(p.getMaxHealth());
+			p.timeUntilRegen = 0;
+			p.damage(p.getDamageSources().mobAttack(costas), 6);
+			c.assertTrue(p.getMaxHealth() - p.getHealth() > solto[0] * 0.8f, "pelas costas entra inteiro");
+			for (int i = 0; i < 12 && Guarda.erguida(p); i++) {
+				p.setHealth(p.getMaxHealth());
+				p.timeUntilRegen = 0;
+				p.damage(golpe, 9);
+			}
+			c.assertTrue(!Guarda.erguida(p), "a guarda quebra quando a firmeza acaba");
+			Guarda.pedir(p, true);
+			c.assertTrue(!Guarda.erguida(p), "quebrada, ela espera para voltar");
+		});
+		Passo.em(c, 80, () -> {
+			Guarda.pedir(p, true);
+			c.assertTrue(Guarda.erguida(p), "depois ela volta");
+			double lento = p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED);
+			Guarda.pedir(p, false);
+			c.assertTrue(!Guarda.erguida(p) && p.getAttributeValue(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MOVEMENT_SPEED) > lento * 1.5, "baixar devolve a velocidade");
+			// abrir e fechar sem parar não apara
+			Guarda.pedir(p, true);
+			p.setHealth(p.getMaxHealth());
+			p.timeUntilRegen = 0;
+			p.damage(golpe, 6);
+			c.assertTrue(p.getHealth() < p.getMaxHealth(), "reabrir logo em seguida é só guarda");
+			p.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new net.minecraft.item.ItemStack(net.minecraft.item.Items.STICK));
+			Guarda.pedir(p, false);
+			Guarda.pedir(p, true);
+			c.assertTrue(!Guarda.erguida(p), "sem arma não há guarda");
+			Niveis.esquecer(p.getUuid());
 			c.complete();
 		});
 	}

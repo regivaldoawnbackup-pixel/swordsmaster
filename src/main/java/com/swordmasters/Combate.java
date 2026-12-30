@@ -361,7 +361,7 @@ public final class Combate {
 	static boolean podeFerir(LivingEntity vitima, DamageSource fonte, float dano) {
 		if (!(vitima instanceof PlayerEntity p) || !(p.getWorld() instanceof ServerWorld m)) return true;
 		if (fonte.getAttacker() instanceof PlayerEntity a && !com.swordmasters.vila.Clas.podeFerir(p, a)) return false;
-		if (Rolamento.desviar(p, fonte)) return false;
+		if (Rolamento.desviar(p, fonte) || Guarda.aparar(p, fonte)) return false;
 		if (!Passivas.podeFerir(p, fonte) || !Arsenal.podeFerir(p, fonte, dano)) return false;
 		Estado s = de(p);
 		EspadaItem espada = EspadaItem.naMao(p);
@@ -416,7 +416,7 @@ public final class Combate {
 		dano *= com.swordmasters.nivel.Dificuldade.dano(p, fonte.getAttacker()) * (1 - Niveis.de(p).rende(Hab.DEFESA) / 100f);
 		float a = Arsenal.danoRecebido(p, fonte, dano), b = com.swordmasters.equipamento.Bonus.danoRecebido(p, fonte, a);
 		float segurou = dano <= 0 ? 1 : a / dano;
-		dano = Passivas.danoRecebido(p, fonte, b);
+		dano = Guarda.segurar(p, fonte, Passivas.danoRecebido(p, fonte, b));
 		if (p.getVehicle() instanceof com.swordmasters.monstro.Montaria c && c.qual.equals("cavalo")) dano *= 0.75f;
 		com.swordmasters.nivel.Dificuldade.anotarGolpe(golpe, b <= 0 ? 0 : segurou * dano / b);
 		EspadaItem e = EspadaItem.naMao(p);

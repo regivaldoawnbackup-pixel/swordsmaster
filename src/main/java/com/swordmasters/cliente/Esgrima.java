@@ -40,6 +40,11 @@ public final class Esgrima {
 		arma = null;
 	}
 
+	/** No meio de um golpe: a guarda espera. */
+	static boolean batendo() {
+		return ativo;
+	}
+
 	private static boolean pode(ClientPlayerEntity p) {
 		return !Estado.ficha.semEsgrima && Pegada.segura(p.getMainHandStack().getItem()) && com.swordmasters.classe.Porte.pode(p, p.getMainHandStack()) && p.isAlive() && !p.isSpectator() && !p.hasVehicle() && !p.isUsingItem() && !Atordoar.tonto(p)
 				&& ClientPlayNetworking.canSend(Rede.AcaoPayload.ID);

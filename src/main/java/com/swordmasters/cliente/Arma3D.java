@@ -89,7 +89,7 @@ public final class Arma3D {
 	}
 
 	/** Na mão de alguém: o veio pulsa e o aço reflete a luz conforme a lâmina gira. */
-	private static void acesa(Modelo m, ItemStack s, MatrixStack p, VertexConsumerProvider vcp, int luz, int sobre) {
+	private static void acesa(Modelo m, ItemStack s, MatrixStack p, VertexConsumerProvider vcp, int luz, int sobre, boolean esquerda, boolean dentro) {
 		float bate = quem.handSwinging ? MathHelper.sin(quem.getHandSwingProgress(MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(true)) * MathHelper.PI) : 0;
 		Malha a = Malha.de(m.malha);
 		VertexConsumer v = ItemRenderer.getDirectItemGlintConsumer(vcp, RenderLayer.getEntityCutoutNoCull(m.textura), true, s.hasGlint());
@@ -98,7 +98,12 @@ public final class Arma3D {
 		// no escuro quase não há o que refletir
 		float claro = Math.max(net.minecraft.client.render.LightmapTextureManager.getBlockLightCoordinates(luz), net.minecraft.client.render.LightmapTextureManager.getSkyLightCoordinates(luz)) / 15f;
 		VertexConsumer r = vcp.getBuffer(RenderLayer.getEyes(BRANCO));
-		for (Malha.Osso o : a.ossos) Malha.reflexo(o, p.peek(), r, o.alto() * 0.34f, (0.16f + 0.40f * claro) * (1 + 0.6f * bate), 0xFFFAF0);
+		for (Malha.Osso o : a.ossos) Malha.reflexo(o, p.peek(), r, o.alto() * 0.34f, (0.22f + 0.55f * claro) * (1 + 0.6f * bate), 0xFFFAF0);
+		if (!Pegada.segura(s.getItem()) || a.ossos.length == 0 || !(quem instanceof net.minecraft.client.network.AbstractClientPlayerEntity e) || !Rastro.deixa(e, s.getItem())) return;
+		boolean corta = esquerda ? e.handSwinging && e.preferredHand == net.minecraft.util.Hand.OFF_HAND : dentro ? Pegada.cortando(e) : Postura.golpeando(e, MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(true)) > 0.12f;
+		CorpoMonstro.Rastro unico = CorpoMonstro.rastro(s.getItem());
+		int cor = unico != null ? unico.cor() : Auras.claro(Fisica.elemento(s.getItem())), beira = unico != null ? unico.outra() : 0xFFFFFF;
+		Rastro.desenhar(p, vcp, e, esquerda, dentro, a.ossos[0], Pegada.batedor(s.getItem()) || Postura.haste(s.getItem()) || Postura.foice(s.getItem()) ? 0.62f : 0.34f, corta, cor, beira);
 	}
 
 	/** As mesmas posições do escudo do jogo, com o modelo de cada elemento. */
@@ -281,7 +286,7 @@ public final class Arma3D {
 			default -> { }
 		}
 		if (!pega) p.translate(-0.5f, -0.5f, -0.5f);
-		if (viva && Estado.ficha.efeitos < 2) acesa(m, s, p, vcp, luz, sobre);
+		if (viva && Estado.ficha.efeitos < 2) acesa(m, s, p, vcp, luz, sobre, esquerda, modo.isFirstPerson());
 		else malha(m, s, p, vcp, luz, sobre);
 		if (modo.isFirstPerson() && Postura.naBainha(quem, s.getItem())) {
 			bainha(m, s, p, vcp, luz);

@@ -134,15 +134,18 @@ public final class Malha {
 	static void viva(Osso o, MatrixStack.Entry m, VertexConsumer v, int luz, int sobre, float forca) {
 		float[] q = o.dados;
 		float t = System.currentTimeMillis() % 6_283_185 / 1000f;
+		org.joml.Vector3f n = new org.joml.Vector3f();
 		for (int i = 0; i < q.length; i += TAM) {
 			boolean aceso = i < o.acesos;
+			m.transformNormal(q[i + 20], q[i + 21], q[i + 22], n);
+			n.add(0, aceso ? 2 : 0.6f, 0).normalize(); // o aço nunca fica no breu da própria sombra
 			for (int k = 0; k < 4; k++) {
 				int j = i + k * 5, cor = -1;
 				if (aceso) {
 					int c = (int) (255 * Math.min(1, 0.80f + 0.20f * (float) Math.sin(t * 3 - (q[j] + q[j + 1]) * 0.42f) + forca * 0.3f));
 					cor = 0xFF000000 | c << 16 | c << 8 | c;
 				}
-				v.vertex(m, q[j] / 16, q[j + 1] / 16, q[j + 2] / 16).color(cor).texture(q[j + 3], q[j + 4]).overlay(sobre).light(aceso ? net.minecraft.client.render.LightmapTextureManager.MAX_LIGHT_COORDINATE : luz).normal(m, q[i + 20], q[i + 21], q[i + 22]);
+				v.vertex(m, q[j] / 16, q[j + 1] / 16, q[j + 2] / 16).color(cor).texture(q[j + 3], q[j + 4]).overlay(sobre).light(aceso ? net.minecraft.client.render.LightmapTextureManager.MAX_LIGHT_COORDINATE : luz).normal(n.x, n.y, n.z);
 			}
 		}
 	}

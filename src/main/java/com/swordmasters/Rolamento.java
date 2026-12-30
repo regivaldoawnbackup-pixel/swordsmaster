@@ -163,6 +163,11 @@ public final class Rolamento {
 		return true;
 	}
 
+	/** Um aparo com a arma também abre o contra-ataque. */
+	static void abrirContra(PlayerEntity p) {
+		de(p).contra = Agenda.agora() + CONTRA;
+	}
+
 	/** Ainda dá tempo de contra-atacar? */
 	public static boolean contra(PlayerEntity p) {
 		Estado e = QUEM.get(p.getUuid());

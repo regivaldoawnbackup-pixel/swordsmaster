@@ -54,6 +54,12 @@ public final class Postura {
 	private static final Pose CORRIDA = q(0, -8, 10.6f, 2.5f, -0.30f, 0.20f, 0.93f, 0, 0.93f, -0.20f, 16, 14, 0, 0);
 	/** Uma lâmina em cada mão. */
 	private static final Pose DUPLA = q(0, -6.2f, 8.4f, -6.4f, 0.34f, -0.58f, -0.74f, 0, 0.78f, -0.62f, 8, 6, 22, -22);
+	/** A guarda erguida: a lâmina cruza na frente do corpo, com os joelhos dobrados. No aparo ela varre para fora. */
+	private static final Pose CRUZADA = q(0, -4.6f, 6.6f, -8.6f, 0.86f, -0.46f, -0.18f, 0.18f, -0.06f, -0.98f, 10, 9, 26, -26);
+	private static final Pose VARRIDA = q(0, -9, 3.4f, -7.4f, -0.34f, -0.66f, -0.66f, -0.86f, -0.10f, -0.50f, 36, 3, 24, -30);
+	private static final Pose CRUZADA_HASTE = q(0, -5.4f, 7.4f, -7.6f, 0.80f, -0.58f, -0.14f, 0.12f, -0.06f, -0.99f, 12, 9, 26, -26);
+	/** Adaga sozinha: a mão da frente baixa e adiantada, o corpo de lado. */
+	private static final Pose CURTA = q(0, -4.4f, 8.6f, -7.8f, 0.26f, -0.36f, -0.89f, 0, 0.92f, -0.38f, 24, 9, 24, -26);
 	private static final Pose[] SAQUE = {
 			q(0.10f, 4.6f, 8.8f, -6.8f, 0.10f, 0.40f, 0.91f, 0, -0.91f, 0.40f, -36, 10, 14, -26),
 			q(0.24f, 1, 7.4f, -8.4f, 0.80f, 0.10f, 0.45f, 0, -0.35f, -0.90f, -30, 12, -24, 24),
@@ -187,6 +193,8 @@ public final class Postura {
 	}
 
 	private static Elemento.Estilo estilo(Item i) {
+		if (Pegada.curta(i)) return Elemento.Estilo.ADAGA;
+		if (i instanceof com.swordmasters.classe.MagicoItem m && m.nome.equals("ceifa_rubra")) return Elemento.Estilo.FOICE;
 		if (i instanceof EspadaItem e) return e.tipo.estilo;
 		return i == null || !net.minecraft.registry.Registries.ITEM.getId(i).getPath().equals("foice_estelar") ? Elemento.Estilo.MONTANTE : Elemento.Estilo.FOICE;
 	}
@@ -275,7 +283,9 @@ public final class Postura {
 		}
 		boolean haste = haste(i);
 		Pose[] dela = CorpoMonstro.daArma(i, "luta");
-		Pose parada = g > 0 ? BAINHA : corre ? CORRIDA : dela != null && dela.length > 0 && !dupla ? dela[0] : haste ? HASTE : pesada(i) ? PESADA : dupla ? DUPLA : GUARDA;
+		Pose parada = g > 0 ? BAINHA : corre ? CORRIDA : dela != null && dela.length > 0 && !dupla ? dela[0] : haste ? HASTE : dupla ? DUPLA : pesada(i) ? PESADA : Pegada.curta(i) ? CURTA : GUARDA;
+		float guarda = GuardaCliente.quanto(e, delta);
+		if (guarda > 0) parada = entre(parada, defesa(e, delta, haste || foice(i)), guarda);
 		if (l.agora == null) l.agora = parada;
 		if (u >= 0 && u < 1) {
 			if (l.visto != l.inicio) {
@@ -283,13 +293,23 @@ public final class Postura {
 				l.de = l.agora;
 			}
 			Pose[] unico = l.vez > 0 && l.vez < 4 ? CorpoMonstro.daArma(i, new String[]{"A", "B", "C"}[(l.vez - 1) % 3]) : null;
-			l.agora = golpe(unico != null && unico.length > 0 ? unico : l.vez == 0 ? SAQUE : l.vez == 4 ? haste ? INVESTIDA_HASTE : INVESTIDA : l.vez == 5 ? MERGULHO : haste ? ESTOCADAS[(l.vez - 1) % 2] : CORTES[(l.vez - 1) % 3], l.de, parada, u);
+			l.agora = golpe(unico != null && unico.length > 0 ? unico : l.vez == 0 ? SAQUE : l.vez == 4 ? haste ? INVESTIDA_HASTE : INVESTIDA : l.vez == 5 ? MERGULHO : haste ? ESTOCADAS[(l.vez - 1) % 2] : CORTES[Pegada.batedor(i) ? new int[]{2, 1, 0}[(l.vez - 1) % 3] : (l.vez - 1) % 3], l.de, parada, u);
 		} else {
 			if (l.agora.volta != 0) l.agora = new Pose(0, l.agora.mao, l.agora.giro, l.agora.tronco, l.agora.inclina, l.agora.direita, l.agora.esquerda, 0); // completou a volta
-			l.agora = entre(l.agora, parada, 1 - (float) Math.exp(-dt * 13));
+			l.agora = entre(l.agora, parada, 1 - (float) Math.exp(-dt * mais(guarda, 13, 60)));
 		}
 		l.vale = true;
 		return l.agora;
+	}
+
+	private static float mais(float k, float a, float b) {
+		return a + (b - a) * k;
+	}
+
+	private static Pose defesa(Entity e, float delta, boolean longa) {
+		Pose p = entre(longa ? CRUZADA_HASTE : CRUZADA, VARRIDA, GuardaCliente.varre(e, delta));
+		float t = GuardaCliente.tranco(e, delta);
+		return t <= 0 ? p : new Pose(0, new Vector3f(p.mao).add(0.4f * t, 0.6f * t, 2.8f * t), p.giro, p.tronco, p.inclina - 13 * t, p.direita + 8 * t, p.esquerda, 0);
 	}
 
 	private static Pose golpe(Pose[] k, Pose de, Pose fim, float u) {
@@ -309,6 +329,8 @@ public final class Postura {
 	static Pose segunda(AbstractClientPlayerEntity e, float delta, boolean corre) {
 		float s = e.preferredHand == Hand.OFF_HAND ? e.getHandSwingProgress(delta) : 0;
 		Pose p = s > 0 ? golpe(CORTES[0], DUPLA, DUPLA, s) : corre ? CORRIDA : DUPLA;
+		float guarda = GuardaCliente.quanto(e, delta);
+		if (guarda > 0) p = entre(p, defesa(e, delta, false), guarda);
 		return new Pose(0, new Vector3f(-p.mao.x, p.mao.y, p.mao.z), Pegada.espelhado(p.giro, true), -p.tronco, p.inclina, p.direita, p.esquerda, 0);
 	}
 

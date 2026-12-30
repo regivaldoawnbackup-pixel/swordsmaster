@@ -100,6 +100,7 @@ public final class Hud {
 		Ficha f = Estado.ficha;
 		GuiaCliente.desenhar(c, p);
 		RolamentoCliente.desenhar(c, w, h);
+		GuardaCliente.desenhar(c, w, h);
 		NumerosCliente.conta(c, w, h);
 		c.getMatrices().push();
 		c.getMatrices().translate(0, 0, 60); // na frente do chat

@@ -166,8 +166,15 @@ public final class Rede {
 				return;
 			}
 			case "golpe" -> { // o golpe começou (0) ou passou no vazio (1); o dano vem depois, no pacote de ataque do jogo
-				if (a.alvo == 0) p.swingHand(net.minecraft.util.Hand.MAIN_HAND, false);
+				if (a.alvo == 0) {
+					com.swordmasters.Guarda.pedir(p, false);
+					p.swingHand(net.minecraft.util.Hand.MAIN_HAND, false);
+				}
 				else p.resetLastAttackedTicks();
+				return;
+			}
+			case "guarda" -> {
+				com.swordmasters.Guarda.pedir(p, a.alvo == 1);
 				return;
 			}
 			case "rolar" -> {

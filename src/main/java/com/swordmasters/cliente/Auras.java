@@ -168,7 +168,7 @@ final class Auras {
 	}
 
 	// ---------- quem joga ----------
-	private static Elemento elemento(Item i) {
+	static Elemento elemento(Item i) {
 		return i instanceof EspadaItem e ? e.tipo : i instanceof ReliquiaItem q ? q.tipo : i instanceof ArmaItem a ? a.tipo : i instanceof ArcoItem c ? c.tipo : i instanceof EscudoItem d ? d.tipo
 				: i instanceof MagicoItem g && g.tipo == MagicoItem.Tipo.CAJADO ? valor(g.nome) : i instanceof MagicoItem g && g.tipo == MagicoItem.Tipo.ARMA ? daClasse(g.nome) : null;
 	}
@@ -237,10 +237,11 @@ final class Auras {
 					Vec3d d = p.getRotationVec(1), q = p.getEyePos().add(d.multiply(0.55)).add(0, -0.38, 0);
 					float a = arco(i);
 					CorpoMonstro.Rastro unico = CorpoMonstro.rastro(i);
-					if (unico == null) mc.world.addParticle(Po.de("corte", claro(e), a), q.x, q.y, q.z, p.getYaw(), p.getPitch(), (r.nextBoolean() ? 1 : -1) * (22 + r.nextInt(34)));
-					else { // cada arma de chefe risca o ar do seu jeito: três presas, dois gumes, uma lâmina enorme
+					boolean fita = Rastro.deixa(p, i); // a lâmina já deixa o próprio rastro
+					if (unico == null && !fita) mc.world.addParticle(Po.de("corte", claro(e), a), q.x, q.y, q.z, p.getYaw(), p.getPitch(), (r.nextBoolean() ? 1 : -1) * (22 + r.nextInt(34)));
+					else if (unico != null) { // cada arma de chefe risca o ar do seu jeito: três presas, dois gumes, uma lâmina enorme
 						int lado = r.nextBoolean() ? 1 : -1;
-						for (int k = 0; k < unico.arcos(); k++) {
+						for (int k = 0; k < (fita ? 0 : unico.arcos()); k++) {
 							float t = unico.arcos() == 1 ? a * 1.05f : unico.arcos() == 3 ? a * (0.62f + 0.14f * k) : a * (k == 0 ? 0.96f : 0.68f);
 							mc.world.addParticle(Po.de("corte", k % 2 == 0 ? unico.cor() : unico.outra(), t), q.x, q.y, q.z, p.getYaw(), p.getPitch(), lado * (unico.arcos() == 3 ? -30 + 34 * k : 34 + (k == 0 ? 0 : 74)));
 						}
@@ -263,7 +264,7 @@ final class Auras {
 	}
 
 	/** A cor do elemento, clareada para o arco aparecer também no escuro. */
-	private static int claro(Elemento e) {
+	static int claro(Elemento e) {
 		int c = 0;
 		for (int s = 16; s >= 0; s -= 8) {
 			int v = e.cor >> s & 255;

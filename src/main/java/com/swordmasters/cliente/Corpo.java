@@ -155,7 +155,7 @@ public final class Corpo {
 		float avante = -c.frente; // 1 para a frente, -1 de costas
 
 		// o tronco
-		float inc = (armado ? arma.inclina() : 1.5f) + (bate ? 0 : mais(corre, 4, armado ? 11 : 17) * anda * (avante > 0 ? avante : avante * 0.5f)) + c.agacha * 17 + c.amassa * 16 - dano * 14 + ar * (1 - boia) * (1 - paira) * mais(sobe, -2, 6) + rola * 30 + (vitrine ? 0 : c.pende * (bate ? 0.4f : 1)) + tres * 34 + cai * 14 + boia * (6 + 16 * anda * avante) + paira * 24 * anda * avante + MathHelper.sin(idade * 0.08f + 0.9f) * 0.7f * (1 - anda);
+		float inc = (armado ? arma.inclina() : 1.5f) + (bate ? 0 : mais(corre, 4, armado ? 11 : 17) * anda * (avante > 0 ? avante : avante * 0.5f)) + c.agacha * 17 + c.amassa * 16 - dano * 14 + ar * (1 - boia) * (1 - paira) * mais(sobe, -2, 6) + rola * 30 + (vitrine ? 0 : c.pende * (bate ? 0.4f : 1)) + tres * 44 + cai * 14 + boia * (6 + 16 * anda * avante) + paira * 24 * anda * avante + MathHelper.sin(idade * 0.08f + 0.9f) * 0.7f * (1 - anda);
 		float tr = (armado ? arma.tronco() : 0) + anda * (bate ? 0.5f : 1) * s * mais(corre, 5, 9) * avante + olha * (armado ? 0.8f : 0.3f) + dano * 9 + peso * 3.4f + tres * 16;
 		float soco = e.getHandSwingProgress(delta);
 		if (!armado && soco > 0) tr += MathHelper.sin(MathHelper.sqrt(soco) * MathHelper.TAU) * 11.5f * (braco(e) == Arm.LEFT ? -1 : 1);
@@ -201,7 +201,7 @@ public final class Corpo {
 			pes[i] = b;
 		}
 		longe = Math.min(longe, 7.6f);
-		float chao = 1 - ar, desce = (12 - MathHelper.sqrt(11.85f * 11.85f - longe * longe)) * chao + (armado ? 0.9f : 0.25f) * chao + c.agacha * 3.4f + c.amassa * 4.2f + dano * 1.2f + respira * 0.12f + 0.12f + mais(corre, 0.35f, 1) * dois * anda * chao + tres * 4.6f * chao + Math.abs(peso) * 0.35f + boia * 0.7f * rema;
+		float chao = 1 - ar, desce = (12 - MathHelper.sqrt(11.85f * 11.85f - longe * longe)) * chao + (armado ? 0.9f : 0.25f) * chao + c.agacha * 3.4f + c.amassa * 4.2f + dano * 1.2f + respira * 0.12f + 0.12f + mais(corre, 0.35f, 1) * dois * anda * chao + tres * 6.4f * chao + GuardaCliente.quanto(e, delta) * 1.1f * chao + Math.abs(peso) * 0.35f + boia * 0.7f * rema;
 		desce = Math.max(0.05f, desce);
 		Vector3f quadril = torso.transform(new Vector3f(0, 12, 0));
 		float tx = -quadril.x * 0.55f, tz = -quadril.z * 0.55f;
@@ -237,7 +237,7 @@ public final class Corpo {
 			else if (ocupada || Postura.umaMao(e, delta, disparada)) alcanca(c.bracoE, ombroE, new Vector3f(ombroE).add(bate ? new Vector3f(2, 6, 3.6f) : new Vector3f(1.3f, 7.4f - 1.5f * Math.abs(s) * corre * anda, -1.2f - 5 * s * anda)), 4, 4.6f, -1, new Vector3f(0.3f, 0.5f, 0.8f), 1);
 			else {
 				net.minecraft.item.Item i = e.getMainHandStack().getItem();
-				Vector3f cabo = c.armaD.transform(new Vector3f(0.7071f, 0.7071f, 0)).mul(Postura.haste(i) || Postura.foice(i) ? 8 : -3.2f).add(c.bracoD.ponta);
+				Vector3f cabo = c.armaD.transform(new Vector3f(0.7071f, 0.7071f, 0)).mul(Postura.haste(i) || Postura.foice(i) ? 8 : Pegada.batedor(i) ? 5 : -3.2f).add(c.bracoD.ponta).add(0.45f, 0.2f, -0.35f); // um dedo ao lado, para as luvas não se atravessarem
 				alcanca(c.bracoE, ombroE, cabo, 4, 4.6f, -1, poloE, 1);
 			}
 		} else for (int i = 0; i < 2; i++) {
@@ -249,7 +249,7 @@ public final class Corpo {
 			v.add(l * cai * 1.2f, cai * 2.2f * MathHelper.sin(idade * 1.1f + i * 2.2f), cai * 2.4f * MathHelper.cos(idade * 1.1f + i * 2.2f));
 			v.lerp(new Vector3f(l * (4.6f + 1.6f * rema), 4.6f, -3.6f + 2.2f * MathHelper.cos(idade * 0.16f)), boia * (leva ? 0.5f : 1));
 			v.lerp(new Vector3f(l * 3, 7.2f, 2.4f * anda * avante), paira * (leva ? 0.4f : 0.9f));
-			v.lerp(i == 1 ? new Vector3f(1.6f, 8.2f, -1.6f) : new Vector3f(-5.6f, 5.4f, 3.6f), tres); // uma mão no chão, a outra para trás
+			v.lerp(i == 1 ? new Vector3f(1.2f, 8.6f, -0.6f) : new Vector3f(-5.6f, 5.4f, 3.6f), tres); // uma mão no chão, a outra para trás
 			v.lerp(new Vector3f(-l * 1.4f, 6.4f, -5), rola);
 			alcanca(i == 0 ? c.bracoD : c.bracoE, i == 0 ? ombroD : ombroE, v.add(i == 0 ? ombroD : ombroE), 4, 4.8f, -1, new Vector3f(l * 0.22f, 0.5f, 0.8f), 0);
 		}
@@ -281,7 +281,7 @@ public final class Corpo {
 		for (int i = 0; i < 2; i++) {
 			float l = i == 0 ? -1 : 1, treme = MathHelper.sin(idade * 0.55f + i * 2.1f) * 0.25f;
 			Vector3f de = new Vector3f(l * 1.9f, 0, 0).add(quadril);
-			alcanca(i == 0 ? c.pernaD : c.pernaE, de, new Vector3f(l * (1.7f - 0.4f * mergulha) - c.vira * 0.16f, 23.2f - (i == 0 ? 0.2f : 1.7f) * (1 - mergulha), 1.4f + (i == 0 ? 0.3f : 1.7f) * (1 - mergulha) + treme + 0.4f * lento), 6, 6, 1, new Vector3f(l * 0.2f, 0, -1), 0);
+			alcanca(i == 0 ? c.pernaD : c.pernaE, de, new Vector3f(l * (1.7f - 0.4f * mergulha) - c.vira * 0.16f, 23.75f - (i == 0 ? 0 : 0.8f) * (1 - mergulha), 0.9f + (i == 0 ? 0 : 1.1f) * (1 - mergulha) + treme + 0.3f * lento), 6, 6, 1, new Vector3f(l * 0.2f, 0, -1), 0);
 			Vector3f ombro = torso.transform(new Vector3f(l * 5, 2, 0));
 			boolean dela = i == 0 ? arma : dupla;
 			Vector3f v = dela ? new Vector3f(l * 2.6f, 7.4f, 1.6f + 0.3f * lento) : new Vector3f(l * mais(mergulha, 3.4f, 1.2f), 7.2f + treme, mais(mergulha, 1.6f, 2.4f) + treme);

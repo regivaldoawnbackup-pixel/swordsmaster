@@ -50,6 +50,8 @@ public final class Pegada {
 	private static final Quadro GUARDADA = q(0, -0.36f, -0.44f, -0.84f, -0.22f, -0.42f, 0.88f, 0, 0.90f, 0.42f);
 	/** Correndo: a arma deita atravessada na frente do corpo e balança com a passada. */
 	private static final Quadro CORRIDA = q(0, 0.40f, -0.45f, -0.76f, -0.72f, 0.60f, -0.34f, -0.45f, -0.70f, -0.55f), CORRIDA_HASTE = q(0, 0.44f, -0.42f, -0.68f, -0.62f, 0.56f, -0.55f, -0.5f, -0.5f, -0.6f);
+	/** A guarda: a lâmina atravessada na altura dos olhos; no aparo ela varre para fora. */
+	private static final Quadro CRUZADA = q(0, 0.30f, -0.30f, -0.74f, -0.86f, 0.46f, -0.16f, -0.30f, -0.30f, -0.90f), VARRIDA = q(0, 0.56f, -0.10f, -0.86f, 0.30f, 0.72f, -0.62f, 0.72f, -0.30f, -0.60f);
 	private static final Quadro[][] CORTES = {
 			{ // de cima da direita para baixo da esquerda
 					q(0.12f, 0.58f, -0.14f, -0.70f, 0.42f, 0.88f, 0.22f, -0.7f, 0.1f, -0.7f),
@@ -87,7 +89,17 @@ public final class Pegada {
 
 	/** Espadas e armas dos chefes; a manopla do Titã veste a mão e fica como estava. */
 	static boolean segura(Item i) {
-		return i instanceof EspadaItem || i instanceof ReliquiaItem && !Registries.ITEM.getId(i).getPath().equals("punho_tita");
+		return com.swordmasters.Guarda.arma(i) && !(i instanceof ReliquiaItem && Registries.ITEM.getId(i).getPath().equals("punho_tita"));
+	}
+
+	/** Lâmina de um palmo: adagas, kunai e a presa da hidra. */
+	static boolean curta(Item i) {
+		return i instanceof com.swordmasters.classe.ArmaItem a && !a.martelo || i instanceof com.swordmasters.classe.MagicoItem m && m.nome.equals("kunai_sombria");
+	}
+
+	/** Cabeça pesada na ponta de um cabo: martelos e maça. */
+	static boolean batedor(Item i) {
+		return i instanceof com.swordmasters.classe.ArmaItem a && a.martelo || i instanceof com.swordmasters.classe.MagicoItem m && (m.nome.equals("martelo_guerra") || m.nome.equals("maca_sagrada"));
 	}
 
 	private static boolean haste(Item i) {
@@ -95,7 +107,7 @@ public final class Pegada {
 	}
 
 	private static boolean foice(Item i) {
-		return i instanceof EspadaItem e ? e.tipo == com.swordmasters.Elemento.VAZIO : Registries.ITEM.getId(i).getPath().equals("foice_estelar");
+		return i instanceof EspadaItem e ? e.tipo == com.swordmasters.Elemento.VAZIO : i instanceof com.swordmasters.classe.MagicoItem m ? m.nome.equals("ceifa_rubra") : Registries.ITEM.getId(i).getPath().equals("foice_estelar");
 	}
 
 	static boolean estocada(Item i) {
@@ -104,7 +116,9 @@ public final class Pegada {
 
 	/** Em que altura do cabo a mão fecha, em pixels do modelo. De perto ela desce um pouco, para sobrar cabo até a guarda. */
 	private static float altura(Item i, boolean olho) {
-		if (haste(i)) return foice(i) ? 10 : 9;
+		if (haste(i)) return i instanceof com.swordmasters.classe.MagicoItem ? 6.4f : foice(i) ? 10 : 9;
+		if (batedor(i)) return olho ? 3.6f : 4.6f;
+		if (curta(i)) return olho ? 1.3f : 2.1f;
 		boolean curto = i instanceof ReliquiaItem && switch (Registries.ITEM.getId(i).getPath()) {
 			case "presa_hidra", "lamina_brasas", "oitava_lamina", "quebra_eras" -> true;
 			default -> false;
@@ -124,6 +138,8 @@ public final class Pegada {
 	/** Cada arma de chefe tem a própria ordem de golpes. */
 	private static Quadro[] golpe(Item i, int vez) {
 		if (estocada(i)) return ESTOCADA;
+		if (batedor(i)) return CORTES[new int[]{2, 0, 1}[vez]];
+		if (curta(i)) return vez == 1 ? ESTOCADA : CORTES[vez == 0 ? 1 : 0];
 		if (!(i instanceof ReliquiaItem)) return CORTES[vez];
 		if (((ReliquiaItem) i).fase > 0) return CORTES[new int[]{0, 2, 1}[vez]];
 		int[] ordem = switch (Registries.ITEM.getId(i).getPath()) { // 3 é a estocada
@@ -171,6 +187,13 @@ public final class Pegada {
 	}
 
 	// ---------- primeira pessoa ----------
+
+	/** A mão direita está no meio de um golpe, em primeira pessoa. */
+	static boolean cortando(net.minecraft.entity.Entity e) {
+		Golpe g = GOLPES.get((long) e.getId() << 1);
+		float u = g == null ? 9 : Postura.tempo(e.age + MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(true) - g.inicio, g.travou) / DURA;
+		return u > 0.08f && u < 0.66f;
+	}
 
 	static void acertou(net.minecraft.entity.Entity e) {
 		Golpe g = GOLPES.get((long) e.getId() << 1);
@@ -223,6 +246,12 @@ public final class Pegada {
 			float corre = g.corre * (1 - dentro), balanco = MathHelper.sin(g.fase) * g.anda, dois = MathHelper.cos(g.fase * 2) * g.anda;
 			Quadro la = estocada(i) || foice(i) ? CORRIDA_HASTE : CORRIDA;
 			base = new Quadro(0, new Vector3f(base.onde).lerp(la.onde, corre).add(balanco * (0.010f + 0.026f * corre), dois * (0.006f + 0.016f * corre) - g.pouso * 0.075f, 0.012f * balanco * corre), new Quaternionf(base.giro).slerp(la.giro, corre));
+			float guarda = GuardaCliente.quanto(e, d);
+			if (guarda > 0) {
+				float varre = GuardaCliente.varre(e, d), tranco = GuardaCliente.tranco(e, d);
+				Vector3f ali = new Vector3f(CRUZADA.onde).lerp(VARRIDA.onde, varre).add(0, -0.05f * tranco, 0.13f * tranco);
+				base = new Quadro(0, base.onde.lerp(ali, guarda), base.giro.slerp(new Quaternionf(CRUZADA.giro).slerp(VARRIDA.giro, varre), guarda));
+			}
 			onde.set(base.onde);
 			giro.set(base.giro);
 			if (g.item != i) {

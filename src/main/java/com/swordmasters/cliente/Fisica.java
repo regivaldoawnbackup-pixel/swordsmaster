@@ -74,11 +74,12 @@ public final class Fisica {
 	}
 
 	public static boolean espada(Item i) {
-		return i instanceof EspadaItem || i instanceof ReliquiaItem;
+		return com.swordmasters.Guarda.arma(i);
 	}
 
-	private static Elemento elemento(Item i) {
-		return i instanceof EspadaItem e ? e.tipo : ((ReliquiaItem) i).tipo;
+	static Elemento elemento(Item i) {
+		Elemento e = Auras.elemento(i);
+		return e == null ? Elemento.LUZ : e;
 	}
 
 	private static void faiscas(PlayerEntity p, Elemento e, Vec3d c, Vec3d n, int quantas) {
@@ -92,6 +93,8 @@ public final class Fisica {
 	/** Quanto pesa: as pesadas demoram mais a acompanhar a mão. */
 	private static float peso(Item i) {
 		if (i instanceof ReliquiaItem) return 1.35f;
+		if (Pegada.curta(i)) return 0.7f;
+		if (Pegada.batedor(i)) return 1.6f;
 		return i instanceof EspadaItem e ? switch (e.tipo.estilo) {
 			case ADAGA -> 0.7f;
 			case MONTANTE, FOICE -> 1.5f;
