@@ -200,6 +200,9 @@ public class TesteMonarcas implements FabricGameTest {
 		p.setYaw(0);
 		p.setPitch(0);
 		c.getWorld().spawnEntity(p);
+		// o voo passa da área do teste: sem jogador de verdade, ninguém carrega esses chunks
+		var onde = p.getChunkPos();
+		for (int x = -2; x <= 2; x++) for (int z = -2; z <= 3; z++) c.getWorld().setChunkForced(onde.x + x, onde.z + z, true);
 		var lua = Registries.ITEM.get(SwordMasters.id("lua_errante"));
 		LivingEntity[] e = {alvo(c), c.spawnEntity(EntityType.HUSK, new BlockPos(4, 1, 6))};
 		for (LivingEntity x : e) {
