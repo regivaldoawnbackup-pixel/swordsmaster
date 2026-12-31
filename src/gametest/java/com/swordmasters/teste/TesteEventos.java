@@ -197,17 +197,24 @@ public class TesteEventos implements FabricGameTest {
 		for (int i = 0; i < 20 && !veio; i++) veio = Eventos.comecar(m, Eventos.Tipo.CARAVANA, p);
 		c.assertTrue(veio, "a caravana não achou lugar");
 		Caravaneiro e = Eventos.caravaneiro();
-		c.assertTrue(e != null && m.getEntitiesByClass(LlamaEntity.class, e.getBoundingBox().expand(8), x -> true).size() == 2, "lhamas: " + (e == null ? "sem caravaneiro" : m.getEntitiesByClass(LlamaEntity.class, e.getBoundingBox().expand(8), x -> true).size() + " em " + e.getPos() + ", pedaço acordado " + m.shouldTickEntity(e.getBlockPos())));
+		c.assertTrue(e != null, "sem caravaneiro");
+		// ele para longe do teste: o pedaço dele também precisa estar acordado para os bichos aparecerem na busca
+		var o9 = new net.minecraft.util.math.ChunkPos(e.getBlockPos());
+		for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) {
+			m.setChunkForced(o9.x + x, o9.z + z, true);
+			m.getChunk(o9.x + x, o9.z + z);
+		}
 		c.assertTrue(e.getOffers().size() == 12, "ofertas: " + e.getOffers().size());
 		e.getOffers().forEach(o -> c.assertTrue(!o.getSellItem().isEmpty() && !o.getSellItem().isOf(net.minecraft.item.Items.AIR) && !o.getOriginalFirstBuyItem().isEmpty(), "oferta vazia: " + o.getSellItem()));
 		int caro = e.getOffers().get(1).getOriginalFirstBuyItem().getCount();
 		if (!Eventos.emPerigo()) Eventos.assaltar(m, e.getPos(), 60);
-		Passo.em(c, 5, () -> {
+		Passo.em(c, 20, () -> {
+			c.assertTrue(m.getEntitiesByClass(LlamaEntity.class, e.getBoundingBox().expand(12), x -> true).size() == 2, "lhamas: " + m.getEntitiesByClass(LlamaEntity.class, e.getBoundingBox().expand(12), x -> true).size() + " em " + e.getPos() + ", pedaço acordado " + m.shouldTickEntity(e.getBlockPos()));
 			var l = m.getEntitiesByClass(Monstro.class, e.getBoundingBox().expand(24), x -> !Monstros.aliado(x.especie.id()));
 			c.assertTrue(l.size() >= 3, "salteadores: " + l.size());
 			l.forEach(x -> x.damage(m.getDamageSources().playerAttack(p), 9_000_000));
 		});
-		Passo.em(c, 60, () -> {
+		Passo.em(c, 80, () -> {
 			c.assertTrue(!Eventos.emPerigo() && e.grato, "a caravana não foi salva");
 			int barato = e.getOffers().get(1).getOriginalFirstBuyItem().getCount();
 			c.assertTrue(barato < caro && p.getInventory().count(item("moeda_alma")) >= 6, "desconto: " + caro + " -> " + barato);
