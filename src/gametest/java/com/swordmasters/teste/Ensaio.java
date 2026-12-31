@@ -1134,6 +1134,78 @@ public class Ensaio implements ClientModInitializer {
 				});
 			}, 4, 10, 12, 23, 25, 36, 38);
 		}
+		// ---------- 9.0: cada arma, sozinha e em par, clicando de verdade ----------
+		String[] pares = {"guerreiro espada_luz", "guerreiro espada_fogo_5", "guardiao espada_vazio_5", "guardiao espada_wither_5", "arcano espada_astral_5", "guerreiro espada_supremo_5", "guerreiro trindade_fogo", "assassino adaga_fogo", "guerreiro martelo_terra", "guerreiro martelo_dragao_2",
+				"guerreiro lua_errante", "guardiao foice_estelar", "guerreiro punho_tita", "guerreiro quebra_eras", "assassino presa_hidra", "sanguinario ceifa_rubra_4", "guerreiro martelo_guerra_4", "guardiao maca_sagrada_4", "assassino kunai_sombria_4", "arcano cajado_fogo", "guerreiro lamina_brasas", "guerreiro oitava_lamina",
+				"guerreiro espada_luz espada_gelo_5", "guardiao espada_luz espada_gelo_5", "assassino espada_fogo_5 espada_vento_5", "sanguinario espada_fogo_5 espada_vento_5", "assassino adaga_fogo adaga_vento_2", "arqueira adaga_fogo adaga_vento_2", "guerreiro trindade_fogo espada_fogo_5", "guerreiro espada_fogo_5 trindade_fogo", "assassino presa_hidra adaga_fogo",
+				"guerreiro lamina_brasas lamina_brasas", "guerreiro lua_errante lua_errante", "guerreiro lua_errante espada_luz", "guerreiro martelo_terra martelo_terra", "guerreiro martelo_terra escudo_fogo", "guardiao espada_vazio_5 escudo_fogo", "guerreiro espada_luz adaga_fogo", "assassino kunai_sombria_4 kunai_sombria_4", "guardiao espada_vazio_5 espada_vazio_5", "- espada_luz espada_fogo_5", "guerreiro minecraft:diamond_sword minecraft:diamond_sword"};
+		for (int v = 0; v < 2; v++) {
+			boolean fora = v == 0;
+			net.minecraft.entity.LivingEntity[] h = new net.minecraft.entity.LivingEntity[1];
+			int[] fotos = new int[pares.length / 6];
+			for (int k = 0; k < fotos.length; k++) fotos[k] = k * 780 + 40;
+			cenas.add(new Cena("ataque-hud-bate-" + v, fora ? Perspective.THIRD_PERSON_BACK : Perspective.FIRST_PERSON, p -> {
+				heroi(p, "planicie", new int[]{9, 9}, "guerreiro", "espada_luz", null);
+				ServerWorld w = p.getServer().getOverworld();
+				BlockPos c = new BlockPos(4800, 180, 4500 + (fora ? 0 : 64));
+				for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) w.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
+				caixa(w, c.add(-14, -1, -14), c.add(14, -1, 14), Blocks.GRASS_BLOCK.getDefaultState());
+				p.changeGameMode(GameMode.SURVIVAL);
+				p.teleport(w, c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0, 0);
+				for (var e : w.getEntitiesByClass(net.minecraft.entity.mob.HuskEntity.class, new net.minecraft.util.math.Box(c).expand(30), e -> true)) e.discard();
+				var e = net.minecraft.entity.EntityType.HUSK.create(w);
+				e.setAiDisabled(true);
+				e.setPersistent();
+				e.setInvulnerable(false);
+				e.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_MAX_HEALTH).setBaseValue(1024);
+				e.getAttributeInstance(net.minecraft.entity.attribute.EntityAttributes.GENERIC_KNOCKBACK_RESISTANCE).setBaseValue(1);
+				e.refreshPositionAndAngles(c.getX() + 0.5, c.getY(), c.getZ() + 3, 180, 0);
+				w.spawnEntity(e);
+				h[0] = e;
+			}, false, p -> {
+				ritmo(p, 20);
+				float[] antes = {0};
+				StringBuilder fala = new StringBuilder();
+				BlockPos c = new BlockPos(4800, 180, 4500 + (fora ? 0 : 64));
+				com.swordmasters.Agenda.repetir(pares.length * 130, 1, i -> {
+					var mc = MinecraftClient.getInstance();
+					var tecla = mc.options.attackKey;
+					String[] q = pares[i / 130].split(" ");
+					int t = i % 130;
+					if (t == 0) {
+						fala.setLength(0);
+						Ficha f = Niveis.de(p);
+						f.classe = q[0].equals("-") ? "" : q[0];
+						f.segunda = "";
+						Niveis.salvar(p);
+						for (int k = 0; k < 2; k++) p.equipStack(k == 0 ? EquipmentSlot.MAINHAND : EquipmentSlot.OFFHAND, k + 1 >= q.length ? ItemStack.EMPTY : q[k + 1].contains(":") ? new ItemStack(Registries.ITEM.get(net.minecraft.util.Identifier.of(q[k + 1]))) : item(q[k + 1]));
+					}
+					if (t % 40 == 0) {
+						h[0].clearStatusEffects();
+						h[0].extinguish();
+						h[0].setPosition(c.getX() + 0.5, c.getY(), c.getZ() + 3);
+						p.networkHandler.requestTeleport(c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0, 0);
+						p.setHealth(p.getMaxHealth());
+						h[0].setHealth(1024);
+						antes[0] = 1024;
+					}
+					float agora = h[0].getHealth();
+					if (agora < antes[0]) fala.append(" ").append(t).append(":").append(Math.round(antes[0] - agora));
+					if (agora < 300) h[0].setHealth(agora = 1024);
+					antes[0] = agora;
+					// um toque; quatro toques seguidos; preso e solto
+					if (t == 30 || t == 50 || t == 55 || t == 60 || t == 65 || t == 84) {
+						fala.append(t == 30 ? " | toque" : t == 50 ? " | quatro" : t == 84 ? " | preso" : "");
+						mc.execute(() -> {
+							tecla.setPressed(true);
+							net.minecraft.client.option.KeyBinding.onKeyPressed(tecla.getDefaultKey());
+						});
+					}
+					if (t == 31 || t == 51 || t == 56 || t == 61 || t == 66 || t == 114) mc.execute(() -> tecla.setPressed(false));
+					if (t == 129) System.out.println("CENA bate " + (fora ? "fora " : "olho ") + pares[i / 130] + " =>" + fala);
+				});
+			}, fotos, pares.length * 130 + 4));
+		}
 		// ---------- 6.9: o dano na hora da lâmina, o passo à frente e a mira que trava ----------
 		for (int v = 0; v < 2; v++) {
 			boolean fora = v == 0;
