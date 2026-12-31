@@ -68,5 +68,6 @@ art_bigorna_eterna
 art_codice_cacador
 art_coroa_partida
 art_estrela_cadente
+art_laco_dourado
 art_bussola_iris
 art_pulso_tita

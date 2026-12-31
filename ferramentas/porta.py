@@ -195,6 +195,7 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/arqueira.py',encoding='ut
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/cozinha.py',encoding='utf-8').read(),_cz:=dict(globals()));PRATOS=_cz['PRATOS'] # 4.8
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/eventos.py',encoding='utf-8').read(),dict(globals())) # 5.0
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/duelo.py',encoding='utf-8').read(),dict(globals())) # 5.1
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/pacto.py',encoding='utf-8').read(),dict(globals())) # 9.2
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/coliseu.py',encoding='utf-8').read(),dict(globals())) # 8.0
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/combate.py',encoding='utf-8').read(),dict(globals())) # 5.2
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/talentos.py',encoding='utf-8').read(),dict(globals())) # 5.5

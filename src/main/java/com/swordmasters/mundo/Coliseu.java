@@ -173,7 +173,7 @@ public final class Coliseu {
 
 	// ---------- a entrada ----------
 
-	private static String impede(PlayerEntity p) {
+	static String impede(PlayerEntity p) {
 		return !p.isAlive() || p.isSpectator() || Historia.dentro(p) || Despertar.dentro(p) || dentro(p) || Duelo.fase(p) >= 0 ? "ocupado" : Masmorra.dentro(p) || p.getWorld().getRegistryKey() == Masmorra.MUNDO ? "masmorra" : null;
 	}
 

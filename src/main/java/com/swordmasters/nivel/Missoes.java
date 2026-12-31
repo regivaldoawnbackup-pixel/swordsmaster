@@ -54,7 +54,7 @@ public final class Missoes {
 	}
 
 	public static Missao proxima(Ficha f) {
-		for (Missao m : TODAS) if (m.pronta && !f.feitas.contains(m.id)) return m;
+		for (Missao m : TODAS) if (m.pronta && !m.id.startsWith("pacto") && !f.feitas.contains(m.id)) return m; // as de dupla não travam quem joga só
 		return null;
 	}
 
@@ -83,6 +83,8 @@ public final class Missoes {
 			case "arma3" -> arma >= 3;
 			case "arma5" -> arma >= 5;
 			case "vazio" -> suprema;
+			case "pacto10" -> com.swordmasters.mundo.Pacto.feitas(f) >= 10;
+			case "pacto30" -> com.swordmasters.mundo.Pacto.feitas(f) >= 30;
 			case "nivel5" -> f.nivel >= 5;
 			case "nivel50" -> f.nivel >= 50;
 			case "nivel100" -> f.nivel >= 100;
@@ -99,7 +101,7 @@ public final class Missoes {
 			case "conjunto5" -> f.conjunto >= 5;
 			case "artefato" -> !f.artefatos.isEmpty();
 			case "colecao" -> f.artefatos.size() >= 8;
-			case "mimico", "mestre", "colosso", "hidra", "tita_areia", "senhor_brasas", "devorador", "forjador", "rei_partido", "tita_eras", "reino", "mestre_dojo" -> f.fez.contains(id);
+			case "mimico", "mestre", "colosso", "hidra", "tita_areia", "senhor_brasas", "devorador", "forjador", "rei_partido", "tita_eras", "reino", "mestre_dojo", "pacto" -> f.fez.contains(id);
 			case "soberano" -> f.fez.contains("soberano_2");
 			case "cinco" -> tipos(f) >= 5;
 			case "quinze" -> tipos(f) >= 15;

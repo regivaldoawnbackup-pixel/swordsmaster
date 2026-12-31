@@ -190,6 +190,7 @@ public final class Bonus {
 	}
 
 	public static float danoCausado(PlayerEntity p, LivingEntity alvo, float dano) {
+		dano = com.swordmasters.mundo.Pacto.danoCausado(p, alvo, dano);
 		float mais = b(p, "dano");
 		long hora = p.getWorld().getTimeOfDay() % 24000;
 		if (hora > 13000 && hora < 23000) mais += b(p, "danoNoite");
@@ -214,6 +215,7 @@ public final class Bonus {
 
 	public static float danoRecebido(PlayerEntity p, DamageSource fonte, float dano) {
 		float antes = dano;
+		dano = com.swordmasters.mundo.Pacto.danoRecebido(p, dano);
 		if (fonte.isIn(DamageTypeTags.IS_FALL)) dano *= 1 - b(p, "queda") / 100;
 		if (fonte.isIn(DamageTypeTags.IS_EXPLOSION)) dano *= 1 - b(p, "explosao") / 100;
 		if (fonte.isIn(DamageTypeTags.IS_PROJECTILE)) dano *= 1 - b(p, "projetil") / 100;

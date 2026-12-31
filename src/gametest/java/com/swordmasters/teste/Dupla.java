@@ -430,10 +430,58 @@ public class Dupla implements ModInitializer {
 				a.teleport(m, c.getX() + 0.5, c.getY(), c.getZ() + 0.5, 0, 0);
 				b.teleport(m, c.getX() + 2.5, c.getY(), c.getZ() + 0.5, 90, 0);
 			}
-			case 3200 -> Duelo.comecar(a, b, 5);
+			// ---- o Pacto de Dupla: um clica no outro, os dois fazem a missão, os dois ganham
+			case 3130 -> {
+				b.setStackInHand(net.minecraft.util.Hand.MAIN_HAND, new ItemStack(item("espada_gelo_3")));
+				com.swordmasters.mundo.Pacto.tocar(a, b);
+				certo("um clique só não faz o pacto, e quem recebe ganha o item", com.swordmasters.mundo.Pacto.parceiro(a) == null && b.getInventory().count(item("pacto_dupla")) == 1);
+				com.swordmasters.mundo.Pacto.tocar(b, a);
+				certo("o segundo clique sela o pacto", com.swordmasters.mundo.Pacto.parceiro(a) == b && com.swordmasters.mundo.Pacto.parceiro(b) == a && com.swordmasters.mundo.Pacto.juntos(a, 24) && Niveis.de(a).fez.contains("pacto") && Niveis.de(b).fez.contains("pacto"));
+				com.swordmasters.mundo.Pacto.comecar(a, b, "juntos");
+				x[0] = a.getInventory().count(item("elo_ouro"));
+				x[1] = b.getInventory().count(item("elo_ouro"));
+				x[2] = moedas(b);
+			}
+			case 3140 -> {
+				certo("a missão está na tela dos dois", com.swordmasters.mundo.Pacto.tipo(a).equals("juntos") && com.swordmasters.mundo.Pacto.tipo(b).equals("juntos"));
+				manda(a, "foto 19-ana-missao-em-dupla");
+				manda(b, "foto 19-bento-missao-em-dupla");
+			}
+			case 3150 -> {
+				for (int k = 0; k < 7; k++) {
+					var h = net.minecraft.entity.EntityType.HUSK.create(m);
+					h.setAiDisabled(true);
+					h.refreshPositionAndAngles(a.getX() + 1, a.getY(), a.getZ() + 2, 180, 0);
+					m.spawnEntity(h);
+					h.setHealth(h.getMaxHealth());
+					// o primeiro cai só pela Ana: esse não pode contar
+					if (k > 0) {
+						h.damage(b.getDamageSources().playerAttack(b), 1);
+						h.timeUntilRegen = 0;
+					}
+					h.damage(a.getDamageSources().playerAttack(a), 9000);
+				}
+				certo("só conta o monstro em que os dois bateram", com.swordmasters.mundo.Pacto.feito(a) == 6, com.swordmasters.mundo.Pacto.feito(a));
+			}
+			case 3175 -> {
+				certo("a missão em dupla pagou os dois", com.swordmasters.mundo.Pacto.feitas(Niveis.de(a)) == 1 && com.swordmasters.mundo.Pacto.feitas(Niveis.de(b)) == 1 && a.getInventory().count(item("elo_ouro")) > x[0] && b.getInventory().count(item("elo_ouro")) > x[1] && moedas(b) >= x[2] + 4, com.swordmasters.mundo.Pacto.tipo(a), moedas(b) - x[2]);
+				manda(b, "foto 20-bento-missao-cumprida");
+				BlockPos q = b.getBlockPos().add(60, 0, 0);
+				b.teleport(m, q.getX() + 0.5, m.getTopY(net.minecraft.world.Heightmap.Type.MOTION_BLOCKING, q.getX(), q.getZ()), q.getZ() + 0.5, 90, 0);
+				a.setInvulnerable(true);
+			}
+			case 3180 -> {
+				certo("longe um do outro, o elo não ajuda", !com.swordmasters.mundo.Pacto.juntos(a, 24));
+				com.swordmasters.mundo.Pacto.chamar(a);
+			}
+			case 3250 -> {
+				a.setInvulnerable(false);
+				certo("o chamado levou a Ana até o Bento", a.distanceTo(b) < 3, a.distanceTo(b));
+			}
+			case 3260 -> Duelo.comecar(a, b, 5);
 			// ---- quem cai da internet no meio do duelo perde, e o outro volta
-			case 3320 -> manda(b, "sair");
-			case 3380 -> certo("Bento saiu e a Ana venceu", b == null && Duelo.fase(a) == Duelo.FIM, Duelo.fase(a), moedas(a));
+			case 3380 -> manda(b, "sair");
+			case 3440 -> certo("Bento saiu e a Ana venceu", b == null && Duelo.fase(a) == Duelo.FIM, Duelo.fase(a), moedas(a));
 			// ---- o Coliseu: entra, luta, vence, aprende e volta; depois perde e volta inteira
 			case 3500 -> {
 				var f = Niveis.de(a);

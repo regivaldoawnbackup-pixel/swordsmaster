@@ -48,6 +48,10 @@ public final class AjudaChefe {
 		m.animar(invocar ? "invocar" : "golpe");
 	}
 
+	public static void animar(Monstro m, String pose) {
+		m.animar(pose);
+	}
+
 	public static void especial(Monstro m, net.minecraft.entity.LivingEntity t) {
 		Ataques.especial(m, (ServerWorld) m.getWorld(), t);
 	}

@@ -152,6 +152,8 @@ public class SwordMasters implements ModInitializer {
 		Numeros.registrar();
 		com.swordmasters.mundo.Duelo.registrar();
 		MATERIAIS.add(com.swordmasters.mundo.Duelo.luva);
+		com.swordmasters.mundo.Pacto.registrar();
+		MATERIAIS.add(com.swordmasters.mundo.Pacto.item);
 		com.swordmasters.mundo.Historia.registrar();
 		MATERIAIS.add(com.swordmasters.mundo.Historia.diario);
 		com.swordmasters.mundo.Despertar.registrar();
@@ -355,6 +357,7 @@ public class SwordMasters implements ModInitializer {
 			if (Agenda.agora() % 40 == 0) LuaDeSangue.passar(servidor, Agenda.agora());
 			if (Agenda.agora() % 20 == 0) com.swordmasters.mundo.Eventos.passar(servidor);
 			if (Agenda.agora() % 100 == 0) Loja.passar(servidor);
+			if (Agenda.agora() % 20 == 3) com.swordmasters.mundo.Pacto.passar(servidor);
 			if (Agenda.agora() % 10 == 0) Masmorra.passar();
 			if (Agenda.agora() % 10 == 0) com.swordmasters.mundo.Duelo.passar();
 			if (Agenda.agora() % 5 == 0) com.swordmasters.mundo.Coliseu.passar();
@@ -383,6 +386,7 @@ public class SwordMasters implements ModInitializer {
 			com.swordmasters.classe.Prova.morreu(morto);
 			com.swordmasters.mundo.Coliseu.morreu(morto);
 			com.swordmasters.mundo.Historia.matou(morto, fonte);
+			com.swordmasters.mundo.Pacto.morreu(morto, fonte);
 			saqueDeChefe(morto, fonte);
 			if (morto instanceof PlayerEntity) Mana.esquecer(morto.getUuid());
 		});
@@ -390,6 +394,7 @@ public class SwordMasters implements ModInitializer {
 			UUID quem = rede.player.getUuid();
 			com.swordmasters.lendario.TridenteLancado.recolher(rede.player);
 			com.swordmasters.mundo.Duelo.esquecer(rede.player);
+			com.swordmasters.mundo.Pacto.esquecer(quem);
 			com.swordmasters.mundo.Coliseu.esquecer(rede.player);
 			com.swordmasters.mundo.Historia.esquecer(rede.player);
 			com.swordmasters.mundo.Despertar.esquecer(rede.player);
@@ -443,6 +448,7 @@ public class SwordMasters implements ModInitializer {
 			Clas.limpar();
 			Masmorra.limpar();
 			com.swordmasters.mundo.Duelo.limpar();
+			com.swordmasters.mundo.Pacto.limpar();
 			com.swordmasters.mundo.Historia.limpar();
 			com.swordmasters.mundo.Despertar.limpar();
 			com.swordmasters.mundo.Fortaleza.limpar();

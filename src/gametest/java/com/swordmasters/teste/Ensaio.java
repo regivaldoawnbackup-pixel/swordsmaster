@@ -648,7 +648,7 @@ public class Ensaio implements ClientModInitializer {
 		var olho = Perspective.FIRST_PERSON;
 		cena("zz-aquece", olho, false, p -> chefe(p, "mestre", "mestre", 0));
 		// arena, chefe, elemento do golpe, hora
-		String[][] chefes = {{"mestre", "mestre", "caos", "3500"}, {"hidra", "hidra", "veneno", "3500"}, {"tita_areia", "tita_areia", "terra", "3500"}, {"colosso", "colosso", "fogo", "0"}, {"senhor_brasas", "senhor_brasas", "fogo", "0"}, {"soberano", "soberano_2", "supremo", "0"}, {"devorador", "devorador", "astral", "0"}, {"forjador", "forjador", "supremo", "0"},
+		String[][] chefes = {{"mestre_dojo", "mestre_dojo", "vento", "3500"}, {"mestre", "mestre", "caos", "3500"}, {"hidra", "hidra", "veneno", "3500"}, {"tita_areia", "tita_areia", "terra", "3500"}, {"colosso", "colosso", "fogo", "0"}, {"senhor_brasas", "senhor_brasas", "fogo", "0"}, {"soberano", "soberano_2", "supremo", "0"}, {"devorador", "devorador", "astral", "0"}, {"forjador", "forjador", "supremo", "0"},
 				{"mestre", "conde", "sangue", "13200"}, {"mestre", "arauto", "luz", "3500"}, {"soberano", "carcereiro", "wither", "0"}, {"colosso", "guarda_cinzas", "fogo", "0"}, {"soberano", "guarda_crepusculo", "sombra", "0"}, {"mestre", "guarda_inverno", "gelo", "3500"}, {"mestre", "guarda_lua", "astral", "17500"}, {"hidra", "guarda_podridao", "veneno", "3500"}, {"tita_areia", "guarda_tempestade", "raio", "13400"}, {"soberano", "soberano", "vazio", "0"}};
 		for (int c0 = 0; c0 < chefes.length; c0++) for (int q = 0; q < 2; q++) {
 			String[] c = chefes[c0];
@@ -1111,6 +1111,52 @@ public class Ensaio implements ClientModInitializer {
 				}
 			}), 1, 14, 15 + (int) q[1] + 1, 15 + (int) q[2] + 1, 15 + (int) q[3] + 1);
 		}
+		// ---------- 9.2: quem não tem casa para a foto, em fila ----------
+		String[][] fila = {{"soldado", "guarda_vila", "cavaleiro_fogo", "cavaleiro_gelo"}, {"espectro", "mercador", "caravaneiro", "iris"}, {"enferrujado", "mimico", "basilisco", "planta"}, {"golem", "golem_cristal"}, {"lobo_gelo", "cao_infernal", "escorpiao", "rastejante_cristal"}};
+		for (int k = 0; k < fila.length * 2; k++) {
+			String[] n = fila[k / 2];
+			boolean arma = k % 2 == 1;
+			ataque("fila-" + k / 2 + (arma ? "-arma" : ""), 0, p -> {
+				hora(p, 5000);
+				ServerWorld w = p.getServer().getOverworld();
+				BlockPos c = BlockPos.ofFloored(PALCO);
+				for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) w.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
+				caixa(w, c.add(-20, -1, -16), c.add(20, -1, 20), Blocks.GRASS_BLOCK.getDefaultState());
+				double passo = n.length == 2 ? 3.6 : 2.1, largo = passo * (n.length - 1) / 2;
+				for (int i = 0; i < n.length; i++) if (Monstros.TIPOS.containsKey(n[i])) ator(w, n[i], PALCO.add(largo - i * passo, 0, 0), arma ? 140 : 165);
+				camera(p, w, PALCO.add(0.4, 1.9, n.length == 2 ? -6.4 : -5.6), PALCO.add(0, 1.1, 0));
+			}, p -> {
+				if (arma) for (var m : ATORES) AjudaChefe.animar(m, "prepara");
+			}, arma ? new int[]{6, 9, 13} : new int[]{6});
+		}
+		int[][] doDojo = {{8, 14, 20, 26}, {10, 18, 26, 34}, {14, 22, 28}, {8, 20, 34}, {16, 26, 36, 46, 60}};
+		for (int k = 0; k < doDojo.length; k++) {
+			int q = k;
+			ataque("dojo-golpe-" + k, 0, p -> {
+				hora(p, 5000);
+				ServerWorld w = p.getServer().getOverworld();
+				BlockPos c = BlockPos.ofFloored(PALCO);
+				for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) w.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
+				caixa(w, c.add(-20, -1, -16), c.add(20, -1, 20), Blocks.GRASS_BLOCK.getDefaultState());
+				ator(w, "mestre_dojo", PALCO, 168);
+				camera(p, w, PALCO.add(2.6, 2.2, -5.4), PALCO.add(0, 1.3, -0.6));
+			}, p -> {
+				var m = ATORES.get(0);
+				m.setAttacking(true);
+				var b = net.fabricmc.fabric.api.entity.FakePlayer.get((ServerWorld) m.getWorld());
+				b.refreshPositionAndAngles(m.getX() - 0.6, m.getY(), m.getZ() - 3, 0, 0);
+				b.setHealth(20);
+				AjudaChefe.soltar(m, b, false, q);
+			}, doDojo[k]);
+		}
+		corpo("luvas-chefe", 0, 4.2, 0.4, () -> {
+			com.swordmasters.cliente.Figuras.nova("lutador", "punhos_mestre", null, PALCO.x + 1.3, PALCO.y, PALCO.z, 200, (g, n) -> {
+				if (n == 6) g.bate(false);
+			});
+			com.swordmasters.cliente.Figuras.nova("lutador", "manoplas_primordiais", null, PALCO.x - 1.3, PALCO.y, PALCO.z, 160, (g, n) -> {
+				if (n == 6) g.bate(false);
+			});
+		}, 3, 9, 12, 16);
 		ataque("chefe-anda", 0, p -> {
 			hora(p, 5000);
 			ServerWorld w = p.getServer().getOverworld();

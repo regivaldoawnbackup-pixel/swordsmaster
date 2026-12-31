@@ -51,6 +51,8 @@ public class Ficha {
 	public long cacaDia = -1;
 	/** Pedidos da vila: etapa, aceito e contagem de cada ofício; e quantas vezes defendeu uma vila. */
 	public NbtCompound pedidos = new NbtCompound();
+	/** O pacto de dupla: com quem, o nome dele e quantas missões os dois já cumpriram. */
+	public NbtCompound pacto = new NbtCompound();
 	public int defesas;
 	/** Só no painel: o clã e a Lua de Sangue. */
 	public NbtCompound cla = new NbtCompound();
@@ -246,6 +248,7 @@ public class Ficha {
 		n.putInt("cacaFalta", cacaFalta);
 		n.putLong("cacaDia", cacaDia);
 		n.put("pedidos", pedidos.copy());
+		n.put("pacto", pacto.copy());
 		n.putInt("defesas", defesas);
 		n.put("cla", cla);
 		n.put("recordes", recordes);
@@ -318,6 +321,7 @@ public class Ficha {
 		f.cacaFalta = n.getInt("cacaFalta");
 		f.cacaDia = n.contains("cacaDia") ? n.getLong("cacaDia") : -1;
 		f.pedidos = n.getCompound("pedidos").copy();
+		f.pacto = n.getCompound("pacto").copy();
 		f.defesas = n.getInt("defesas");
 		f.cla = n.getCompound("cla");
 		f.recordes = n.getCompound("recordes");

@@ -177,15 +177,17 @@
 176 0 ampulheta_celeste
 177 0 redeas_lobo redeas_cavalo redeas_cervo
 178 0 luva_desafio
-179 1 juramento
-180 1 diario_iris
-181 1 memoria_ferrugem
-182 0 coracao_fortaleza
-183 0 berrante_eras
-184 1 coracao_eras
-185 1 lua_errante_1 lua_errante_2 lua_errante_3 lua_errante_4 lua_errante_5 lua_errante_6 lua_errante
-186 0 coroa_vazia
-187 0 espelho_almas
-188 0 luva_terra luva_terra_2 luva_agua luva_agua_2 luva_vento luva_vento_2 luva_veneno luva_veneno_2 luva_gelo luva_gelo_2 luva_fogo luva_fogo_2 luva_raio luva_raio_2 luva_sangue luva_sangue_2 luva_luz luva_luz_2 luva_sombra luva_sombra_2 luva_astral luva_astral_2 luva_vazio luva_vazio_2 luva_caos luva_caos_2 luva_wither luva_wither_2 luva_dragao luva_dragao_2
-189 0 luva_supremo luva_supremo_2
-190 1 punhos_tigre punhos_tigre_2 punhos_tigre_3 punhos_tigre_4
+179 0 pacto_dupla
+180 1 elo_ouro
+181 1 juramento
+182 1 diario_iris
+183 1 memoria_ferrugem
+184 0 coracao_fortaleza
+185 0 berrante_eras
+186 1 coracao_eras
+187 1 lua_errante_1 lua_errante_2 lua_errante_3 lua_errante_4 lua_errante_5 lua_errante_6 lua_errante
+188 0 coroa_vazia
+189 0 espelho_almas
+190 0 luva_terra luva_terra_2 luva_agua luva_agua_2 luva_vento luva_vento_2 luva_veneno luva_veneno_2 luva_gelo luva_gelo_2 luva_fogo luva_fogo_2 luva_raio luva_raio_2 luva_sangue luva_sangue_2 luva_luz luva_luz_2 luva_sombra luva_sombra_2 luva_astral luva_astral_2 luva_vazio luva_vazio_2 luva_caos luva_caos_2 luva_wither luva_wither_2 luva_dragao luva_dragao_2
+191 0 luva_supremo luva_supremo_2
+192 1 punhos_tigre punhos_tigre_2 punhos_tigre_3 punhos_tigre_4

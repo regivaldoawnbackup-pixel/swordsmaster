@@ -238,6 +238,7 @@ public final class Guarda {
 		}
 		if (com.swordmasters.mundo.Coliseu.sabe(p, "sanguinario")) p.heal(p.getMaxHealth() * 0.06f);
 		Missoes.anotar(p, "perfeito");
+		com.swordmasters.mundo.Pacto.aparou(p);
 		mandar(p, e, APAROU);
 		return true;
 	}
