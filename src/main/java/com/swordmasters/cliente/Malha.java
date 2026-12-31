@@ -30,7 +30,7 @@ public final class Malha {
 		public float ax, ay, az, mx, my, mz;
 		/** Joelho ou cotovelo: quanto dobra (radianos), a que distância do começo do osso e quão macia é a curva. O que está preso no osso vai junto. */
 		float dobra, junta, macio = 1;
-		private float alcance = -1, alto = -1;
+		private float alcance = -1, alto = -1, baixo = 1;
 		/** Quebrado: nem ele nem o que está preso nele aparece. */
 		public boolean fora;
 		private org.joml.Vector3f meio, ponta;
@@ -59,6 +59,15 @@ public final class Malha {
 				for (int i = 0; i < dados.length; i += TAM) for (int k = 0; k < 4; k++) alto = Math.max(alto, dados[i + k * 5] + dados[i + k * 5 + 1]);
 			}
 			return alto;
+		}
+
+		/** Onde o cabo termina, na mesma diagonal. */
+		float baixo() {
+			if (baixo > 0) {
+				baixo = 0;
+				for (int i = 0; i < dados.length; i += TAM) for (int k = 0; k < 4; k++) baixo = Math.min(baixo, dados[i + k * 5] + dados[i + k * 5 + 1]);
+			}
+			return baixo;
 		}
 
 		/** Armaduras e luvas: um osso solto, com os quadriláteros em números inteiros. */

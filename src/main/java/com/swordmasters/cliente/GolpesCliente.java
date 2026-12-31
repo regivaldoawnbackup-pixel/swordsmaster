@@ -388,7 +388,7 @@ public final class GolpesCliente {
 					coluna(0.4f, 13, cor, (int) (150 * some), t);
 				}
 				p.translate(0, (1 - chega) * 22 - (1 - some) * 5, 0);
-				espada(g.elemento(), cor, 1.5f, d < 0 ? t * 20 : e * 20);
+				espada(g.elemento(), 1.5f, v.semente);
 			}
 			case "feixes" -> feixes(g, cor, t, e);
 			case "corrente" -> corrente(mc, g, t, delta);
@@ -541,7 +541,7 @@ public final class GolpesCliente {
 				} else paredes(0.16f, 14, cor, 130, t);
 				p.push();
 				p.translate(0, (1 - cai) * 15 - (1 - some) * 4, 0);
-				espada(el, cor, 0.62f + r * 0.22f, s * 40);
+				espada(el, 0.62f + r * 0.22f, s);
 				p.pop();
 			}
 			case "meteoro" -> {
@@ -1684,24 +1684,29 @@ public final class GolpesCliente {
 		}
 	}
 
-	/** Espada enorme cravada no chão, de ponta para baixo. */
-	private static void espada(Elemento e, int cor, float z, float giro) {
+	private static final Map<String, Identifier> ESPADAS = new HashMap<>();
+
+	/** A espada do mod, gigante e de ponta para baixo: o modelo do elemento, no nível que a semente sortear. */
+	private static void espada(Elemento e, float z, int s) {
+		// a do Vazio é uma foice, que não cai de ponta: no lugar dela vem a Suprema, forjada do próprio Vazio
+		String n = switch (e) {
+			case VAZIO -> "supremo";
+			case TRINDADE -> "sangue";
+			default -> e.id();
+		} + "_" + (3 + Math.floorMod(s, 3));
+		Malha a = Malha.de("espada/" + n);
+		if (a.ossos.length == 0) return;
+		Malha.Osso o = a.ossos[0];
+		float ponta = o.alto() / 32, longo = (o.alto() - o.baixo()) / 16 * 0.7071f, t = z * (e.estilo == Elemento.Estilo.KATANA || e == Elemento.TRINDADE ? 5.6f : 5) / longo;
 		p.push();
-		p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(giro % 360));
-		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(giro % 11 - 5));
-		p.scale(z, z, z);
-		p.push();
-		p.translate(0, 3.32f, 0);
-		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180));
-		guarda(e, Forma.LAMINA, 3.5f, 0.42f, 1, true);
-		p.pop();
-		VertexConsumer g = duro(tex("m_ouro"));
-		caixa(g, 0, 3.4f, 0, 1.0f, 0.16f, 0.2f, 0xFFFFFFFF);
-		caixa(g, -1.02f, 3.52f, 0, 0.16f, 0.26f, 0.22f, 0xFFFFFFFF);
-		caixa(g, 1.02f, 3.52f, 0, 0.16f, 0.26f, 0.22f, 0xFFFFFFFF);
-		caixa(g, 0, 4.7f, 0, 0.22f, 0.2f, 0.22f, 0xFFFFFFFF);
-		// uma camada por vez: pedir outra fecha a anterior
-		caixa(duro(tex("m_couro")), 0, 4.05f, 0, 0.12f, 0.52f, 0.12f, 0xFFFFFFFF);
+		p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(Math.floorMod(s * 37, 360)));
+		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(acaso(s) * 12 - 6));
+		p.translate(0, -longo * t * 0.13f, 0); // fincada
+		p.scale(t, t, t);
+		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-135)); // a arma é feita na diagonal
+		p.translate(-ponta, -ponta, -0.5f);
+		VertexConsumer v = duro(ESPADAS.computeIfAbsent(n, k -> SwordMasters.id("textures/arma/" + k + ".png")));
+		for (Malha.Osso q : a.ossos) Malha.viva(q, p.peek(), v, CLARO, OverlayTexture.DEFAULT_UV, 0.6f);
 		p.pop();
 	}
 

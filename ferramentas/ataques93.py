@@ -217,7 +217,7 @@ def cabo(ouro,n=32):
     o=np.zeros((n,n,4));o[...,:3]=P[np.clip((k*5).astype(int),0,4)];o[...,3]=255;return o.astype(np.uint8)
 def tudo():
     q=0;y,x=np.mgrid[0:64,0:48];b=soma('osso',(64,48),(10,4),3);P=np.array([[96,72,48],[158,128,92],[206,182,142],[238,222,190],[255,250,234]],float);k=.92-.55*(y/63.)**2+(b-.5)*.35-.10*(x%8==7);o=np.zeros((64,48,4));o[...,:3]=P[np.clip((k*5).astype(int),0,4)];o[...,3]=255;grava(o.astype(np.uint8),'ponta_osso')
-    grava(cabo(True),'m_ouro');grava(cabo(False),'m_couro')
+    grava(cabo(True),'m_ouro')
     for el in EL:
         for f in range(4):
             grava(feixe(el,f),f'feixe_{el}_{f}');grava(rasgo(el,f),f'rasgo_{el}_{f}');grava(cupula(el,f),f'cupula_{el}_{f}');q+=3

@@ -2848,6 +2848,17 @@ public class Ensaio implements ClientModInitializer {
 			String[] x = perto[n].split(" ");
 			com.swordmasters.cliente.Figuras.golpe("zona", x[1], com.swordmasters.Elemento.valueOf(x[0]), PALCO.add(0, 0, 1.5), Vec3d.ZERO, 1.7f, x[1].equals("meteoro") ? 18 : 10, 14, 0);
 		}));
+		// 9.3: as espadas que caem do céu são as do mod
+		anima("espadas", 0, 390, 2 / 3.0, (s, k) -> {
+			double a = 0.5 * Math.sin(s * 0.5), r = 9.5;
+			return new Vec3d[]{PALCO.add(Math.sin(a) * r, 2.4, 1.5 - Math.cos(a) * r), PALCO.add(0, 2.1, 1.5)};
+		}, null, () -> com.swordmasters.cliente.Figuras.nova(null, null, null, PALCO.x, PALCO.y - 30, PALCO.z, 0, (f, t) -> {
+			int n = t / 5, vez = n / 11, i = n % 11;
+			if (t % 5 != 0 || i >= 5) return;
+			String[] x = "FOGO GELO LUZ TERRA SANGUE AGUA SUPREMO RAIO CAOS VENTO DRAGAO SOMBRA VAZIO VENENO WITHER".split(" ");
+			if (vez < 3) com.swordmasters.cliente.Figuras.golpe("zona", "espada", com.swordmasters.Elemento.valueOf(x[vez * 5 + i]), PALCO.add(6 - i * 3, 0, 1.5 + (i % 2) * 2), Vec3d.ZERO, 1.8f, 20, 14, 0);
+			else if (vez == 3 && i == 0) for (int j = 0; j < 3; j++) com.swordmasters.cliente.Figuras.golpe("abrigo", "", com.swordmasters.Elemento.valueOf(x[new int[]{0, 9, 4}[j]]), PALCO.add(6 - j * 6, 0, 5), Vec3d.ZERO, 3, 18, 60, 0);
+		}));
 		// 9.3: os golpes de perto dos bichos, de frente e devagar
 		String[][] deFrente = {{"lobo_gelo", "caranguejo"}, {"cao_infernal", "cavaleiro_fogo"}, {"basilisco", "viuva"}, {"planta", "carrasco"}};
 		for (int j = 0; j < deFrente.length; j++) {
