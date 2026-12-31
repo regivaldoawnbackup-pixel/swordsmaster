@@ -292,7 +292,7 @@ public final class Fisica {
 		if (chao && quando == null) {
 			FINCOU.put(e, quando = e.age);
 			if (e.age > 3) {
-				e.getWorld().playSound(e.getX(), e.getY(), e.getZ(), SoundEvents.ITEM_TRIDENT_HIT_GROUND, SoundCategory.NEUTRAL, 0.55f, 1.25f + (id % 5) * 0.05f, false);
+				e.getWorld().playSound(e.getX(), e.getY(), e.getZ(), com.swordmasters.Sons.no(SoundEvents.ITEM_TRIDENT_HIT_GROUND), SoundCategory.NEUTRAL, 0.55f, 1.25f + (id % 5) * 0.05f, false);
 				var r = e.getWorld().random;
 				for (int i = 0; i < 7; i++) e.getWorld().addParticle(i % 3 == 2 ? Po.de(elemento(s.getItem()), 0.7f) : Po.de("faisca", 0xFFD080, 0.7f), e.getX(), e.getY() + 0.06, e.getZ(), (r.nextDouble() - 0.5) * 0.24, 0.08 + r.nextDouble() * 0.12, (r.nextDouble() - 0.5) * 0.24);
 			}

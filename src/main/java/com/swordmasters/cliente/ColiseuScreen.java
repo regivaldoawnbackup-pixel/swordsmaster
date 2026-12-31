@@ -128,7 +128,7 @@ public class ColiseuScreen extends Screen {
 	@Override
 	public boolean mouseClicked(double x, double y, int b) {
 		for (Zona z : List.copyOf(zonas)) if (x >= z.x && y >= z.y && x < z.x + z.w && y < z.y + z.h) {
-			if (client != null && client.player != null) client.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.35f, 1);
+			if (client != null && client.player != null) client.player.playSound(com.swordmasters.Sons.no(SoundEvents.UI_BUTTON_CLICK.value()), 0.35f, 1);
 			z.acao.run();
 			return true;
 		}

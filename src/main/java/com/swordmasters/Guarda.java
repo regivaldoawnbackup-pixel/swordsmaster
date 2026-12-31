@@ -222,8 +222,7 @@ public final class Guarda {
 			m.spawnParticles(Po.de("faisca", 0xFFE6A0, 1.5f), c.x, c.y, c.z, 22, 0.12, 0.2, 0.12, 0.34);
 			m.spawnParticles(net.minecraft.particle.ParticleTypes.FLASH, c.x, c.y, c.z, 1, 0, 0, 0, 0);
 			Util.anel(m, 0xFFE6A0, p.getPos(), 2.2);
-			Util.som(m, "item.trident.hit_ground", p.getPos(), 1.7, 1.1);
-			Util.som(m, "block.anvil.land", p.getPos(), 1.95, 0.45);
+			Util.som(m, "+apara", p.getPos(), 1, 1.2);
 		}
 		// flecha e magia de longe só são rebatidas; quem bateu de perto fica atordoado por um instante
 		if (d.getAttacker() instanceof LivingEntity a && !d.isIn(DamageTypeTags.IS_PROJECTILE) && a.squaredDistanceTo(p) < 64) {

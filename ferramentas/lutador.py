@@ -23,6 +23,12 @@ receita('punhos_tigre_4',['DED','DWD','DED'],{'D':IM('dragonita'),'E':IM('essenc
 _par('hc.punhos_tigre.0','Garra do Tigre','Tiger Claw','três rasgos à frente, que fazem o inimigo sangrar','three slashes ahead that make the enemy bleed')
 _par('hc.punhos_tigre.1','Bote do Tigre','Tiger Pounce','pula em até 5 inimigos, um soco em cada, sem poder ser ferido','leaps at up to 5 enemies, one punch each, untouchable')
 acresc('habilidades.txt','punhos_tigre 0 10 3','punhos_tigre 1 28 12')
+# ---------- 9.2: luvas de chefe ----------
+for _i,_a,_b3,_g1,_g2,_p1,_p2 in(('punhos_mestre','Punhos do Mestre',"Master's Fists",'O terceiro soco é um gancho, e o quarto solta uma palma que atravessa o que estiver na frente','The third punch is an uppercut, and the fourth releases a palm that goes through whatever is ahead','Mil Socos: doze golpes seguidos na frente, e o último joga longe','Thousand Punches: twelve hits in a row ahead, and the last one throws away'),
+ ('manoplas_primordiais','Manoplas Primordiais','Primordial Gauntlets','Cada soco carrega fogo, vento ou raio, e o quarto racha o chão','Each punch carries fire, wind or lightning, and the fourth cracks the ground','Punho Primordial: um punho gigante cai onde você mira','Primordial Fist: a giant fist falls where you aim')):item_novo(_i,_a,_b3);nvs((f'reliquia.{_i}.golpe',_g1,_g2),(f'reliquia.{_i}.poder',_p1,_p2))
+receita('punhos_mestre',['RFR','FSF','L L'],{'R':IM('gema_raio'),'F':IM('faixa_mestre'),'S':IM('graveto_divino'),'L':IV('leather')})
+receita('manoplas_primordiais',['CEC','PSP','N N'],{'C':IM('coracao_forja'),'E':IM('essencia'),'P':IM('punhos_mestre'),'S':IM('graveto_divino'),'N':IV('netherite_ingot')})
+for q in('sword','weapon','sharp_weapon','fire_aspect','durability'):_tag('enchantable/'+q,['punhos_mestre','manoplas_primordiais'])
 # ---------- traje ----------
 _NO=dict(elmo=('Faixa do Lutador','Fighter Headband'),peitoral=('Quimono do Lutador','Fighter Gi'),calcas=('Hakama do Lutador','Fighter Hakama'),botas=('Sandálias do Lutador','Fighter Sandals'))
 _AR=dict(elmo=(3,621,['MGM','M M']),peitoral=(8,900,['M M','MGM','MMM']),calcas=(6,846,['MGM','M M','M M']),botas=(3,729,['G G','M M']))
@@ -74,3 +80,20 @@ def _simbolo(nome,tom,sat,des,cores):
             if c in cores:k[3+j,3+i,:3]=cores[c]
     png(Image.fromarray(k),f'textures/gui/classe_{nome}.png')
 _simbolo('lutador',.07,1.,['..........','.wl.wl.wl.','wlmwlmwlm.','wlmwlmwlmd','lmmlmmlmmd','lmmmmmmmmd','dllllllmmd','.dmmmmmmd.','..rrrrrr..','..ggrggr..'],dict(w=(255,236,190),l=(248,186,110),m=(206,130,62),d=(130,70,30),r=(176,44,34),g=(240,196,80)))
+
+# ---------- 9.2: os movimentos do Mestre do Dojo ----------
+_an=json.load(open(AS+'animacoes.json'))
+def _mv(nome,**ossos):
+    """osso=[(t,x,y,z),...]; 'corpo_p' é posição"""
+    d={}
+    for o,L in ossos.items():q,k=(o[:-2],'position') if o.endswith('_p') else (o,'rotation');d.setdefault(q,{})[k]={str(float(t)):[x,y,z] for t,x,y,z in L}
+    _an[nome]=d
+_Z=lambda t:(t,0,0,0)
+for _n,_A,_B,_s in(('soco_d','braco_direito','braco_esquerdo',1),('soco_e','braco_esquerdo','braco_direito',-1)):
+    _mv(_n,**{_A:[_Z(0),(.35,-38,_s*-8,_s*34),(.62,-52,_s*-10,_s*42),(.74,-94,_s*14,0),(.95,-92,_s*12,0),_Z(1.35)],_B:[_Z(0),(.3,-72,_s*14,_s*-12),(.74,-38,0,_s*-26),_Z(1.35)],'corpo':[_Z(0),(.45,-4,_s*26,0),(.62,-5,_s*32,0),(.74,12,_s*-34,0),(.95,10,_s*-30,0),_Z(1.35)],'corpo_p':[_Z(0),(.6,0,-1.2,1.4),(.74,0,-1.6,-3.2),(.95,0,-1.4,-2.8),_Z(1.35)],'cabeca':[_Z(0),(.6,2,_s*-26,0),(.74,-8,_s*30,0),_Z(1.35)],'perna_direita':[_Z(0),(.6,14*_s,0,4),(.74,-24*_s,0,4),_Z(1.35)],'perna_esquerda':[_Z(0),(.6,-14*_s,0,-4),(.74,24*_s,0,-4),_Z(1.35)]})
+_mv('gancho',braco_direito=[_Z(0),(.5,34,0,20),(.8,40,0,24),(.95,-140,-10,0),(1.25,-168,-6,0),_Z(1.8)],braco_esquerdo=[_Z(0),(.6,-60,20,-10),(1.0,-30,0,-20),_Z(1.8)],corpo=[_Z(0),(.6,22,28,0),(.8,26,34,0),(.95,-6,-26,0),(1.25,-14,-34,0),_Z(1.8)],corpo_p=[_Z(0),(.8,0,-5,0),(.95,0,2,-1),(1.25,0,5,0),_Z(1.8)],perna_direita=[_Z(0),(.8,-28,0,0),(1.0,10,0,0),_Z(1.8)],perna_esquerda=[_Z(0),(.8,-28,0,0),(1.0,-24,0,0),_Z(1.8)],cabeca=[_Z(0),(.8,-20,-20,0),(1.1,-26,20,0),_Z(1.8)])
+_mv('voadora',perna_direita=[_Z(0),(.5,-20,0,0),(.8,-92,0,0),(1.3,-90,0,0),_Z(1.8)],perna_esquerda=[_Z(0),(.5,-34,0,0),(.8,46,0,0),(1.3,42,0,0),_Z(1.8)],corpo=[_Z(0),(.5,18,0,0),(.8,-34,0,0),(1.3,-30,0,0),_Z(1.8)],corpo_p=[_Z(0),(.5,0,-4,0),(.8,0,4,0),(1.3,0,3,0),_Z(1.8)],braco_direito=[_Z(0),(.8,30,0,50),(1.3,26,0,46),_Z(1.8)],braco_esquerdo=[_Z(0),(.8,-60,0,-40),(1.3,-56,0,-36),_Z(1.8)],cabeca=[_Z(0),(.8,26,0,0),(1.3,22,0,0),_Z(1.8)])
+_mv('palma',braco_direito=[_Z(0),(.6,20,-10,30),(.9,26,-10,34),(1.05,-92,12,0),(1.5,-90,12,0),_Z(2.0)],braco_esquerdo=[_Z(0),(.6,20,10,-30),(.9,26,10,-34),(1.05,-92,-12,0),(1.5,-90,-12,0),_Z(2.0)],corpo=[_Z(0),(.9,-14,0,0),(1.05,20,0,0),(1.5,18,0,0),_Z(2.0)],corpo_p=[_Z(0),(.9,0,-2,2),(1.05,0,-3,-3),(1.5,0,-3,-3),_Z(2.0)],perna_direita=[_Z(0),(.9,10,0,8),(1.05,26,0,8),_Z(2.0)],perna_esquerda=[_Z(0),(.9,-14,0,-8),(1.05,-34,0,-8),_Z(2.0)])
+_mv('espera',braco_direito=[_Z(0),(.4,-70,-20,24),(2.0,-74,-18,26)],braco_esquerdo=[_Z(0),(.4,-46,24,-18),(2.0,-50,22,-20)],corpo=[_Z(0),(.4,6,24,0),(2.0,8,26,0)],corpo_p=[_Z(0),(.4,0,-2.4,0),(2.0,0,-2.8,0)],perna_direita=[_Z(0),(.4,24,0,10),(2.0,24,0,10)],perna_esquerda=[_Z(0),(.4,-26,0,-10),(2.0,-26,0,-10)],cabeca=[_Z(0),(.4,-4,-22,0),(2.0,-4,-24,0)])
+_mv('mil_socos',corpo=[_Z(0),(.4,14,0,0),(1.9,14,0,0),_Z(2.1)],corpo_p=[_Z(0),(.4,0,-2.4,-1),(1.9,0,-2.4,-1),_Z(2.1)],braco_direito=[_Z(0)]+[(.4+.1*i,-92 if i%2 else -40,10 if i%2 else -8,0 if i%2 else 34) for i in range(16)]+[_Z(2.1)],braco_esquerdo=[_Z(0)]+[(.4+.1*i,-40 if i%2 else -92,8 if i%2 else -10,-34 if i%2 else 0) for i in range(16)]+[_Z(2.1)],perna_direita=[_Z(0),(.4,22,0,6),(1.9,22,0,6),_Z(2.1)],perna_esquerda=[_Z(0),(.4,-28,0,-6),(1.9,-28,0,-6),_Z(2.1)])
+json.dump(_an,open(AS+'animacoes.json','w'),separators=(',',':'))

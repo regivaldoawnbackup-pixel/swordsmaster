@@ -308,6 +308,8 @@ public final class Postura {
 				boolean alto = !p.isOnGround() && !p.isTouchingWater() && !p.isFallFlying() && !p.isClimbing() && !p.getAbilities().flying && p.getY() - p.prevY < 0.12;
 				l.vez = GuardaCliente.soltou(p) ? 6 : saca ? 0 : alto ? 5 : p.isSprinting() && p.isOnGround() ? 4 : p.age - l.inicio > 32 || l.vez < 0 ? 1 : l.vez % 3 + 1;
 				l.inicio = p.age;
+				String som = com.swordmasters.Sons.tipo(i);
+				if (!som.isEmpty()) p.getWorld().playSound(p.getX(), p.getY() + 1, p.getZ(), com.swordmasters.Sons.noAr(som), SoundCategory.PLAYERS, 0.55f, 0.94f + p.getRandom().nextFloat() * 0.12f + (l.vez == 3 ? -0.08f : 0), false);
 				l.travou = -1;
 				if (saca) som(p, 1.75f);
 			}
@@ -317,7 +319,7 @@ public final class Postura {
 	}
 
 	private static void som(AbstractClientPlayerEntity p, float tom) {
-		p.getWorld().playSound(p.getX(), p.getY() + 1, p.getZ(), SoundEvents.ITEM_ARMOR_EQUIP_CHAIN.value(), SoundCategory.PLAYERS, 0.8f, tom, false);
+		p.getWorld().playSound(p.getX(), p.getY() + 1, p.getZ(), com.swordmasters.Sons.no(SoundEvents.ITEM_ARMOR_EQUIP_CHAIN.value()), SoundCategory.PLAYERS, 0.8f, tom, false);
 	}
 
 	/** De 0 (na mão) a 1 (na bainha). Só as katanas têm bainha. */

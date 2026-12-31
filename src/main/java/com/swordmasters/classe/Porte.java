@@ -62,6 +62,7 @@ public final class Porte {
 			case "presa_hidra" -> "adaga";
 			case "punho_tita", "quebra_eras" -> "martelo";
 			case "foice_estelar" -> "haste";
+			case "punhos_mestre", "manoplas_primordiais" -> "luva";
 			default -> "espada";
 		};
 		return "";

@@ -93,9 +93,9 @@ public class DesmonteScreenHandler extends ScreenHandler {
 		contexto.run((m, pos) -> {
 			if (!(m instanceof ServerWorld w)) return;
 			int cor = Raridade.de(forte).cor;
-			w.playSound(null, pos, SoundEvents.BLOCK_GRINDSTONE_USE, SoundCategory.BLOCKS, 0.9f, 0.9f);
-			w.playSound(null, pos, SoundEvents.ENTITY_ITEM_BREAK, SoundCategory.BLOCKS, 0.7f, 0.8f);
-			w.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.BLOCKS, 1.2f, 0.7f + forte * 0.12f);
+			w.playSound(null, pos, com.swordmasters.Sons.no(SoundEvents.BLOCK_GRINDSTONE_USE), SoundCategory.BLOCKS, 0.9f, 0.9f);
+			w.playSound(null, pos, com.swordmasters.Sons.no(SoundEvents.ENTITY_ITEM_BREAK), SoundCategory.BLOCKS, 0.7f, 0.8f);
+			w.playSound(null, pos, com.swordmasters.Sons.no(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME), SoundCategory.BLOCKS, 1.2f, 0.7f + forte * 0.12f);
 			w.spawnParticles(Po.de("faisca", cor, 1.1f), pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 8 + quantas * 4, 0.25, 0.12, 0.25, 0.12);
 			w.spawnParticles(Po.de("brasa", 0xFF9A3C, 1), pos.getX() + 0.5, pos.getY() + 1.05, pos.getZ() + 0.5, 10, 0.25, 0.1, 0.25, 0.06);
 		});

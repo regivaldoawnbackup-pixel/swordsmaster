@@ -229,7 +229,7 @@ public class HistoriaScreen extends Screen {
 	@Override
 	public boolean mouseClicked(double x, double y, int b) {
 		for (Zona z : zonas) if (x >= z.x && y >= z.y && x < z.x + z.w && y < z.y + z.h) {
-			if (client != null && client.player != null) client.player.playSound(SoundEvents.ITEM_BOOK_PAGE_TURN, 0.6f, 1);
+			if (client != null && client.player != null) client.player.playSound(com.swordmasters.Sons.no(SoundEvents.ITEM_BOOK_PAGE_TURN), 0.6f, 1);
 			z.acao.run();
 			return true;
 		}

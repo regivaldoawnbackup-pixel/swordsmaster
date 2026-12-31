@@ -172,6 +172,7 @@ public class Monstro extends HostileEntity {
 	protected void mobTick() {
 		super.mobTick();
 		bote();
+		if (espreita > 0) espreita--;
 		if (getWorld() instanceof ServerWorld w) talvezEspecial(w);
 		if (barra == null) return;
 		barra.setPercent(getHealth() / getMaxHealth());
@@ -516,12 +517,16 @@ public class Monstro extends HostileEntity {
 	}
 
 	/** Poses de ataque que o cliente conhece; vão pelo número. */
-	private static final java.util.List<String> POSES = java.util.List.of("golpe", "invocar", "corte", "giro", "pisao", "investida", "feixe", "salto", "sopro", "tonto", "cura", "nada", "arma", "prepara");
+	private static final java.util.List<String> POSES = java.util.List.of("golpe", "invocar", "corte", "giro", "pisao", "investida", "feixe", "salto", "sopro", "tonto", "cura", "nada", "arma", "prepara", "soco_d", "soco_e", "gancho", "voadora", "palma", "espera", "mil_socos");
 	private static final int POSE = 90;
 
 	void animar(String pose) {
 		getWorld().sendEntityStatus(this, (byte) (POSE + POSES.indexOf(pose)));
 	}
+
+	/** O Mestre do Dojo de mãos abertas: enquanto isto dura, quem bater leva de volta. */
+	int espreita;
+	boolean contou;
 
 	/** Onde ele estava nos últimos ticks, para os vultos da investida. */
 	public final Vec3d[] rastro = new Vec3d[6];
@@ -572,6 +577,7 @@ public class Monstro extends HostileEntity {
 		presa = t;
 		preparo = aviso(especie);
 		animar("prepara");
+		com.swordmasters.Util.som((ServerWorld) getWorld(), "+prepara", getPos(), especie.altura() > 2.2 ? 0.8 : 1.25, 0.45);
 	}
 
 	private void bote() {
@@ -629,6 +635,11 @@ public class Monstro extends HostileEntity {
 	@Override
 	public boolean damage(DamageSource fonte, float dano) {
 		if (fonte.getAttacker() instanceof Monstro && !(fonte.getAttacker() instanceof Soldado)) return false; // os ataques em área não ferem os outros monstros
+		if (espreita > 0 && fonte.getAttacker() instanceof LivingEntity q && getWorld() instanceof ServerWorld w) { // bateu em quem esperava o golpe
+			espreita = 0;
+			Ataques.contragolpe(this, w, q);
+			return false;
+		}
 		return aplicarDano(fonte, dano * com.swordmasters.mundo.Historia.fator(this, fonte.getAttacker()));
 	}
 
@@ -780,25 +791,22 @@ public class Monstro extends HostileEntity {
 
 	@Override
 	protected SoundEvent getHurtSound(DamageSource fonte) {
-		return switch (especie.id()) {
-			case "golem", "golem_cristal", "colosso", "guarda_cinzas", "guarda_montanhas", "sentinela", "tita_areia", "forjado", "armadura_vazia", "lamina_viva", "enferrujado", "colecionador", "ferrugem", "tita_eras", "tita_parte" -> SoundEvents.ENTITY_IRON_GOLEM_HURT;
-			case "reflexo" -> SoundEvents.BLOCK_GLASS_HIT;
-			case "lobo_gelo", "cao_infernal", "guarda_lua" -> SoundEvents.ENTITY_WOLF_HURT;
-			case "viuva", "escorpiao", "caranguejo", "rastejante_cristal" -> SoundEvents.ENTITY_SPIDER_HURT;
-			case "javali_runico", "cervo_lamina" -> SoundEvents.ENTITY_HOGLIN_HURT;
-			case "guarda_mares", "guarda_abismo" -> SoundEvents.ENTITY_ELDER_GUARDIAN_HURT;
-			case "guarda_aurora" -> SoundEvents.BLOCK_AMETHYST_CLUSTER_HIT;
-			case "yeti" -> SoundEvents.ENTITY_POLAR_BEAR_HURT;
-			case "mariposa", "arraia" -> SoundEvents.ENTITY_PHANTOM_HURT;
-			case "hidra" -> SoundEvents.ENTITY_ENDER_DRAGON_HURT;
-			case "salamandra", "brasalume" -> SoundEvents.ENTITY_BLAZE_HURT;
-			case "ent", "planta", "mimico", "espantalho", "cogumelao" -> SoundEvents.BLOCK_WOOD_HIT;
-			default -> especie.chefe() ? SoundEvents.ENTITY_WITHER_HURT : SoundEvents.ENTITY_WITHER_SKELETON_HURT;
-		};
+		return com.swordmasters.Sons.de("fere_" + switch (especie.id()) {
+			case "golem", "colosso", "guarda_cinzas", "guarda_montanhas", "tita_areia", "gargula", "tita_eras", "tita_parte" -> "pedra";
+			case "sentinela", "forjado", "armadura_vazia", "lamina_viva", "enferrujado", "colecionador", "ferrugem", "cavaleiro_fogo", "cavaleiro_gelo", "cavaleiro_veneno", "cavaleiro_estelar", "guarda_vila", "soldado", "samurai", "forjador", "mestre", "rei_partido", "carcereiro" -> "metal";
+			case "reflexo", "golem_cristal", "guarda_aurora", "guarda_inverno" -> "cristal";
+			case "lobo_gelo", "cao_infernal", "guarda_lua", "javali_runico", "cervo_lamina", "yeti", "hidra", "basilisco", "carrasco", "mestre_dojo" -> "fera";
+			case "viuva", "escorpiao", "caranguejo", "rastejante_cristal" -> "inseto";
+			case "mariposa", "arraia", "corvo", "fenix" -> "ave";
+			case "salamandra", "brasalume", "senhor_brasas" -> "fogo";
+			case "ent", "planta", "mimico", "espantalho", "cogumelao" -> "madeira";
+			case "necromante", "farao", "guarda_podridao" -> "osso";
+			default -> "vazio";
+		});
 	}
 
 	@Override
 	protected SoundEvent getDeathSound() {
-		return especie.chefe() ? com.swordmasters.Sons.de("chefe_cai") : SoundEvents.ENTITY_WITHER_SKELETON_DEATH;
+		return com.swordmasters.Sons.de(especie.chefe() ? "chefe_cai" : "cai");
 	}
 }

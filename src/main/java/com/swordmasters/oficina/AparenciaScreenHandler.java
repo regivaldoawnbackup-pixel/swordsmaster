@@ -80,8 +80,8 @@ public class AparenciaScreenHandler extends ScreenHandler {
 		Missoes.anotar(p, "aparencia");
 		contexto.run((m, pos) -> {
 			if (!(m instanceof ServerWorld w)) return;
-			w.playSound(null, pos, SoundEvents.ITEM_ARMOR_EQUIP_GOLD.value(), SoundCategory.BLOCKS, 1, 0.9f);
-			w.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE, SoundCategory.BLOCKS, 1.2f, 1.2f);
+			w.playSound(null, pos, com.swordmasters.Sons.no(SoundEvents.ITEM_ARMOR_EQUIP_GOLD.value()), SoundCategory.BLOCKS, 1, 0.9f);
+			w.playSound(null, pos, com.swordmasters.Sons.no(SoundEvents.BLOCK_AMETHYST_BLOCK_RESONATE), SoundCategory.BLOCKS, 1.2f, 1.2f);
 			w.spawnParticles(Po.de("faisca", 0xBFE8FF, 1), pos.getX() + 0.5, pos.getY() + 0.9, pos.getZ() + 0.5, 22, 0.3, 0.4, 0.3, 0.05);
 		});
 		entra.setStack(0, ItemStack.EMPTY);

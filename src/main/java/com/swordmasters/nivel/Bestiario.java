@@ -92,7 +92,7 @@ public final class Bestiario {
 		if (chefe) trofeu(p, f, m, novo);
 		if (g > antes || g == 1 && novo) {
 			p.sendMessage(Text.translatable("swordmasters.bs.subiu", m.getType().getName().copy().formatted(Formatting.WHITE), Text.translatable("swordmasters.bs.grau." + g).formatted(Formatting.YELLOW)).formatted(Formatting.GOLD), false);
-			p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), g > 2 ? SoundEvents.UI_TOAST_CHALLENGE_COMPLETE : SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, g > 2 ? 0.5f : 1, 1);
+			p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), g > 2 ? com.swordmasters.Sons.no(SoundEvents.UI_TOAST_CHALLENGE_COMPLETE) : com.swordmasters.Sons.no(SoundEvents.ITEM_BOOK_PAGE_TURN), SoundCategory.PLAYERS, g > 2 ? 0.5f : 1, 1);
 			if (chefe) {
 				dar(p, "moeda_alma", 5 * g);
 				if (g > 1) dar(p, "joia_" + (g + 1), 1);

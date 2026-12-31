@@ -166,7 +166,7 @@ public final class Util {
 	}
 
 	public static void som(ServerWorld m, String id, Vec3d p, double tom, double volume) {
-		SoundEvent s = Registries.SOUND_EVENT.get(id.startsWith("+") ? SwordMasters.id(id.substring(1)) : Identifier.ofVanilla(id));
+		SoundEvent s = Sons.acha(id);
 		if (s != null) m.playSound(null, p.x, p.y, p.z, s, SoundCategory.PLAYERS, (float) volume, (float) tom);
 	}
 

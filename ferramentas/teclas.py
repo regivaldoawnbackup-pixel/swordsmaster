@@ -64,6 +64,8 @@ re_lamina_primordial=lambda i:(i.espv(2,4,9,'supremo',cima=False,cabo=2),i.espv(
 re_lamina_partida=lambda i:(fissura(i,13),[i.l(x,12,x2,2,'luz',4,cont=True,fim=2) for x,x2 in((3,1),(7,7),(11,14))],i.pt('luz',(5,6),(9,5),t=3)),
 re_juramento=lambda i:(i.disco(7.5,7.5,7,'ouro',True,6),i.espv(7,10,8,'aco',larga=True,cabo=2)),
 re_oitava_lamina=lambda i:([i.espv(x,y,5,'aco',cima=False,cabo=1) for x,y in((2,2),(12,2),(2,9),(12,9))],i.espv(7,3,10,'fogo',cima=False,larga=True,cabo=2)),
+re_punhos_mestre=lambda i:([i.s('punho',x,y,'ouro') if x<5 else i.l(x,y,x+4,y,'raio',4,cont=True) for x,y in((0,1),(10,3),(10,7),(10,11))]),
+re_manoplas_primordiais=lambda i:(i.s('punho',4,0,'supremo'),i.l(0,13,15,13,'fogo',4,cont=True),i.l(7,11,7,15,'raio',4,cont=True)),
 re_quebra_eras=lambda i:(i.s('rocha',2,0,'pedra'),i.l(0,13,15,13,'raio',4,cont=True),i.l(7,11,7,15,'raio',4,cont=True)),
 re_lua_errante=lambda i:(i.disco(6.5,7.5,6,'lua'),i.disco(9.5,6,4.6,'noite',False),i.s('estrelinha',10,3,'luz',cont=False),i.pt('lua',(13,12),(11,14))),
 )

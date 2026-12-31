@@ -100,7 +100,7 @@ final class Ataques {
 	static final Set<String> ARMADOS = Set.of("arauto", "carcereiro", "conde", "guarda_inverno", "guarda_tempestade", "guarda_crepusculo", "guarda_podridao", "guarda_aurora", "guarda_mares", "mestre", "soberano", "soberano_2", "senhor_brasas", "forjador", "rei_partido", "ferrugem");
 
 	private static int comuns(String id) {
-		return id.equals("soberano_2") || id.equals("rei_partido") || id.equals("ferrugem") ? 6 : id.startsWith("guarda_") ? 4 : id.equals("forjador") || id.equals("tita_eras") ? 5 : 3;
+		return id.equals("soberano_2") || id.equals("rei_partido") || id.equals("ferrugem") ? 6 : id.startsWith("guarda_") ? 4 : id.equals("forjador") || id.equals("tita_eras") || id.equals("mestre_dojo") ? 5 : 3;
 	}
 
 	/** Escolhe e solta um ataque, nunca o mesmo duas vezes seguidas. Devolve qual foi. */
@@ -187,6 +187,15 @@ final class Ataques {
 					default -> laminas(c, m, l, furia);
 				}
 			}
+			case "mestre_dojo" -> {
+				switch (qual) {
+					case 0 -> socos(c, m, l, furia);
+					case 1 -> voadora(c, m, l, furia);
+					case 2 -> palma(c, m, l, furia);
+					case 3 -> espreitar(c, m, l);
+					default -> milSocos(c, m, l, furia);
+				}
+			}
 			case "tita_eras" -> ((Tita) c).golpe(m, l, qual, furia);
 			case "ferrugem" -> {
 				switch (qual) {
@@ -255,6 +264,105 @@ final class Ataques {
 				else linha(c, m, l, furia, cor, 15, e);
 			}
 		}
+	}
+
+	// ---------- o Mestre do Dojo ----------
+	/** Direita, esquerda, direita... cada soco mirado de novo, com um passo à frente; o último é um gancho que tira do chão. */
+	private static void socos(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		int n = furia ? 5 : 3;
+		for (int i = 0; i <= n; i++) {
+			int k = i, bate = 17 + i * 16;
+			boolean fim = i == n;
+			vez(c, l, bate, fim ? 20 : 15, (o, a) -> {
+				c.animar(fim ? "gancho" : k % 2 == 0 ? "soco_d" : "soco_e");
+				Vec3d v = new Vec3d(Math.cos(a), 0, Math.sin(a));
+				zona(c, m, fim ? "cupula" : "giro", fim ? Elemento.LUZ : Elemento.RAIO, o.add(v.multiply(fim ? 2.2 : 2.4)), fim ? 2.8 : 1.8, fim ? 20 : 12, fim ? 20 : 15, p -> {
+					if (fim) Util.empurrarDe(p, o, 0.3, 0.9);
+				});
+				Agenda.depois(fim ? 18 : 13, () -> {
+					if (!pode(c)) return;
+					c.setVelocity(v.x * 0.55, fim ? 0.3 : 0.05, v.z * 0.55);
+					c.velocityModified = true;
+					Util.som(m, fim ? "+bate_pesado" : "+soco_ar", c.getPos(), fim ? 0.8 : 0.9, 1.4);
+				});
+			});
+		}
+	}
+
+	/** Atravessa o pátio de pé estendido e, onde pousa, gira a perna rente ao chão. */
+	private static void voadora(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		for (int i = 0; i < (furia ? 2 : 1); i++) Agenda.depois(1 + i * 52, () -> {
+			if (!pode(c)) return;
+			investida(c, m, l, 17, Elemento.VENTO, NADA);
+			c.animar("voadora");
+			Agenda.depois(26, () -> {
+				if (!pode(c)) return;
+				c.animar("giro");
+				roda(c, m, Elemento.VENTO, c.getPos(), 3, 14, 20, p -> Util.efeito(p, StatusEffects.SLOWNESS, 2, 2));
+				Agenda.depois(20, () -> Util.som(m, "+corte_pesado", c.getPos(), 0.7, 1.4));
+			});
+		});
+	}
+
+	/** Junta o ar nas duas mãos e solta uma onda reta; em fúria, três. */
+	private static void palma(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		Golpes.preso(m, "carga", Elemento.RAIO, c, null, Vec3d.ZERO, c.getWidth(), 20, 0);
+		vez(c, l, 24, 22, (o, a) -> {
+			c.animar("palma");
+			for (int k = furia ? -1 : 0; k <= (furia ? 1 : 0); k++) reta(c, m, "pilar", Elemento.RAIO, o, a + k * 0.42, 7, 1.3, 18, 22, p -> Util.empurrarDe(p, o, 1.1, 0.35));
+			Agenda.depois(22, () -> Util.som(m, "+estrondo", o, 1.3, 1.4));
+		});
+	}
+
+	/** Fica de mãos abertas por dois segundos: quem bater leva de volta; quem esperar pega ele sem equilíbrio. */
+	private static void espreitar(Monstro c, ServerWorld m, List<PlayerEntity> l) {
+		c.animar("espera");
+		c.espreita = 44;
+		c.addStatusEffect(new StatusEffectInstance(StatusEffects.SLOWNESS, 46, 9, false, false));
+		Golpes.livre(m, "anel", Elemento.LUZ, c.getPos(), Vec3d.ZERO, 2, 44, 6);
+		Util.som(m, "+sino_longe", c.getPos(), 1.2, 1.5);
+		for (PlayerEntity p : l) Barra.avisar(p, Text.translatable("swordmasters.chefe.mestre_dojo.contra").formatted(net.minecraft.util.Formatting.GOLD));
+		Agenda.depois(45, () -> {
+			if (!pode(c) || c.espreita < 0) return;
+			boolean caiu = c.contou;
+			c.contou = false;
+			if (caiu) return;
+			c.abalar(0.12f);
+			c.animar("nada");
+		});
+	}
+
+	static void contragolpe(Monstro c, ServerWorld m, LivingEntity q) {
+		c.contou = true;
+		c.removeStatusEffect(StatusEffects.SLOWNESS);
+		Golpes.livre(m, "portal", Elemento.LUZ, c.getPos(), Vec3d.ZERO, c.getHeight(), 0, 20);
+		Util.som(m, "+apara", c.getPos(), 0.8, 1.6);
+		Vec3d o = c.getPos(), v = q.getRotationVector().multiply(1, 0, 1);
+		v = v.lengthSquared() < 0.01 ? new Vec3d(0, 0, 1) : v.normalize();
+		if (q.squaredDistanceTo(c) < 24 * 24) c.teleport(q.getX() - v.x * 1.8, q.getY(), q.getZ() - v.z * 1.8, false);
+		c.animar("gancho");
+		Vec3d aqui = c.getPos();
+		zona(c, m, "giro", Elemento.LUZ, aqui, 2.8, 20, 18, p -> Util.empurrarDe(p, aqui, 0.9, 0.6));
+		Agenda.depois(18, () -> Util.som(m, "+bate_pesado", aqui, 0.8, 1.5));
+	}
+
+	/** Uma chuva de socos no lugar: um leque inteiro na frente dele, por um segundo e meio. Dê a volta. */
+	private static void milSocos(Monstro c, ServerWorld m, List<PlayerEntity> l, boolean furia) {
+		vez(c, l, 24, 23, (o, a) -> {
+			c.animar("mil_socos");
+			for (int i = 0; i < (furia ? 14 : 10); i++) {
+				double g = a + (c.getRandom().nextDouble() - 0.5) * 1.1, r = 1.6 + c.getRandom().nextDouble() * 3.2;
+				Vec3d q = o.add(Math.cos(g) * r, 0, Math.sin(g) * r);
+				Agenda.depois(1 + i * 2, () -> zona(c, m, "cupula", Elemento.RAIO, q, 1.3, 8, 18, NADA));
+				if (i % 2 == 0) Agenda.depois(19 + i * 2, () -> Util.som(m, "+bate_soco", q, 1.2, 1));
+			}
+			Agenda.depois(44, () -> {
+				if (!pode(c)) return;
+				c.animar("palma");
+				leque(c, m, "pilar", Elemento.LUZ, o, a, 1.2, 6, 17, 22, p -> Util.empurrarDe(p, o, 1.3, 0.4));
+				Agenda.depois(22, () -> Util.som(m, "+estrondo", o, 1.4, 1.3));
+			});
+		});
 	}
 
 	// ---------- a sequência que cada um faz com a própria arma ----------
@@ -940,6 +1048,7 @@ final class Ataques {
 			default -> {
 				Elemento cor = switch (c.especie.id()) {
 					case "mestre", "arauto" -> Elemento.LUZ;
+					case "mestre_dojo" -> Elemento.RAIO;
 					case "colosso", "forjador" -> Elemento.FOGO;
 					case "soberano", "soberano_2" -> Elemento.SUPREMO;
 					case "carcereiro" -> Elemento.WITHER;

@@ -153,7 +153,7 @@ public final class Bonus {
 			VESTIDO.put(p.getUuid(), marca);
 			if (nome != null) {
 				Barra.avisar(p, Text.translatable("swordmasters.aviso.conjunto", nome));
-				som(p, SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE.value(), 1.1f);
+				som(p, com.swordmasters.Sons.no(SoundEvents.ITEM_ARMOR_EQUIP_NETHERITE.value()), 1.1f);
 			}
 		}
 		LIMITE.forEach((k, m) -> soma.computeIfPresent(k, (x, v) -> Math.min(v, m)));
@@ -239,7 +239,7 @@ public final class Bonus {
 		p.setHealth(p.getMaxHealth() / 2);
 		efeito(p, StatusEffects.RESISTANCE, 3, 2);
 		efeito(p, StatusEffects.FIRE_RESISTANCE, 8, 0);
-		som(p, SoundEvents.ITEM_TOTEM_USE, 1.3f);
+		som(p, com.swordmasters.Sons.no(SoundEvents.ITEM_TOTEM_USE), 1.3f);
 		Barra.avisar(p, Text.translatable("swordmasters.aviso.fenix"));
 		return false;
 	}
@@ -272,7 +272,7 @@ public final class Bonus {
 			ItemStack s = new ItemStack(Registries.ITEM.get(SwordMasters.id("art_" + a.id)));
 			p.sendMessage(Text.translatable("swordmasters.aviso.artefato", s.getName().copy().formatted(Formatting.WHITE), Text.translatable("swordmasters.art." + a.id)).formatted(Formatting.LIGHT_PURPLE), false);
 			morto.dropStack(s, 0.6f);
-			som(p, SoundEvents.ENTITY_PLAYER_LEVELUP, 1.5f);
+			som(p, com.swordmasters.Sons.no(SoundEvents.ENTITY_PLAYER_LEVELUP), 1.5f);
 		}
 	}
 

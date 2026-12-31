@@ -214,7 +214,7 @@ public final class Arsenal {
 			}
 			Mana.somar(p, -RAJADA);
 		}
-		p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), net.minecraft.sound.SoundEvents.ENTITY_ARROW_SHOOT, net.minecraft.sound.SoundCategory.PLAYERS, 1, 1.4f);
+		p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), com.swordmasters.Sons.no(net.minecraft.sound.SoundEvents.ENTITY_ARROW_SHOOT), net.minecraft.sound.SoundCategory.PLAYERS, 1, 1.4f);
 		return true;
 	}
 

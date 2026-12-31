@@ -67,7 +67,7 @@ public final class Lugares {
 		Registry.register(Registries.STRUCTURE_PIECE, SwordMasters.id("planta"), PECA);
 		Registry.register(Registries.STRUCTURE_TYPE, SwordMasters.id("vila"), VILA);
 		Registry.register(Registries.STRUCTURE_PIECE, SwordMasters.id("rua"), RUA);
-		for (String k : List.of("mestre", "colosso", "soberano", "hidra", "tita_areia", "senhor_brasas", "devorador", "forjador", "rei_partido")) {
+		for (String k : List.of("mestre", "colosso", "soberano", "hidra", "tita_areia", "senhor_brasas", "devorador", "forjador", "rei_partido", "mestre_dojo")) {
 			Block b = Registry.register(Registries.BLOCK, SwordMasters.id("pedestal_" + k), new PedestalBlock(k));
 			PEDESTAIS.add(Registry.register(Registries.ITEM, SwordMasters.id("pedestal_" + k), new BlockItem(b, new Item.Settings())));
 		}
@@ -90,6 +90,7 @@ public final class Lugares {
 		// o ritual: a luz corre do pedestal até onde ele vai nascer
 		Elemento cor = switch (chefe) {
 			case "mestre" -> Elemento.LUZ;
+			case "mestre_dojo" -> Elemento.RAIO;
 			case "colosso", "senhor_brasas" -> Elemento.FOGO;
 			case "hidra" -> Elemento.VENENO;
 			case "tita_areia" -> Elemento.TERRA;
@@ -116,7 +117,7 @@ public final class Lugares {
 			if (c == null) return;
 			c.tornarRevanche(Revanche.escolhida(p, chefe));
 			Util.explosao(m, chao.add(0, 1, 0));
-			com.swordmasters.Titulo.perto(m, chao, 64, c.getName().copy().formatted(Formatting.DARK_RED), Text.translatable(chefe.equals("forjador") || chefe.equals("rei_partido") ? "swordmasters.chefe." + chefe + ".fala" : "swordmasters.chefe.acordou").formatted(Formatting.GRAY), chefe.equals("forjador") ? 4 : 2.5);
+			com.swordmasters.Titulo.perto(m, chao, 64, c.getName().copy().formatted(Formatting.DARK_RED), Text.translatable(chefe.equals("forjador") || chefe.equals("rei_partido") || chefe.equals("mestre_dojo") ? "swordmasters.chefe." + chefe + ".fala" : "swordmasters.chefe.acordou").formatted(Formatting.GRAY), chefe.equals("forjador") ? 4 : 2.5);
 		});
 		return true;
 	}
@@ -175,7 +176,7 @@ public final class Lugares {
 		if (!f.fez.add("lugar_" + k)) return;
 		Niveis.salvar(p);
 		p.sendMessage(Text.translatable("swordmasters.aviso.descobriu", nome(k).copy().formatted(Formatting.WHITE)).formatted(Formatting.GOLD), false);
-		p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.UI_TOAST_IN, SoundCategory.PLAYERS, 1, 0.8f);
+		p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), com.swordmasters.Sons.no(SoundEvents.UI_TOAST_IN), SoundCategory.PLAYERS, 1, 0.8f);
 	}
 
 	/** Os monstros do lugar voltam 3 minutos depois de derrotados. */

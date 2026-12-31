@@ -1,0 +1,1 @@
+{"type":"minecraft:crafting_shaped","category":"misc","pattern":["CVC","RNR","CVC"],"key":{"C":{"item":"minecraft:leather"},"V":{"item":"swordmasters:gema_vento"},"R":{"item":"swordmasters:gema_raio"},"N":{"item":"minecraft:gold_block"}},"result":{"id":"swordmasters:selo_mestre_dojo","count":1}}

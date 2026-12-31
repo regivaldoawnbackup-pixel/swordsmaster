@@ -161,6 +161,8 @@ def _(o):
     for i in range(8):
         g=i*math.pi/4+.39;x,z=round(math.cos(g)*10),round(math.sin(g)*10);h=3+(i*5)%5;o.B('mossy_stone_brick_wall' if i%3==0 else 'mossy_stone_bricks',x,1,z,x,h,z);o.B('lantern' if i%2 else 'moss_carpet',x,h+1,z)
     o.mancha('vine[north=true]',2,10,1) if 0 else None;o.mancha('fern',1,17,16,rmin=16)
+@lugar_('mestre_dojo','mestre','',18,0,[0,2,6],'stone')
+def _(o):o.limpa(18,20);o.disco('grass_block',0,18);o.disco('stone_bricks',0,12);o.B('stone_bricks',-2,1,4,2,1,8) # o Dojo de verdade é construído em casas.py
 @lugar_('tita_areia','mestre','',18,0,[0,4,0],'sandstone')
 def _(o):
     o.limpa(18,19);o.disco('smooth_sandstone',0,18);o.mancha('sand',0,17,110);o.anel('cut_sandstone',0,12,2);o.anel('blue_terracotta',0,8);o.disco('red_sandstone',0,6);escadaria(o,'cut_sandstone','sandstone_stairs',4,1);escadaria(o,'smooth_sandstone','smooth_sandstone_stairs',3,2);escadaria(o,'chiseled_sandstone','cut_sandstone_slab' if 0 else 'sandstone_stairs',2,3)

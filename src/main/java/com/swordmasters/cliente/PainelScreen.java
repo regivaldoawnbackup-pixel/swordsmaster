@@ -152,7 +152,7 @@ public class PainelScreen extends Screen {
 	}
 
 	private void clique() {
-		if (client != null && client.player != null) client.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.35f, 1.3f);
+		if (client != null && client.player != null) client.player.playSound(com.swordmasters.Sons.no(SoundEvents.UI_BUTTON_CLICK.value()), 0.35f, 1.3f);
 	}
 
 	private void botao(String id, float x, float y, float w, float h, Text t, int cor, boolean ligado, Runnable r) {

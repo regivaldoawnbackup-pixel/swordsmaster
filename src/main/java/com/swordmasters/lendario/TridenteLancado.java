@@ -98,7 +98,7 @@ public class TridenteLancado extends PersistentProjectileEntity {
 		m.spawnEntity(t);
 		if (!t.copia) p.getInventory().removeOne(s);
 		VOANDO.add(t);
-		m.playSoundFromEntity(null, t, SoundEvents.ITEM_TRIDENT_THROW.value(), SoundCategory.PLAYERS, 1, 1);
+		m.playSoundFromEntity(null, t, com.swordmasters.Sons.no(SoundEvents.ITEM_TRIDENT_THROW.value()), SoundCategory.PLAYERS, 1, 1);
 		return t;
 	}
 
@@ -153,9 +153,9 @@ public class TridenteLancado extends PersistentProjectileEntity {
 		if (machado()) {
 			com.swordmasters.classe.Estados.ligar(p, "lua_volta", 2); // o golpe logo depois de pegar vale dobrado
 			p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
-			getWorld().playSound(null, p.getBlockPos(), SoundEvents.ITEM_MACE_SMASH_AIR, SoundCategory.PLAYERS, 0.8f, 1.3f);
+			getWorld().playSound(null, p.getBlockPos(), com.swordmasters.Sons.no(SoundEvents.ITEM_MACE_SMASH_AIR), SoundCategory.PLAYERS, 0.8f, 1.3f);
 		}
-		getWorld().playSound(null, p.getBlockPos(), SoundEvents.ENTITY_ITEM_PICKUP, SoundCategory.PLAYERS, 0.6f, 0.8f);
+		getWorld().playSound(null, p.getBlockPos(), com.swordmasters.Sons.no(SoundEvents.ENTITY_ITEM_PICKUP), SoundCategory.PLAYERS, 0.6f, 0.8f);
 		discard();
 	}
 
@@ -173,7 +173,7 @@ public class TridenteLancado extends PersistentProjectileEntity {
 		if (gira && getWorld() instanceof ServerWorld m && !parado()) {
 			lua().brilho(m, getPos(), 3);
 			if (age % 2 == 0) com.swordmasters.Util.faisca(m, com.swordmasters.Elemento.ASTRAL, getPos());
-			if (age % 5 == 0) m.playSoundFromEntity(null, this, SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP, SoundCategory.PLAYERS, 0.7f, 0.7f);
+			if (age % 5 == 0) m.playSoundFromEntity(null, this, com.swordmasters.Sons.no(SoundEvents.ENTITY_PLAYER_ATTACK_SWEEP), SoundCategory.PLAYERS, 0.7f, 0.7f);
 			if (volta && dono() instanceof PlayerEntity p) for (LivingEntity e : m.getEntitiesByClass(LivingEntity.class, getBoundingBox().expand(1.1), x -> x.isAlive() && x != p && serve(x))) if (naVolta.add(e.getUuid())) bater(p, e, 0.8f);
 		}
 		if (volta || isNoClip()) {
@@ -193,7 +193,7 @@ public class TridenteLancado extends PersistentProjectileEntity {
 				setNoClip(true);
 				Vec3d v = p.getEyePos().subtract(0, 0.5, 0).subtract(getPos());
 				setVelocity(v.normalize().multiply(Math.min(v.length(), 1.2 + voltando * 0.03)));
-				if (voltando++ == 0) playSound(SoundEvents.ITEM_TRIDENT_RETURN, 2, 1);
+				if (voltando++ == 0) playSound(com.swordmasters.Sons.no(SoundEvents.ITEM_TRIDENT_RETURN), 2, 1);
 			} else if (abismo) setVelocity(Vec3d.ZERO);
 		}
 		super.tick();
@@ -229,7 +229,7 @@ public class TridenteLancado extends PersistentProjectileEntity {
 			knockback(a, getDamageSources().trident(this, p));
 			getItemStack().getItem().postHit(getItemStack(), a, p);
 		}
-		playSound(SoundEvents.ITEM_TRIDENT_HIT, 1, 0.8f);
+		playSound(com.swordmasters.Sons.no(SoundEvents.ITEM_TRIDENT_HIT), 1, 0.8f);
 	}
 
 	/** Só monstros e quem o dono já podia ferir; quem já levou o golpe da ida não leva de novo. */
@@ -259,7 +259,7 @@ public class TridenteLancado extends PersistentProjectileEntity {
 			Combate.aoAcertar(p, a, x);
 		}
 		setVelocity(getVelocity().multiply(-0.1));
-		playSound(SoundEvents.ITEM_TRIDENT_HIT, 1, 1);
+		playSound(com.swordmasters.Sons.no(SoundEvents.ITEM_TRIDENT_HIT), 1, 1);
 	}
 
 	@Override
@@ -274,7 +274,7 @@ public class TridenteLancado extends PersistentProjectileEntity {
 
 	@Override
 	protected SoundEvent getHitSound() {
-		return SoundEvents.ITEM_TRIDENT_HIT_GROUND;
+		return com.swordmasters.Sons.no(SoundEvents.ITEM_TRIDENT_HIT_GROUND);
 	}
 
 	@Override

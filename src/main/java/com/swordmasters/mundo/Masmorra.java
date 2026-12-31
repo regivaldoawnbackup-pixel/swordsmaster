@@ -356,7 +356,7 @@ public final class Masmorra {
 		e.setPersistent();
 		s.m.spawnEntity(e);
 		s.vivos.add(e);
-		s.m.playSound(null, e.getBlockPos(), SoundEvents.BLOCK_TRIAL_SPAWNER_SPAWN_MOB, SoundCategory.HOSTILE, 1, 1);
+		s.m.playSound(null, e.getBlockPos(), com.swordmasters.Sons.no(SoundEvents.BLOCK_TRIAL_SPAWNER_SPAWN_MOB), SoundCategory.HOSTILE, 1, 1);
 		Simbolos.mostrar(s.m, pos, Elemento.VAZIO, "", 1.3);
 		List<ServerPlayerEntity> l = gente(s);
 		if (!l.isEmpty()) e.setTarget(l.get(s.m.random.nextInt(l.size())));
@@ -629,7 +629,7 @@ public final class Masmorra {
 				if (s.vivos.isEmpty()) {
 					s.fase = PAUSA;
 					s.prazo = t + 80;
-					tocar(s, SoundEvents.ENTITY_PLAYER_LEVELUP, 1.3f);
+					tocar(s, com.swordmasters.Sons.no(SoundEvents.ENTITY_PLAYER_LEVELUP), 1.3f);
 					boolean falta = s.onda < ondas(s.andar);
 					titulo(s, Text.literal(" "), tr(falta ? "ms.prepare" : "ms.vindo").copy().formatted(falta ? Formatting.GREEN : Formatting.RED), 2);
 					if (s.bau == null && s.m.random.nextFloat() < 0.4f) porBau(s, false);

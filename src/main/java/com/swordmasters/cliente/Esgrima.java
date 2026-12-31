@@ -117,8 +117,8 @@ public final class Esgrima {
 			return;
 		}
 		if (foi == cheia) {
-			p.playSound(net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, 0.9f, 1.7f);
-			p.playSound(net.minecraft.sound.SoundEvents.ITEM_TRIDENT_RETURN, 0.5f, 1.4f);
+			p.playSound(com.swordmasters.Sons.no(net.minecraft.sound.SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME), 0.9f, 1.7f);
+			p.playSound(com.swordmasters.Sons.no(net.minecraft.sound.SoundEvents.ITEM_TRIDENT_RETURN), 0.5f, 1.4f);
 		}
 		if (preso) return;
 		carga = -1;

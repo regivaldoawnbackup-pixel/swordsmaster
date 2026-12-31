@@ -246,7 +246,7 @@ public final class Reino {
 			p.sendMessage(s.getName().copy().formatted(Formatting.GOLD), false);
 			p.sendMessage(Text.translatable("swordmasters.pagina." + n).formatted(Formatting.ITALIC, Formatting.GRAY), false);
 			p.sendMessage(Text.translatable("swordmasters.pagina.conta", lidas(f)).formatted(Formatting.DARK_PURPLE), false);
-			m.playSound(null, p.getBlockPos(), SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 1, 0.8f);
+			m.playSound(null, p.getBlockPos(), com.swordmasters.Sons.no(SoundEvents.ITEM_BOOK_PAGE_TURN), SoundCategory.PLAYERS, 1, 0.8f);
 			if (nova) Niveis.salvar(p);
 			p.getItemCooldownManager().set(this, 20);
 			return TypedActionResult.success(s, false);

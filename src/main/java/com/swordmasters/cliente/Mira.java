@@ -52,7 +52,7 @@ public final class Mira {
 		espera = 6;
 		abre = 1;
 		yaw = p.getYaw();
-		if (e != null) p.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.25f, 1.8f);
+		if (e != null) p.playSound(com.swordmasters.Sons.no(SoundEvents.UI_BUTTON_CLICK.value()), 0.25f, 1.8f);
 	}
 
 	static void passo(MinecraftClient mc) {

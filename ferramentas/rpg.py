@@ -100,6 +100,7 @@ hidra=('Santuário da Hidra, em pântanos e selvas. Três cabeças, três jatos.
 tita_areia=('Templo do Titã, em desertos. Pule quando a onda de areia chegar.','Titan Temple, in deserts. Jump when the sand wave arrives.'),
 senhor_brasas=('Trono das Brasas, no Nether. Resistência ao fogo é quase obrigatória.','Throne of Embers, in the Nether. Fire resistance is almost a must.'),
 devorador=('Boca das Estrelas, no End. Corra para fora do buraco negro.','Mouth of the Stars, in the End. Run out of the black hole.'),
+mestre_dojo=('Dojo das Cerejeiras, no mundo normal. Quando ele ficar parado com as mãos abertas, não bata: espere.','Cherry Dojo, in the Overworld. When he stands still with open hands, do not hit: wait.'),
 forjador=('Forja Eterna, no Nether. Quando as espadas caírem, fique junto de uma.','Eternal Forge, in the Nether. When the blades fall, stay next to one.'))
 for k,(a,b) in BICHO.items():nv('bicho.'+k,a,b)
 nvs(('aba.bestiario','Bestiário','Bestiary'),('bs.vistos','Descobertos: %s de %s','Discovered: %s of %s'),('bs.elites','Elites: %s','Elites: %s'),('bs.monstros','Monstros','Monsters'),('bs.chefes','Chefes','Bosses'),('bs.oculto','Criatura desconhecida','Unknown creature'),

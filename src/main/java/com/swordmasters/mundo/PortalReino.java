@@ -192,7 +192,7 @@ public final class PortalReino extends Block implements Portal {
 
 	@Override
 	public void randomDisplayTick(BlockState s, World m, BlockPos p, Random r) {
-		if (r.nextInt(100) == 0) m.playSound(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, SoundEvents.BLOCK_PORTAL_AMBIENT, SoundCategory.BLOCKS, 0.4f, r.nextFloat() * 0.3f + 1.2f, false);
+		if (r.nextInt(100) == 0) m.playSound(p.getX() + 0.5, p.getY() + 0.5, p.getZ() + 0.5, com.swordmasters.Sons.no(SoundEvents.BLOCK_PORTAL_AMBIENT), SoundCategory.BLOCKS, 0.4f, r.nextFloat() * 0.3f + 1.2f, false);
 		boolean x = s.get(EIXO) == Direction.Axis.X;
 		for (int i = 0; i < 2; i++) {
 			double longe = (r.nextBoolean() ? 1 : -1) * (0.3 + r.nextDouble() * 0.9), a = r.nextDouble() - 0.5, v = -longe * 0.04;

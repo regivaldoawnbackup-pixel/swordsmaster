@@ -62,7 +62,7 @@ public class DesmonteScreen extends HandledScreen<DesmonteScreenHandler> {
 	@Override
 	public boolean mouseClicked(double mx, double my, int b) {
 		if (b == 0 && em(mx, my) && pode() && client != null && client.interactionManager != null) {
-			client.player.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.35f, 1.1f);
+			client.player.playSound(com.swordmasters.Sons.no(SoundEvents.UI_BUTTON_CLICK.value()), 0.35f, 1.1f);
 			client.interactionManager.clickButton(handler.syncId, 0);
 			return true;
 		}

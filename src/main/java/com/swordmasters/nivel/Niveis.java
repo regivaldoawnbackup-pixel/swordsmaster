@@ -213,7 +213,7 @@ public final class Niveis {
 			dano *= Hab.forcaCritico(f.hab(Hab.CRITICO), com.swordmasters.classe.Caminhos.foco(f, Hab.CRITICO));
 			com.swordmasters.Numeros.tipo = com.swordmasters.Numeros.CRITICO;
 			m.spawnParticles(ParticleTypes.CRIT, alvo.getX(), alvo.getBodyY(0.6), alvo.getZ(), 14, 0.3, 0.3, 0.3, 0.4);
-			m.playSound(null, alvo.getX(), alvo.getY(), alvo.getZ(), SoundEvents.ENTITY_PLAYER_ATTACK_CRIT, SoundCategory.PLAYERS, 1, 1.3f);
+			m.playSound(null, alvo.getX(), alvo.getY(), alvo.getZ(), com.swordmasters.Sons.no(SoundEvents.ENTITY_PLAYER_ATTACK_CRIT), SoundCategory.PLAYERS, 1, 1.3f);
 		}
 		com.swordmasters.classe.Talentos.acertou(p, alvo, fonte, dano);
 		dano = com.swordmasters.Carga.aplicar(p, alvo, com.swordmasters.Rolamento.contraAtaque(p, alvo, dano));

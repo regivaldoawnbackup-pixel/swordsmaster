@@ -9,4 +9,4 @@ nvs(('aba.chefes','Chefes','Bosses'),('rv.diz','Depois de vencer um chefe, cliqu
  ('revanche.tempo','%s caiu em %s','%s fell in %s'),('revanche.recorde','%s caiu em %s. Novo recorde! O anterior era %s','%s fell in %s. New record! The previous one was %s'),
  ('revanche.abriu','Revanche liberada: clique no pedestal com a mão vazia para escolher a dificuldade.','Rematch unlocked: click the pedestal with an empty hand to choose the difficulty.'),('revanche.topo','%s venceu a Revanche X contra %s!','%s beat Rematch X against %s!'))
 # ---------- Forjador ----------
-nvs(('aviso.abrigo','Fique junto de uma das espadas!','Stay next to one of the blades!'),('chefe.forjador.fala','Suas espadas saíram da minha bigorna.','Your swords came from my anvil.'))
+nvs(('aviso.abrigo','Fique junto de uma das espadas!','Stay next to one of the blades!'),('chefe.mestre_dojo.fala','Largue a pressa na porta. Mostre os punhos.','Leave your haste at the door. Show your fists.'),('chefe.mestre_dojo.contra','Ele espera o seu golpe. Não bata!','He waits for your blow. Do not hit!'),('chefe.forjador.fala','Suas espadas saíram da minha bigorna.','Your swords came from my anvil.'))

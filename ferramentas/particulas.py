@@ -103,6 +103,7 @@ guarda_podridao cogumelos:esporo#b8f048:.8:1.2 manto:veneno:.2 corpo:brasa#a8f04
 guarda_tempestade halo:raio:.3 chifres:raio:.25 braco_direito:raio:.12 braco_esquerdo:raio:.12 arma:raio:.2 corpo:faisca#ffe135:.1 ~arma:raio:1.5
 hidra cabeca:veneno:.12 cabeca1:veneno:.12 cabeca2:veneno:.12 queixo0:agua:.08 queixo1:agua:.08 queixo2:agua:.08 corpo:esporo#7ad83c:.2 corpo:fumaca#5a8a3a:.06:1.3 ~cabeca:veneno:.8:1.2 ~cabeca1:veneno:.8:1.2 ~cabeca2:veneno:.8:1.2
 tita_areia corpo:terra:.18 braco_direito:esporo#e8c878:.35:1.2 braco_esquerdo:esporo#e8c878:.35:1.2 halo:runa#40d8e0:.14:1.2 corpo:faisca#40d8e0:.12 cabeca:faisca#ffd860:.06 ~braco_direito:terra:1.1:1.3 ~braco_esquerdo:terra:1.1:1.3
+mestre_dojo braco_direito:faisca#ffe07a:.35:1.1 braco_esquerdo:faisca#ffe07a:.35:1.1 corpo:petala#ffb8c8:.12 ~braco_direito:faisca#fff4c0:1.4:1.3 ~braco_esquerdo:faisca#fff4c0:1.4:1.3 ~corpo:petala#ffb8c8:.6
 forjador corpo:brasa#ffb428:.6:1.4 arma:brasa#ffc040:.5:1.2 braco_esquerdo:fumaca#3a3a42:.5:1.7 braco_esquerdo:fogo:.25 cabeca:brasa#ffd880:.4 halo:faisca#ffe0a0:.35 halo:runa#48f0d8:.12:1.2 tenaz:brasa#ff9a30:.4 ~arma:fogo:1.6:1.2 ~tenaz:fogo:.8
 senhor_brasas corpo:brasa#ff8a30:.6:1.3 cabeca:fogo:.2 capa:fogo:.2 capa:fumaca#2a2026:.12:1.3 braco2_d:fogo:.2 braco2_e:fogo:.2 arma:brasa#ffc040:.35 ~arma:fogo:1.5:1.1
 devorador halo:astral:.4:1.2 tampa:faisca#ff70d0:.15 tira0:vazio:.08 tira2:vazio:.08 tira4:vazio:.08 corpo:runa#b192ff:.1:1.2 lingua:sombra:.2 corpo:brasa#c0a8ff:.4 ~braco_direito:astral:.9 ~braco_esquerdo:astral:.9 ~tampa:sombra:.5

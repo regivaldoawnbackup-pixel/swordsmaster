@@ -62,7 +62,7 @@ public class ConsumivelItem extends Item {
 			}
 			default -> { }
 		}
-		mundo.playSound(null, p.getX(), p.getY(), p.getZ(), fruto ? SoundEvents.ITEM_TOTEM_USE : SoundEvents.ENTITY_GENERIC_DRINK, SoundCategory.PLAYERS, fruto ? 0.6f : 1, fruto ? 1.6f : 1.1f);
+		mundo.playSound(null, p.getX(), p.getY(), p.getZ(), fruto ? com.swordmasters.Sons.no(SoundEvents.ITEM_TOTEM_USE) : com.swordmasters.Sons.no(SoundEvents.ENTITY_GENERIC_DRINK), SoundCategory.PLAYERS, fruto ? 0.6f : 1, fruto ? 1.6f : 1.1f);
 		s.decrementUnlessCreative(1, p);
 		p.getItemCooldownManager().set(this, 10);
 		Niveis.salvar(p);

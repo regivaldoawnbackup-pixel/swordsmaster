@@ -284,7 +284,7 @@ nvs(('missao.infusao','Runa na Lâmina','Rune in the Blade'),('missao.infusao.co
 _l=[l for l in open(R+'missoes.txt').read().split('\n') if l]
 _k=max(i for i,l in enumerate(_l) if l[0]=='2')+1;_l.insert(_k,'2 infusao 1 joia_2*2 moeda_alma*4');_l.append('5 mitica 1 essencia*5 joia_5*1');open(R+'missoes.txt','w').write('\n'.join(_l)+'\n')
 # ---------- onde caem: chefes e baús ----------
-CAI=dict(arauto='joia_2*1*2',conde='joia_2*1*3',carcereiro='joia_2*1*3',hidra='joia_3*1*2',mestre='joia_3*1*2',tita_areia='joia_3*1*3',guarda_inverno='joia_3*1*2',guarda_tempestade='joia_3*1*2',guarda_podridao='joia_3*1*2',guarda_cinzas='joia_3*1*2',guarda_lua='joia_3*1*2',guarda_crepusculo='joia_3*1*2',colosso='joia_4*1*1',senhor_brasas='joia_4*1*2',soberano_2='joia_5*1*1',devorador='joia_5*1*1',forjador='joia_6*1*1')
+CAI=dict(mestre_dojo='joia_3*1*2',arauto='joia_2*1*2',conde='joia_2*1*3',carcereiro='joia_2*1*3',hidra='joia_3*1*2',mestre='joia_3*1*2',tita_areia='joia_3*1*3',guarda_inverno='joia_3*1*2',guarda_tempestade='joia_3*1*2',guarda_podridao='joia_3*1*2',guarda_cinzas='joia_3*1*2',guarda_lua='joia_3*1*2',guarda_crepusculo='joia_3*1*2',colosso='joia_4*1*1',senhor_brasas='joia_4*1*2',soberano_2='joia_5*1*1',devorador='joia_5*1*1',forjador='joia_6*1*1')
 _l=[]
 for l in open(R+'monstros.txt').read().split('\n'):
     c=l.split(' ')

@@ -645,6 +645,7 @@ def faz(t):
     if tipo=='luva':Q,im=luva(ESTILO[est],n,est,extra).fecha()
     else:Q,im=FAMILIA.get(est,PEC)[tipo](ESTILO[est],n,est).fecha()
     pasta='luva' if tipo=='luva' else 'armadura';grava(f'{pasta}/{arq}',Q);png(im,f'{pasta}/{arq}.png');png(icone(Q,im,tipo),f'item/{nome}.png');return len(Q)
+ESTILO['mestre']=E_('3c1008 6c2010 a83c18 dc6c28 f8a850 ffe0a8','38080c 741018 b8282c f07868',DOU,'2a0c08 501810 842c18 b85030',('lua',DOU[1:],rampa('fff0b0 ffffff')),'lutador',('5a2408','ffc838','fff6d8','ffffff'),'3a1408 7a2c10 c05820 f0a050 fff0d0','flor','ffd070')
 ESTILO['supremo']=E_('08040c 180a24 2e1244 4e1e70 8038b0 d08cf8','5c3c08 b07c18 f0c040 fff4b0',DOU,'10081a 201030 341a4c 502c74',('dragao',rampa('1a0c28 3c1c5c 6c3498 a860d8 e8b8ff'),rampa('d02890 ff78c8 ffffff')),'vazio',('3c0c60','c04dff','ffd850','ffffff'),'1a0c28 3c1c5c 6c3498 a860d8 e8b8ff')
 def tudo():
     from multiprocessing import Pool
@@ -657,6 +658,7 @@ def tudo():
     for l in open(RAIZ+'armas.txt').read().split('\n'):
         if l.startswith('luva_'):n=l.split()[0];q=n.split('_');T.append(('luva',n,n,q[1],2 if len(q)>2 else 1,None))
     for k in range(1,5):n='punhos_tigre'+('' if k<2 else f'_{k}');T.append(('luva',n,n,'lutador',k,1))
+    T+=[('luva','punhos_mestre','punhos_mestre','mestre',3,None),('luva','manoplas_primordiais','manoplas_primordiais','supremo',4,1)]
     for d in('malhas/armadura','textures/armadura'):
         for a in os.listdir(AS+d):os.remove(AS+d+'/'+a)
     with Pool() as q:N=q.map(faz,T,4)

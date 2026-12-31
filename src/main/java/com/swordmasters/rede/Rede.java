@@ -152,7 +152,7 @@ public final class Rede {
 		switch (a.acao) {
 			case "melhorar" -> {
 				if (a.alvo < 0 || a.alvo >= Hab.values().length || !f.melhorar(Hab.values()[a.alvo], a.n)) return;
-				p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP, SoundCategory.PLAYERS, 0.6f, 1.4f);
+				p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), com.swordmasters.Sons.no(SoundEvents.ENTITY_EXPERIENCE_ORB_PICKUP), SoundCategory.PLAYERS, 0.6f, 1.4f);
 			}
 			case "usar" -> {
 				Habilidades.usar(p, a.alvo);

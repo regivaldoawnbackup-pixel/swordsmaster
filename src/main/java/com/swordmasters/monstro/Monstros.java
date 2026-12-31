@@ -68,6 +68,7 @@ public final class Monstros {
 		selo("selo_senhor_brasas", "senhor_brasas", World.NETHER);
 		selo("selo_devorador", "devorador", World.END);
 		selo("selo_forjador", "forjador", World.NETHER);
+		selo("selo_mestre_dojo", "mestre_dojo", World.OVERWORLD);
 		selo("selo_rei_partido", "rei_partido", com.swordmasters.mundo.Reino.MUNDO);
 		nascer();
 	}

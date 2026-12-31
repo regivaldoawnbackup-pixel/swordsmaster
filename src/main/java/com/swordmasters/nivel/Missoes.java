@@ -99,7 +99,7 @@ public final class Missoes {
 			case "conjunto5" -> f.conjunto >= 5;
 			case "artefato" -> !f.artefatos.isEmpty();
 			case "colecao" -> f.artefatos.size() >= 8;
-			case "mimico", "mestre", "colosso", "hidra", "tita_areia", "senhor_brasas", "devorador", "forjador", "rei_partido", "tita_eras", "reino" -> f.fez.contains(id);
+			case "mimico", "mestre", "colosso", "hidra", "tita_areia", "senhor_brasas", "devorador", "forjador", "rei_partido", "tita_eras", "reino", "mestre_dojo" -> f.fez.contains(id);
 			case "soberano" -> f.fez.contains("soberano_2");
 			case "cinco" -> tipos(f) >= 5;
 			case "quinze" -> tipos(f) >= 15;

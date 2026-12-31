@@ -115,8 +115,8 @@ public class MesaScreenHandler extends ScreenHandler {
 			if (!(m instanceof ServerWorld w)) return;
 			Raridade r = infunde ? Infusao.de(s).stream().map(x -> Raridade.de(x.r())).max(java.util.Comparator.naturalOrder()).orElse(Raridade.COMUM) : Raridade.de(s);
 			int cor = r == null ? 0xFFFFFF : r.cor, forte = r == null ? 1 : r.numero();
-			w.playSound(null, pos, infunde ? SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE : SoundEvents.BLOCK_SMITHING_TABLE_USE, SoundCategory.BLOCKS, 1, 0.8f + forte * 0.08f);
-			w.playSound(null, pos, SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME, SoundCategory.BLOCKS, 1.5f, 0.6f + forte * 0.15f);
+			w.playSound(null, pos, infunde ? com.swordmasters.Sons.no(SoundEvents.BLOCK_ENCHANTMENT_TABLE_USE) : com.swordmasters.Sons.no(SoundEvents.BLOCK_SMITHING_TABLE_USE), SoundCategory.BLOCKS, 1, 0.8f + forte * 0.08f);
+			w.playSound(null, pos, com.swordmasters.Sons.no(SoundEvents.BLOCK_AMETHYST_BLOCK_CHIME), SoundCategory.BLOCKS, 1.5f, 0.6f + forte * 0.15f);
 			w.spawnParticles(Po.de("faisca", cor, 1.2f), pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 6 + forte * 5, 0.25, 0.15, 0.25, 0.08);
 			w.spawnParticles(Po.de("runa", cor, 1.1f), pos.getX() + 0.5, pos.getY() + 1.1, pos.getZ() + 0.5, 3 + forte * 3, 0.3, 0.2, 0.3, 0.04);
 			if (forte >= 6) w.playSound(null, pos, com.swordmasters.Sons.de("vitoria"), SoundCategory.BLOCKS, 0.7f, 1.1f);

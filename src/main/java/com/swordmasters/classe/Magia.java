@@ -163,7 +163,7 @@ public final class Magia {
 				if (forte) {
 					f.magia = (qual(f, x) + 1) % LIVROS[x.nivel - 1].magias;
 					Niveis.salvar(p);
-					p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), SoundEvents.ITEM_BOOK_PAGE_TURN, SoundCategory.PLAYERS, 1, 1.2f);
+					p.getWorld().playSound(null, p.getX(), p.getY(), p.getZ(), com.swordmasters.Sons.no(SoundEvents.ITEM_BOOK_PAGE_TURN), SoundCategory.PLAYERS, 1, 1.2f);
 					avisar(p, "magia", Classes.tr("hc.magia." + f.magia));
 					return true;
 				}

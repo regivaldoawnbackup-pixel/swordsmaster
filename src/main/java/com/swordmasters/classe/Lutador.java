@@ -47,7 +47,7 @@ public final class Lutador {
 
 	/** Vestem as duas mãos: o item fica na mão principal e os dois punhos batem. */
 	public static boolean luva(Item i) {
-		return i instanceof ArmaItem a && a.luva || i instanceof MagicoItem m && m.nome.equals(ARMA);
+		return i instanceof ArmaItem a && a.luva || i instanceof MagicoItem m && m.nome.equals(ARMA) || i instanceof ReliquiaItem r && r.luva();
 	}
 
 	private static int conta(Map<UUID, Conta> m, PlayerEntity p) {

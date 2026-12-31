@@ -6,6 +6,7 @@ import net.minecraft.entity.damage.DamageSource;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.inventory.Inventories;
 import net.minecraft.nbt.NbtCompound;
+import net.minecraft.sound.SoundEvent;
 import net.minecraft.world.GameRules;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Unique;
@@ -37,6 +38,12 @@ public abstract class PlayerEntityMixin implements ArtefatosInventory.Dono {
 	@org.spongepowered.asm.mixin.injection.ModifyArg(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/server/world/ServerWorld;spawnParticles(Lnet/minecraft/particle/ParticleEffect;DDDIDDDD)I"), index = 4)
 	private int swordmasters$coracoes(int quantos) {
 		return Math.min(quantos, 3);
+	}
+
+	/** Com uma arma do mod, os golpes têm o som dela. */
+	@org.spongepowered.asm.mixin.injection.ModifyArg(method = "attack", at = @At(value = "INVOKE", target = "Lnet/minecraft/world/World;playSound(Lnet/minecraft/entity/player/PlayerEntity;DDDLnet/minecraft/sound/SoundEvent;Lnet/minecraft/sound/SoundCategory;FF)V"), index = 4)
+	private SoundEvent swordmasters$somDoGolpe(SoundEvent s) {
+		return com.swordmasters.Sons.golpe(((PlayerEntity) (Object) this).getMainHandStack().getItem(), s);
 	}
 
 	/** Atordoado não anda nem pula; vale nos dois lados, então a tela acompanha sem tranco. */

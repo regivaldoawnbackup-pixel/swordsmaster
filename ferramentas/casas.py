@@ -829,6 +829,54 @@ def _(o):
 def _(o):
     o.oito(lambda x,z,i:(o.B('muro_umbra',x,1,z,x,2,z),o.B('braseiro_alma' if i%2 else 'lampiao_cristal',x,3,z)),13,8,.5)
     for s in(-1,1):o.B('estatua_sombria[facing=north]',s*3,1,-17)
+@casa_('mestre_dojo')
+def _(o):
+    # 9.2: o Dojo das Cerejeiras: portão, pátio de treino aberto no meio e o salão de dois telhados no fundo
+    o.limpa(18,24);o.disco('grass_block',0,18);o.mancha('moss_block',0,17,60)
+    for s in(-1,1): # muro caiado com telhado, em volta
+        o.B('tijolos_aco',s*16,1,-15,s*16,1,15);o.B('white_terracotta',s*16,2,-15,s*16,3,15);o.E('telha_escura','east' if s<0 else 'west',s*17,4,-15,s*17,15);o.E('telha_escura','west' if s<0 else 'east',s*15,4,-15,s*15,15);o.B('telhas_escura',s*16,4,-15,s*16,4,15);o.J('telha_escura',s*16,5,-15,s*16,15)
+        for z in range(-15,16,5):o.B('stripped_dark_oak_log',s*16,1,z,s*16,3,z);o.J('telha_dourada',s*16,5,z)
+        o.B('tijolos_aco',s*4,1,-16,s*15,1,-16);o.B('white_terracotta',s*4,2,-16,s*15,3,-16);o.B('telhas_escura',s*4,4,-16,s*15,4,-16);o.J('telha_escura',s*4,5,-16,s*15,-16)
+        o.B('tijolos_aco',s*10,1,16,s*15,1,16);o.B('white_terracotta',s*10,2,16,s*15,3,16);o.B('telhas_escura',s*10,4,16,s*15,4,16);o.J('telha_escura',s*10,5,16,s*15,16)
+        # portão vermelho de duas traves
+        o.B('entalhado_aco',s*3,1,-16);o.B('stripped_mangrove_log',s*3,2,-16,s*3,8,-16);o.pendura('lampiao_rubro',s*2,6,-16,1);o.B('estatua_lamina[facing=north]',s*5,1,-17);o.bandeira('rubro','south',s*7,3,-15,2);o.bandeira('rubro','south',s*11,3,-15,2)
+    o.B('mangrove_planks',-4,7,-16,4,7,-16);o.B('mangrove_planks',-5,9,-16,5,9,-16);o.B('telhas_escura',-6,10,-16,6,10,-16);o.J('telha_escura',-5,11,-16,5,-16);o.E('telha_escura','west',-7,10,-16) if 0 else None;o.B('placa_aco',0,8,-16);o.J('telha_dourada',-6,11,-16);o.J('telha_dourada',6,11,-16)
+    o.caminho(-2,-18,2,-11,['placa_aco','tijolos_aco','polished_andesite'])
+    # o pátio: tatames em volta de um círculo de madeira
+    for x in range(-11,12):
+        for z in range(-11,9):
+            d=max(abs(x),abs(z+1));q=(x*x+(z+1)*(z+1))**.5
+            if d>10 or abs(x)>11:continue
+            b='stripped_dark_oak_log[axis=x]' if d==10 else 'entalhado_carmim' if q<1.5 else 'spruce_planks' if q<4.4 else 'red_terracotta' if q<5.4 else ('stripped_bamboo_block[axis=x]' if ((x+20)//4+(z+20)//3)%2 else 'stripped_bamboo_block[axis=z]')
+            o.B(b,x,0,z)
+    # bonecos de treino, suportes de lanças, gongo e braseiros
+    for x,z in((-13,-8),(-13,-2),(13,-8),(13,-2)):
+        s=1 if x>0 else -1;o.B('dark_oak_fence',x,1,z);o.B('hay_block',x,2,z,x,3,z);o.B('dark_oak_fence',x-s,2,z);o.B('carved_pumpkin[facing='+('west' if s>0 else 'east')+']',x,4,z);o.J('spruce',x,5,z)
+    for s in(-1,1):
+        o.B('dark_oak_fence',s*13,1,2,s*13,2,2);o.B('dark_oak_fence',s*13,1,5,s*13,2,5);o.B('stripped_dark_oak_log[axis=z]',s*13,3,2,s*13,3,5);[o.B('end_rod[facing=up]',s*13,4,z) for z in(3,4)]
+        o.B('placa_aco',s*10,1,-11);o.B('braseiro',s*10,2,-11);o.B('placa_aco',s*10,1,8);o.B('braseiro',s*10,2,8)
+    # o salão no fundo: degraus, varanda, paredes de papel e dois telhados
+    o.B('tijolos_aco',-10,1,9,10,1,16);o.B('spruce_planks',-9,1,9,9,1,15);o.E('aco','south',-3,1,8,3,8)
+    for x in(-9,-5,5,9):o.B('stripped_mangrove_log',x,2,10,x,5,10)
+    o.B('air',-8,2,11,8,6,14);o.B('white_wool',-9,2,15,9,5,15);o.B('white_wool',-9,2,11,-9,5,14);o.B('white_wool',9,2,11,9,5,14)
+    for x in(-9,-6,-3,0,3,6,9):o.B('stripped_dark_oak_log',x,2,15,x,5,15)
+    for x in(-9,9):
+        for z in(11,15):o.B('stripped_dark_oak_log',x,2,z,x,5,z)
+        o.B('vitral_ambar',x,3,12,x,4,14)
+    o.B('stripped_dark_oak_log[axis=x]',-9,6,10,9,6,10);o.B('stripped_dark_oak_log[axis=x]',-9,6,15,9,6,15);o.B('stripped_bamboo_block[axis=x]',-8,1,11,8,1,14)
+    for x in(-7,-4,4,7):o.pendura('lampiao_rubro',x,5,12)
+    o.B('entalhado_carmim',-1,2,15,1,4,15);o.B('estatua_lamina[facing=north]',0,2,14);o.B('braseiro',-3,2,14);o.B('braseiro',3,2,14);o.bandeira('rubro','north',-7,5,14,3);o.bandeira('rubro','north',7,5,14,3);o.B('bell[attachment=floor,facing=north]',6,2,11);o.B('barrel[facing=up]',-7,2,14);o.B('barrel[facing=up]',7,2,14)
+    o.pagode('telha_escura',-11,11,8,17,7,3,'dark_oak');o.B('spruce_planks',-7,9,11,7,9,14);o.B('white_wool',-5,10,11,5,12,14);o.B('air',-4,10,12,4,12,13)
+    for x in(-5,-2,2,5):
+        for z in(11,14):o.B('stripped_dark_oak_log',x,10,z,x,12,z)
+    for x in(-3,0,3):o.B('vitral_ambar',x,11,11)
+    o.pagode('telha_escura',-7,7,9,16,13,4,'dark_oak');o.B('telhas_escura',-3,16,12,3,17,13);o.J('telha_escura',-2,18,12,2,13);o.J('telha_dourada',-3,18,12);o.J('telha_dourada',3,18,12);o.J('telha_dourada',-3,18,13);o.J('telha_dourada',3,18,13)
+    # o altar do desafio
+    o.B('placa_aco',-2,1,4,2,1,7);o.B('entalhado_carmim',-1,1,5,1,1,7);o.B('lampiao_rubro',-2,2,4);o.B('lampiao_rubro',2,2,4)
+    # jardim: cerejeiras, lago e lanternas de pedra
+    for x,z,h in((-13,-13,5),(13,-13,6),(-14,10,5),(14,11,6),(-7,-14,4)):o.arvore(x,z,h,'cherry_log','cherry_leaves',3)
+    o.mancha('pink_petals[flower_amount=4]',1,16,46,rmin=12);o.B('water',7,0,-15,10,0,-13);o.B('lily_pad',8,1,-14);o.B('placa_aco',6,0,-14);o.mancha('bamboo[age=1,leaves=small]',1,16,10,rmin=14)
+    for x,z in((-5,-13),(5,-13),(-12,9),(12,9)):o.B('muro_aco',x,1,z);o.B('lampiao_ouro',x,2,z);o.J('aco',x,3,z)
 @mais_('forjador',deepslate_bricks='tijolos_aco',polished_deepslate='placa_aco',chiseled_deepslate='entalhado_aco',lantern='lampiao_ouro',soul_lantern='lampiao_cristal',deepslate_tiles='telhas_escura')
 def _(o):
     for s in(-1,1):

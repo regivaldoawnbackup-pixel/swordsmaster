@@ -73,6 +73,8 @@ public class ReliquiaItem extends SwordItem {
 		por("lamina_partida", Elemento.VAZIO, 585, -2.5f);
 		por("oitava_lamina", Elemento.LUZ, 624, -2.4f);
 		por("quebra_eras", Elemento.TERRA, 819, -3f);
+		por("punhos_mestre", Elemento.RAIO, 98, -0.9f);
+		por("manoplas_primordiais", Elemento.SUPREMO, 240, -0.9f);
 		por("juramento", Elemento.LUZ, 760, -2.5f);
 		for (int k = 1; k <= 7; k++) por(k == 7 ? LUA : LUA + "_" + k, Elemento.ASTRAL, FORCA_LUA[k - 1], -2.8f);
 	}
@@ -97,6 +99,11 @@ public class ReliquiaItem extends SwordItem {
 		m.spawnParticles(com.swordmasters.Po.de("faisca", COR_LUA[Math.max(1, fase) - 1], 1.1f), q.x, q.y, q.z, n, 0.2, 0.2, 0.2, 0.03);
 	}
 
+	/** Vestem os dois punhos do Lutador. */
+	public boolean luva() {
+		return nome.equals("punhos_mestre") || nome.equals("manoplas_primordiais");
+	}
+
 	public String nome() {
 		return nome;
 	}
@@ -117,6 +124,13 @@ public class ReliquiaItem extends SwordItem {
 			if (aqui(p, m)) arremate(p, m, o, n);
 		});
 		switch (jeito) {
+			case "punhos_mestre" -> Lutador.soco(p, m, alvo, Elemento.RAIO, n);
+			case "manoplas_primordiais" -> { // fogo, vento ou raio em cada soco
+				Elemento e = new Elemento[]{Elemento.FOGO, Elemento.VENTO, Elemento.RAIO}[p.getRandom().nextInt(3)];
+				Lutador.soco(p, m, alvo, e, n);
+				Agenda.depois(1, () -> Combate.golpear(e, p, alvo));
+				for (LivingEntity x : perto(m, o, 2.6)) if (x != alvo) ferir(p, x, n * 0.35);
+			}
 			case "presa_hidra" -> {
 				for (int i = 1; i <= 2; i++) Agenda.depois(i * 4, () -> morder(p, m, alvo, n * 0.4));
 				Agenda.depois(1, () -> Combate.golpear(Elemento.VENENO, p, alvo));
@@ -241,6 +255,14 @@ public class ReliquiaItem extends SwordItem {
 	private void arremate(PlayerEntity p, ServerWorld m, Vec3d o, double n) {
 		Vec3d v = plana(p), eu = p.getPos();
 		switch (jeito) {
+			case "punhos_mestre" -> { // a palma atravessa quem estiver em linha
+				som(m, "entity.warden.sonic_boom", eu, 1.6, 0.8);
+				for (int i = 1; i <= 5; i++) fecho(p, m, "pilar", Elemento.RAIO, eu.add(v.multiply(i * 1.8)), 1.4, 1 + i, n * 0.9, y -> empurrarDe(y, eu, 0.7, 0.2));
+			}
+			case "manoplas_primordiais" -> {
+				som(m, "item.mace.smash_ground_heavy", o, 0.8, 1.3);
+				fecho(p, m, "rachadura", Elemento.SUPREMO, o, 4, 4, n * 1.4, y -> empurrarDe(y, o, 0.2, 0.6));
+			}
 			case "presa_hidra" -> { // três cabeças mordem do chão
 				som(m, "entity.evoker_fangs.attack", o, 0.7, 1.4);
 				for (int i = 0; i < 3; i++) {
@@ -354,6 +376,47 @@ public class ReliquiaItem extends SwordItem {
 					int k = i;
 					Agenda.depois(1 + i * 5, () -> {
 						if (aqui(p, m)) perseguir(p, m, e, Elemento.VENENO, p.getEyePos().add((k - 1) * 1.2, 0.6, 0), (x, q) -> estouro(p, m, Elemento.VENENO, q, 3, n * 1.1, y -> efeito(y, StatusEffects.POISON, 6, 2)));
+					});
+				}
+			}
+			case "punhos_mestre" -> { // mil socos
+				Vec3d v = plana(p);
+				Agenda.repetir(12, 2, i -> {
+					if (!aqui(p, m)) return;
+					p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
+					Vec3d q = p.getPos().add(plana(p).multiply(2));
+					som(m, "+bate_soco", q, 1 + i * 0.03, 0.7);
+					Habilidades.corte(m, i % 2 == 0 ? Elemento.RAIO : Elemento.LUZ, q.add(0, 1.1, 0), i * 1.3, 0.9);
+					for (LivingEntity y : perto(m, q, 2.8)) {
+						y.timeUntilRegen = 0;
+						ferir(p, y, n * (i == 11 ? 2.4 : 0.55));
+						if (i == 11) empurrarDe(y, p.getPos(), 1.3, 0.45);
+					}
+					if (i == 11) {
+						onda(m, Elemento.RAIO, q, 3.4);
+						som(m, "entity.generic.explode", q, 1.4, 0.8);
+					}
+				});
+			}
+			case "manoplas_primordiais" -> {
+				Vec3d q = ponto(p, 26);
+				som(m, "block.beacon.power_select", o, 0.8, 1.5);
+				com.swordmasters.rede.Golpes.zona(m, "queda", Elemento.SUPREMO, q, 5.5, 18, q);
+				Agenda.depois(18, () -> {
+					if (!aqui(p, m)) return;
+					som(m, "item.mace.smash_ground_heavy", q, 0.6, 2);
+					estouro(p, m, Elemento.SUPREMO, q, 5.5, n * 6, y -> empurrarDe(y, q, 0.5, 0.8));
+				});
+				for (int k = 0; k < 3; k++) {
+					Elemento e = new Elemento[]{Elemento.FOGO, Elemento.VENTO, Elemento.RAIO}[k];
+					double r = 3 + k * 2.2;
+					Agenda.depois(24 + k * 6, () -> {
+						if (!aqui(p, m)) return;
+						onda(m, e, q, r);
+						for (LivingEntity y : perto(m, q, r)) {
+							y.timeUntilRegen = 0;
+							ferir(p, y, n * 1.2);
+						}
 					});
 				}
 			}

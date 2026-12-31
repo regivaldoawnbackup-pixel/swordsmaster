@@ -278,6 +278,12 @@ def cavaleiro_estelar(b):
         b.c(n,(x(.3,4),5,-2),(4,7.500,4),ES);b.c(n,(x(.1,4.600),0,-2.800),(4.600,6,5.400),AR);b.c(n,(x(.6,3.600),5.500,-3.200),(3.600,2.400,1.400),OU)
 # ---------- chefes ----------
 @fera
+def mestre_dojo(b): # 9.2: só os ossos e as medidas; o corpo de verdade sai em corpos.py
+    PA=('pano','b83420','f0c860');PE=('couro','b07c54')
+    b.osso('corpo','raiz',(0,24,0));b.c('corpo',(-4,12,-2),(8,12,4),PA);b.osso('cabeca','corpo',(0,24,0));b.c('cabeca',(-4,24,-4),(8,8,8),PE)
+    for n,s in(('braco_direito',-1),('braco_esquerdo',1)):b.osso(n,'corpo',(s*6,22,0));b.c(n,(4 if s>0 else -8,12,-2),(4,12,4),PE)
+    for n,s in(('perna_direita',-1),('perna_esquerda',1)):b.osso(n,'raiz',(s*2,12,0));b.c(n,(0 if s>0 else -4,0,-2),(4,12,4),PA)
+@fera
 def hidra(b):
     E1=('escama','2f6b46','8fe05a');E2=('escama','1f4a3a');BA=('carne','b8c070','8a9a50');CR=('escama','c0392b','ffb84a');OS=('osso','f0e6c0');O={'x':'0a140a','o':'ffe03a','r':'ff5a1c'}
     b.osso('corpo','raiz',(0,14,0));b.c('corpo',(-10,8,-10),(20,14,24),E1);b.c('corpo',(-8,6.500,-9),(16,3,22),BA);b.c('corpo',(-8,21,-8),(16,3,18),E2)

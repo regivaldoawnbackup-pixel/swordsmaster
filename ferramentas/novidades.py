@@ -146,14 +146,21 @@ for o,x in((pt,'\nPedidos: agache e clique em um dos quatro ofícios para ouvir 
 # ---------- 1.8: sons ----------
 SOM=os.path.join(LOC,'..','arte','sons')
 _leg=dict(laminas=('Lâminas se cruzam','Blades clash'),combo=('Combo','Combo'),missao=('Missão cumprida','Quest complete'),nivel=('Nível sobe','Level up'),chefe_surge=('Chefe surge','Boss rises'),chefe_furia=('Chefe se enfurece','Boss rages'),chefe_cai=('Chefe cai','Boss falls'),lua=('Lua de Sangue','Blood Moon'),berrante=('Berrante toca','War horn sounds'),vitoria=('Vitória','Victory'),masmorra=('Porta da masmorra','Dungeon door'))
-_sj={};_nomes=sorted(f[:-4] for f in os.listdir(SOM) if f.endswith('.ogg'))
+_s92={};exec(compile('import os\n'+open(os.path.join(LOC,'sons92.py'),encoding='utf-8').read(),'sons92.py','exec'),dict(__name__='sons92',__file__=os.path.join(LOC,'sons92.py')),_s92) if 0 else None
+_t92=open(os.path.join(LOC,'sons92.py'),encoding='utf-8').read();_leg92=dict((m[0],m[1].split('|')) for m in re.findall(r"([a-z_]+)=\([a-z_]+,\d,\.\d+,'([^']+)'\)",_t92));open(R+'sons_troca.txt','w').write('\n'.join(re.search(r"TROCA='''(.*?)'''",_t92,re.S)[1].split())+'\n')
+_sj={};_nomes=sorted(f[:-4] for f in os.listdir(SOM) if f.endswith('.ogg') and '-' not in f)
+for n,(a,b) in sorted(_leg92.items()): # 9.2: cada som novo tem variações sorteadas pelo jogo
+    _v=sorted(f[:-4] for f in os.listdir(SOM) if f.startswith(n+'-'));assert _v,n
+    os.makedirs(R+f'assets/{M}/sounds',exist_ok=True)
+    for f in _v:shutil.copy(f'{SOM}/{f}.ogg',R+f'assets/{M}/sounds/{f}.ogg')
+    nv('legenda.'+n,a,b);_sj[n]={'subtitle':f'{M}.legenda.{n}','sounds':[f'{M}:{f}' for f in _v]}
 os.makedirs(R+f'assets/{M}/sounds',exist_ok=True)
 for n in _nomes:
     shutil.copy(f'{SOM}/{n}.ogg',R+f'assets/{M}/sounds/{n}.ogg')
     a,b=_leg.get(n) or ('Poder elemental','Elemental power');nv('legenda.'+n,a,b);_sj[n]={'subtitle':f'{M}.legenda.{n}','sounds':[f'{M}:{n}']}
 for f in sorted(os.listdir(os.path.join(LOC,'..','arte','musica'))): # trilhas das lutas: tocam em fluxo, sem legenda
     n=f[:-4];shutil.copy(os.path.join(LOC,'..','arte','musica',f),R+f'assets/{M}/sounds/{f}');_sj[n]={'sounds':[{'name':f'{M}:{n}','stream':True}]};_nomes.append(n)
-w(f'assets/{M}/sounds.json',_sj);open(R+'sons.txt','w').write('\n'.join(_nomes)+'\n')
+w(f'assets/{M}/sounds.json',_sj);open(R+'sons.txt','w').write('\n'.join(_nomes+sorted(_leg92))+'\n')
 # ---------- 1.8: mochilas (saíram na 4.5; os itens ficam só para devolver o conteúdo) ----------
 for i,(a,b) in enumerate((('Mochila de Ferro','Iron Backpack'),('Mochila de Ouro','Golden Backpack'),('Mochila de Diamante','Diamond Backpack'),('Mochila de Netherite','Netherite Backpack')),1):
     item_novo(f'mochila_{i}',a,b);cp(RP+f'textures/items/mochila_{i}.png',f'item/mochila_{i}.png')

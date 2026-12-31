@@ -120,7 +120,7 @@ IND.append(('guia.artefatos',capitulo(pt[f'{M}.guia.artefatos'],en[f'{M}.guia.ar
 IND.append(('guia.mundo',capitulo(pt[f'{M}.guia.mundo'],en[f'{M}.guia.mundo'],unidades(pt[f'{M}.guia.mundo.texto'],en[f'{M}.guia.mundo.texto']))))
 PL=json.load(open(R+'plantas.json'));_pl=[(k,v) for k,v in(PL.items() if isinstance(PL,dict) else [(x['nome'],x) for x in PL])]
 def lugar(k,mon=True):return tuple('\n'.join([f'§2§l{o[f"{M}.lugar.{k}"]}§r']+([f'§8{o[f"{M}.lugar.{k}.monstro"]}§r'] if mon else [])+[o[f'{M}.lugar.{k}.onde']])for o in(pt,en))
-_ar=[tuple(f'§2§l{o[f"{M}.lugar.{k}"]}§r\n{o[f"{M}.lu.{k}"]}.' for o in(pt,en)) for k in('mestre','colosso','soberano','hidra','tita_areia','senhor_brasas','devorador','forjador','rei_partido')]+[lugar('vila',False)]
+_ar=[tuple(f'§2§l{o[f"{M}.lugar.{k}"]}§r\n{o[f"{M}.lu.{k}"]}.' for o in(pt,en)) for k in('mestre','colosso','soberano','hidra','tita_areia','senhor_brasas','devorador','forjador','rei_partido','mestre_dojo')]+[lugar('vila',False)]
 _ok=[k for k,_ in _pl if f'{M}.lugar.{k}.monstro' in pt and f'{M}.lugar.{k}.onde' in pt]
 print('lugares no livro:',len(_ok))
 IND.append(('livro.lugares',capitulo(pt[f'{M}.livro.lugares'],en[f'{M}.livro.lugares'],_ar+[lugar(k) for k in _ok])))

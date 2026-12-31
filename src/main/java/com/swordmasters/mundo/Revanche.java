@@ -18,7 +18,7 @@ import java.util.List;
 public final class Revanche {
 	public static final int MAX = 10;
 	/** Quem aparece na aba Chefes, na ordem em que costumam ser enfrentados. */
-	public static final List<String> LISTA = List.of("arauto", "conde", "hidra", "mestre", "tita_areia", "guarda_inverno", "guarda_tempestade", "guarda_podridao", "guarda_cinzas", "guarda_lua", "guarda_crepusculo", "guarda_mares", "guarda_aurora", "guarda_abismo", "guarda_montanhas", "colosso", "senhor_brasas", "soberano_2", "devorador", "forjador", "rei_partido");
+	public static final List<String> LISTA = List.of("arauto", "conde", "mestre_dojo", "hidra", "mestre", "tita_areia", "guarda_inverno", "guarda_tempestade", "guarda_podridao", "guarda_cinzas", "guarda_lua", "guarda_crepusculo", "guarda_mares", "guarda_aurora", "guarda_abismo", "guarda_montanhas", "colosso", "senhor_brasas", "soberano_2", "devorador", "forjador", "rei_partido");
 
 	private Revanche() {}
 

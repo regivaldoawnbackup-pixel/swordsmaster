@@ -64,6 +64,7 @@
 5 senhor_brasas 1 essencia*3 coracao_vida*2
 5 devorador 1 essencia*4 cristal_mana*2
 5 forjador 1 essencia*8 coracao_vida*4
+4 mestre_dojo 1 essencia*1 coracao_vida*1
 5 mitica 1 essencia*5 joia_5*1
 5 caderno 1 essencia*6 joia_5*2
 5 cidadela 1 joia_5*1 essencia*6
