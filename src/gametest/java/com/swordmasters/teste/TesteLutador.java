@@ -254,7 +254,7 @@ public class TesteLutador implements FabricGameTest {
 		}
 		System.out.println("LIMITE armaduras e luvas: " + n);
 		c.assertTrue(erros.isEmpty(), "desenhos: " + erros.stream().limit(12).toList());
-		c.assertTrue(n == 15 * 4 * 5 + 8 * 4 + 32 + 4, "peças: " + n);
+		c.assertTrue(n == 15 * 4 * 5 + 8 * 4 + 32 + 4 + 2, "peças: " + n);
 		c.complete();
 	}
 

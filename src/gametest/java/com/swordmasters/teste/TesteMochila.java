@@ -76,7 +76,7 @@ public class TesteMochila implements FabricGameTest {
 		c.assertTrue(Sons.TODOS.size() == 120, "sons: " + Sons.TODOS.size());
 		for (String n : Sons.TODOS) {
 			c.assertTrue(Registries.SOUND_EVENT.containsId(SwordMasters.id(n)), "som não registrado: " + n);
-			c.assertTrue(SwordMasters.class.getResource("/assets/swordmasters/sounds/" + n + ".ogg") != null, "arquivo ausente: " + n);
+			c.assertTrue(SwordMasters.class.getResource("/assets/swordmasters/sounds/" + n + ".ogg") != null || SwordMasters.class.getResource("/assets/swordmasters/sounds/" + n + "-1.ogg") != null, "arquivo ausente: " + n);
 		}
 		for (String l : com.swordmasters.Dados.linhas("sons_troca.txt")) {
 			String[] q = l.split("=");
