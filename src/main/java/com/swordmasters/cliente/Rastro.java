@@ -69,7 +69,7 @@ final class Rastro {
 		l.removeIf(q -> agora - q.t > VIDA || agora < q.t);
 		if (corta) {
 			Matrix4f m = p.peek().getPositionMatrix();
-			float fim = o.alto() / 32, ini = fim * (guarda + (1 - guarda) * 0.30f);
+			float fim = o.alto() / 32, ini = fim * (guarda + (1 - guarda) * 0.42f);
 			Vector3f a = m.transformPosition(new Vector3f(ini, ini, 0.5f)), b = m.transformPosition(new Vector3f(fim, fim, 0.5f));
 			Ponto novo = novo(l, agora, olho.add(a.x, a.y, a.z), olho.add(b.x, b.y, b.z));
 			if (!l.isEmpty() && agora - l.getLast().t < 0.02f) l.set(l.size() - 1, novo);
@@ -83,24 +83,38 @@ final class Rastro {
 		desenha(l, vcp.getBuffer(RenderLayer.getEntityTranslucentEmissive(textura(el, agora))), agora, olho, VIDA, RAPIDO, el == null ? cor : 0xFFFFFF, el == null ? beira : 0xFFFFFF);
 	}
 
+	/** Um corte transversal da fita: a linha da lâmina, para que lado ela engorda, a força, a idade e o caminho andado. */
+	private record Fatia(Vec3d base, Vec3d ponta, Vec3d lado, float brilho, float idade, float caminho) {}
+
+	/** A força do corte em cada ponto é a média dos dois lados: a fita nasce e morre afinando, sem degrau. */
+	private static float forca(List<Ponto> l, int i, float rapido) {
+		float soma = 0;
+		int n = 0;
+		for (int j = Math.max(0, i - 1); j <= i && j + 1 < l.size(); j++) {
+			Ponto a = l.get(j), b = l.get(j + 1);
+			soma += (float) a.ponta.distanceTo(b.ponta) / Math.max(0.05f, b.t - a.t);
+			n++;
+		}
+		return n == 0 ? 0 : MathHelper.clamp((soma / n - rapido) / 0.9f, 0, 1);
+	}
+
 	private static void desenha(List<Ponto> l, VertexConsumer v, float agora, Vec3d olho, float vida, float rapido, int cor, int beira) {
 		for (int i = 0; i + 1 < l.size(); i++) {
 			Ponto a = l.get(Math.max(0, i - 1)), b = l.get(i), d = l.get(i + 1), f = l.get(Math.min(l.size() - 1, i + 2));
 			double anda = b.ponta.distanceTo(d.ponta);
 			if (anda < 0.01 || anda > 9) continue;
+			float f1 = forca(l, i, rapido), f2 = forca(l, i + 1, rapido);
+			if (f1 <= 0 && f2 <= 0) continue;
 			int n = MathHelper.clamp((int) Math.ceil(anda / 0.12), 1, 18);
-			float vai = (float) anda / Math.max(0.05f, d.t - b.t), forca = MathHelper.clamp((vai - rapido) / 0.7f, 0, 1);
-			if (forca <= 0) continue;
-			Vec3d[] antes = null;
-			float ka = 0, ia = 0, da = 0;
+			Fatia antes = null;
 			for (int s = 0; s <= n; s++) {
-				float x = s / (float) n, i2 = MathHelper.clamp((agora - MathHelper.lerp(x, b.t, d.t)) / vida, 0, 1), k = forca * brilho(1 - i2), d2 = MathHelper.lerp(x, b.d, d.d);
-				Vec3d[] q = {passa(a.base, b.base, d.base, f.base, x).subtract(olho), passa(a.ponta, b.ponta, d.ponta, f.ponta, x).subtract(olho)};
-				if (antes != null) fita(v, antes, q, ka, k, ia, i2, da, d2, cor, beira);
+				float x = s / (float) n, vivo = 1 - MathHelper.clamp((agora - MathHelper.lerp(x, b.t, d.t)) / vida, 0, 1), forte = MathHelper.lerp(x, f1, f2);
+				Vec3d base = passa(a.base, b.base, d.base, f.base, x).subtract(olho), ponta = passa(a.ponta, b.ponta, d.ponta, f.ponta, x).subtract(olho);
+				double x1 = Math.max(0, x - 0.05), x2 = Math.min(1, x + 0.05);
+				Vec3d rumo = passa(a.ponta, b.ponta, d.ponta, f.ponta, x2).subtract(passa(a.ponta, b.ponta, d.ponta, f.ponta, x1));
+				Fatia q = new Fatia(base, ponta, ponta.subtract(base).crossProduct(rumo).normalize(), forte * brilho(vivo), 1 - vivo * forte, MathHelper.lerp(x, b.d, d.d));
+				if (antes != null) fita(v, antes, q, cor, beira);
 				antes = q;
-				ka = k;
-				ia = i2;
-				da = d2;
 			}
 		}
 	}
@@ -157,20 +171,26 @@ final class Rastro {
 		return a.multiply(-0.5 * x3 + x2 - 0.5 * x).add(b.multiply(1.5 * x3 - 2.5 * x2 + 1)).add(c.multiply(-1.5 * x3 + 2 * x2 + 0.5 * x)).add(d.multiply(0.5 * x3 - 0.5 * x2));
 	}
 
-	/** A textura do corte: o fio na ponta da lâmina, o resto se desfazendo para dentro e para trás. */
-	private static void fita(VertexConsumer v, Vec3d[] a, Vec3d[] b, float ka, float kb, float ia, float ib, float da, float db, int cor, int beira) {
-		float[] onde = {0, 0.45f, 0.80f, 0.93f, 1}, alfa = {0.25f, 0.80f, 1, 1, 0.9f};
-		int[] tinta = {cor, cor, cor, beira, beira};
-		for (int i = 0; i < 4; i++) {
-			ponto(v, a, onde[i], alfa[i] * ka, ia, da, tinta[i]);
-			ponto(v, b, onde[i], alfa[i] * kb, ib, db, tinta[i]);
-			ponto(v, b, onde[i + 1], alfa[i + 1] * kb, ib, db, tinta[i + 1]);
-			ponto(v, a, onde[i + 1], alfa[i + 1] * ka, ia, da, tinta[i + 1]);
+	private static final float[] ONDE = {0, 0.40f, 0.74f, 0.90f, 1}, ALFA = {0, 0.55f, 0.90f, 1, 1}, GORDO = {0, 0.022f, 0.052f, 0.040f, 0};
+
+	/** Um gume com corpo: duas faces que engordam perto do fio e se fecham nas beiradas; a de baixo fica na sombra. */
+	private static void fita(VertexConsumer v, Fatia a, Fatia b, int cor, int beira) {
+		for (int face = 1; face >= -1; face -= 2) {
+			float luz = face > 0 ? 1 : 0.72f;
+			for (int i = 0; i < 4; i++) {
+				ponto(v, a, i, face, luz, cor, beira);
+				ponto(v, b, i, face, luz, cor, beira);
+				ponto(v, b, i + 1, face, luz, cor, beira);
+				ponto(v, a, i + 1, face, luz, cor, beira);
+			}
 		}
 	}
 
-	private static void ponto(VertexConsumer v, Vec3d[] q, float k, float alfa, float idade, float caminho, int cor) {
-		Vec3d o = q[0].lerp(q[1], k + (1 - k) * 0.85f * idade); // envelhecendo, a fita se recolhe para o fio: some como um gume, não como um vidro
-		v.vertex((float) o.x, (float) o.y, (float) o.z).color(cor >> 16 & 255, cor >> 8 & 255, cor & 255, (int) (255 * alfa)).texture(caminho / 2.6f, Math.min(0.98f, 0.02f + (1 - k) * (0.80f + 0.7f * idade))).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
+	private static void ponto(VertexConsumer v, Fatia q, int i, int face, float luz, int cor, int beira) {
+		// envelhecendo, a fita se recolhe para o fio e termina em ponta: uma lua fina, não uma folha
+		float k = ONDE[i], junto = k + (1 - k) * (float) Math.sqrt(q.idade) * 0.97f;
+		Vec3d o = q.base.lerp(q.ponta, junto).add(q.lado.multiply(face * GORDO[i] * (1 - q.idade) * Math.min(1.6, q.base.distanceTo(q.ponta))));
+		int c = i > 2 ? beira : cor;
+		v.vertex((float) o.x, (float) o.y, (float) o.z).color((int) ((c >> 16 & 255) * luz), (int) ((c >> 8 & 255) * luz), (int) ((c & 255) * luz), (int) (255 * ALFA[i] * MathHelper.clamp(q.brilho * 1.15f, 0, 1))).texture(q.caminho / 2.6f, Math.min(0.98f, 0.02f + (1 - k) * (0.80f + 0.18f * q.idade))).overlay(OverlayTexture.DEFAULT_UV).light(LightmapTextureManager.MAX_LIGHT_COORDINATE).normal(0, 1, 0);
 	}
 }
