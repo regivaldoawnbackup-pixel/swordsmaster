@@ -174,8 +174,8 @@ public final class Luvas {
 		if (o == null) return;
 		Vector3f d = new Vector3f(onde.x * l, onde.y, onde.z).sub(Pegada.COTOVELO).normalize();
 		d.x *= l;
-		// o dorso para cima e um pouco para fora: é o lado das placas, do emblema e das garras
-		Vector3f x = new Vector3f(-0.45f, -l * 0.9f, 0);
+		// o dorso virado para quem olha, meio de cima: é o lado das placas, do emblema e das garras
+		Vector3f x = new Vector3f(-0.18f, -l * 0.62f, -l * 0.78f);
 		x.sub(new Vector3f(d).mul(d.dot(x))).normalize();
 		p.push();
 		p.translate(onde.x, onde.y, onde.z);

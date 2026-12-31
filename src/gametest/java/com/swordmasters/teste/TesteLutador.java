@@ -258,6 +258,43 @@ public class TesteLutador implements FabricGameTest {
 		c.complete();
 	}
 
+	/** 9.1: a rasteira derruba, o pulo duplo é de quem é ágil, e as passivas valendo aparecem com a conta certa. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "movimento", tickLimit = 200)
+	public void movimento(TestContext c) {
+		PlayerEntity p = jogador(c, "guerreiro", 40);
+		c.getWorld().spawnEntity(p);
+		LivingEntity e = alvo(c, false);
+		e.setPosition(p.getPos().add(1, 0, 0));
+		c.assertTrue(!com.swordmasters.Movimento.mover(p, com.swordmasters.Movimento.PULA, 0), "guerreiro não pula duas vezes");
+		c.assertTrue(com.swordmasters.Movimento.mover(p, com.swordmasters.Movimento.DESLIZA, 270), "não deslizou");
+		c.assertTrue(!com.swordmasters.Movimento.mover(p, com.swordmasters.Movimento.DESLIZA, 270), "deslizou duas vezes seguidas");
+		Passo.em(c, 14, () -> {
+			c.assertTrue(e.getHealth() < 1024 && e.hasStatusEffect(net.minecraft.entity.effect.StatusEffects.SLOWNESS), "a rasteira não pegou: " + e.getHealth());
+			Ficha f = Niveis.de(p);
+			f.classe = "assassino";
+			f.nivel = 14;
+			c.assertTrue(!com.swordmasters.Movimento.agil(f), "pulo duplo antes do nível");
+			f.nivel = 15;
+			p.fallDistance = 9;
+			c.assertTrue(com.swordmasters.Movimento.mover(p, com.swordmasters.Movimento.PULA, 0) && p.fallDistance == 0, "pulo duplo do Assassino");
+			f.semMovimento = true;
+			c.assertTrue(Ficha.ler(f.gravar()).semMovimento && !com.swordmasters.Movimento.mover(p, com.swordmasters.Movimento.SOBE, 0), "a opção desliga");
+			f.semMovimento = false;
+			f.classe = "guerreiro";
+			f.nivel = 100;
+			p.setHealth(p.getMaxHealth());
+			for (int i = 0; i < 40; i++) p.tick();
+			for (int i = 0; i < 3; i++) com.swordmasters.classe.Passivas.acertar(p, e);
+			var l = com.swordmasters.classe.Passivas.ativas(p);
+			c.assertTrue(l.stream().anyMatch(x -> x.nome().equals("pa_guerreiro_0") && x.vezes() == 3 && x.falta() > 90), "passivas: " + l);
+			for (var x : l) c.assertTrue(abre("textures/habilidade/" + x.nome() + ".png") != null, "sem desenho: " + x.nome());
+			e.discard();
+			p.discard();
+			Niveis.esquecer(p.getUuid());
+			c.complete();
+		});
+	}
+
 	/** 9.1: cada arma tem o próprio desenho nas teclas do poder e do superpoder. */
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
 	public void teclas(TestContext c) {

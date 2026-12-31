@@ -1238,7 +1238,7 @@ public class Ensaio implements ClientModInitializer {
 					o.jumpKey.setPressed(false);
 				}
 			}));
-		}, 18, 22, 50, 100, 120);
+		}, 18, 22, 50, 100, 120, 152);
 		// os ícones do poder e do superpoder, e as passivas valendo
 		String[][] mao = {{"guerreiro", "espada_fogo_5"}, {"guerreiro", "espada_supremo_5"}, {"guardiao", "martelo_luz_2"}, {"lutador", "luva_dragao_2"}, {"arcano", "cajado_agua_2"}, {"guerreiro", "quebra_eras"}, {"assassino", "adaga_veneno_2"}, {"guerreiro", "espada_gelo_3"}};
 		for (int k = 0; k < mao.length; k++) {

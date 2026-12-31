@@ -168,11 +168,22 @@ def refaz(n,mats=None):
 
 # quem foi esculpido à mão já tem a própria pintura fina
 FORA_='soberano soberano_2 guarda_crepusculo guarda_podridao guarda_abismo guarda_aurora guarda_mares guarda_montanhas tita_eras tita_parte'.split()
+def acende(n,k):
+    """refaz a malha do brilho: só os lados que têm algum ponto aceso"""
+    d=open(AS+f'malhas/monstro/{n}.bin','rb').read();H,W=k.shape;t,i=struct.unpack_from('>i',d)[0],4;o=struct.pack('>i',t);S=np.pad(k.astype(int).cumsum(0).cumsum(1),((1,0),(1,0)))
+    for _ in range(t):
+        a=i;i+=2+struct.unpack_from('>h',d,i)[0]+2+24;c=struct.unpack_from('>i',d,i)[0];o+=d[a:i];i+=4;Q=np.frombuffer(d,'>f4',c*23,i).reshape(c,23);i+=c*92;m=[]
+        for q in Q:
+            u,v=q[3:20:5]*W,q[4:20:5]*H;x0,y0=int(u.min()+.02),int(v.min()+.02);x1,y1=min(W,max(x0+1,math.ceil(u.max()-.02))),min(H,max(y0+1,math.ceil(v.max()-.02)));m.append(S[y1,x1]-S[y0,x1]-S[y1,x0]+S[y0,x0]>0)
+        q=Q[np.array(m,bool)] if c else Q;o+=struct.pack('>i',len(q))+q.astype('>f4').tobytes()
+    open(AS+f'malhas/brilho/{n}.bin','wb').write(o)
 def tudo(mats):
     import json
     N=sorted(a[:-4] for a in os.listdir(AS+'textures/entity') if a.endswith('.png') and a[:-4] not in FORA_)
     for n in N:
-        o=refaz(n,mats.get(n));Image.fromarray(o).save(AS+f'textures/entity/{n}.png',optimize=True);b=AS+f'textures/entity/brilho/{n}.png'
-        if os.path.exists(b):
-            l=np.asarray(Image.open(b).convert('RGBA'));k=np.repeat(np.repeat(l[...,3:]>0,2,0),2,1);Image.fromarray(np.where(k,o,0).astype(np.uint8)).save(b,optimize=True)
+        o=refaz(n,mats.get(n));b=AS+f'textures/entity/brilho/{n}.png';semi=(o[...,3]>25)&(o[...,3]<200);k=semi.copy()
+        if os.path.exists(b):l=np.asarray(Image.open(b).convert('RGBA'));k|=np.repeat(np.repeat(l[...,3]>0,2,0),2,1)
+        o[semi,3]=255;Image.fromarray(o).save(AS+f'textures/entity/{n}.png',optimize=True)
+        if k.any(): # os olhos, veios e runas que na addon acendiam acendem aqui também
+            Image.fromarray(np.where(k[...,None],o,0).astype(np.uint8)).save(b,optimize=True);acende(n,k)
     print('pele nova:',len(N),'monstros')
