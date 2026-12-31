@@ -489,10 +489,10 @@ public final class GolpesCliente {
 		switch (forma) {
 			case "espinhos" -> {
 				if (d < 0 || d > 14) return;
-				chao(tex("rachadura"), r * 1.25f * sai(d / 3), 0.05f, cor, (int) (245 * f((14 - d) / 6)), s * 37);
+				chao(tex("rachadura"), r * 1.25f * sai(d / 3), 0.05f, cor, (int) (245 * f((14 - d) / 6)), Math.floorMod(s, 8) * 45);
 				int n = (int) (4 + r * r * 1.1f);
 				for (int i = 0; i < n; i++) {
-					float a = i * 2.4f + s, q = i == 0 ? 0 : r * 0.88f * MathHelper.sqrt((i + 0.3f) / n);
+					float a = i * 2.4f + Math.floorMod(s, 360), q = i == 0 ? 0 : r * 0.88f * MathHelper.sqrt((i + 0.3f) / n);
 					p.push();
 					p.translate(MathHelper.cos(a) * q, chaoEm(MathHelper.cos(a) * q, MathHelper.sin(a) * q), MathHelper.sin(a) * q);
 					espinho(el, sobe(d - i % 3 * 0.8f, 14) * (i == 0 ? 2.5f : 1.9f - q / r * 0.7f) * (0.8f + r * 0.1f), 0.36f + r * 0.08f, q / r * 34, a * 57.3f);
@@ -1422,6 +1422,7 @@ public final class GolpesCliente {
 	/** O que sai do chão: a forma e a pele são do elemento. */
 	private static void espinho(Elemento e, float alto, float largo, float tomba, float yaw) {
 		if (alto < 0.05f) return;
+		yaw = MathHelper.floorMod(yaw, 360); // a semente é enorme: sem isto, os senos perdem a precisão e a forma se desmancha
 		p.push();
 		p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-yaw));
 		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-tomba));
