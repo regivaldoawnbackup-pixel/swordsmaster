@@ -2473,7 +2473,38 @@ public class Ensaio implements ClientModInitializer {
 		}, p -> MinecraftClient.getInstance().execute(com.swordmasters.cliente.Figuras::comeca));
 	}
 
+	/** Três monstros andando na velocidade de verdade, com a câmera ao lado; no fim, param e batem. */
+	private void bichos(String n, List<String> quais) {
+		double[] v = quais.stream().mapToDouble(q -> 2.16 * Math.pow(Monstros.ESPECIES.get(q).velocidade(), 2)).toArray();
+		double vel = java.util.Arrays.stream(v).average().orElse(0.2), largo = quais.stream().mapToDouble(q -> Monstros.TIPOS.get(q).getWidth()).max().orElse(1), alto = quais.stream().mapToDouble(q -> Monstros.TIPOS.get(q).getHeight()).max().orElse(2);
+		double passo = Math.max(2.1, largo + 1.5), longe = Math.max(4.4, Math.max(passo * 1.75 + 0.6, alto * 1.7 + 1));
+		filme("z-bicho-" + n, Perspective.FIRST_PERSON, 0, 132, 2 / 3.0, (s, k) -> {
+			double t = Math.clamp(s * 20 - 10, 0, 50), x = -11 + passo + t * vel;
+			return new Vec3d[]{PALCO.add(x + 0.7, 0.5 + alto * 0.45, -longe), PALCO.add(x, alto * 0.42, 0)};
+		}, p -> {
+			hora(p, 4000);
+			ServerWorld w = p.getServer().getOverworld();
+			BlockPos c = BlockPos.ofFloored(PALCO);
+			for (int x = -2; x <= 2; x++) for (int z = -1; z <= 1; z++) w.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
+			caixa(w, c.add(-24, 0, -9), c.add(24, 12, 14), Blocks.AIR.getDefaultState());
+			caixa(w, c.add(-24, -3, -9), c.add(24, -1, 14), Blocks.GRASS_BLOCK.getDefaultState());
+			base = PALCO;
+			camera(p, w, PALCO.add(-11 + passo, 1, -longe), PALCO.add(-11 + passo, 1, 0));
+			for (int i = 0; i < quais.size(); i++) ator(w, quais.get(i), PALCO.add(-11 + i * passo, 0, 0), -90);
+		}, p -> com.swordmasters.Agenda.repetir(92, 1, i -> {
+			for (int j = 0; j < ATORES.size(); j++) {
+				Monstro m = ATORES.get(j);
+				if (i >= 10 && i < 60) m.setPosition(m.getX() + vel, m.getY(), m.getZ());
+				if (i == 62) m.setAttacking(true);
+				if (i == 64) AjudaChefe.animar(m, "prepara");
+				if (i == 64 + Monstro.aviso(m.especie)) m.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+			}
+		}));
+	}
+
 	private void roteiroColiseu() {
+		List<String> andam = Monstros.ESPECIES.values().stream().filter(e -> e.velocidade() > 0.08 && !e.id().startsWith("tita_") || e.id().equals("tita_areia")).sorted(java.util.Comparator.comparingDouble(e -> e.altura())).map(e -> e.id()).toList();
+		for (int i = 0; i < andam.size(); i += 3) bichos((i / 3 < 10 ? "0" : "") + i / 3, andam.subList(i, Math.min(andam.size(), i + 3)));
 		// os oito campeões contra o jogador, na arena de verdade
 		for (int i = 0; i < 8; i++) {
 			int n = i;
