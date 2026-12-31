@@ -227,10 +227,9 @@ public class TesteNovidades implements FabricGameTest {
 	/** 9.3: nenhum ataque pode aparecer com a textura quadriculada de quem falta. */
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
 	public void texturasDosAtaques(TestContext c) {
-		List<String> falta = new java.util.ArrayList<>(), quer = new java.util.ArrayList<>(List.of("aviso", "miolo", "seta", "feixe", "rasgo", "rasgo_0", "rasgo_3", "cupula", "disco", "coroa", "garra", "mordida", "corrente", "rachadura", "m_ouro", "m_couro", "m_meteoro", "m_nada"));
+		List<String> falta = new java.util.ArrayList<>(), quer = new java.util.ArrayList<>(List.of("aviso", "miolo", "seta", "feixe", "rasgo", "rasgo_0", "rasgo_3", "cupula", "disco", "coroa", "garra", "mordida", "corrente", "rachadura", "m_ouro", "m_couro", "ponta_osso", "m_meteoro", "m_nada"));
 		for (var e : com.swordmasters.Elemento.values()) {
 			for (String n : List.of("feixe", "rasgo", "cupula")) for (int k = 0; k < 4; k++) quer.add(n + "_" + e.id() + "_" + k);
-			for (int k = 0; k < 8; k++) quer.add("chama_" + e.id() + "_" + k);
 			for (String n : List.of("miolo_", "rachadura_", "ponta_", "m_")) quer.add(n + e.id());
 			quer.add("ponta_" + e.id() + "_luz");
 		}

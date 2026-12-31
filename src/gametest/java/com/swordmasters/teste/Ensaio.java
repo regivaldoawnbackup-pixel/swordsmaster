@@ -2837,6 +2837,39 @@ public class Ensaio implements ClientModInitializer {
 				if (t == 86) f.bate(false);
 			}));
 		}
+		// 9.3: a câmera dá a volta bem perto: o que for imagem colada aparece
+		String[] perto = {"FOGO espinhos", "GELO espinhos", "AGUA espinhos", "DRAGAO pilar", "FOGO meteoro", "RAIO cupula", "SOMBRA giro", "TERRA rachadura"};
+		anima("perto", 0, 420, 2 / 3.0, (s, k) -> {
+			double a = s * 1.5, r = 4.3;
+			return new Vec3d[]{PALCO.add(Math.sin(a) * r, 1.5 + 0.8 * Math.sin(s * 0.7), 1.5 - Math.cos(a) * r), PALCO.add(0, 0.8, 1.5)};
+		}, null, () -> com.swordmasters.cliente.Figuras.nova(null, null, null, PALCO.x, PALCO.y - 30, PALCO.z, 0, (f, t) -> {
+			int n = t / 34;
+			if (n >= perto.length || t % 34 != 0) return;
+			String[] x = perto[n].split(" ");
+			com.swordmasters.cliente.Figuras.golpe("zona", x[1], com.swordmasters.Elemento.valueOf(x[0]), PALCO.add(0, 0, 1.5), Vec3d.ZERO, 1.7f, x[1].equals("meteoro") ? 18 : 10, 14, 0);
+		}));
+		// 9.3: os golpes de perto dos bichos, de frente e devagar
+		String[][] deFrente = {{"lobo_gelo", "caranguejo"}, {"cao_infernal", "cavaleiro_fogo"}, {"basilisco", "viuva"}, {"planta", "carrasco"}};
+		for (int j = 0; j < deFrente.length; j++) {
+			String[] par = deFrente[j];
+			filme("z-bate-" + j, Perspective.FIRST_PERSON, 0, 130, 1 / 3.0, (s, k) -> new Vec3d[]{PALCO.add(2.6 - 5.2 * k, 1.5, -4.2), PALCO.add(0, 0.9, 0)}, p -> {
+				hora(p, 4000);
+				ServerWorld w = p.getServer().getOverworld();
+				BlockPos c = BlockPos.ofFloored(PALCO);
+				for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) w.getChunk((c.getX() >> 4) + x, (c.getZ() >> 4) + z);
+				caixa(w, c.add(-15, 0, -9), c.add(15, 12, 14), Blocks.AIR.getDefaultState());
+				caixa(w, c.add(-15, -3, -9), c.add(15, -1, 14), Blocks.GRASS_BLOCK.getDefaultState());
+				base = PALCO;
+				camera(p, w, PALCO.add(2.6, 1.5, -4.2), PALCO);
+				for (int i = 0; i < 2; i++) ator(w, par[i], PALCO.add(1.6 - i * 3.2, 0, 0.4), 180);
+			}, p -> com.swordmasters.Agenda.repetir(40, 1, i -> {
+				for (Monstro m : ATORES) {
+					if (i == 0) m.setAttacking(true);
+					if (i == 2 || i == 22) AjudaChefe.animar(m, "prepara");
+					if (i == 2 + Monstro.aviso(m.especie) || i == 22 + Monstro.aviso(m.especie)) m.swingHand(net.minecraft.util.Hand.MAIN_HAND);
+				}
+			}));
+		}
 		// 9.3: um elemento atrás do outro
 		com.swordmasters.Elemento[] ordem = {com.swordmasters.Elemento.FOGO, com.swordmasters.Elemento.GELO, com.swordmasters.Elemento.RAIO, com.swordmasters.Elemento.AGUA, com.swordmasters.Elemento.TERRA, com.swordmasters.Elemento.VENENO, com.swordmasters.Elemento.VENTO, com.swordmasters.Elemento.SOMBRA, com.swordmasters.Elemento.SANGUE, com.swordmasters.Elemento.DRAGAO};
 		anima("golpes", 0, 400, 2 / 3.0, (s, k) -> new Vec3d[]{PALCO.add(1.4 - 2.8 * k, 3.1, -5.4), PALCO.add(0.4 - 0.8 * k, 1.1, 0.8)}, null, () -> com.swordmasters.cliente.Figuras.nova(null, null, null, PALCO.x, PALCO.y - 30, PALCO.z, 0, (f, t) -> {

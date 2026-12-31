@@ -76,15 +76,6 @@ def corpo(el,H,W,f,nf,dens=1.):
     n=soma(el,(H,W),(cy*2,cx),2,f,nf);l=((Y+(n*6).astype(int))%8<1);return np.where(l,.95,.3+.5*n),.85+.15*l
 def feixe(el,f,nf=4):
     k,a=corpo(el,64,32,f,nf);return tinta(el,k,a)
-def chamas(el,nf=8,H=56,W=36):
-    """línguas de fogo: o ruído corre para cima e rasga a borda; a volta fecha sem pulo"""
-    y,x=np.mgrid[0:H,0:W];v=1-y/(H-1.);q=(x-W/2+.5)/(W/2);o=[]
-    A=soma('ch'+el,(H*2,W),(6,4),2);B=soma('cb'+el,(H*2,W),(10,6),2);C=soma('cc'+el,(H*2,W),(4,2),1)
-    for f in range(nf):
-        d=int(round(H*2*f/nf));a=np.roll(A,-d,0)[:H];b=np.roll(B,-d,0)[:H];c=np.roll(C,-d,0)[:H];z=q+(c-.5)*1.1*v
-        larg=.90*(1-v**1.5)**.8*(.62+.5*np.minimum(1,v*5));h=1-(np.abs(z)/np.maximum(larg,.02))**1.7-v*.35+(a-.5)*2.3*v**.8+(b-.5)*.9*v
-        k=np.clip(h*.95+.10,0,1);al=np.where(h>.06,np.clip(.62+h,0,1),0);al[-1]=al[-2];o.append(tinta(el,k,al))
-    return o
 def rasgo(el,f,nf=4,H=32,W=128):
     """a faixa do corte: em cima o fio, embaixo o que se desfaz; a cada quadro sobra menos"""
     y,x=np.mgrid[0:H,0:W];v=y/(H-1.);u=x/(W-1.);n=soma('r'+str(el),(H,W),(4,5),3);l=soma('rl'+str(el),(H,W),(10,3),2);g=f/(nf-1.)
@@ -223,11 +214,11 @@ def cabo(ouro,n=32):
     else:P=np.array([[38,20,14],[64,34,22],[96,52,32],[134,78,46],[168,108,66]],float);k=.45+.3*(b-.5)+.35*(((x+y)%8)<4)-.3*(((x+y)%8)==4)
     o=np.zeros((n,n,4));o[...,:3]=P[np.clip((k*5).astype(int),0,4)];o[...,3]=255;return o.astype(np.uint8)
 def tudo():
-    q=0;grava(cabo(True),'m_ouro');grava(cabo(False),'m_couro')
+    q=0;y,x=np.mgrid[0:64,0:48];b=soma('osso',(64,48),(10,4),3);P=np.array([[96,72,48],[158,128,92],[206,182,142],[238,222,190],[255,250,234]],float);k=.92-.55*(y/63.)**2+(b-.5)*.35-.10*(x%8==7);o=np.zeros((64,48,4));o[...,:3]=P[np.clip((k*5).astype(int),0,4)];o[...,3]=255;grava(o.astype(np.uint8),'ponta_osso')
+    grava(cabo(True),'m_ouro');grava(cabo(False),'m_couro')
     for el in EL:
         for f in range(4):
             grava(feixe(el,f),f'feixe_{el}_{f}');grava(rasgo(el,f),f'rasgo_{el}_{f}');grava(cupula(el,f),f'cupula_{el}_{f}');q+=3
-        for f,o in enumerate(chamas(el)):grava(o,f'chama_{el}_{f}');q+=1
         a,b=ponta(el);grava(a,f'ponta_{el}');grava(b,f'ponta_{el}_luz');grava(miolo(el),f'miolo_{el}');grava(rachadura(el),f'rachadura_{el}');grava(material(el),f'm_{el}');q+=5
     for n,o in dict(aviso=aviso(),miolo=fundo(),seta=seta(),garra=garra(),mordida=mordida(),disco=disco(),coroa=coroa(),corrente=corrente(),rachadura=rachadura(None),m_meteoro=meteoro()).items():grava(o,n);q+=1
     for f in range(4):grava(rasgo(None,f),f'rasgo_{f}')
@@ -239,7 +230,7 @@ def ver(arq):
         ims=[Image.fromarray(i) if isinstance(i,np.ndarray) else i for i in ims];ims=[i.resize((i.width*z,i.height*z),0) for i in ims];S=Image.new('RGB',(sum(i.width+4 for i in ims),max(i.height for i in ims)+4),(74,98,62));x=0
         for i in ims:S.paste(i,(x+2,2),i);x+=i.width+4
         L.append(S)
-    for el in (sys.argv[3:] or EL):cola([feixe(el,0),feixe(el,2),chamas(el)[0],chamas(el)[4],rasgo(el,0),rasgo(el,2),cupula(el,0),miolo(el),rachadura(el),*ponta(el),material(el)])
+    for el in (sys.argv[3:] or EL):cola([feixe(el,0),feixe(el,2),rasgo(el,0),rasgo(el,2),cupula(el,0),miolo(el),rachadura(el),*ponta(el),material(el)])
     cola([aviso(),fundo(),seta(),garra(),mordida(),disco(),coroa(),corrente(),rachadura(None),meteoro(),rasgo(None,0)])
     S=Image.new('RGB',(max(i.width for i in L),sum(i.height for i in L)));y=0
     for i in L:S.paste(i,(0,y));y+=i.height
