@@ -1112,9 +1112,9 @@ public class Ensaio implements ClientModInitializer {
 			}), 1, 14, 15 + (int) q[1] + 1, 15 + (int) q[2] + 1, 15 + (int) q[3] + 1);
 		}
 		// ---------- 9.2: quem não tem casa para a foto, em fila ----------
-		String[][] fila = {{"soldado", "guarda_vila", "cavaleiro_fogo", "cavaleiro_gelo"}, {"espectro", "mercador", "caravaneiro", "iris"}, {"enferrujado", "mimico", "basilisco", "planta"}, {"golem", "golem_cristal"}, {"lobo_gelo", "cao_infernal", "escorpiao", "rastejante_cristal"}};
-		for (int k = 0; k < fila.length * 2; k++) {
-			String[] n = fila[k / 2];
+		String[][] enfila = {{"soldado", "guarda_vila", "cavaleiro_fogo", "cavaleiro_gelo"}, {"espectro", "mercador", "caravaneiro", "iris"}, {"enferrujado", "mimico", "basilisco", "planta"}, {"golem", "golem_cristal"}, {"lobo_gelo", "cao_infernal", "escorpiao", "rastejante_cristal"}};
+		for (int k = 0; k < enfila.length * 2; k++) {
+			String[] n = enfila[k / 2];
 			boolean arma = k % 2 == 1;
 			ataque("fila-" + k / 2 + (arma ? "-arma" : ""), 0, p -> {
 				hora(p, 5000);
