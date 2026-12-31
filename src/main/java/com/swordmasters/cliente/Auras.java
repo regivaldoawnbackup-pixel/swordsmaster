@@ -162,7 +162,7 @@ final class Auras {
 			if (o < 0) continue;
 			Vector3f[] l = a.lamina(o);
 			Matrix4f x = a.matriz(o, p.peek().getPositionMatrix());
-			Rastro.monstro(m, f.osso, x.transformPosition(new Vector3f(l[0])), x.transformPosition(new Vector3f(l[1])), golpe, clara(f.po.cor()));
+			Rastro.monstro(m, f.osso, x.transformPosition(new Vector3f(l[0])), x.transformPosition(new Vector3f(l[1])), golpe, cor(m.especie.id()));
 		}
 	}
 

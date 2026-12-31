@@ -103,7 +103,7 @@ public final class Arma3D {
 		boolean corta = esquerda ? e.handSwinging && e.preferredHand == net.minecraft.util.Hand.OFF_HAND : dentro ? Pegada.cortando(e) : Postura.golpeando(e, MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(true)) > 0.12f;
 		CorpoMonstro.Rastro unico = CorpoMonstro.rastro(s.getItem());
 		int cor = unico != null ? unico.cor() : Auras.claro(Fisica.elemento(s.getItem())), beira = unico != null ? unico.outra() : 0xFFFFFF;
-		Rastro.desenhar(p, vcp, e, esquerda, dentro, a.ossos[0], Pegada.batedor(s.getItem()) || Postura.haste(s.getItem()) || Postura.foice(s.getItem()) ? 0.62f : 0.34f, corta, cor, beira);
+		Rastro.desenhar(p, vcp, e, esquerda, dentro, a.ossos[0], Pegada.batedor(s.getItem()) || Postura.haste(s.getItem()) || Postura.foice(s.getItem()) ? 0.62f : 0.34f, corta, unico != null ? null : Fisica.elemento(s.getItem()), cor, beira);
 	}
 
 	/** As mesmas posições do escudo do jogo, com o modelo de cada elemento. */

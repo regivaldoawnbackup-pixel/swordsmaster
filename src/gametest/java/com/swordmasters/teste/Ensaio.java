@@ -1112,6 +1112,24 @@ public class Ensaio implements ClientModInitializer {
 				}
 			}), 1, 14, 15 + (int) q[1] + 1, 15 + (int) q[2] + 1, 15 + (int) q[3] + 1);
 		}
+		// ---------- 9.3: cada ataque com a textura do elemento ----------
+		for (var el : com.swordmasters.Elemento.values()) for (int v = 0; v < 2; v++) {
+			int q = v;
+			corpo("tex-" + el.id() + "-" + v, 0, 7.6, 2.4, () -> {
+				Vec3d z = Vec3d.ZERO, c = PALCO.add(0, 0, 1);
+				if (q == 0) {
+					com.swordmasters.cliente.Figuras.golpe("zona", "espinhos", el, c.add(5, 0, 0), z, 1.7f, 12, 14, 0);
+					com.swordmasters.cliente.Figuras.golpe("zona", "pilar", el, c.add(1.4, 0, 0), z, 1.5f, 12, 14, 0);
+					com.swordmasters.cliente.Figuras.golpe("zona", "queda", el, c.add(-1.9, 0, 0), c.add(-1.9, 0, 0), 1.5f, 18, 14, 0);
+					com.swordmasters.cliente.Figuras.golpe("zona", "giro", el, c.add(-5, 0, 0), z, 1.7f, 12, 14, 0);
+				} else {
+					com.swordmasters.cliente.Figuras.golpe("zona", "cupula", el, c.add(4.6, 0, 0), z, 2, 12, 14, 0);
+					com.swordmasters.cliente.Figuras.golpe("raio", "", el, c.add(1.6, 0.6, 1.6), new Vec3d(-4.5, 0.6, 0), 0.6f, 12, 10, 0);
+					com.swordmasters.cliente.Figuras.golpe("zona", "espada", el, c.add(-5.2, 0, 0), z, 1.6f, 12, 14, 0);
+					com.swordmasters.cliente.Figuras.golpe("poca", "", el, c.add(-1.2, 0, -1.6), z, 1.7f, 8, 40, 0);
+				}
+			}, 9, 14, 17, 21);
+		}
 		// ---------- 9.2: quem não tem casa para a foto, em fila ----------
 		String[][] enfila = {{"soldado", "guarda_vila", "cavaleiro_fogo", "cavaleiro_gelo"}, {"espectro", "mercador", "caravaneiro", "iris"}, {"enferrujado", "mimico", "basilisco", "planta"}, {"golem", "golem_cristal"}, {"lobo_gelo", "cao_infernal", "escorpiao", "rastejante_cristal"}};
 		for (int k = 0; k < enfila.length * 2; k++) {

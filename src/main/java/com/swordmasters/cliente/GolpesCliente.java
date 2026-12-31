@@ -97,6 +97,30 @@ public final class GolpesCliente {
 		return TEXTURAS.computeIfAbsent(n, k -> SwordMasters.id("textures/golpe/" + k + ".png"));
 	}
 
+	// ---------- a textura do elemento ----------
+	/** O que cada elemento tem com desenho próprio, e em quantos quadros. */
+	private static final Map<String, Integer> PROPRIAS = Map.of("feixe", 4, "rasgo", 4, "cupula", 4, "miolo", 1, "rachadura", 1);
+	private static final Map<Identifier, String> NOMES = new HashMap<>();
+	private static boolean vestiu;
+
+	/** Quando a tinta é a cor do elemento, entra o desenho dele, já colorido; para as outras cores, o desenho neutro tingido. */
+	private static Identifier veste(Identifier t, int cor) {
+		vestiu = false;
+		if (vivo == null) return t;
+		String n = NOMES.computeIfAbsent(t, k -> k.getPath().substring(k.getPath().lastIndexOf('/') + 1).replace(".png", ""));
+		Integer q = PROPRIAS.get(n);
+		if (q == null) return t;
+		vestiu = (cor & 0xFFFFFF) == vivo.cor;
+		Golpe g = vivo.g;
+		int k = q == 1 ? 0 : n.equals("rasgo") ? MathHelper.clamp((int) ((idadeAgora - g.espera()) / (g.tipo().equals("corte") ? 7 : 9) * 4), 0, 3) : (int) (idadeAgora / 2) & 3;
+		if (!vestiu) return n.equals("rasgo") ? tex("rasgo_" + k) : t;
+		return tex(n + "_" + g.elemento().id() + (q == 1 ? "" : "_" + k));
+	}
+
+	private static int tinta(int cor) {
+		return vestiu ? cor | 0xFFFFFF : cor;
+	}
+
 	private static float f(float t) {
 		return MathHelper.clamp(t, 0, 1);
 	}
@@ -281,6 +305,7 @@ public final class GolpesCliente {
 			p.push();
 			p.translate(v.g.pos().x - cam.x, v.g.pos().y - cam.y, v.g.pos().z - cam.z);
 			vivo = v;
+			idadeAgora = t;
 			double fx = v.g.pos().x - cam.x, fy = cam.y - v.g.pos().y, fz = v.g.pos().z - cam.z, alcance = v.g.raio() + 0.6;
 			perto = mc.options.getPerspective().isFirstPerson() && fx * fx + fz * fz < (v.lado + 4) * (v.lado + 4);
 			dentro = perto && fx * fx + fz * fz < alcance * alcance && fy > -2 && fy < 14;
@@ -288,7 +313,9 @@ public final class GolpesCliente {
 			um(mc, v, t, delta, cam);
 			p.pop();
 		}
+		soltarPontas();
 		perto = dentro = false;
+		vivo = null;
 		tintas = null;
 		p = null;
 	}
@@ -380,7 +407,7 @@ public final class GolpesCliente {
 				else {
 					float k = 1 - f(d / g.dura());
 					feixe(g.d(), r * (0.4f + k), cor, (int) (255 * k), t);
-					feixe(g.d(), r * 0.45f * (0.4f + k), 0xFFFFFF, (int) (255 * k), t * 1.7f);
+					feixe(g.d(), r * 0.3f * (0.4f + k), 0xFFFFFF, (int) (200 * k), t * 1.7f);
 				}
 			}
 			case "corte" -> corte(mc, g, cor, t, delta, cam);
@@ -442,7 +469,7 @@ public final class GolpesCliente {
 					p.translate(0, 1.1f, 0);
 					p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-a0 * 57.3f - 180));
 					arco(r * 0.35f, r, 180 * sai((d + 1) / 4), 34, cor, (int) (255 * some));
-					arco(r * 0.8f, r * 1.02f, 180 * sai((d + 1) / 4), 34, 0xFFFFFF, (int) (235 * some));
+					arco(r * 0.92f, r * 1.01f, 180 * sai((d + 1) / 4), 34, 0xFFFFFF, (int) (215 * some));
 					p.pop();
 					setor(tex("feixe"), 0.2f, r, 0.07f, a0, 3.1416f, 28, cor, (int) (170 * some), (int) (220 * some));
 				}
@@ -457,6 +484,7 @@ public final class GolpesCliente {
 		switch (forma) {
 			case "espinhos" -> {
 				if (d < 0 || d > 14) return;
+				chao(tex("rachadura"), r * 1.25f * sai(d / 3), 0.05f, cor, (int) (245 * f((14 - d) / 6)), s * 37);
 				int n = (int) (4 + r * r * 1.1f);
 				for (int i = 0; i < n; i++) {
 					float a = i * 2.4f + s, q = i == 0 ? 0 : r * 0.88f * MathHelper.sqrt((i + 0.3f) / n);
@@ -469,8 +497,8 @@ public final class GolpesCliente {
 			case "pilar" -> {
 				if (d < -1 || d > 14) return;
 				float k = f((d + 1) / 2), some = 1 - f((d - 3) / 11);
-				coluna(r * 0.72f * k * (0.5f + some * 0.5f), 11, cor, (int) (150 * some), t);
-				coluna(r * 0.4f * k * some, 13, 0xFFFFFF, (int) (230 * some), t * 1.6f);
+				coluna(r * 0.72f * k * (0.5f + some * 0.5f), 11, cor, (int) (235 * some), t);
+				coluna(r * 0.34f * k * some, 13, 0xFFFFFF, (int) (150 * some), t * 1.6f);
 				chao(tex("miolo"), r * 1.25f * sai(d / 5), 0.06f, cor, (int) (200 * some), t * 4);
 			}
 			case "relampago" -> {
@@ -513,20 +541,17 @@ public final class GolpesCliente {
 					float z = 0.55f + r * 0.22f;
 					cauda(q, queda(Vec3d.ZERO, s, Math.max(0, k - 0.22f), 16), z * 1.5f, 0xFF7A20, 210, olho);
 					cauda(q, queda(Vec3d.ZERO, s, Math.max(0, k - 0.13f), 16), z * 0.9f, 0xFFF0A0, 240, olho);
+					p.push(); // a labareda aponta para o lado de onde ele veio
+					p.translate(q.x, q.y, q.z);
+					virar(queda(Vec3d.ZERO, s, Math.max(0, k - 0.05f), 16).subtract(q));
+					p.translate(0, -z * 0.7f, 0);
+					chama(Elemento.FOGO, z * 1.75f, z * 4.6f, t, s, 235);
+					p.pop();
 					p.push();
 					p.translate(q.x, q.y, q.z);
 					p.multiply(RotationAxis.POSITIVE_X.rotationDegrees(t * 13));
 					p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(t * 9));
-					VertexConsumer b = duro(tex("m_meteoro"));
-					for (int i = 0; i < 4; i++) { // pedra irregular: caixas tortas umas dentro das outras
-						p.push();
-						p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(i * 47));
-						p.multiply(RotationAxis.POSITIVE_X.rotationDegrees(i * 31));
-						p.translate((acaso(s + i) - 0.5f) * z * 0.5f, (acaso(s + i * 3) - 0.5f) * z * 0.5f, 0);
-						float g = z * (0.82f - i * 0.07f);
-						caixa(b, 0, 0, 0, g, g * (0.7f + acaso(s + i * 7) * 0.3f), g * 0.85f, 0xFFFFFFFF);
-						p.pop();
-					}
+					rocha(z * 1.05f, s);
 					p.pop();
 				} else {
 					marca(r * 1.25f, 0xFF7A20, d);
@@ -843,8 +868,8 @@ public final class GolpesCliente {
 			if (aviso) feixe(v, 0.07f, 0xFFE9A0, (int) (120 + 100 * f(t / e)), t);
 			else {
 				float z = 0.62f * sai((t - e) / 4) * some;
-				feixe(v, z, cor, (int) (150 * some), t);
-				feixe(v, z * 0.5f, 0xFFFFFF, (int) (240 * some), t * 1.6f);
+				feixe(v, z, cor, (int) (235 * some), t);
+				feixe(v, z * 0.36f, 0xFFFFFF, (int) (190 * some), t * 1.6f);
 				p.push();
 				p.translate(v.x, 0, v.z);
 				p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(t * 20));
@@ -910,10 +935,10 @@ public final class GolpesCliente {
 		p.push();
 		p.translate(g.d().x * 0.5, alto, g.d().z * 0.5);
 		virar(g.d().add(0, -0.09, 0));
-		VertexConsumer b = luz(tex("feixe"));
 		for (int c = 0; c < 2; c++) { // cone de fora e o miolo claro
+			VertexConsumer b = luz(veste(tex("feixe"), c == 0 ? cor : 0xFFFFFF));
 			float l = g.raio() * k * (c == 0 ? 1 : 0.7f), r1 = 0.16f, r2 = (c == 0 ? 1.9f : 0.9f) * k;
-			int q = argb(c == 0 ? cor : 0xFFFFFF, (int) ((c == 0 ? 170 : 200) * some)), q2 = argb(c == 0 ? cor : 0xFFFFFF, (int) ((c == 0 ? 50 : 0) * some));
+			int q = tinta(argb(c == 0 ? cor : 0xFFFFFF, (int) ((c == 0 ? 235 : 120) * some))), q2 = tinta(argb(c == 0 ? cor : 0xFFFFFF, (int) ((c == 0 ? 90 : 0) * some)));
 			for (int i = 0; i < 10; i++) {
 				float a = i * 0.6283f + d * 0.2f, a2 = a + 0.6283f, u = i / 5f, vv = -d * 0.16f;
 				MatrixStack.Entry m = p.peek();
@@ -1043,8 +1068,8 @@ public final class GolpesCliente {
 				float abre = 170 * sai(t / 4), giro = (g.quem() + tickDe(t)) % 2 == 0 ? 48 : -48;
 				p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(giro));
 				p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-85));
-				arco(r * 0.45f, r * 1.3f, abre, 18, cor, (int) (255 * some));
-				arco(r * 0.95f, r * 1.34f, abre, 18, 0xFFFFFF, (int) (230 * some));
+				arco(r * 0.40f, r * 1.32f, abre, 22, cor, (int) (255 * some));
+				arco(r * 1.16f, r * 1.32f, abre, 18, 0xFFFFFF, (int) (200 * some));
 			}
 		}
 		p.pop();
@@ -1155,9 +1180,9 @@ public final class GolpesCliente {
 
 	private static void deitar(Identifier t, float r, float y, int cor, int a, float giro) {
 		if (r <= 0.01f || a < 4) return;
-		VertexConsumer b = luz(t);
+		VertexConsumer b = luz(veste(t, cor));
 		MatrixStack.Entry m = p.peek();
-		int c = argb(cor, a);
+		int c = tinta(argb(cor, a));
 		float g = giro * 0.017453f, co = MathHelper.cos(g) / (2 * r), si = MathHelper.sin(g) / (2 * r), alcance = r * (Math.abs(MathHelper.cos(g)) + Math.abs(MathHelper.sin(g)));
 		boolean plano = !colado;
 		if (colado) {
@@ -1250,9 +1275,9 @@ public final class GolpesCliente {
 	/** Tira no chão na direção (dx, dz), de z1 a z2, subindo e descendo com ele. */
 	private static void tapete(Identifier t, float dx, float dz, float l, float z1, float z2, float y, int cor, int a, float corre, float tile) {
 		if (z2 - z1 < 0.02f || a < 4) return;
-		VertexConsumer b = luz(t);
+		VertexConsumer b = luz(veste(t, cor));
 		MatrixStack.Entry m = p.peek();
-		int c = argb(cor, a), faixas = Math.max(1, Math.round(l * 2));
+		int c = tinta(argb(cor, a)), faixas = Math.max(1, Math.round(l * 2));
 		for (float z = z1; z < z2; z += 0.5f) for (int f = 0; f < faixas; f++) {
 			float e = Math.min(z2, z + 0.5f), x1 = -l + 2 * l * f / faixas, x2 = -l + 2 * l * (f + 1) / faixas, xm = (x1 + x2) / 2, zm = (z + e) / 2, h = relevo(dz * xm + dx * zm, -dx * xm + dz * zm);
 			if (Float.isNaN(h)) continue;
@@ -1268,9 +1293,9 @@ public final class GolpesCliente {
 	/** Tira solta para +z, de z1 a z2. */
 	private static void tapete(Identifier t, float l, float z1, float z2, float y, int cor, int a, float corre, float tile) {
 		if (z2 - z1 < 0.02f || a < 4) return;
-		VertexConsumer b = luz(t);
+		VertexConsumer b = luz(veste(t, cor));
 		MatrixStack.Entry m = p.peek();
-		int c = argb(cor, a);
+		int c = tinta(argb(cor, a));
 		float v1 = -(z1 / tile) + corre, v2 = -(z2 / tile) + corre;
 		ponto(b, m, -l, y, z1, 0, v1, c, 0, 1, 0);
 		ponto(b, m, -l, y, z2, 0, v2, c, 0, 1, 0);
@@ -1289,7 +1314,9 @@ public final class GolpesCliente {
 	/** Pedaço de anel deitado; a1 e a2 são a força na borda de dentro e na de fora. */
 	private static void setor(Identifier t, float r1, float r2, float y, float a0, float abre, int n, int cor, int a1, int a2) {
 		if (r2 - r1 < 0.01f || a1 < 4 && a2 < 4) return;
-		VertexConsumer b = luz(t);
+		vestiu = false;
+		VertexConsumer b = luz(r2 - r1 < 0.5f && t == tex("feixe") ? t : veste(t, cor)); // as bordas dos avisos ficam lisas, para ler de longe
+		if (vestiu) cor = 0xFFFFFF;
 		MatrixStack.Entry m = p.peek();
 		float du = abre * r2 / 2f / n, vv = r2 - r1 < 1 ? r2 - r1 : MathHelper.clamp((r2 - r1) / 2, 1, 8);
 		int faixas = colado ? Math.max(1, MathHelper.ceil((r2 - r1) / 1.5f)) : 1;
@@ -1314,7 +1341,8 @@ public final class GolpesCliente {
 	/** Lâmina de luz em arco, no plano do chão, começando em +x. */
 	private static void arco(float r1, float r2, float graus, int n, int cor, int a) {
 		if (graus < 2 || a < 4) return;
-		VertexConsumer b = luz(tex("rasgo"));
+		VertexConsumer b = luz(veste(tex("rasgo"), cor));
+		if (vestiu) cor = 0xFFFFFF;
 		MatrixStack.Entry m = p.peek();
 		float g = graus * 0.017453f;
 		for (int i = 0; i < n; i++) {
@@ -1355,19 +1383,185 @@ public final class GolpesCliente {
 		ponto(b, m, dx, dy, dz, u, v, cor, nx, ny, nz);
 	}
 
-	/** Ponta de blocos empilhados que afina, inclinada para fora. */
+	// ---------- as pontas: cristal, pedra, garra, jato, redemoinho ou lâmina, conforme o elemento ----------
+	private enum Forma { CRISTAL, PEDRA, GARRA, JATO, REDEMOINHO, LAMINA }
+
+	/** Uma ponta à espera de ser desenhada: juntas por textura, custam muito menos. */
+	private record Ponta(org.joml.Matrix4f onde, org.joml.Matrix3f normal, Elemento e, Forma forma, float alto, float largo, int s, float idade, boolean perto, boolean dentro, boolean solta) {}
+
+	private static final List<Ponta> FILA = new ArrayList<>();
+	/** Altura e largura de cada perfil, do pé à ponta. */
+	private static final float[] CRISTAL = {-0.06f, 0.62f, 0.16f, 1, 0.66f, 0.80f, 1, 0}, PEDRA = {-0.06f, 1.1f, 0.22f, 0.92f, 0.52f, 0.70f, 0.80f, 0.36f, 1, 0.05f}, GARRA = {-0.06f, 1, 0.2f, 0.88f, 0.42f, 0.68f, 0.64f, 0.45f, 0.84f, 0.22f, 1, 0}, LAMINA = {-0.06f, 0.92f, 0.70f, 1, 0.86f, 0.70f, 1, 0};
+	private static float idadeAgora;
+
+	private static Forma forma(Elemento e) {
+		return switch (e) {
+			case TERRA, FOGO -> Forma.PEDRA;
+			case VENENO, SANGUE, SOMBRA, WITHER -> Forma.GARRA;
+			case AGUA -> Forma.JATO;
+			case VENTO -> Forma.REDEMOINHO;
+			case TRINDADE -> Forma.LAMINA;
+			default -> Forma.CRISTAL;
+		};
+	}
+
+	private static boolean arde(Elemento e) {
+		return e == Elemento.FOGO || e == Elemento.DRAGAO || e == Elemento.SOMBRA || e == Elemento.VAZIO;
+	}
+
+	private static void guarda(Elemento e, Forma f, float alto, float largo, int s, boolean solta) {
+		var m = p.peek();
+		FILA.add(new Ponta(new org.joml.Matrix4f(m.getPositionMatrix()), new org.joml.Matrix3f(m.getNormalMatrix()), e, f, alto, largo, s, idadeAgora, perto, dentro, solta));
+	}
+
+	/** O que sai do chão: a forma e a pele são do elemento. */
 	private static void espinho(Elemento e, float alto, float largo, float tomba, float yaw) {
 		if (alto < 0.05f) return;
 		p.push();
 		p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-yaw));
 		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-tomba));
-		VertexConsumer b = duro(tex("m_" + e.id()));
-		float h = alto / 4;
-		for (int i = 0; i < 4; i++) {
-			float l = largo * 0.5f * (1 - i * 0.24f);
-			caixa(b, 0, h * (i + 0.5f) - 0.1f, 0, l, h * 0.52f, l, 0xFFFFFFFF);
-		}
+		guarda(e, forma(e), alto, largo * 0.56f, (int) (yaw * 13 + largo * 101), false);
 		p.pop();
+	}
+
+	/** Todas as pontas deste quadro, uma textura de cada vez: a pele, o que acende nela e o que arde em volta. */
+	private static void soltarPontas() {
+		if (FILA.isEmpty()) return;
+		FILA.sort(java.util.Comparator.comparing(Ponta::e));
+		for (int passe = 0; passe < 3; passe++) for (Ponta q : FILA) {
+			perto = q.perto;
+			dentro = q.dentro;
+			p.push();
+			p.peek().getPositionMatrix().set(q.onde);
+			p.peek().getNormalMatrix().set(q.normal);
+			String el = q.e.id();
+			switch (q.forma) {
+				case JATO -> {
+					if (passe == 2) jato(q, tex("feixe_" + el + "_" + ((int) (q.idade / 1.5f) & 3)));
+				}
+				case REDEMOINHO -> {
+					if (passe == 2) redemoinho(q, tex("feixe_" + el + "_" + ((int) (q.idade / 1.5f) & 3)));
+				}
+				default -> {
+					if (passe == 0) corpoDe(q, duro(tex("ponta_" + el)), 1, 0xFFFFFFFF);
+					else if (passe == 1) {
+						if (q.e != Elemento.TERRA && q.e != Elemento.WITHER) corpoDe(q, luz(tex("ponta_" + el + "_luz")), 1.02f, argb(0xFFFFFF, (int) (205 + 50 * MathHelper.sin(q.idade * 0.7f + q.s))));
+					} else if (arde(q.e)) chama(q.e, q.largo * (q.e == Elemento.FOGO ? 2.3f : 1.9f), q.alto * (q.e == Elemento.FOGO ? 1.45f : 1.1f), q.idade, q.s, q.e == Elemento.FOGO ? 245 : 170);
+				}
+			}
+			p.pop();
+		}
+		FILA.clear();
+		perto = dentro = false;
+	}
+
+	private static void corpoDe(Ponta q, VertexConsumer b, float mais, int cor) {
+		switch (q.forma) {
+			case PEDRA -> {
+				float alto = q.e == Elemento.FOGO && !q.solta ? q.alto * 0.72f : q.alto;
+				prisma(b, PEDRA, 5, alto, q.largo * mais, 0.10f, 0.42f, 1, q.s, cor);
+				if (!q.solta) lascas(b, q, PEDRA, 5, alto, mais, 0.42f, cor);
+			}
+			case GARRA -> {
+				prisma(b, GARRA, 6, q.alto, q.largo * 0.92f * mais, q.solta ? 0 : 0.30f, 0.12f, 1, q.s, cor);
+				if (!q.solta) lascas(b, q, GARRA, 6, q.alto, mais, 0.12f, cor);
+			}
+			case LAMINA -> prisma(b, LAMINA, 4, q.alto, q.largo * mais, 0, 0, 0.30f, q.s, cor);
+			default -> {
+				prisma(b, CRISTAL, 6, q.alto, q.largo * 0.94f * mais, 0, 0.14f, 1, q.s, cor);
+				if (!q.solta) lascas(b, q, CRISTAL, 6, q.alto, mais, 0.14f, cor);
+			}
+		}
+	}
+
+	/** Duas ou três pontas menores nascendo do mesmo pé. */
+	private static void lascas(VertexConsumer b, Ponta q, float[] perfil, int lados, float alto, float mais, float torto, int cor) {
+		int n = 2 + (q.s & 1);
+		for (int i = 0; i < n; i++) {
+			float k = 0.34f + 0.26f * acaso(q.s + i * 17);
+			p.push();
+			p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(i * 360f / n + 70 * acaso(q.s + i * 5)));
+			p.translate(q.largo * 0.55f, 0, 0);
+			p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(-22 - 20 * acaso(q.s + i * 11)));
+			prisma(b, perfil, lados, alto * k, q.largo * (0.40f + 0.3f * k) * mais, perfil == GARRA ? 0.25f : 0, torto, 1, q.s + i * 31, cor);
+			p.pop();
+		}
+	}
+
+	/** Um sólido facetado que afina: curva empurra a ponta para o lado, torto desiguala os cantos, chato aperta a espessura. */
+	private static void prisma(VertexConsumer b, float[] perfil, int lados, float alto, float r, float curva, float torto, float chato, int s, int cor) {
+		MatrixStack.Entry m = p.peek();
+		for (int j = 0; j + 3 < perfil.length; j += 2) {
+			float h1 = perfil[j] * alto, h2 = perfil[j + 2] * alto, k1 = perfil[j], k2 = perfil[j + 2], d1 = curva * alto * k1 * Math.abs(k1), d2 = curva * alto * k2 * k2, v1 = Math.min(1, (alto - h1) / 2.4f), v2 = Math.min(1, (alto - h2) / 2.4f);
+			for (int i = 0; i < lados; i++) {
+				float a = i * 6.2832f / lados, c = (i + 1) * 6.2832f / lados, meio = (a + c) / 2;
+				float r1 = r * perfil[j + 1] * canto(s, i, j, torto, lados), r2 = r * perfil[j + 1] * canto(s, i + 1, j, torto, lados), r3 = r * perfil[j + 3] * canto(s, i + 1, j + 2, torto, lados), r4 = r * perfil[j + 3] * canto(s, i, j + 2, torto, lados);
+				float nx = MathHelper.cos(meio) * chato, nz = MathHelper.sin(meio), ny = r * (perfil[j + 1] - perfil[j + 3]) / Math.max(0.05f, h2 - h1), n = MathHelper.sqrt(nx * nx + ny * ny + nz * nz), u1 = (float) i / lados, u2 = (float) (i + 1) / lados;
+				nx /= n;
+				ny /= n;
+				nz /= n;
+				ponto(b, m, d1 + MathHelper.cos(a) * r1, h1, MathHelper.sin(a) * r1 * chato, u1, v1, cor, nx, ny, nz);
+				ponto(b, m, d2 + MathHelper.cos(a) * r4, h2, MathHelper.sin(a) * r4 * chato, u1, v2, cor, nx, ny, nz);
+				ponto(b, m, d2 + MathHelper.cos(c) * r3, h2, MathHelper.sin(c) * r3 * chato, u2, v2, cor, nx, ny, nz);
+				ponto(b, m, d1 + MathHelper.cos(c) * r2, h1, MathHelper.sin(c) * r2 * chato, u2, v1, cor, nx, ny, nz);
+			}
+		}
+	}
+
+	private static float canto(int s, int i, int j, float torto, int lados) {
+		return 1 + (acaso(s + i % lados * 7 + j * 3) - 0.5f) * 2 * torto;
+	}
+
+	/** Água que irrompe: a coluna engrossa e afina, e em cima se abre e cai. */
+	private static void jato(Ponta q, Identifier t) {
+		VertexConsumer b = luz(t);
+		MatrixStack.Entry m = p.peek();
+		int n = 8;
+		for (int c = 0; c < 2; c++) {
+			float[] h = {0, 0.18f, 0.45f, 0.74f, 0.92f, 1, 0.80f}, r = {1.45f, 0.86f, 0.66f, 0.74f, 1.05f, 1.75f, 2.35f};
+			float z = c == 0 ? 1 : 0.62f;
+			for (int j = 0; j + 1 < h.length; j++) {
+				int a1 = argb(0xFFFFFF, j == 5 ? 200 : 235), a2 = argb(0xFFFFFF, j == 5 ? 0 : 235);
+				float o1 = 1 + 0.12f * MathHelper.sin(q.idade * 1.3f + j * 1.9f + q.s), o2 = 1 + 0.12f * MathHelper.sin(q.idade * 1.3f + j * 1.9f + 1.9f + q.s), v1 = -h[j] * q.alto / 2 + q.idade * 0.16f, v2 = v1 - Math.abs(h[j + 1] - h[j]) * q.alto / 2;
+				for (int i = 0; i < n; i++) {
+					float a = i * 6.2832f / n + c * 0.4f, d = a + 6.2832f / n, r1 = q.largo * r[j] * z * o1, r2 = q.largo * r[j + 1] * z * o2, u1 = i / 4f, u2 = u1 + 0.25f;
+					ponto(b, m, MathHelper.cos(a) * r1, h[j] * q.alto, MathHelper.sin(a) * r1, u1, v1, a1, 0, 1, 0);
+					ponto(b, m, MathHelper.cos(a) * r2, h[j + 1] * q.alto, MathHelper.sin(a) * r2, u1, v2, a2, 0, 1, 0);
+					ponto(b, m, MathHelper.cos(d) * r2, h[j + 1] * q.alto, MathHelper.sin(d) * r2, u2, v2, a2, 0, 1, 0);
+					ponto(b, m, MathHelper.cos(d) * r1, h[j] * q.alto, MathHelper.sin(d) * r1, u2, v1, a1, 0, 1, 0);
+				}
+			}
+		}
+	}
+
+	/** Vento que se enrola: cones abertos em cima, rodando um dentro do outro. */
+	private static void redemoinho(Ponta q, Identifier t) {
+		VertexConsumer b = luz(t);
+		MatrixStack.Entry m = p.peek();
+		int n = 10;
+		for (int c = 0; c < 2; c++) for (int j = 0; j < 5; j++) {
+			float k1 = j / 5f, k2 = (j + 1) / 5f, z = c == 0 ? 1 : 0.6f, w = q.idade * (c == 0 ? 0.55f : -0.8f) + q.s;
+			float r1 = q.largo * z * (0.35f + 1.75f * k1 * k1), r2 = q.largo * z * (0.35f + 1.75f * k2 * k2), x1 = 0.14f * k1 * MathHelper.sin(q.idade * 0.5f + k1 * 5), x2 = 0.14f * k2 * MathHelper.sin(q.idade * 0.5f + k2 * 5);
+			int a1 = argb(0xFFFFFF, (int) (250 * (1 - k1 * 0.75f))), a2 = argb(0xFFFFFF, (int) (250 * (1 - k2 * 0.95f)));
+			for (int i = 0; i < n; i++) { // a textura vai deitada: os riscos dão a volta no cone
+				float a = i * 6.2832f / n + w + k1 * 1.4f, d = a + 6.2832f / n, a3 = i * 6.2832f / n + w + k2 * 1.4f, d3 = a3 + 6.2832f / n, v1 = i / 5f, v2 = v1 + 0.2f;
+				ponto(b, m, x1 + MathHelper.cos(a) * r1, k1 * q.alto, MathHelper.sin(a) * r1, k1 * 1.5f, v1, a1, 0, 1, 0);
+				ponto(b, m, x2 + MathHelper.cos(a3) * r2, k2 * q.alto, MathHelper.sin(a3) * r2, k2 * 1.5f, v1, a2, 0, 1, 0);
+				ponto(b, m, x2 + MathHelper.cos(d3) * r2, k2 * q.alto, MathHelper.sin(d3) * r2, k2 * 1.5f, v2, a2, 0, 1, 0);
+				ponto(b, m, x1 + MathHelper.cos(d) * r1, k1 * q.alto, MathHelper.sin(d) * r1, k1 * 1.5f, v2, a1, 0, 1, 0);
+			}
+		}
+	}
+
+	/** Labareda em três folhas cruzadas. */
+	private static void chama(Elemento e, float largo, float alto, float idade, int s, int a) {
+		VertexConsumer b = luz(tex("chama_" + e.id() + "_" + Math.floorMod((int) (idade / 1.4f) + s, 8)));
+		for (int i = 0; i < 3; i++) {
+			p.push();
+			p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(i * 60 + s % 60));
+			retangulo(b, -largo, -0.08f, largo, alto, i % 2, 0, 1 - i % 2, 1, argb(0xFFFFFF, a), true);
+			p.pop();
+		}
 	}
 
 	/** Espada enorme cravada no chão, de ponta para baixo. */
@@ -1376,10 +1570,11 @@ public final class GolpesCliente {
 		p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(giro % 360));
 		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(giro % 11 - 5));
 		p.scale(z, z, z);
-		VertexConsumer b = duro(tex("m_" + e.id()));
-		caixa(b, 0, 0.15f, 0, 0.16f, 0.25f, 0.07f, 0xFFFFFFFF);
-		caixa(b, 0, 0.6f, 0, 0.27f, 0.25f, 0.09f, 0xFFFFFFFF);
-		caixa(b, 0, 2.05f, 0, 0.36f, 1.25f, 0.1f, 0xFFFFFFFF);
+		p.push();
+		p.translate(0, 3.32f, 0);
+		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180));
+		guarda(e, Forma.LAMINA, 3.5f, 0.42f, 1, true);
+		p.pop();
 		VertexConsumer g = duro(tex("m_trindade"));
 		caixa(g, 0, 3.4f, 0, 1.0f, 0.16f, 0.2f, 0xFFFFFFFF);
 		caixa(g, -1.02f, 3.52f, 0, 0.16f, 0.26f, 0.22f, 0xFFFFFFFF);
@@ -1387,15 +1582,37 @@ public final class GolpesCliente {
 		caixa(g, 0, 4.7f, 0, 0.22f, 0.2f, 0.22f, 0xFFFFFFFF);
 		// uma camada por vez: pedir outra fecha a anterior
 		caixa(duro(tex("m_terra")), 0, 4.05f, 0, 0.12f, 0.52f, 0.12f, 0xFFFFFFFF);
-		caixa(luz(tex("cupula")), 0, 1.9f, 0, 0.13f, 1.35f, 0.13f, argb(0xFFFFFF, 210));
-		caixa(luz(tex("cupula")), 0, 1.9f, 0, 0.44f, 1.5f, 0.17f, argb(cor, 110));
 		p.pop();
 	}
 
 	/** Projétil pontudo ao longo de +y. */
 	private static void dardo(Elemento e, float largo, float longo) {
-		VertexConsumer b = duro(tex("m_" + e.id()));
-		for (int i = 0; i < 4; i++) caixa(b, 0, longo * (0.4f - i * 0.22f), 0, largo * (0.22f + i * 0.2f) * (i == 3 ? 0.7f : 1), longo * 0.12f, largo * (0.22f + i * 0.2f) * (i == 3 ? 0.7f : 1), 0xFFFFFFFF);
+		Forma f = forma(e);
+		p.push();
+		p.translate(0, -longo * 0.35f, 0);
+		guarda(e, f == Forma.JATO || f == Forma.REDEMOINHO || f == Forma.PEDRA ? Forma.CRISTAL : f, longo, largo * 0.8f, 3, true);
+		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180)); // o pé fecha em ponta curta
+		guarda(e, Forma.CRISTAL, longo * 0.32f, largo * 0.52f, 4, true);
+		p.pop();
+	}
+
+	/** Pedra de meteoro: uma bola de cantos desiguais. */
+	private static void rocha(float r, int s) {
+		VertexConsumer b = duro(tex("m_meteoro"));
+		MatrixStack.Entry m = p.peek();
+		int n = 7, k = 5;
+		for (int j = 0; j < k; j++) for (int i = 0; i < n; i++) {
+			float[] x = new float[12];
+			for (int c = 0; c < 4; c++) {
+				int jj = j + (c == 1 || c == 2 ? 1 : 0), ii = (i + (c > 1 ? 1 : 0)) % n;
+				float a = -1.5708f + 3.1416f * jj / k, g = ii * 6.2832f / n + jj * 0.45f, z = r * (jj == 0 || jj == k ? 0.95f : 0.80f + 0.36f * acaso(s + ii * 7 + jj * 13));
+				x[c * 3] = MathHelper.cos(g) * MathHelper.cos(a) * z;
+				x[c * 3 + 1] = MathHelper.sin(a) * z;
+				x[c * 3 + 2] = MathHelper.sin(g) * MathHelper.cos(a) * z;
+			}
+			float nx = x[0] + x[3] + x[6] + x[9], ny = x[1] + x[4] + x[7] + x[10], nz = x[2] + x[5] + x[8] + x[11], l = Math.max(0.01f, MathHelper.sqrt(nx * nx + ny * ny + nz * nz)), u = i * 0.5f, v = j * 0.5f;
+			for (int c = 0; c < 4; c++) ponto(b, m, x[c * 3], x[c * 3 + 1], x[c * 3 + 2], u + (c > 1 ? 0.5f : 0), v + (c == 1 || c == 2 ? 0.5f : 0), 0xFFFFFFFF, nx / l, ny / l, nz / l);
+		}
 	}
 
 	private static void aro(VertexConsumer b, float r, float y, float z, int n) {
@@ -1410,7 +1627,8 @@ public final class GolpesCliente {
 	/** Meia esfera de escamas de luz. */
 	private static void cupula(float r, int cor, int a, float t) {
 		if (r < 0.05f || a < 4) return;
-		bola(luz(tex("cupula")), r, 18, 6, 0, argb(cor, a), t * 1.2f, Math.max(4, r * 1.6f));
+		VertexConsumer b = luz(veste(tex("cupula"), cor));
+		bola(b, r, 18, 6, 0, tinta(argb(cor, a)), t * 1.2f, Math.max(4, r * 1.6f));
 	}
 
 	private static void esfera(Identifier t, float r, int cor, boolean acesa) {
@@ -1443,16 +1661,17 @@ public final class GolpesCliente {
 
 	private static void paredes(float r, float alto, int cor, int a, float t) {
 		if (r < 0.02f || a < 4) return;
-		VertexConsumer b = luz(tex("feixe"));
+		VertexConsumer b = luz(veste(tex("feixe"), cor));
+		if (vestiu) cor = 0xFFFFFF;
 		MatrixStack.Entry m = p.peek();
-		int c1 = argb(cor, a), c2 = argb(cor, 0), n = r > 3 ? 32 : 8;
-		float v = t * 0.07f, u = Math.max(1, Math.round(r * 6.28f / n));
+		int c1 = argb(cor, a), c2 = argb(cor, 0), n = r > 3 ? 32 : 10;
+		float v = t * 0.07f, u = Math.max(1, Math.round(r * 6.28f)) / (float) n;
 		for (int i = 0; i < n; i++) {
 			float q = i * 6.2832f / n, s = (i + 1) * 6.2832f / n;
-			ponto(b, m, MathHelper.cos(q) * r, 0, MathHelper.sin(q) * r, 0, v + alto / 4, c1, 0, 1, 0);
-			ponto(b, m, MathHelper.cos(q) * r, alto, MathHelper.sin(q) * r, 0, v, c2, 0, 1, 0);
-			ponto(b, m, MathHelper.cos(s) * r, alto, MathHelper.sin(s) * r, u, v, c2, 0, 1, 0);
-			ponto(b, m, MathHelper.cos(s) * r, 0, MathHelper.sin(s) * r, u, v + alto / 4, c1, 0, 1, 0);
+			ponto(b, m, MathHelper.cos(q) * r, 0, MathHelper.sin(q) * r, i * u, v + alto / 3, c1, 0, 1, 0);
+			ponto(b, m, MathHelper.cos(q) * r, alto, MathHelper.sin(q) * r, i * u, v, c2, 0, 1, 0);
+			ponto(b, m, MathHelper.cos(s) * r, alto, MathHelper.sin(s) * r, (i + 1) * u, v, c2, 0, 1, 0);
+			ponto(b, m, MathHelper.cos(s) * r, 0, MathHelper.sin(s) * r, (i + 1) * u, v + alto / 3, c1, 0, 1, 0);
 		}
 	}
 
@@ -1469,9 +1688,9 @@ public final class GolpesCliente {
 		p.push();
 		virar(v);
 		p.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(t * 6));
-		VertexConsumer b = luz(tex("feixe"));
+		VertexConsumer b = luz(veste(tex("feixe"), cor));
 		MatrixStack.Entry m = p.peek();
-		int c = argb(cor, a);
+		int c = tinta(argb(cor, a));
 		float vv = -t * 0.12f;
 		for (int i = 0; i < 4; i++) {
 			float q = i * 1.5708f + 0.785f, s = q + 1.5708f, k = r * 1.414f;
@@ -1488,7 +1707,8 @@ public final class GolpesCliente {
 		Vec3d v = fim.subtract(cabeca);
 		if (v.lengthSquared() < 0.01) return;
 		Vec3d l = v.crossProduct(olho.subtract(cabeca)).normalize().multiply(largo);
-		VertexConsumer b = luz(tex("feixe"));
+		VertexConsumer b = luz(veste(tex("feixe"), cor));
+		if (vestiu) cor = 0xFFFFFF;
 		MatrixStack.Entry m = p.peek();
 		int c1 = argb(cor, a), c2 = argb(cor, 0);
 		for (int k = 0; k < 2; k++) {
@@ -1509,7 +1729,7 @@ public final class GolpesCliente {
 			p.push();
 			p.translate(x, y, z);
 			Vec3d v = new Vec3d(nx - x, ny - y, nz - z);
-			feixe(v, largo, cor, (int) (a * 0.55f), 0);
+			feixe(v, largo * 1.5f, cor, (int) (a * 0.9f), 0);
 			feixe(v, largo * 0.45f, 0xFFFFFF, a, 0);
 			p.pop();
 			x = nx;

@@ -70,6 +70,11 @@ public final class Figuras {
 		return n == null ? ItemStack.EMPTY : new ItemStack(Registries.ITEM.get(n.contains(":") ? Identifier.of(n) : SwordMasters.id(n)));
 	}
 
+	/** Um ataque desenhado sem ninguém atacando. */
+	public static void golpe(String tipo, String forma, com.swordmasters.Elemento e, net.minecraft.util.math.Vec3d onde, net.minecraft.util.math.Vec3d d, float raio, int espera, int dura, int quem) {
+		GolpesCliente.novo(new com.swordmasters.rede.Golpes.Golpe(tipo, forma, e, onde, d, raio, espera, dura, quem, -1));
+	}
+
 	public static void limpa() {
 		for (Figura f : TODAS) f.e.discard();
 		TODAS.clear();
