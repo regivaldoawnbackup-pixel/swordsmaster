@@ -22,7 +22,7 @@ final class Centelha extends SpriteBillboardParticle {
 	static void registrar() {
 		Po.TIPOS.forEach((n, t) -> ParticleFactoryRegistry.getInstance().register(t, s -> {
 			if (n.equals("solido")) Caco.branco = s;
-			return (e, w, x, y, z, vx, vy, vz) -> Caco.tem(n) ? new Caco(w, x, y, z, vx, vy, vz, n, e) : new Centelha(w, x, y, z, vx, vy, vz, s, n, e);
+			return (e, w, x, y, z, vx, vy, vz) -> Caco.tem(n) && (n.equals("trindade") || w.random.nextFloat() < 0.6f) ? new Caco(w, x, y, z, vx, vy, vz, n, e) : new Centelha(w, x, y, z, vx, vy, vz, s, n, e);
 		}));
 	}
 
@@ -148,6 +148,7 @@ final class Centelha extends SpriteBillboardParticle {
 		}
 		giro = g * (random.nextBoolean() ? 1 : -1) * (float) (Math.PI / 180);
 		if (g != 0 && !n.equals("vento")) angle = prevAngle = random.nextFloat() * 6.28f;
+		if (!deitada() && !sorteado) tam *= 1.35f; // o desenho de 16x16 tem folga em volta
 		base = scale = tam * t * (deitada() ? 1 : 0.8f + random.nextFloat() * 0.45f);
 		if (sorteado) setSprite(s);
 		else setSpriteForAge(s);

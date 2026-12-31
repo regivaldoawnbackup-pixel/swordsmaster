@@ -51,7 +51,7 @@ public final class Alvos {
 		return e.getPos().add(0, Math.min(1, e.getHeight() * 0.6), 0);
 	}
 
-	static List<LivingEntity> perto(ServerWorld m, Vec3d pos, double raio) {
+	public static List<LivingEntity> perto(ServerWorld m, Vec3d pos, double raio) {
 		List<LivingEntity> l = inimigos(m, pos, raio);
 		l.sort(Comparator.comparingDouble(e -> e.squaredDistanceTo(pos)));
 		return l;

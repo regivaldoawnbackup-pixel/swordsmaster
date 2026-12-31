@@ -85,11 +85,54 @@ public final class Rede {
 
 	private static final Map<UUID, BarraPayload> ULTIMA = new HashMap<>();
 
+	/** Uma passiva valendo: o desenho, quantas vezes acumulou, ticks que faltam e o total (0 se não tem hora); espera 1 é recarga. */
+	public record Passiva(String nome, int vezes, int falta, int total, int espera) {}
+
+	/** Servidor -> o dono: as passivas que estão valendo agora. */
+	public record PassivasPayload(java.util.List<Passiva> l) implements CustomPayload {
+		public static final Id<PassivasPayload> ID = new Id<>(SwordMasters.id("passivas"));
+		public static final PacketCodec<RegistryByteBuf, PassivasPayload> CODEC = PacketCodec.ofStatic((b, v) -> {
+			b.writeVarInt(v.l.size());
+			for (Passiva p : v.l) {
+				b.writeString(p.nome);
+				b.writeVarInt(p.vezes);
+				b.writeVarInt(p.falta);
+				b.writeVarInt(p.total);
+				b.writeVarInt(p.espera);
+			}
+		}, b -> {
+			java.util.List<Passiva> l = new java.util.ArrayList<>();
+			for (int n = b.readVarInt(); n > 0; n--) l.add(new Passiva(b.readString(), b.readVarInt(), b.readVarInt(), b.readVarInt(), b.readVarInt()));
+			return new PassivasPayload(l);
+		});
+
+		@Override
+		public Id<? extends CustomPayload> getId() {
+			return ID;
+		}
+	}
+
+	private static final Map<UUID, java.util.List<Passiva>> PASSIVAS = new HashMap<>();
+
+	/** Só manda quando muda: entrou, saiu, acumulou ou renovou o tempo. */
+	private static void passivas(ServerPlayerEntity p) {
+		if (p.age % 3 != 0 || !ServerPlayNetworking.canSend(p, PassivasPayload.ID)) return;
+		java.util.List<Passiva> l = com.swordmasters.classe.Passivas.ativas(p), a = PASSIVAS.getOrDefault(p.getUuid(), java.util.List.of());
+		boolean igual = l.size() == a.size();
+		for (int i = 0; igual && i < l.size(); i++) {
+			Passiva x = l.get(i), y = a.get(i);
+			igual = x.nome.equals(y.nome) && x.vezes == y.vezes && x.espera == y.espera && x.total == y.total && x.falta <= y.falta;
+		}
+		PASSIVAS.put(p.getUuid(), l);
+		if (!igual) ServerPlayNetworking.send(p, new PassivasPayload(l));
+	}
+
 	private Rede() {}
 
 	public static void registrar() {
 		PayloadTypeRegistry.playS2C().register(FichaPayload.ID, FichaPayload.CODEC);
 		PayloadTypeRegistry.playS2C().register(BarraPayload.ID, BarraPayload.CODEC);
+		PayloadTypeRegistry.playS2C().register(PassivasPayload.ID, PassivasPayload.CODEC);
 		Simbolos.registrar();
 		Golpes.registrar();
 		PayloadTypeRegistry.playC2S().register(AcaoPayload.ID, AcaoPayload.CODEC);
@@ -182,6 +225,10 @@ public final class Rede {
 				com.swordmasters.Guarda.pedir(p, a.alvo == 1);
 				return;
 			}
+			case "mover" -> {
+				com.swordmasters.Movimento.mover(p, a.alvo, a.n);
+				return;
+			}
 			case "rolar" -> {
 				com.swordmasters.Rolamento.rolar(p, a.alvo);
 				return;
@@ -197,6 +244,7 @@ public final class Rede {
 			case "talento" -> com.swordmasters.classe.Talentos.aprender(p, a.alvo);
 			case "talento_zera" -> com.swordmasters.classe.Talentos.zerar(p);
 			case "esgrima" -> f.semEsgrima = !f.semEsgrima;
+			case "movimento" -> f.semMovimento = !f.semMovimento;
 			case "corpo" -> f.semCorpo = !f.semCorpo;
 			case "numeros" -> f.semNumeros = !f.semNumeros;
 			case "golpes" -> f.semGolpes = !f.semGolpes;
@@ -301,6 +349,7 @@ public final class Rede {
 			h.add(a == null ? 0 : Habilidades.espera(f, a));
 		}
 		BarraPayload b = new BarraPayload(Mana.de(p), v[0], v[1], v[2], v[3], java.util.List.copyOf(h));
+		passivas(p);
 		if (b.equals(ULTIMA.get(p.getUuid())) || !ServerPlayNetworking.canSend(p, BarraPayload.ID)) return;
 		ULTIMA.put(p.getUuid(), b);
 		ServerPlayNetworking.send(p, b);
@@ -308,5 +357,6 @@ public final class Rede {
 
 	public static void esquecer(UUID id) {
 		ULTIMA.remove(id);
+		PASSIVAS.remove(id);
 	}
 }

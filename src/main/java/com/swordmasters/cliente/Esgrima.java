@@ -177,6 +177,27 @@ public final class Esgrima {
 		}
 		mc.interactionManager.attackEntity(p, e);
 		Postura.acertou(p);
+		estilhaca(p, e);
+	}
+
+	private static boolean outroLado;
+
+	/** Onde a lâmina pega voa uma rajada de fagulhas no rumo do corte, na cor do elemento dela. */
+	private static void estilhaca(ClientPlayerEntity p, Entity e) {
+		if (Estado.ficha.efeitos > 1) return;
+		var i = p.getMainHandStack().getItem();
+		com.swordmasters.Elemento c = i instanceof com.swordmasters.EspadaItem x ? x.tipo : i instanceof com.swordmasters.classe.ArmaItem a ? a.tipo : i instanceof com.swordmasters.classe.ReliquiaItem q ? q.tipo : null;
+		boolean forte = GuardaCliente.soltou(p);
+		Vec3d d = Vec3d.fromPolar(0, p.getYaw()), l = new Vec3d(-d.z, 0, d.x).multiply(outroLado ? -1 : 1), o = new Vec3d(e.getX(), e.getBodyY(0.6), e.getZ()).subtract(d.multiply(e.getWidth() * 0.45));
+		outroLado = !outroLado;
+		var r = p.getRandom();
+		int n = (forte ? 16 : 9) / (Estado.ficha.efeitos + 1);
+		for (int k = 0; k < n; k++) {
+			double abre = r.nextDouble(), forca = (forte ? 0.30 : 0.20) * (0.5 + abre);
+			Vec3d v = l.multiply(forca).add(d.multiply(0.05 + r.nextDouble() * 0.08)).add(0, (r.nextDouble() - 0.35) * 0.16, 0), q = o.add(l.multiply((abre - 0.5) * 0.5)).add(0, (r.nextDouble() - 0.5) * 0.3, 0);
+			boolean dele = c != null && k % 3 == 0;
+			p.getWorld().addParticle(dele ? com.swordmasters.Po.de(c, 0.9f) : com.swordmasters.Po.de(k % 3 == 1 ? "faisca" : "brasa", c == null ? 0xFFF4D8 : c.cor, k % 3 == 1 ? 0.7f : 1.1f), q.x, q.y, q.z, v.x, v.y, v.z);
+		}
 	}
 
 	static boolean alcanca(ClientPlayerEntity p, Entity e, double extra) {

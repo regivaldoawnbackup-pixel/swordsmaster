@@ -1134,6 +1134,131 @@ public class Ensaio implements ClientModInitializer {
 				});
 			}, 4, 10, 12, 23, 25, 36, 38);
 		}
+		// ---------- 9.1: a pele dos monstros, os blocos que se mexem, o movimento novo e os quadros na tela ----------
+		for (String n : List.of("lobo_gelo", "golem", "basilisco", "ent", "cao_infernal", "caranguejo", "escorpiao", "viuva", "mimico", "cavaleiro_fogo", "samurai", "farao", "gargula", "espectro", "mercador", "salamandra", "javali_runico", "yeti", "cogumelao", "hidra", "medusa", "golem_cristal", "rastejante_cristal", "sentinela")) cena("pele-" + n, olho, false, p -> {
+			hora(p, 4000);
+			bicho(p, n);
+		});
+		String[] muro = {"placa_aco", "placa_marmore", "placa_umbra", "placa_farao", "placa_fornalha", "placa_glacial", "placa_jade", "placa_ferrugem", "placa_carmim", "ferro_negro", "lamina_estatua", "tijolos_umbra", "tijolos_fornalha", "tijolos_aco", "meteorito", "brasa_viva", "cinza_viva", "chao_cristal", "cristal_agua", "cristal_sangue", "cristal_fogo", "cristal_sombra", "tabuas_prata", "tabuas_rubro"};
+		for (int v = 0; v < 2; v++) {
+			int noite = v;
+			ataque("bl-muro-" + v, 0, p -> {
+				hora(p, noite == 1 ? 18000 : 5000);
+				ServerWorld w = p.getServer().getOverworld();
+				BlockPos o = new BlockPos(5200, 180, 4300 + noite * 48);
+				for (int x = -1; x <= 1; x++) for (int z = -1; z <= 1; z++) w.getChunk((o.getX() >> 4) + x, (o.getZ() >> 4) + z);
+				caixa(w, o.add(-9, -1, -9), o.add(9, 8, 3), Blocks.AIR.getDefaultState());
+				for (int i = 0; i < muro.length; i++) {
+					var b = Registries.BLOCK.get(SwordMasters.id(muro[i]));
+					if (b == Blocks.AIR) throw new IllegalStateException("bloco " + muro[i]);
+					caixa(w, o.add(-8 + i % 8 * 2, 4 - i / 8 * 2, 0), o.add(-7 + i % 8 * 2, 5 - i / 8 * 2, 0), b.getDefaultState());
+				}
+				camera(p, w, Vec3d.ofBottomCenter(o).add(-0.5, 3, -7.4), Vec3d.ofBottomCenter(o).add(-0.5, 3, 0));
+			}, p -> {}, 10, 76, 80, 84);
+		}
+		for (int v = 0; v < 2; v++) {
+			float lado = v == 0 ? 90 : 150;
+			corpo("mov-desliza-" + v, 0, 3.8, 0, () -> {
+				com.swordmasters.cliente.Figuras.nova("lutador", "punhos_tigre_4", null, PALCO.x + 2.4, PALCO.y, PALCO.z, lado, (g, n) -> {
+					if (n == 3) com.swordmasters.cliente.MovimentoCliente.pose(g.e, com.swordmasters.Movimento.DESLIZA, lado);
+					if (n >= 3 && n < 17) g.x -= 0.22;
+				});
+				com.swordmasters.cliente.Figuras.nova("guerreiro", "espada_fogo_5", null, PALCO.x + 0.2, PALCO.y, PALCO.z + 0.4, lado, (g, n) -> {
+					if (n == 3) com.swordmasters.cliente.MovimentoCliente.pose(g.e, com.swordmasters.Movimento.DESLIZA, lado);
+					if (n >= 3 && n < 17) g.x -= 0.22;
+				});
+			}, 5, 8, 11, 15, 19);
+		}
+		corpo("mov-pulo", 0, 4.4, 0.6, () -> {
+			com.swordmasters.cliente.Figuras.nova("assassino", "adaga_sombra_2", "adaga_sombra_2", PALCO.x + 1.2, PALCO.y, PALCO.z, 90, (g, n) -> {
+				if (n == 4) com.swordmasters.cliente.MovimentoCliente.pose(g.e, com.swordmasters.Movimento.PULA, 90);
+				g.chao = n < 1;
+				g.y = PALCO.y + Math.max(0, 1.6 - 0.018 * (n - 9) * (n - 9));
+			});
+			com.swordmasters.cliente.Figuras.nova(null, null, null, PALCO.x - 1.2, PALCO.y + 0.4, PALCO.z, 160, (g, n) -> {
+				if (n % 9 == 4) com.swordmasters.cliente.MovimentoCliente.pose(g.e, com.swordmasters.Movimento.SOBE, 160);
+				g.chao = false;
+			});
+		}, 6, 8, 10, 12);
+		// de verdade: as teclas apertadas e o corpo no mundo
+		ataque("hud-mov", 0, p -> {
+			heroi(p, "planicie", new int[]{9, 9}, "assassino", "adaga_fogo", null);
+			ServerWorld w = p.getServer().getOverworld();
+			BlockPos o = new BlockPos(5300, 180, 4300);
+			for (int x = -1; x <= 1; x++) for (int z = -1; z <= 3; z++) w.getChunk((o.getX() >> 4) + x, (o.getZ() >> 4) + z);
+			caixa(w, o.add(-6, -1, -4), o.add(6, 12, 40), Blocks.AIR.getDefaultState());
+			caixa(w, o.add(-6, -1, -4), o.add(6, -1, 40), Blocks.GRASS_BLOCK.getDefaultState());
+			caixa(w, o.add(-6, 0, 22), o.add(6, 1, 40), Blocks.STONE.getDefaultState());
+			Ficha f = Niveis.de(p);
+			f.classe = "assassino";
+			f.segunda = "";
+			f.nivel = 30;
+			Niveis.salvar(p);
+			p.changeGameMode(GameMode.SURVIVAL);
+			p.teleport(w, o.getX() + 0.5, o.getY(), o.getZ() + 0.5, 0, 5);
+		}, p -> {
+			double[] v = new double[4];
+			com.swordmasters.Agenda.repetir(150, 1, i -> MinecraftClient.getInstance().execute(() -> {
+				var mc = MinecraftClient.getInstance();
+				var j = mc.player;
+				if (j == null) return;
+				var o = mc.options;
+				if (i == 0) {
+					o.forwardKey.setPressed(true);
+					o.sprintKey.setPressed(true);
+				}
+				if (i == 14) {
+					v[0] = j.getZ();
+					o.sneakKey.setPressed(true);
+				}
+				if (i == 26) {
+					v[1] = j.getZ();
+					o.sneakKey.setPressed(false);
+					o.forwardKey.setPressed(false);
+					o.sprintKey.setPressed(false);
+				}
+				if (i == 40) {
+					v[2] = j.getY();
+					o.jumpKey.setPressed(true);
+				}
+				if (i == 43) o.jumpKey.setPressed(false);
+				if (i == 47) o.jumpKey.setPressed(true);
+				if (i == 49) o.jumpKey.setPressed(false);
+				if (i > 40 && i < 70) v[3] = Math.max(v[3], j.getY() - v[2]);
+				if (i == 72) {
+					diz(v[1] - v[0] > 3.6, "deslizou " + (v[1] - v[0]));
+					diz(v[3] > 1.9, "o pulo duplo subiu " + v[3]);
+					diz(Niveis.de(p).classe.equals("assassino") && p.getHealth() >= p.getMaxHealth() - 0.1f, "caiu sem se ferir");
+					o.forwardKey.setPressed(true);
+					o.jumpKey.setPressed(true);
+				}
+				if (i == 146) {
+					diz(j.getY() > 181.9 && j.getZ() > 4322, "subiu na beirada: " + j.getPos());
+					o.forwardKey.setPressed(false);
+					o.jumpKey.setPressed(false);
+				}
+			}));
+		}, 18, 22, 50, 100, 120);
+		// os ícones do poder e do superpoder, e as passivas valendo
+		String[][] mao = {{"guerreiro", "espada_fogo_5"}, {"guerreiro", "espada_supremo_5"}, {"guardiao", "martelo_luz_2"}, {"lutador", "luva_dragao_2"}, {"arcano", "cajado_agua_2"}, {"guerreiro", "quebra_eras"}, {"assassino", "adaga_veneno_2"}, {"guerreiro", "espada_gelo_3"}};
+		for (int k = 0; k < mao.length; k++) {
+			String[] q = mao[k];
+			ataque("hud-tecla-" + k, 0, p -> {
+				heroi(p, "planicie", new int[]{9, 9}, q[0], q[1], null);
+				Ficha f = Niveis.de(p);
+				f.classe = q[0];
+				f.segunda = q[0].equals("arcano") ? "" : "arcano";
+				f.nivel = 100;
+				Niveis.salvar(p);
+				p.changeGameMode(GameMode.SURVIVAL);
+			}, p -> {
+				com.swordmasters.Mana.somar(p, 9999);
+				var e = net.minecraft.entity.EntityType.HUSK.create(p.getServerWorld());
+				e.setPosition(p.getPos().add(0, 0, 3));
+				for (int i = 0; i < 4; i++) com.swordmasters.classe.Passivas.acertar(p, e);
+				if (q[1].equals("espada_gelo_3")) com.swordmasters.Agenda.depois(8, () -> com.swordmasters.rede.Rede.agir(p, new com.swordmasters.rede.Rede.AcaoPayload("poder", 1, 0)));
+			}, 7, 24);
+		}
 		// ---------- 9.0: as armaduras de samurai, o Lutador e as luvas ----------
 		String[][] samurais = {{"fogo_5", "gelo_5", "raio_5", "veneno_5", "vento_5"}, {"terra_5", "agua_5", "sombra_5", "luz_5", "sangue_5"}, {"astral_5", "vazio_5", "dragao_5", "caos_5", "wither_5"}, {"fogo", "fogo_2", "fogo_3", "fogo_4", "fogo_5"}, {"guerreiro", "assassino", "arcano", "guardiao"}, {"sanguinario", "invocador", "arqueira", "lutador"}};
 		for (int k = 0; k < samurais.length; k++) for (int costas = 0; costas < 2; costas++) {

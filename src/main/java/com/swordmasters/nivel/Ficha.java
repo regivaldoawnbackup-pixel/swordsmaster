@@ -74,7 +74,7 @@ public class Ficha {
 	/** Sem os números de dano; sem a conta de golpes. */
 	public boolean semNumeros, semGolpes;
 	/** Prefere o clique comum do jogo, sem o golpe com peso. */
-	public boolean semEsgrima, semCorpo;
+	public boolean semEsgrima, semCorpo, semMovimento;
 	/** Pontos postos em cada talento da classe, e os que vieram de fora do nível. */
 	public final int[] talentos = new int[15];
 	public int talentoExtra;
@@ -276,6 +276,7 @@ public class Ficha {
 		n.putBoolean("semGuia", semGuia);
 		n.putBoolean("semNumeros", semNumeros);
 		n.putBoolean("semEsgrima", semEsgrima);
+		n.putBoolean("semMovimento", semMovimento);
 		n.putBoolean("semCorpo", semCorpo);
 		n.putIntArray("talentos", talentos);
 		n.putInt("talentoExtra", talentoExtra);
@@ -348,6 +349,7 @@ public class Ficha {
 		f.semGuia = n.getBoolean("semGuia");
 		f.semNumeros = n.getBoolean("semNumeros");
 		f.semEsgrima = n.getBoolean("semEsgrima");
+		f.semMovimento = n.getBoolean("semMovimento");
 		f.semCorpo = n.getBoolean("semCorpo");
 		int[] tl = n.getIntArray("talentos");
 		if (tl.length == f.talentos.length) System.arraycopy(tl, 0, f.talentos, 0, tl.length);

@@ -105,6 +105,7 @@ public final class Hud {
 		c.getMatrices().push();
 		c.getMatrices().translate(0, 0, 60); // na frente do chat
 		boolean vivo = mc.interactionManager != null && mc.interactionManager.hasStatusBars();
+		if (vivo) PassivasCliente.desenhar(c, h);
 		if (vivo) {
 			float alvo = (float) Estado.mana / f.manaMax();
 			mana = mana < 0 ? alvo : perto(mana, alvo, 0.016f, 9);

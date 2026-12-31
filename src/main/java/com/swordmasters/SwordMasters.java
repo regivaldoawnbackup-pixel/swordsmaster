@@ -145,6 +145,7 @@ public class SwordMasters implements ModInitializer {
 		MATERIAIS.addAll(com.swordmasters.mundo.PratoItem.TODOS);
 		com.swordmasters.mundo.Eventos.registrar(MATERIAIS);
 		Rolamento.registrar();
+		Movimento.registrar();
 		Guarda.registrar();
 		com.swordmasters.monstro.Campeao.registrar();
 		com.swordmasters.mundo.Coliseu.registrar();
@@ -400,6 +401,7 @@ public class SwordMasters implements ModInitializer {
 			Arsenal.esquecer(quem);
 			Combate.esquecer(quem);
 			Rolamento.esquecer(quem);
+			Movimento.esquecer(quem);
 			Guarda.esquecer(quem);
 			Carga.esquecer(quem);
 			Mana.esquecer(quem);
@@ -420,6 +422,7 @@ public class SwordMasters implements ModInitializer {
 			Agenda.limpar();
 			Combate.limpar();
 			Rolamento.limpar();
+			Movimento.limpar();
 			Guarda.limpar();
 			Carga.limpar();
 			com.swordmasters.mundo.Coliseu.limpar();

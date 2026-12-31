@@ -55,6 +55,12 @@ public final class Lutador {
 		return c == null || c.ate <= Agenda.agora() ? 0 : c.n;
 	}
 
+	/** Golpes seguidos que contam para o Ritmo de Luta, e até quando. */
+	static int[] seguidos(PlayerEntity p) {
+		Conta c = SEGUIDOS.get(p.getUuid());
+		return new int[]{conta(SEGUIDOS, p), c == null ? 0 : (int) (c.ate - Agenda.agora())};
+	}
+
 	public static void esquecer(UUID id) {
 		SEQUENCIA.remove(id);
 		SEGUIDOS.remove(id);

@@ -203,12 +203,15 @@ public class SwordMastersCliente implements ClientModInitializer {
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.mundo.Eventos.Sol.ID, (o, x) -> x.client().execute(() -> Estado.eclipse = o.encoberto()));
 		net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents.AFTER_ENTITIES.register(SolNegro::desenhar);
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.Rolamento.Rolou.ID, (o, x) -> x.client().execute(() -> RolamentoCliente.rolou(o)));
+		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.Movimento.Moveu.ID, (o, x) -> x.client().execute(() -> MovimentoCliente.moveu(o)));
+		ClientPlayNetworking.registerGlobalReceiver(Rede.PassivasPayload.ID, (o, x) -> x.client().execute(() -> PassivasCliente.chegou(o.l())));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.Guarda.Sinal.ID, (o, x) -> x.client().execute(() -> GuardaCliente.sinal(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.Rolamento.Folego.ID, (o, x) -> x.client().execute(() -> RolamentoCliente.folego(o)));
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.Numeros.Numero.ID, (o, x) -> x.client().execute(() -> NumerosCliente.novo(o)));
 		net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK.register(mc -> {
 			if (mc.isPaused()) return;
 			RolamentoCliente.passo(mc);
+			MovimentoCliente.passo(mc);
 			GuardaCliente.passo(mc);
 			NumerosCliente.passo();
 		});
@@ -219,6 +222,8 @@ public class SwordMastersCliente implements ClientModInitializer {
 		ClientPlayConnectionEvents.DISCONNECT.register((rede, mc) -> mc.execute(() -> {
 			Estado.limpar();
 			RolamentoCliente.limpar();
+			MovimentoCliente.limpar();
+			PassivasCliente.limpar();
 			GuardaCliente.limpar();
 			Rastro.limpar();
 			Esgrima.limpar();

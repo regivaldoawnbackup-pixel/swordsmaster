@@ -213,9 +213,12 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/livro.py',encoding='utf-8
 for _k in pt: # as espadas de Água e de Raio também são katanas
     if re.match(rf'item\.{M}\.espada_(agua|raio)(_|$)',_k):pt[_k]=pt[_k].replace('Espada de','Katana de');en[_k]=re.sub(r'(Water|Lightning) Sword',r'\1 Katana',en[_k])
 _sv=dict(globals());exec(open(os.path.dirname(os.path.abspath(__file__))+'/serventia.py',encoding='utf-8').read(),_sv) # textos do JEI
-exec(open(os.path.dirname(os.path.abspath(__file__))+'/pedraria.py',encoding='utf-8').read(),{**globals(),'EMB_':EMB}) # 8.1: texturas de bloco em 32x32
+_pd={**globals(),'EMB_':EMB};exec(open(os.path.dirname(os.path.abspath(__file__))+'/pedraria.py',encoding='utf-8').read(),_pd) # 8.1: texturas de bloco em 32x32
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/vivos.py',encoding='utf-8').read(),_pd) # 9.1: placas entalhadas e blocos que se mexem
 for l,o in (('pt_br',pt),('pt_pt',pt),('en_us',en)):w(f'assets/{M}/lang/{l}.json',o)
 shutil.copy(RP+'pack_icon.png',R+f'assets/{M}/icon.png')
 
 import subprocess;subprocess.run([sys.executable,os.path.dirname(os.path.abspath(__file__))+'/armas68.py'],check=True) # 6.8: todas as armas, por último
 subprocess.run([sys.executable,os.path.dirname(os.path.abspath(__file__))+'/samurai.py'],check=True) # 9.0: armaduras de samurai e luvas
+import pickle;pickle.dump(_mats,open('/tmp/mats.pk','wb'));_pl={'__file__':os.path.dirname(os.path.abspath(__file__))+'/pele.py','__name__':'pele'};exec(open(_pl['__file__'],encoding='utf-8').read(),_pl)
+if not os.environ.get('SEM_PELE'):_pl['tudo'](_mats) # 9.1: a pele nova dos monstros

@@ -66,6 +66,45 @@ public final class Passivas {
 		m.put(p.getUuid(), new Conta(Math.min(max, conta(m, p) + 1), Agenda.agora() + ticks));
 	}
 
+	private static void mostra(List<com.swordmasters.rede.Rede.Passiva> l, PlayerEntity p, String nome, Map<UUID, Conta> m, int total) {
+		int n = conta(m, p);
+		if (n > 0) l.add(new com.swordmasters.rede.Rede.Passiva("pa_" + nome, n, (int) (m.get(p.getUuid()).ate - Agenda.agora()), total, 0));
+	}
+
+	/** O que está valendo agora, para o quadro na tela de quem joga. */
+	public static List<com.swordmasters.rede.Rede.Passiva> ativas(PlayerEntity p) {
+		Ficha f = Niveis.de(p);
+		List<com.swordmasters.rede.Rede.Passiva> l = new java.util.ArrayList<>();
+		if (f.classe.isEmpty() && f.monarca.isEmpty() || !p.isAlive() || p.isSpectator()) return l;
+		boolean fraco = p.getHealth() < p.getMaxHealth() * 0.3f;
+		if (passiva(f, "guerreiro", 0)) mostra(l, p, "guerreiro_0", FURIA, 100);
+		if (passiva(f, "guerreiro", 1) && fraco) l.add(new com.swordmasters.rede.Rede.Passiva("pa_guerreiro_1", 1, 0, 0, 0));
+		if (passiva(f, "guerreiro", 4) && cercado(p)) l.add(new com.swordmasters.rede.Rede.Passiva("pa_guerreiro_4", 1, 0, 0, 0));
+		if (passiva(f, "lutador", 0)) {
+			int[] s = Lutador.seguidos(p);
+			if (s[0] > 0) l.add(new com.swordmasters.rede.Rede.Passiva("pa_lutador_0", s[0], s[1], 60, 0));
+		}
+		if (ligado(p, "sede")) l.add(new com.swordmasters.rede.Rede.Passiva("pa_assassino_2", 1, falta(p, "sede"), 160, 0));
+		if (passiva(f, "arqueira", 4)) mostra(l, p, "arqueira_4", FLECHAS, 160);
+		if (passiva(f, "guardiao", 4)) mostra(l, p, "guardiao_4", CONTRA, 160);
+		if (passiva(f, "arcano", 4)) espera(l, p, "arcano_4", "runica", 20 / auge(f, "arcano"), true);
+		if (passiva(f, "guardiao", 2)) espera(l, p, "guardiao_2", "inabalavel", 180 / auge(f, "guardiao"), false);
+		if (passiva(f, "aurora", 2)) espera(l, p, "aurora_2", "renascer", 240, false);
+		if (passiva(f, "mares", 0)) mostra(l, p, "mares_0", ONDA, 120);
+		if (passiva(f, "lua", 1)) mostra(l, p, "lua_1", GARRAS, 80);
+		if (passiva(f, "montanhas", 2)) mostra(l, p, "montanhas_2", AVALANCHE, 70);
+		if (passiva(f, "montanhas", 3) && ligado(p, "raiz")) l.add(new com.swordmasters.rede.Rede.Passiva("pa_montanhas_3", 1, 0, 0, 0));
+		if (passiva(f, "abismo", 2)) mostra(l, p, "abismo_2", FOME, 600);
+		return l;
+	}
+
+	/** Passiva que precisa se refazer: aparece escurecida enquanto não volta. */
+	private static void espera(List<com.swordmasters.rede.Rede.Passiva> l, PlayerEntity p, String nome, String estado, double seg, boolean pronta) {
+		int n = falta(p, estado);
+		if (n > 0) l.add(new com.swordmasters.rede.Rede.Passiva("pa_" + nome, 1, n, (int) Math.round(seg * 20), 1));
+		else if (pronta) l.add(new com.swordmasters.rede.Rede.Passiva("pa_" + nome, 1, 0, 0, 0));
+	}
+
 	/** Flechas seguidas que acertaram, para o Olho do Falcão. */
 	static int sequencia(PlayerEntity p) {
 		return conta(FLECHAS, p);

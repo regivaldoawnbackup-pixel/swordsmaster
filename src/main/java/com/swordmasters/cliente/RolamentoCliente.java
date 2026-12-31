@@ -44,6 +44,11 @@ public final class RolamentoCliente {
 		if (e != null) QUEM.put(r.quem(), new Giro(r.giro(), e.age));
 	}
 
+	/** A mesma volta, no ar: o pulo duplo. */
+	static void cambalhota(Entity e, float giro) {
+		QUEM.put(e.getId(), new Giro(giro, e.age));
+	}
+
 	static void passo(MinecraftClient mc) {
 		if (falta > 0) falta--;
 		if (brilho > 0) brilho--;

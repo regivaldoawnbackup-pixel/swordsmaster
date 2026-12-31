@@ -157,12 +157,15 @@ public final class Corpo {
 		}
 		float s = MathHelper.sin(MathHelper.TAU * (c.fase - 0.02f)), dois = MathHelper.cos(2 * MathHelper.TAU * (c.fase - 0.12f)), respira = MathHelper.sin(idade * 0.08f) * (1 - anda), sobe = (c.sobe + 1) / 2;
 		// parado há um tempo, o peso passa de uma perna para a outra; caindo de muito alto, o corpo se debate
-		float peso = vitrine ? 0 : MathHelper.sin(idade * 0.031f) * c.ocio, cai = vitrine ? 0 : c.queda, boia = vitrine ? 0 : c.boia, paira = vitrine ? 0 : c.paira, tonto = vitrine ? 0 : GuardaCliente.tonto(e, delta), tensa = !vitrine && e.isUsingItem() && e.getActiveItem().getUseAction() == net.minecraft.util.UseAction.BOW ? 1 - 0.7f * anda : 0, tres = vitrine || bate ? 0 : c.tres * (1 - 0.6f * anda), rema = MathHelper.sin(idade * 0.16f);
+		float peso = vitrine ? 0 : MathHelper.sin(idade * 0.031f) * c.ocio, cai = vitrine ? 0 : c.queda, boia = vitrine ? 0 : c.boia, paira = vitrine ? 0 : c.paira, tonto = vitrine ? 0 : GuardaCliente.tonto(e, delta), tensa = !vitrine && e.isUsingItem() && e.getActiveItem().getUseAction() == net.minecraft.util.UseAction.BOW ? 1 - 0.7f * anda : 0, tres = vitrine || bate ? 0 : c.tres * (1 - 0.6f * anda), rema = MathHelper.sin(idade * 0.16f), desliza = vitrine ? 0 : MovimentoCliente.desliza(e, delta), agarra = vitrine ? 0 : MovimentoCliente.agarra(e, delta);
+		if (agarra > 0.3f) armado = false; // as duas mãos vão para a beirada
 		float avante = -c.frente; // 1 para a frente, -1 de costas
 
 		// o tronco
 		float inc = (armado ? arma.inclina() : 1.5f) + (bate ? 0 : mais(corre, 4, armado ? 11 : 17) * anda * (avante > 0 ? avante : avante * 0.5f)) + c.agacha * 17 + c.amassa * 16 - dano * 14 + ar * (1 - boia) * (1 - paira) * mais(sobe, -2, 6) + rola * 30 + (vitrine ? 0 : c.pende * (bate ? 0.4f : 1)) + tres * 44 + cai * 14 + boia * (6 + 16 * anda * avante) + paira * 24 * anda * avante + tonto * (armado ? 4 + 3 * MathHelper.sin(idade * 0.22f) : 30 + 4 * MathHelper.sin(idade * 0.22f)) - tensa * 3 + MathHelper.sin(idade * 0.08f + 0.9f) * 0.7f * (1 - anda);
 		float tr = (armado ? arma.tronco() : 0) + anda * (bate ? 0.5f : 1) * s * mais(corre, 5, 9) * avante + olha * (armado ? 0.8f : 0.3f) + dano * 9 + peso * 3.4f + tres * 16 + tonto * 5 * MathHelper.sin(idade * 0.13f) + tensa * 30 * (e.getActiveHand() == Hand.OFF_HAND == (e.getMainArm() == Arm.RIGHT) ? -1 : 1);
+		inc = mais(desliza, inc, armado ? -24 : -34) + agarra * 8;
+		tr = mais(desliza, tr, armado ? tr * 0.6f + 8 : 16);
 		float soco = e.getHandSwingProgress(delta);
 		if (!armado && soco > 0) tr += MathHelper.sin(MathHelper.sqrt(soco) * MathHelper.TAU) * 11.5f * (braco(e) == Arm.LEFT ? -1 : 1);
 		tr = MathHelper.clamp(tr, -75, 75);
@@ -204,12 +207,14 @@ public final class Corpo {
 			b.lerp(new Vector3f(l * 2.3f, 2 + 1.3f * rema * l, 1.2f + 3.2f * rema * l + 2.4f * anda * avante), boia);
 			b.lerp(new Vector3f(l * 1.9f, (i == 0 ? 0.5f : 2.2f) + 0.3f * rema, (i == 0 ? 1.4f : 3.4f) + 3 * anda * avante), paira);
 			b.lerp(new Vector3f(l * 2.2f, 7.5f, -4.5f), rola);
+			b.lerp(i == 0 ? new Vector3f(-1.5f, 0.7f, -9.6f) : new Vector3f(2.7f, 0.4f, 1.2f), desliza); // sentado no próprio calcanhar, a outra perna na frente
+			b.lerp(new Vector3f(l * 2.1f, i == 0 ? 7.2f : 1.4f, i == 0 ? -3.8f : 1.6f), agarra);
 			longe = Math.max(longe, (float) Math.hypot(b.z, b.x - l * 1.9f) * (1 - suave(b.y / 3)));
 			pes[i] = b;
 		}
 		longe = Math.min(longe, 7.6f);
 		float chao = 1 - ar, desce = (12 - MathHelper.sqrt(11.85f * 11.85f - longe * longe)) * chao + (armado ? 0.9f : 0.25f) * chao + c.agacha * 3.4f + c.amassa * 4.2f + dano * 1.2f + respira * 0.12f + 0.12f + mais(corre, 0.35f, 1) * dois * anda * chao + tres * 6.4f * chao + GuardaCliente.quanto(e, delta) * 1.1f * chao + tonto * 2.2f * chao + Math.abs(peso) * 0.35f + boia * 0.7f * rema;
-		desce = Math.max(0.05f, desce);
+		desce = Math.max(0.05f, mais(desliza, desce, 8.2f));
 		Vector3f quadril = torso.transform(new Vector3f(0, 12, 0));
 		float tx = -quadril.x * 0.55f, tz = -quadril.z * 0.55f;
 
@@ -276,6 +281,8 @@ public final class Corpo {
 				v.lerp(i == 0 == (e.getMainArm() == Arm.RIGHT) ? new Vector3f(-l * (3.6f - 7 * varre), 3.4f - 1.6f * varre, -6.4f + 2.2f * tranco) : new Vector3f(-l * 1.8f, 5, -5.8f + 2.2f * tranco), ergue);
 			}
 			v.lerp(new Vector3f(-l * 1.4f, 6.4f, -5), rola);
+			v.lerp(i == 0 ? new Vector3f(-3.2f, 6.2f, 4.6f) : new Vector3f(3.4f, 4.4f, -4.4f), desliza);
+			v.lerp(new Vector3f(-l * 1.2f, -5.4f + 9 * (1 - agarra), -5.4f), agarra);
 			alcanca(i == 0 ? c.bracoD : c.bracoE, i == 0 ? ombroD : ombroE, v.add(i == 0 ? ombroD : ombroE), 4, 4.8f, -1, new Vector3f(l * 0.22f, 0.5f, 0.8f), 0);
 		}
 	}
