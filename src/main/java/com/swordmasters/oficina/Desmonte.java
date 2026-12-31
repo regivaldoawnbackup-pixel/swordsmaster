@@ -17,7 +17,7 @@ import java.util.regex.Pattern;
 
 /** O que cada peça vira na Bancada de Desmonte: sempre menos do que ela custou, e as pedras infundidas voltam inteiras. */
 public final class Desmonte {
-	private static final Pattern PECA = Pattern.compile("(espada|adaga|martelo|arco|cajado|escudo|elmo|peitoral|calcas|botas|picareta|machado|pa|enxada)_([a-z]+)(_\\d)?(_[a-z]+)?");
+	private static final Pattern PECA = Pattern.compile("(espada|adaga|martelo|luva|arco|cajado|escudo|elmo|peitoral|calcas|botas|picareta|machado|pa|enxada)_([a-z]+)(_\\d)?(_[a-z]+)?");
 
 	private Desmonte() {}
 

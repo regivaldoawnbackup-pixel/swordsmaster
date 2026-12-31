@@ -33,30 +33,31 @@ import java.util.Set;
 import static com.swordmasters.Util.*;
 import static com.swordmasters.classe.Alvos.*;
 
-/** Adagas e martelos elementais. A adaga é rápida e fere pelas costas; o martelo é lento e bate em área. */
+/** Adagas, martelos e luvas elementais. A adaga é rápida e fere pelas costas; o martelo é lento e bate em área; as luvas batem com as duas mãos. */
 public class ArmaItem extends Item {
-	private static final int MANA_ADAGA = 10, MANA_MARTELO = 18;
-	private static final double SEG_ADAGA = 5, SEG_MARTELO = 8;
+	private static final int MANA_ADAGA = 10, MANA_MARTELO = 18, MANA_LUVA = 10;
+	private static final double SEG_ADAGA = 5, SEG_MARTELO = 8, SEG_LUVA = 5;
 	public final Elemento tipo;
-	public final boolean martelo, real;
+	public final boolean martelo, luva, real;
 	private final int dano;
 	private final String reparo;
 
 	public ArmaItem(String id, int dano, int durabilidade, Rarity raridade, String reparo) {
-		super(ajustes(id.startsWith("martelo"), dano, durabilidade, raridade));
+		super(ajustes(id.startsWith("martelo") ? -3.1 : id.startsWith("luva") ? -0.9 : -1.2, dano, durabilidade, raridade));
 		String[] n = id.split("_");
 		martelo = n[0].equals("martelo");
+		luva = n[0].equals("luva");
 		tipo = Elemento.de(n[1]);
 		real = n.length > 2;
 		this.dano = dano;
 		this.reparo = reparo;
 	}
 
-	private static Settings ajustes(boolean martelo, int dano, int durabilidade, Rarity raridade) {
+	private static Settings ajustes(double velocidade, int dano, int durabilidade, Rarity raridade) {
 		Settings s = new Settings().maxDamage(durabilidade).rarity(raridade);
 		return s.attributeModifiers(AttributeModifiersComponent.builder()
 				.add(EntityAttributes.GENERIC_ATTACK_DAMAGE, new EntityAttributeModifier(BASE_ATTACK_DAMAGE_MODIFIER_ID, dano - 1, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND)
-				.add(EntityAttributes.GENERIC_ATTACK_SPEED, new EntityAttributeModifier(BASE_ATTACK_SPEED_MODIFIER_ID, martelo ? -3.1 : -1.2, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND)
+				.add(EntityAttributes.GENERIC_ATTACK_SPEED, new EntityAttributeModifier(BASE_ATTACK_SPEED_MODIFIER_ID, velocidade, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND)
 				.build());
 	}
 
@@ -69,7 +70,11 @@ public class ArmaItem extends Item {
 	}
 
 	private String chave() {
-		return "r:" + (martelo ? "martelo" : "adaga");
+		return "r:" + jeito();
+	}
+
+	private String jeito() {
+		return martelo ? "martelo" : luva ? "luva" : "adaga";
 	}
 
 	public int falta(PlayerEntity p) {
@@ -77,7 +82,7 @@ public class ArmaItem extends Item {
 	}
 
 	public int espera(PlayerEntity p) {
-		return (int) Math.round((martelo ? SEG_MARTELO : SEG_ADAGA) * (real ? 0.75 : 1) * (Duplo.tem(p) ? 0.65 : 1) * Niveis.de(p).fatorRecarga() * 20);
+		return (int) Math.round((martelo ? SEG_MARTELO : luva ? SEG_LUVA : SEG_ADAGA) * (real ? 0.75 : 1) * (Duplo.tem(p) ? 0.65 : 1) * Niveis.de(p).fatorRecarga() * 20);
 	}
 
 	private double forca(PlayerEntity p) {
@@ -92,7 +97,8 @@ public class ArmaItem extends Item {
 	public boolean postHit(ItemStack s, LivingEntity alvo, LivingEntity quem) {
 		if (!(quem instanceof PlayerEntity p) || !(p.getWorld() instanceof ServerWorld m)) return true;
 		faisca(m, tipo, peito(alvo));
-		boolean costas = !martelo && plana(alvo).dotProduct(plana(p)) > 0.4;
+		if (luva) Lutador.soco(p, m, alvo, tipo, forca(p));
+		boolean costas = !martelo && !luva && plana(alvo).dotProduct(plana(p)) > 0.4;
 		if (costas) Agenda.depois(11, () -> {
 			if (!vale(p) || !vale(alvo)) return;
 			ferir(p, alvo, forca(p) * 0.7);
@@ -124,7 +130,7 @@ public class ArmaItem extends Item {
 		if (p.getOffHandStack().getItem() instanceof EscudoItem && !p.isSneaking()) return TypedActionResult.pass(s);
 		if (!(mundo instanceof ServerWorld m)) return TypedActionResult.success(s, true);
 		if (falta(p) > 0) return TypedActionResult.fail(s);
-		int custo = p.isCreative() ? 0 : (int) Math.ceil((martelo ? MANA_MARTELO : MANA_ADAGA) * Maestria.custo(p) * Niveis.de(p).fatorCusto());
+		int custo = p.isCreative() ? 0 : (int) Math.ceil((martelo ? MANA_MARTELO : luva ? MANA_LUVA : MANA_ADAGA) * Maestria.custo(p) * Niveis.de(p).fatorCusto());
 		if (Mana.de(p) < custo) {
 			avisar(p, "mana", custo);
 			return TypedActionResult.fail(s);
@@ -133,6 +139,7 @@ public class ArmaItem extends Item {
 		Estados.ligar(p, chave(), espera(p) / 20.0);
 		if (!p.isCreative()) s.damage(2, p, EquipmentSlot.MAINHAND);
 		if (martelo) pancada(p, m);
+		else if (luva) Lutador.avanco(p, m, tipo, forca(p));
 		else investida(p, m);
 		return TypedActionResult.success(s);
 	}
@@ -184,7 +191,7 @@ public class ArmaItem extends Item {
 
 	@Override
 	public void appendTooltip(ItemStack s, TooltipContext c, List<Text> l, TooltipType t) {
-		String q = martelo ? "martelo" : "adaga";
+		String q = jeito();
 		l.add(Classes.tr("dica." + q + ".golpe").formatted(Formatting.GRAY));
 		l.add(Classes.tr("dica." + q + ".poder").formatted(Formatting.GOLD));
 		l.add(Classes.tr("dica.toque", Classes.tr("cajado." + tipo.id() + ".flecha")).formatted(Formatting.AQUA));

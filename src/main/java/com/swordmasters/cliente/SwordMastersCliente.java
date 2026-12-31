@@ -190,6 +190,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 			if (r instanceof net.minecraft.client.render.entity.PlayerEntityRenderer q) {
 				h.register(new BrasaoRenderer(q));
 				h.register(new Postura.Cintura(q));
+				h.register(new Luvas.Vestida(q));
 			}
 		});
 		ClientPlayNetworking.registerGlobalReceiver(com.swordmasters.vila.Loja.Abrir.ID, (o, x) -> x.client().execute(() -> LojaScreen.abrir(o)));
@@ -228,6 +229,7 @@ public class SwordMastersCliente implements ClientModInitializer {
 			OrbeCliente.limpar();
 			Auras.limpar();
 			Fisica.limpar();
+			Luvas.limpar();
 			GolpesCliente.limpar();
 			GuiaCliente.esquecer();
 		}));

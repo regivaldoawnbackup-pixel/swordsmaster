@@ -19,9 +19,9 @@ import java.util.Map;
 
 import static com.swordmasters.nivel.Hab.*;
 
-/** As três classes base, as duas especializações de cada uma e os atributos que cada classe pode melhorar. */
+/** As quatro classes base, as duas especializações de cada uma (o Guerreiro e o Lutador também podem seguir como estão) e os atributos que cada classe pode melhorar. */
 public final class Caminhos {
-	public static final List<String> BASES = List.of("guerreiro", "especialista", "conjurador");
+	public static final List<String> BASES = List.of("guerreiro", "lutador", "especialista", "conjurador");
 	private static final Map<String, List<String>> RAMOS = Map.of("guerreiro", List.of("guardiao", "sanguinario"), "especialista", List.of("assassino", "arqueira"), "conjurador", List.of("arcano", "invocador"));
 	/** Nível da prova, e quantas habilidades da base seguem com o jogador. */
 	public static final int NIVEL = 10, HERANCA = 2;
@@ -29,10 +29,10 @@ public final class Caminhos {
 	/** Todos podem estes cinco; os outros mudam com a classe. */
 	private static final List<Hab> COMUNS = List.of(FORCA, VIDA, MANA, RECARGA, CACADOR);
 	/** O primeiro é o atributo principal; os dois seguintes completam o foco. */
-	private static final Map<String, List<Hab>> FOCO = Map.of("guerreiro", List.of(FORCA, VELOCIDADE, FURIA), "guardiao", List.of(VIDA, DEFESA, ESPINHOS), "sanguinario", List.of(FORCA, ROUBO, FURIA),
+	private static final Map<String, List<Hab>> FOCO = Map.of("guerreiro", List.of(FORCA, VELOCIDADE, FURIA), "guardiao", List.of(VIDA, DEFESA, ESPINHOS), "sanguinario", List.of(FORCA, ROUBO, FURIA), "lutador", List.of(FORCA, VELOCIDADE, AGIL),
 			"especialista", List.of(FORCA, CRITICO, AGIL), "assassino", List.of(FORCA, CRITICO, SOMBRA), "arqueira", List.of(FORCA, VELOCIDADE, FLECHA),
 			"conjurador", List.of(Hab.MANA, MAGIA, REGEN), "arcano", List.of(Hab.MANA, MAGIA, ECONOMIA), "invocador", List.of(Hab.MANA, COMANDO, REGEN));
-	private static final Map<String, List<Hab>> OUTROS = Map.of("guerreiro", List.of(CRITICO, EXECUCAO, DEFESA, AGIL), "guardiao", List.of(VELOCIDADE, CURA, REGEN, AGIL), "sanguinario", List.of(CRITICO, VELOCIDADE, DEFESA, AGIL),
+	private static final Map<String, List<Hab>> OUTROS = Map.of("guerreiro", List.of(CRITICO, EXECUCAO, DEFESA, AGIL), "guardiao", List.of(VELOCIDADE, CURA, REGEN, AGIL), "sanguinario", List.of(CRITICO, VELOCIDADE, DEFESA, AGIL), "lutador", List.of(CRITICO, EXECUCAO, DEFESA, FURIA),
 			"especialista", List.of(VELOCIDADE, EXECUCAO, REGEN), "assassino", List.of(VELOCIDADE, EXECUCAO, AGIL, REGEN), "arqueira", List.of(CRITICO, EXECUCAO, AGIL, REGEN),
 			"conjurador", List.of(ECONOMIA, DEFESA, AGIL), "arcano", List.of(REGEN, CRITICO, DEFESA, AGIL), "invocador", List.of(MAGIA, ECONOMIA, DEFESA, AGIL));
 
@@ -60,13 +60,18 @@ public final class Caminhos {
 		return "";
 	}
 
+	/** Para onde o Espelho das Almas leva: a outra especialização da mesma base, e entre Guerreiro e Lutador, que não têm irmã. */
+	public static String troca(String c) {
+		return c.equals("guerreiro") ? "lutador" : c.equals("lutador") ? "guerreiro" : irma(c);
+	}
+
 	/** Já virou especialização e ainda carrega parte da base. */
 	public static boolean herda(Ficha f, String g) {
 		return ehBase(g) && !ehBase(f.classe) && base(f.classe).equals(g);
 	}
 
 	public static boolean pode(Ficha f) {
-		return ehBase(f.classe) && f.nivel >= NIVEL;
+		return ehBase(f.classe) && f.nivel >= NIVEL && !ramos(f.classe).isEmpty();
 	}
 
 	// ---------- Atributos ----------
@@ -111,10 +116,10 @@ public final class Caminhos {
 		virar(p, f, nova);
 	}
 
-	/** Troca pela outra especialização da mesma base; gasta um Espelho das Almas. */
+	/** Troca de classe pelo espelho; gasta um Espelho das Almas. */
 	public static void trocar(PlayerEntity p) {
 		Ficha f = Niveis.de(p);
-		String nova = irma(f.classe);
+		String nova = troca(f.classe);
 		if (nova.isEmpty()) return;
 		Item i = Registries.ITEM.get(SwordMasters.id(ESPELHO));
 		if (!p.isCreative() && p.getInventory().count(i) < 1) {

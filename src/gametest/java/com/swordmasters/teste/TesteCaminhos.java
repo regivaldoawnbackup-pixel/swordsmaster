@@ -94,7 +94,7 @@ public class TesteCaminhos implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "caminhos2", tickLimit = 2600)
 	public void prova(TestContext c) {
 		int k = 0;
-		for (String base : Caminhos.BASES) for (int q = 0; q < 2; q++) {
+		for (String base : Caminhos.BASES) for (int q = 0; q < Caminhos.ramos(base).size(); q++) {
 			int qual = q, de = 2 + k++ * 420;
 			String nova = Caminhos.ramos(base).get(q);
 			PlayerEntity[] p = {null};
@@ -149,10 +149,16 @@ public class TesteCaminhos implements FabricGameTest {
 		c.assertTrue(f.classe.equals("sanguinario") && p.getInventory().count(item("espelho_almas")) == 1, "troca: " + f.classe);
 		c.assertTrue(f.vocacao.isEmpty() && f.talentos[0] == 0 && f.nivel == 100, "vocação e talentos");
 		c.assertTrue(f.hab(Hab.FORCA) == 40 && f.hab(Hab.DEFESA) == 10 && f.hab(Hab.ESPINHOS) == 0 && f.pontos() + f.gastos() == pontos, "pontos na troca");
-		// a base não troca pelo espelho
+		// Guerreiro e Lutador trocam entre si; as outras bases, não
 		f.classe = "guerreiro";
 		Rede.agir(p, new Rede.AcaoPayload("trocar_classe", 0, 0));
-		c.assertTrue(f.classe.equals("guerreiro") && p.getInventory().count(item("espelho_almas")) == 1, "gastou o espelho à toa");
+		c.assertTrue(f.classe.equals("lutador") && p.getInventory().count(item("espelho_almas")) == 0, "Guerreiro vira Lutador: " + f.classe);
+		p.getInventory().insertStack(new ItemStack(item("espelho_almas"), 2));
+		Rede.agir(p, new Rede.AcaoPayload("trocar_classe", 0, 0));
+		c.assertTrue(f.classe.equals("guerreiro") && p.getInventory().count(item("espelho_almas")) == 1, "Lutador vira Guerreiro");
+		f.classe = "especialista";
+		Rede.agir(p, new Rede.AcaoPayload("trocar_classe", 0, 0));
+		c.assertTrue(f.classe.equals("especialista") && p.getInventory().count(item("espelho_almas")) == 1, "gastou o espelho à toa");
 		c.complete();
 	}
 

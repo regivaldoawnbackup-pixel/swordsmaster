@@ -392,6 +392,7 @@ public final class Habilidades {
 				});
 			}
 			default -> {
+				if (qual.startsWith("lutador")) return Lutador.usar(qual.charAt(7) - '0', p, m, d);
 				return qual.startsWith("arqueira") && Arqueira.usar(qual.charAt(8) - '0', p, m, d);
 			}
 		}

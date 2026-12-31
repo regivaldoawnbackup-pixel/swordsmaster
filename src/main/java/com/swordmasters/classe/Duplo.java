@@ -30,7 +30,7 @@ import static com.swordmasters.Util.*;
 import static com.swordmasters.classe.Alvos.*;
 import static com.swordmasters.classe.Estados.*;
 
-/** Duas Lâminas: o Guerreiro e o Assassino lutam com uma arma em cada mão; duas adagas são de quem souber usar adaga, e o dano delas se soma. */
+/** Uma arma em cada mão: qualquer classe bate com as duas, desde que saiba usar as duas. O Guerreiro e o Assassino são melhores nisso; duas adagas ou duas luvas somam o dano. */
 public final class Duplo {
 	private static final Identifier RAPIDO = SwordMasters.id("duas_laminas");
 	private static final int CRUZADO = 5;
@@ -38,9 +38,9 @@ public final class Duplo {
 
 	private Duplo() {}
 
-	/** Espadas elementais e adagas; martelo e Trindade precisam das duas mãos. */
+	/** Toda arma de perto do mod e toda espada ou machado do jogo. */
 	public static boolean lamina(ItemStack s) {
-		return s.getItem() instanceof EspadaItem || adaga(s);
+		return !s.isEmpty() && com.swordmasters.Guarda.apara(s) && !(s.getItem() instanceof net.minecraft.item.TridentItem);
 	}
 
 	public static boolean sabe(Ficha f) {
@@ -48,32 +48,41 @@ public final class Duplo {
 	}
 
 	public static boolean tem(PlayerEntity p) {
-		return lamina(p.getMainHandStack()) && lamina(p.getOffHandStack()) && Porte.pode(p, p.getMainHandStack()) && Porte.pode(p, p.getOffHandStack()) && (adagas(p) || sabe(Niveis.de(p)));
+		return lamina(p.getMainHandStack()) && lamina(p.getOffHandStack()) && Porte.pode(p, p.getMainHandStack()) && Porte.pode(p, p.getOffHandStack());
 	}
 
 	private static boolean adaga(ItemStack s) {
-		return s.getItem() instanceof ArmaItem a && !a.martelo || s.isOf(net.minecraft.registry.Registries.ITEM.get(SwordMasters.id("presa_hidra")));
+		return s.getItem() instanceof ArmaItem a && !a.martelo && !a.luva || s.isOf(net.minecraft.registry.Registries.ITEM.get(SwordMasters.id("presa_hidra")));
 	}
 
 	public static boolean adagas(PlayerEntity p) {
-		return adaga(p.getMainHandStack()) && adaga(p.getOffHandStack());
+		return adaga(p.getMainHandStack()) && adaga(p.getOffHandStack()) || luvas(p);
 	}
 
-	private static double dano(ItemStack s) {
-		return s.getItem() instanceof EspadaItem e ? e.getMaterial().getAttackDamage() + 1 : s.getItem() instanceof ArmaItem a ? a.dano() : s.getItem() instanceof ReliquiaItem r ? r.getMaterial().getAttackDamage() + 1 : 1;
+	private static boolean luvas(PlayerEntity p) {
+		return Lutador.luva(p.getMainHandStack().getItem()) && Lutador.luva(p.getOffHandStack().getItem());
+	}
+
+	/** O dano que a arma mostra, seja ela do mod ou do jogo. */
+	public static double dano(ItemStack s) {
+		double n = 1;
+		for (var a : s.getOrDefault(net.minecraft.component.DataComponentTypes.ATTRIBUTE_MODIFIERS, net.minecraft.component.type.AttributeModifiersComponent.DEFAULT).modifiers())
+			if (a.attribute().equals(EntityAttributes.GENERIC_ATTACK_DAMAGE) && a.modifier().operation() == EntityAttributeModifier.Operation.ADD_VALUE) n += a.modifier().value();
+		return n;
 	}
 
 	private static Elemento cor(ItemStack s) {
-		return s.getItem() instanceof EspadaItem e ? e.tipo : s.getItem() instanceof ArmaItem a ? a.tipo : s.getItem() instanceof ReliquiaItem r ? r.tipo : Elemento.LUZ;
+		return s.getItem() instanceof EspadaItem e ? e.tipo : s.getItem() instanceof ArmaItem a ? a.tipo : s.getItem() instanceof ReliquiaItem r ? r.tipo : s.getItem() instanceof MagicoItem x && !Magia.classeDaArma(x.nome).isEmpty() ? Classes.cor(Magia.classeDaArma(x.nome)) : null;
 	}
 
 	/** Quanto a segunda mão fere: cada classe tem a arma em que é melhor. */
 	public static float forca(PlayerEntity p) {
 		Ficha f = Niveis.de(p);
 		boolean espadas = p.getMainHandStack().getItem() instanceof EspadaItem && p.getOffHandStack().getItem() instanceof EspadaItem;
+		if (luvas(p)) return 0.6f * Math.max(1, Classes.auge(f, "lutador")); // as luvas já batem com as duas mãos: a segunda soma o elemento dela
 		if (adagas(p)) return Classes.tem(f, "assassino") ? Math.max(1, 0.8f * Classes.auge(f, "assassino")) : 1; // o golpe vale a soma das duas
 		if (espadas && Classes.tem(f, "guerreiro")) return 0.7f * Classes.auge(f, "guerreiro");
-		return 0.5f;
+		return sabe(f) ? 0.6f : 0.5f;
 	}
 
 	/** Antes de cada golpe carregado: abre a guarda do alvo e marca o golpe da outra mão. */
@@ -82,8 +91,14 @@ public final class Duplo {
 		boolean dois = tem(p);
 		// golpes rápidos não podem se perder na invulnerabilidade do golpe anterior
 		if (dois || Niveis.hab(p, com.swordmasters.nivel.Hab.VELOCIDADE) > 0 || p.getMainHandStack().getItem() instanceof ArmaItem a && !a.martelo) alvo.timeUntilRegen = 0;
-		if (!dois) return;
 		ItemStack s = p.getOffHandStack();
+		if (!dois) {
+			if (lamina(s) && lamina(p.getMainHandStack()) && !Porte.pode(p, s) && !ligado(p, "aviso_mao")) { // a outra mão ficou parada: diz por quê
+				ligar(p, "aviso_mao", 6);
+				com.swordmasters.Util.avisar(p, "outra_mao", Porte.nomes(s.getItem()));
+			}
+			return;
+		}
 		Agenda.depois(4, () -> {
 			if (!aqui(p, m) || !vale(alvo) || p.getOffHandStack() != s || alvo.squaredDistanceTo(p) > 42) return;
 			p.swingHand(Hand.OFF_HAND, true);
@@ -93,10 +108,11 @@ public final class Duplo {
 			Vec3d c = peito(alvo);
 			som(m, "entity.player.attack.sweep", c, cruz ? 0.8 : 1.4, 0.8);
 			alvo.timeUntilRegen = 0;
-			Combate.golpear(cor(s), p, alvo, dano(s) * forca(p) * (cruz ? 2 : 1));
-			faisca(m, cor(s), c);
+			Elemento k = cor(s), um = cor(p.getMainHandStack());
+			Combate.golpear(k, p, alvo, dano(s) * forca(p) * (cruz ? 2 : 1));
+			if (k != null) faisca(m, k, c);
 			if (cruz) {
-				xis(m, cor(p.getMainHandStack()), cor(s), c, plana(p), 1.6);
+				xis(m, um == null ? Elemento.LUZ : um, k == null ? Elemento.LUZ : k, c, plana(p), 1.6);
 				som(m, "+laminas", c, 1.1, 0.6);
 				for (LivingEntity e : perto(m, alvo.getPos(), 2.5)) if (e != alvo) ferir(p, e, dano(s) * forca(p));
 			}
@@ -131,7 +147,7 @@ public final class Duplo {
 			avisar(p, "duas_laminas");
 			return false;
 		}
-		Elemento a = cor(p.getMainHandStack()), b = cor(p.getOffHandStack());
+		Elemento ca = cor(p.getMainHandStack()), cb = cor(p.getOffHandStack()), a = ca == null ? Elemento.LUZ : ca, b = cb == null ? Elemento.LUZ : cb;
 		Vec3d pos = p.getPos(), f = plana(p);
 		switch (qual) {
 			// gira com as lâminas abertas, puxando quem está perto, e abre os braços no fim

@@ -438,7 +438,32 @@ hc_vendaval_1=lambda i:(i.s('tornado',0,2,'gelo'),_fle(i,7,3,15,3),_fle(i,7,8,15
 voc_atiradora=lambda i:(i.disco(7.5,7.5,7,'aco',True,5.4),i.l(7,1,7,14,'luz',3),i.l(1,7,14,7,'luz',3),i.disco(7.5,7.5,1.6,'sangue')),
 voc_cacadora=lambda i:(i.s('fenix',3,3,'madeira','raio'),i.pt('verde',(1,3),(14,12),(13,2),t=3)),
 )
-_AROS=dict(berserker=('fogo',12,'espinho'),cavaleiro=('luz',8,'losango'),ceifador=('sombra',6,'foice'),duelista=('raio',4,'espada'),elementalista=('gelo',4,'gema'),cronomante=('astral',12,'traco'),
+cada(
+hc_lutador_0=lambda i:(vento_(i,'raio',(0,3,4),(0,8,4),(0,13,4)),i.s('punho',4,0,'carne','sangue'),i.s('punho',8,7,'carne','sangue')),
+hc_lutador_1=lambda i:(fissura(i,12),i.s('punho',4,2,'fogo','couro',fy=True),i.l(4,0,4,3,'fogo',3),i.l(11,0,11,3,'fogo',3),i.pt('raio',(1,9),(14,9),t=4)),
+hc_lutador_2=lambda i:([i.l(x,2,x-3,13,'raio',4,cont=True,fim=2) for x in(6,10,14)],i.disco(3,3,2.4,'fogo'),i.pt('fogo',(1,8),(1,12),t=3)),
+hc_lutador_3=lambda i:(i.disco(8,7.5,7.2,'fogo',True,5.8,(100,260)),i.s('punho',5,3,'raio','ouro'),vento_(i,'fogo',(0,4,3),(0,8,3),(0,12,3))),
+hc_lutador_4=lambda i:(i.s('punho',4,5,'carne','sangue'),i.l(2,14,2,4,'raio',3,cont=True),i.l(13,14,13,4,'raio',3,cont=True),seta(i,5,0,'raio')),
+hc_lutador_5=lambda i:(i.s('mao',5,6,'carne','sangue'),i.l(0,3,6,8,'raio',4,cont=True),i.disco(2.5,3,2.2,'pedra')),
+hc_lutador_6=lambda i:([i.l(7.5+a*4,7.5+b*4,7.5+a*7,7.5+b*7,'luz',4,cont=True) for a,b in((1,0),(-1,0),(0,1),(0,-1),(.7,.7),(-.7,.7),(.7,-.7),(-.7,-.7))],i.s('mao',4,4,'luz','ouro')),
+hc_lutador_7=lambda i:(i.disco(7.5,7.5,7.2,'fogo',True,5.6),i.s('punho',4,3,'carne','sangue'),i.pt('luz',(2,2),(13,2),(2,13),(13,13),t=4)),
+pa_lutador_0=lambda i:(i.s('punho',0,6,'carne','couro'),i.s('punho',4,3,'carne','couro'),i.s('punho',8,0,'carne','couro')),
+pa_lutador_1=lambda i:(i.s('peito',4,3,'carne'),i.disco(7.5,8,7.2,'raio',False,6.4,(20,160)),i.disco(7.5,8,7.2,'raio',False,6.4,(200,340))),
+pa_lutador_2=lambda i:(i.s('caveira',4,5,'osso'),i.s('estrelinha',0,0,'raio',cont=False),i.s('estrelinha',10,0,'raio',cont=False)),
+pa_lutador_3=lambda i:(i.s('coracao',4,6,'sangue'),i.s('punho',4,0,'carne','couro')),
+pa_lutador_4=lambda i:(vento_(i,'lua',(0,5,5),(0,9,5)),i.s('punho',3,1,'gelo','gelo'),i.s('punho',8,6,'carne','couro')),
+hc_punhos_tigre_0=lambda i:rasga(i,'sangue',(5,1,1,13),(10,1,6,14),(15,1,11,13)),
+hc_punhos_tigre_1=lambda i:(i.s('pata',3,4,'raio'),vento_(i,'fogo',(0,3,4),(9,14,14))),
+voc_monge=lambda i:(i.s('mao',4,4,'carne','luz'),i.disco(7.5,7.5,7.2,'luz',True,6.2)),
+voc_pugilista=lambda i:(i.s('punho',4,3,'sangue','couro'),i.pt('raio',(1,2),(14,2),(1,8),(14,8),(7,0),t=4)),
+tl_impacto=lambda i:(i.disco(7.5,8,7.2,'raio',False,6.4),i.disco(7.5,8,5.4,'raio',False,4.8),i.s('punho',4,4,'carne','couro')),
+tl_demolidor=lambda i:(i.l(1,14,14,14,'pedra',2),i.pt('pedra',(2,12),(5,13),(10,13),(13,11),(12,3),(3,4),t=3),i.s('punho',4,2,'fogo','couro')),
+tl_corpo_aco=lambda i:(i.s('peito',4,4,'aco'),i.disco(7.5,8,7.2,'aco',False,6.6)),
+tl_nao_cai=lambda i:(i.s('coracao',4,3,'sangue'),i.l(1,14,14,14,'raio',4,cont=True),i.pt('luz',(2,1),(13,1),(2,9),(13,9),t=4)),
+tl_fluxo=lambda i:(i.s('tornado',4,2,'gelo'),i.s('punho',7,6,'carne','couro')),
+tl_ritmo=lambda i:(i.s('relogio',2,2,'ouro','raio'),i.s('punho',8,7,'carne','couro')),
+)
+_AROS=dict(monge=('luz',12,'gota'),pugilista=('fogo',8,'espinho'),berserker=('fogo',12,'espinho'),cavaleiro=('luz',8,'losango'),ceifador=('sombra',6,'foice'),duelista=('raio',4,'espada'),elementalista=('gelo',4,'gema'),cronomante=('astral',12,'traco'),
  paladino=('luz',16,'raio'),bastiao=('pedra',8,'ameia'),vampiro=('sangue',5,'foice'),hemomante=('sangue',9,'gota'),comandante=('vazio',6,'losango'),armeiro=('astral',10,'espada'),atiradora=('luz',4,'traco'),cacadora=('verde',8,'espinho'))
 # ---------- talentos (5.5) ----------
 cada(

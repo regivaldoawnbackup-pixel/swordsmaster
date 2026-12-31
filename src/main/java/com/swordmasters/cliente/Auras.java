@@ -212,6 +212,7 @@ final class Auras {
 			case "kunai_sombria" -> Elemento.SOMBRA;
 			case "maca_sagrada" -> Elemento.LUZ;
 			case "vendaval" -> Elemento.VENTO;
+			case "punhos_tigre" -> Elemento.RAIO;
 			case "ceifa_rubra" -> Elemento.SANGUE;
 			case "orbe_laminas" -> Elemento.VAZIO;
 			default -> null;

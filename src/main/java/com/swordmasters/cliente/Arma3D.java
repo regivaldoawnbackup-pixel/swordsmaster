@@ -223,6 +223,7 @@ public final class Arma3D {
 	/** Devolve true se desenhou no lugar do jogo. */
 	public static boolean desenhar(ItemStack s, ModelTransformationMode modo, boolean esquerda, MatrixStack p, VertexConsumerProvider vcp, int luz, int sobre) {
 		if (modo == ModelTransformationMode.GUI || s.isEmpty()) return false;
+		if (Luvas.eh(s.getItem())) return Luvas.desenhar(s, modo, esquerda, p, vcp, luz, sobre);
 		Modelo m = modelo(s.getItem());
 		if (m == NENHUM) return false;
 		if (s.getItem() instanceof EscudoItem) {

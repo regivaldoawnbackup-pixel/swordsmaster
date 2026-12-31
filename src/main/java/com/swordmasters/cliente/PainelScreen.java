@@ -687,7 +687,7 @@ public class PainelScreen extends Screen {
 	}
 
 	private static int corDe(String g) {
-		return g.equals("arqueira") ? 0xFF9BE05A : 0xFF000000 | Classes.cor(g).cor;
+		return g.equals("lutador") ? 0xFFFFA63C : g.equals("arqueira") ? 0xFF9BE05A : 0xFF000000 | Classes.cor(g).cor;
 	}
 
 	private void classe(Ficha f) {
@@ -702,7 +702,7 @@ public class PainelScreen extends Screen {
 	/** O bloco do fundo e o do chão de cada classe. */
 	private static final Map<String, String[]> CENARIO = Map.of("guerreiro", new String[]{"polished_blackstone_bricks", "iron_block"}, "assassino", new String[]{"deepslate_tiles", "sculk"}, "arcano", new String[]{"amethyst_block", "bookshelf"},
 			"guardiao", new String[]{"stone_bricks", "gold_block"}, "sanguinario", new String[]{"red_nether_bricks", "nether_wart_block"}, "invocador", new String[]{"dark_prismarine", "crying_obsidian"}, "arqueira", new String[]{"mossy_stone_bricks", "moss_block"},
-			"especialista", new String[]{"spruce_planks", "moss_block"}, "conjurador", new String[]{"prismarine_bricks", "lapis_block"});
+			"especialista", new String[]{"spruce_planks", "moss_block"}, "conjurador", new String[]{"prismarine_bricks", "lapis_block"}, "lutador", new String[]{"dark_oak_planks", "hay_block_side"});
 	private static final Map<String, net.minecraft.client.network.OtherClientPlayerEntity> MODELOS = new HashMap<>();
 	private long sorteio;
 	private int sorteada = -1;
@@ -757,11 +757,11 @@ public class PainelScreen extends Screen {
 		c().getMatrices().pop();
 	}
 
-	/** A primeira escolha: as três classes base, com o que cada uma pode virar, e o sorteio embaixo. */
+	/** A primeira escolha: as quatro classes base, com o que cada uma pode virar, e o sorteio embaixo. */
 	private void bases(Ficha f) {
 		lista(() -> {
 			var l = com.swordmasters.classe.Caminhos.BASES;
-			float y = cy - rolagem, bw = (cw - 12) / 3, bh = Math.max(96, ch - 23 - 50);
+			float y = cy - rolagem, bw = (cw - 4 * (l.size() - 1)) / l.size(), bh = Math.max(96, ch - 23 - 50);
 			d.centro(tr("cl.escolher"), cx + cw / 2, y + 1, 1.1f, OURO);
 			Text aviso = tr("cl.bases");
 			d.centro(aviso, cx + cw / 2, y + 13, Math.min(0.75f, (cw - 20) / Desenho.largura(aviso, 1)), CINZA);
@@ -770,7 +770,7 @@ public class PainelScreen extends Screen {
 			int brilha = -1;
 			if (rola) {
 				float t = (Estado.agora() - sorteio) / 2200f;
-				brilha = (int) (22 * saida(Math.min(1, t))) % 3;
+				brilha = (int) (22 * saida(Math.min(1, t))) % l.size();
 				if (brilha != sorteada) {
 					sorteada = brilha;
 					clique();
@@ -780,16 +780,16 @@ public class PainelScreen extends Screen {
 					SwordMastersCliente.pedir("classe", -1, 0);
 				}
 			}
-			for (int i = 0; i < 3; i++) {
+			for (int i = 0; i < l.size(); i++) {
 				String g = l.get(i);
 				float x = cx + i * (bw + 4), by = y;
 				float a = suave("cl" + g, rola ? i == brilha ? 1 : 0 : sobre(x, by, bw, bh) ? 1 : 0, rola ? 40 : 14);
 				vitrine(g, x, by, bw, bh, a, true);
 				var r = com.swordmasters.classe.Caminhos.ramos(g);
-				Text vira = tr("cl.vira", Classes.nome(r.get(0)), Classes.nome(r.get(1)));
-				icone(r.get(0), x + 4, by + bh + 4, 12);
-				icone(r.get(1), x + 18, by + bh + 4, 12);
-				d.paragrafo(vira, x + 33, by + bh + 4, bw - 36, 0.65f, 0xFFDAD6E6);
+				Text vira = r.isEmpty() ? tr("cl.segue") : tr("cl.vira", Classes.nome(r.get(0)), Classes.nome(r.get(1)));
+				for (int k = 0; k < Math.max(1, r.size()); k++) icone(r.isEmpty() ? g : r.get(k), x + 2 + k * 11, by + bh + 4, 10);
+				float recuo = r.isEmpty() ? 14 : 25;
+				d.paragrafo(vira, x + recuo, by + bh + 4, bw - recuo, 0.6f, 0xFFDAD6E6);
 				if (!rola) {
 					zona(x, by, bw, bh, () -> ver(g));
 					if (sobre(x, by, bw, bh) && my > cy && my < cy + ch) explica = tr("classe." + g + ".resumo");
@@ -847,7 +847,7 @@ public class PainelScreen extends Screen {
 			d.centro(aviso, cx + cw / 2, y + 13, Math.min(0.75f, (cw - 100) / Desenho.largura(aviso, 1)), 0xFFFF7A6B);
 			if (!f.classe.isEmpty()) botao("volta2", cx, y, 40, 14, tr("cl.voltar"), CINZA, true, () -> quem = 0);
 			y += 23;
-			float bw = (cw - 16) / 4, bh = Math.max(66, (ch - 23 - 8) / 2);
+			float bw = (cw - 16) / 5, bh = Math.max(66, (ch - 23 - 8) / 2);
 			boolean rola = sorteio > 0;
 			int brilha = -1;
 			if (rola) {
@@ -865,7 +865,7 @@ public class PainelScreen extends Screen {
 			}
 			for (int i = 0; i < Classes.LISTA.size(); i++) {
 				String g = Classes.LISTA.get(i);
-				float x = cx + i % 4 * (bw + 4), by = y + i / 4 * (bh + 3);
+				float x = cx + i % 5 * (bw + 4), by = y + i / 5 * (bh + 3);
 				boolean pode = !g.equals(f.classe);
 				float a = suave("cl" + g, rola ? i == brilha ? 1 : 0 : pode && sobre(x, by, bw, bh) ? 1 : 0, rola ? 40 : 14);
 				vitrine(g, x, by, bw, bh, a, pode);
@@ -874,7 +874,7 @@ public class PainelScreen extends Screen {
 					if (sobre(x, by, bw, bh) && my > cy && my < cy + ch) explica = tr("classe." + g + ".resumo");
 				}
 			}
-			// o oitavo lugar é do destino
+			// o lugar depois da última classe é do destino
 			float sx = cx + 3 * (bw + 4), sy = y + bh + 3;
 			boolean em = !rola && sobre(sx, sy, bw, bh);
 			d.caixa(sx, sy, bw, bh, 1, 0xFF000000);
@@ -1077,10 +1077,10 @@ public class PainelScreen extends Screen {
 				if (quem == 0 && com.swordmasters.classe.Caminhos.pode(f)) y = caminhos(f, y);
 				if (quem == 0 && com.swordmasters.classe.Vocacao.pode(f)) y = vocacoes(f, y);
 				y = habilidadesDe(f, g[quem], y, quem != 1, quem);
-				if (quem == 0 && ehBase && !com.swordmasters.classe.Caminhos.pode(f)) y = caminhos(f, y + 6);
+				if (quem == 0 && ehBase && !com.swordmasters.classe.Caminhos.pode(f) && !com.swordmasters.classe.Caminhos.ramos(f.classe).isEmpty()) y = caminhos(f, y + 6);
 				if (quem == 0 && !com.swordmasters.classe.Vocacao.da(f.classe).isEmpty() && (!ehBase || f.nivel > 10) && !com.swordmasters.classe.Vocacao.pode(f) && com.swordmasters.classe.Vocacao.atual(f) == null) y = vocacoes(f, y + 6);
-				if (quem == 0 && !ehBase) { // troca paga, só dentro da mesma base
-					String outra = com.swordmasters.classe.Caminhos.irma(f.classe);
+				if (quem == 0 && !com.swordmasters.classe.Caminhos.troca(f.classe).isEmpty()) { // troca paga
+					String outra = com.swordmasters.classe.Caminhos.troca(f.classe);
 					int tem = client == null || client.player == null ? 0 : client.player.getInventory().count(item("espelho_almas").getItem());
 					Text z = tr("cm.troca.diz", Classes.nome(outra));
 					float bh = 24 + Desenho.altura(z, cw - 160, 0.7f);

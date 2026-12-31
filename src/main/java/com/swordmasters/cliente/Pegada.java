@@ -43,7 +43,7 @@ public final class Pegada {
 	private static final float DURA = 9, BRACO = 0.52f, RAIZ = MathHelper.SQUARE_ROOT_OF_TWO / 2;
 	/** Da diagonal do item para os eixos: fio, ponta, face. */
 	private static final Matrix3f DIAGONAL = new Matrix3f(new Vector3f(RAIZ, -RAIZ, 0), new Vector3f(RAIZ, RAIZ, 0), new Vector3f(0, 0, 1)).transpose();
-	private static final Vector3f COTOVELO = new Vector3f(0.66f, -0.86f, -0.28f);
+	static final Vector3f COTOVELO = new Vector3f(0.66f, -0.86f, -0.28f);
 
 	private static final Quadro PARADA = q(0, 0.44f, -0.36f, -0.78f, -0.16f, 0.88f, -0.44f, -0.6f, -0.1f, -0.7f), LANCA = q(0, 0.42f, -0.34f, -0.70f, -0.16f, 0.62f, -0.77f, -0.6f, -0.1f, -0.7f);
 	/** Na bainha: só o cabo e a guarda aparecem no canto, com a lâmina para trás. */
@@ -130,7 +130,7 @@ public final class Pegada {
 
 	/** Lâmina de um palmo: adagas, kunai e a presa da hidra. */
 	static boolean curta(Item i) {
-		return i instanceof com.swordmasters.classe.ArmaItem a && !a.martelo || i instanceof com.swordmasters.classe.MagicoItem m && m.nome.equals("kunai_sombria");
+		return i instanceof com.swordmasters.classe.ArmaItem a && !a.martelo && !a.luva || i instanceof com.swordmasters.classe.MagicoItem m && m.nome.equals("kunai_sombria");
 	}
 
 	/** Cabeça pesada na ponta de um cabo: martelos e maça. */
@@ -245,7 +245,7 @@ public final class Pegada {
 	}
 
 	/** Desfaz o balanço comum do jogo: a matriz volta a ser a da câmera (com a subida da mão ao trocar de item). */
-	private static void desfaz(MatrixStack p, AbstractClientPlayerEntity e, Hand h, float d, float l, float volta) {
+	static void desfaz(MatrixStack p, AbstractClientPlayerEntity e, Hand h, float d, float l, float volta) {
 		boolean usando = e.isUsingItem() && e.getItemUseTimeLeft() > 0 && e.getActiveHand() == h;
 		float s = !usando && !e.isUsingRiptide() && e.preferredHand == h || !usando && !e.isUsingRiptide() && e.preferredHand == null && h == Hand.MAIN_HAND ? e.getHandSwingProgress(d) : 0;
 		float r = MathHelper.sqrt(s), f = MathHelper.sin(s * s * MathHelper.PI), g = MathHelper.sin(r * MathHelper.PI);
@@ -354,7 +354,7 @@ public final class Pegada {
 	}
 
 	/** O braço do jogador, com a pele dele, do cotovelo fora da tela até o cabo da arma. */
-	private static void braco(MatrixStack p, VertexConsumerProvider vcp, AbstractClientPlayerEntity e, Vector3f punho, boolean esquerda, int luz) {
+	static void braco(MatrixStack p, VertexConsumerProvider vcp, AbstractClientPlayerEntity e, Vector3f punho, boolean esquerda, int luz) {
 		if (!(MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(e) instanceof PlayerEntityRenderer r)) return;
 		float l = esquerda ? -1 : 1;
 		Vector3f d = new Vector3f(punho).sub(COTOVELO);

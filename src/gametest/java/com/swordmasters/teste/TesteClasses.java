@@ -35,7 +35,7 @@ import java.util.Set;
 
 /** Classes, monarcas, armas de classe, cajados e livros. */
 public class TesteClasses implements FabricGameTest {
-	private static final Set<String> SEM_DANO = Set.of("guerreiro2", "assassino1", "guardiao1", "guardiao2", "guardiao3", "sanguinario2", "crepusculo0", "crepusculo3", "lua1", "lua3");
+	private static final Set<String> SEM_DANO = Set.of("lutador2", "guerreiro2", "assassino1", "guardiao1", "guardiao2", "guardiao3", "sanguinario2", "crepusculo0", "crepusculo3", "lua1", "lua3");
 
 	private static Item item(String nome) {
 		return Registries.ITEM.get(SwordMasters.id(nome));
@@ -113,7 +113,7 @@ public class TesteClasses implements FabricGameTest {
 		}
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "combos", tickLimit = 2000)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "combos", tickLimit = 2500)
 	public void combos(TestContext c) {
 		PlayerEntity p = jogador(c);
 		VillagerEntity a = aldeao(c);
@@ -358,6 +358,16 @@ public class TesteClasses implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "harqueira", tickLimit = 1100)
 	public void habilidades_arqueira(TestContext c) {
 		habilidades(c, "arqueira");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "hlutador", tickLimit = 1100)
+	public void habilidades_lutador(TestContext c) {
+		habilidades(c, "lutador");
+	}
+
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "wpunhos_tigre", tickLimit = 300)
+	public void arma_punhos_tigre(TestContext c) {
+		arma(c, "punhos_tigre");
 	}
 
 	/** O arco da classe: puxa, solta sem gastar flecha, fere; agachado, solta a rajada; e as passivas valem. */

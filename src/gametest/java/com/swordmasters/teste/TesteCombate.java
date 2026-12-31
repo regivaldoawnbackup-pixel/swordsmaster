@@ -175,7 +175,7 @@ public class TesteCombate implements FabricGameTest {
 		c.assertTrue(p.getEquippedStack(net.minecraft.entity.EquipmentSlot.HEAD).isEmpty() && !p.getEquippedStack(net.minecraft.entity.EquipmentSlot.CHEST).isEmpty(), "traje de outra classe sai; o da sua fica");
 		c.assertTrue(p.getInventory().containsAny(s -> s.isOf(item("traje_elmo_assassino").getItem())), "e volta para a mochila");
 		for (String k : com.swordmasters.classe.Classes.LISTA) {
-			c.assertTrue(com.swordmasters.classe.Porte.FAMILIAS.values().stream().filter(l -> l.contains(k)).count() >= 2, "poucas armas: " + k);
+			c.assertTrue(com.swordmasters.classe.Porte.FAMILIAS.values().stream().filter(l -> l.contains(k)).count() >= (k.equals("lutador") ? 1 : 2), "poucas armas: " + k);
 			c.assertTrue(com.swordmasters.classe.Porte.donos(item("traje_elmo_" + k).getItem()).equals(java.util.List.of(k)), "traje de " + k);
 		}
 		f.classe = f.segunda = "";

@@ -70,7 +70,9 @@ public final class Vocacao {
 			new Tipo("comandante", "invocador", VAZIO, new Classes.Gasto(70, 70), Map.of("vida", 6f, "defesa", 5f, "recarga", 5f)),
 			new Tipo("armeiro", "invocador", ASTRAL, new Classes.Gasto(65, 45), Map.of("dano", 6f, "magia", 10f)),
 			new Tipo("atiradora", "arqueira", LUZ, new Classes.Gasto(60, 40), Map.of("critico", 10f, "flecha", 15f, "dano", 4f)),
-			new Tipo("cacadora", "arqueira", TERRA, new Classes.Gasto(60, 50), Map.of("desvio", 6f, "vida", 4f, "flecha", 8f, "dano", 5f)));
+			new Tipo("cacadora", "arqueira", TERRA, new Classes.Gasto(60, 50), Map.of("desvio", 6f, "vida", 4f, "flecha", 8f, "dano", 5f)),
+			new Tipo("monge", "lutador", LUZ, new Classes.Gasto(55, 45), Map.of("vida", 6f, "regenMana", 1f, "defesa", 6f)),
+			new Tipo("pugilista", "lutador", FOGO, new Classes.Gasto(50, 40), Map.of("critico", 8f, "dano", 10f)));
 
 	/** Servidor -> quem está vendo: o brasão que aparece nas costas; vazio tira. */
 	public record Brasao(int quem, String qual) implements CustomPayload {
@@ -252,6 +254,12 @@ public final class Vocacao {
 		switch (t.id) {
 			case "atiradora" -> {
 				return Arqueira.celeste(p, m, d);
+			}
+			case "monge" -> {
+				return Lutador.palmas(p, m, d);
+			}
+			case "pugilista" -> {
+				return Lutador.absoluto(p, m, d);
 			}
 			case "cacadora" -> {
 				return Arqueira.revoada(p, m, d);
@@ -494,5 +502,6 @@ public final class Vocacao {
 		VISTO.clear();
 		SEGUIDAS.clear();
 		Arqueira.limpar();
+		Lutador.limpar();
 	}
 }

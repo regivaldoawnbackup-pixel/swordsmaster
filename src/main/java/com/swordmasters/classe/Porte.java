@@ -37,6 +37,7 @@ public final class Porte {
 			"machado", List.of("guerreiro", "guardiao", "sanguinario"),
 			"cajado", List.of("arcano", "invocador", "conjurador"),
 			"arco", List.of("arqueira", "especialista"),
+			"luva", List.of("lutador"),
 			"escudo", List.of("guerreiro", "guardiao"));
 	/** No jogo do próprio jogador, a ficha vem da tela; no servidor, dos dados dele. */
 	public static Function<PlayerEntity, Ficha> noCliente = p -> null;
@@ -52,7 +53,7 @@ public final class Porte {
 			case SUPREMO -> "";
 			default -> "espada";
 		};
-		if (i instanceof ArmaItem a) return a.martelo ? "martelo" : "adaga";
+		if (i instanceof ArmaItem a) return a.martelo ? "martelo" : a.luva ? "luva" : "adaga";
 		if (i instanceof ArcoItem) return "arco";
 		if (i instanceof EscudoItem) return "escudo";
 		if (i instanceof MagicoItem x && x.tipo == MagicoItem.Tipo.CAJADO) return "cajado";
@@ -73,6 +74,7 @@ public final class Porte {
 			if (x.tipo == MagicoItem.Tipo.ARMA) return List.of(Magia.classeDaArma(x.nome));
 		}
 		if (i instanceof ArmaduraItem a) return a.traje ? List.of(a.grupo) : List.of();
+		if (i instanceof ReliquiaItem r && r.nome().equals("punho_tita")) return List.of("guerreiro", "guardiao", "lutador"); // também é um punho
 		return FAMILIAS.getOrDefault(familia(i), List.of());
 	}
 

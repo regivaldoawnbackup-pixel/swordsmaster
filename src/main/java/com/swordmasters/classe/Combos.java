@@ -38,7 +38,8 @@ public final class Combos {
 			new Combo("guardiao", 0, 1, "contra"), new Combo("guardiao", 1, 4, "julgamento"),
 			new Combo("sanguinario", 0, 4, "hemorragia"), new Combo("sanguinario", 4, 1, "banquete"),
 			new Combo("invocador", 0, 1, "tornado"), new Combo("invocador", 1, 4, "fim"),
-			new Combo("arqueira", 2, 0, "alvo_perfeito"), new Combo("arqueira", 1, 4, "ventania"));
+			new Combo("arqueira", 2, 0, "alvo_perfeito"), new Combo("arqueira", 1, 4, "ventania"),
+			new Combo("lutador", 4, 0, "aereo"), new Combo("lutador", 2, 1, "vulcao"));
 
 	private record Ultima(String grupo, int i, long quando) {}
 
@@ -117,6 +118,15 @@ public final class Combos {
 			case "terremoto" -> {
 				som(m, "item.mace.smash_ground_heavy", o, 0.6, 2);
 				uma(p, m, TERRA, 9, d * 2, 0.9).forEach(e -> efeito(e, StatusEffects.SLOWNESS, 3, 2));
+			}
+			case "aereo" -> {
+				som(m, "entity.player.attack.crit", o, 0.6, 2);
+				Lutador.aereo(p, m, d);
+			}
+			case "vulcao" -> {
+				som(m, "entity.generic.explode", o, 0.5, 2);
+				com.swordmasters.Util.explosao(m, o);
+				uma(p, m, FOGO, 8, d * 2.4, 1).forEach(e -> queimar(e, 5));
 			}
 			case "carga" -> chuva(p, m, FOGO, 8, d * 1.4).forEach(e -> queimar(e, 5));
 			case "silencio" -> {

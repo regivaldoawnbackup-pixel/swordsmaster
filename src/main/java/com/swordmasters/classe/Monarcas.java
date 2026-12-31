@@ -48,7 +48,7 @@ public final class Monarcas {
 	private Monarcas() {}
 
 	// ---------- Classe ----------
-	/** O jogador escolheu no painel: primeiro uma das três bases; a segunda classe exige a provação e pode ser qualquer uma das 7. */
+	/** O jogador escolheu no painel: primeiro uma das quatro bases; a segunda classe exige a provação e pode ser qualquer uma das 8. */
 	public static void escolherClasse(PlayerEntity p, int i, boolean segunda) {
 		Ficha f = Niveis.de(p);
 		if (segunda ? !f.segunda.isEmpty() : !f.classe.isEmpty()) {
@@ -56,7 +56,7 @@ public final class Monarcas {
 			return;
 		}
 		if (i == -1) { // o destino escolhe
-			if (!segunda) i = Classes.TODAS.indexOf(Caminhos.BASES.get(p.getRandom().nextInt(3)));
+			if (!segunda) i = Classes.TODAS.indexOf(Caminhos.BASES.get(p.getRandom().nextInt(Caminhos.BASES.size())));
 			else do i = p.getRandom().nextInt(Classes.LISTA.size()); while (Classes.LISTA.get(i).equals(f.classe));
 		}
 		if (i < 0 || i >= (segunda ? Classes.LISTA : Classes.TODAS).size()) return;

@@ -95,7 +95,7 @@ public final class Passivas {
 		Ficha f = Niveis.de(p);
 		if (f.classe.isEmpty() && f.monarca.isEmpty()) return grupo(p, n);
 		float parte = p.getHealth() / p.getMaxHealth();
-		n = Talentos.danoCausado(p, f, alvo, fonte, Arqueira.danoCausado(p, f, alvo, fonte, Vocacao.danoCausado(p, f, alvo, grupo(p, n))));
+		n = Talentos.danoCausado(p, f, alvo, fonte, Lutador.danoCausado(p, f, alvo, Arqueira.danoCausado(p, f, alvo, fonte, Vocacao.danoCausado(p, f, alvo, grupo(p, n)))));
 		if (ligado(p, "lua")) n *= 1.3f;
 		Conta c = FURIA.get(p.getUuid());
 		if (c != null && c.ate > Agenda.agora() && passiva(f, "guerreiro", 0)) n *= 1 + (Talentos.tem(f, "brasa") ? 0.045f : 0.03f) * c.n * auge(f, "guerreiro");
@@ -172,6 +172,7 @@ public final class Passivas {
 		Ficha f = Niveis.de(p);
 		if (f.classe.isEmpty() && f.monarca.isEmpty() || e instanceof Soldado || p.getAttackCooldownProgress(0.5f) < 0.5f) return;
 		Vocacao.acertar(p, f, e);
+		if (Classes.tem(f, "lutador")) Lutador.acertar(p, f, e);
 		if (passiva(f, "guerreiro", 0)) {
 			Conta c = FURIA.get(p.getUuid());
 			FURIA.put(p.getUuid(), new Conta(Math.min(10, c != null && c.ate > Agenda.agora() ? c.n + 1 : 1), Agenda.agora() + 100));
@@ -329,7 +330,7 @@ public final class Passivas {
 
 	public static float danoRecebido(PlayerEntity p, DamageSource fonte, float n) {
 		Ficha f = Niveis.de(p);
-		n = Talentos.danoRecebido(p, f, fonte, Arqueira.danoRecebido(f, fonte, Vocacao.danoRecebido(p, f, n)));
+		n = Talentos.danoRecebido(p, f, fonte, Lutador.danoRecebido(p, f, Arqueira.danoRecebido(f, fonte, Vocacao.danoRecebido(p, f, n))));
 		if (ligado(p, "fortaleza")) n *= 0.2f;
 		if (ligado(p, "escudo")) n *= 0.4f;
 		if (ligado(p, "cheia")) n *= 0.6f;
@@ -468,6 +469,7 @@ public final class Passivas {
 		FOME.remove(id);
 		PARADO.remove(id);
 		GARRAS.remove(id);
+		Lutador.esquecer(id);
 		Talentos.esquecer(id);
 	}
 }

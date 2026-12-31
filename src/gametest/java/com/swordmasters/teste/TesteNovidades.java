@@ -64,13 +64,13 @@ public class TesteNovidades implements FabricGameTest {
 		return e;
 	}
 
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "armas", tickLimit = 5000)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "armas", tickLimit = 7200)
 	public void adagasEMartelos(TestContext c) {
 		PlayerEntity p = jogador(c);
 		VillagerEntity a = c.spawnEntity(EntityType.VILLAGER, new BlockPos(4, 1, 6));
 		a.setAiDisabled(true);
 		List<ArmaItem> l = Arsenal.ITENS.stream().filter(ArmaItem.class::isInstance).map(ArmaItem.class::cast).toList();
-		c.assertTrue(l.size() == 64, "adagas e martelos: " + l.size());
+		c.assertTrue(l.size() == 96, "adagas, martelos e luvas: " + l.size());
 		for (int k = 0; k < l.size(); k++) {
 			ArmaItem x = l.get(k);
 			boolean fim = k == l.size() - 1;
@@ -500,11 +500,11 @@ public class TesteNovidades implements FabricGameTest {
 		ItemStack fogo = new ItemStack(item("espada_fogo_5")), vento = new ItemStack(item("espada_gelo_5"));
 		p.setStackInHand(Hand.MAIN_HAND, fogo);
 		p.setStackInHand(Hand.OFF_HAND, vento);
-		c.assertTrue(!com.swordmasters.classe.Duplo.tem(p), "sem classe não luta com duas");
+		c.assertTrue(com.swordmasters.classe.Duplo.tem(p), "sem classe experimenta tudo");
 		f.classe = "guerreiro";
 		c.assertTrue(com.swordmasters.classe.Duplo.tem(p), "guerreiro com duas espadas");
 		p.setStackInHand(Hand.OFF_HAND, new ItemStack(item("martelo_fogo")));
-		c.assertTrue(!com.swordmasters.classe.Duplo.tem(p), "martelo precisa das duas mãos");
+		c.assertTrue(com.swordmasters.classe.Duplo.tem(p), "martelo na outra mão");
 		p.setStackInHand(Hand.OFF_HAND, vento);
 		com.swordmasters.classe.Duplo.cuidar(p);
 		c.assertTrue(p.getAttributeInstance(EntityAttributes.GENERIC_ATTACK_SPEED).getModifiers().stream().anyMatch(x -> x.id().getPath().equals("duas_laminas")), "velocidade");

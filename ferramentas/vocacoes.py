@@ -1,5 +1,5 @@
 # As doze vocações do nível 100: nome, resumo, bônus, passiva e habilidade; usado por porta.py
-_CL='guerreiro assassino arcano guardiao sanguinario invocador arqueira'.split()
+_CL='guerreiro assassino arcano guardiao sanguinario invocador arqueira lutador'.split()
 _VOC=[
  ('berserker','Berserker','Berserker','Quanto mais ferido, mais perigoso.','The more wounded, the more dangerous.','+12% de dano, +1% de roubo de vida, +2 corações','+12% damage, +1% life steal, +2 hearts',
   'Sangue Quente','Hot Blood','Abaixo de metade da vida, causa 35% a mais de dano. Cada inimigo derrotado cura 8%.','Below half health, deals 35% more damage. Each enemy defeated heals 8%.',
@@ -42,7 +42,13 @@ _VOC=[
   'Tiro Celeste','Sky Shot','Mira por um segundo e solta um feixe de luz que atravessa tudo em até 70 blocos.','Aims for a second and releases a beam of light that pierces everything up to 70 blocks.'),
  ('cacadora','Caçadora','Huntress','A presa nunca está sozinha com ela.','The prey is never alone with her.','+6% de desvio, +2 corações, +8% de dano de flecha, +5% de dano','+6% dodge, +2 hearts, +8% arrow damage, +5% damage',
   'Instinto','Instinct','Causa 25% a mais em quem está marcado ou lento. Cada morte dá velocidade e adianta as habilidades em 2 segundos.','Deals 25% more to marked or slowed enemies. Each kill gives speed and speeds up abilities by 2 seconds.',
-  'Revoada','Falcon Flock','Falcões de vento giram por 6 segundos, mergulham em três inimigos por vez e os marcam.','Wind falcons circle for 6 seconds, dive on three enemies at a time and mark them.')]
+  'Revoada','Falcon Flock','Falcões de vento giram por 6 segundos, mergulham em três inimigos por vez e os marcam.','Wind falcons circle for 6 seconds, dive on three enemies at a time and mark them.'),
+ ('monge','Monge','Monk','A mão que fere é a mesma que cura.','The hand that hurts is the same that heals.','+3 corações, +6% de defesa, +1 de mana por segundo','+3 hearts, +6% defense, +1 mana per second',
+  'Respiração','Breath','A cada 5 golpes seguidos, cura 5% da vida de quem estiver por perto e devolve um pouco de mana.','Every 5 hits in a row, heals 5% of the health of those near and returns a little mana.',
+  'Mil Palmas','Thousand Palms','Por 5 segundos, palmas de luz batem em todos em volta e curam os aliados.','For 5 seconds, palms of light strike everyone around and heal allies.'),
+ ('pugilista','Pugilista','Pugilist','Um golpe bem dado resolve.','One good hit settles it.','+8% de crítico, +10% de dano','+8% critical, +10% damage',
+  'Oportunista','Opportunist','Causa 25% a mais em quem está no ar, lento ou atordoado.','Deals 25% more to those in the air, slowed or stunned.',
+  'Nocaute Absoluto','Absolute Knockout','Junta força e acerta um soco só, com o maior dano de todos. Quem estiver perto do alvo também voa.','Gathers strength and lands a single punch, with the highest damage of all. Whoever is near the target goes flying too.')]
 _pc=lambda s:s.replace('%','%%')
 for _i,(_k,_a,_b,_c,_d,_e,_f,_g,_h,_j,_l,_m,_n,_o,_p) in enumerate(_VOC):
     nvs((f'voc.{_k}',_a,_b),(f'voc.{_k}.resumo',_c,_d),(f'voc.{_k}.soma',_pc(_e),_pc(_f)),(f'voc.{_k}.p',_g,_h),(f'voc.{_k}.p.diz',_pc(_j),_pc(_l)))
@@ -51,4 +57,4 @@ nvs(('voc.escolha','Escolha a sua vocação','Choose your vocation'),('voc.depoi
  ('voc.confirma','Seguir o caminho: %s','Follow the path: %s'),('voc.confirma.diz','Essa escolha é para sempre. O outro caminho se fecha.','This choice is forever. The other path closes.'),('aviso.aparou','Aparou!','Parried!'),
  ('op.brasao','Brasão da vocação','Vocation crest'),('op.brasao.diz','O emblema que flutua nas suas costas. Todos veem.','The emblem floating on your back. Everyone sees it.'))
 pt[f'key.{M}.hab16'],en[f'key.{M}.hab16']='Classe principal: habilidade da vocação','Main class: vocation ability'
-for _o,_a in((pt,'\nVocação: no nível 100, a classe principal escolhe um de dois caminhos, na aba Classe. Cada um dá atributos, uma passiva, uma habilidade a mais e um brasão nas costas, que dá para esconder em Opções. São 14 ao todo, e a escolha é para sempre.'),(en,'\nVocation: at level 100, the main class chooses one of two paths, in the Class tab. Each gives attributes, a passive, one more ability and a crest on your back, which you can hide in Options. There are 14 in all, and the choice is forever.')):_o[f'{M}.guia.classes.texto']+=_a
+for _o,_a in((pt,'\nVocação: no nível 100, a classe principal escolhe um de dois caminhos, na aba Classe. Cada um dá atributos, uma passiva, uma habilidade a mais e um brasão nas costas, que dá para esconder em Opções. São 16 ao todo, e a escolha é para sempre.'),(en,'\nVocation: at level 100, the main class chooses one of two paths, in the Class tab. Each gives attributes, a passive, one more ability and a crest on your back, which you can hide in Options. There are 16 in all, and the choice is forever.')):_o[f'{M}.guia.classes.texto']+=_a

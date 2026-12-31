@@ -123,7 +123,7 @@ public class TesteTalentos implements FabricGameTest {
 	}
 
 	/** Cada classe com a árvore cheia, usando tudo por alguns segundos: nada pode quebrar nem se encadear sem fim. */
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "talentos3", tickLimit = 900)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "talentos3", tickLimit = 1100)
 	public void tudoLigado(TestContext c) {
 		var m = c.getWorld();
 		for (int k = 0; k < Classes.LISTA.size(); k++) {

@@ -56,6 +56,7 @@ public final class Magia {
 			"maca_sagrada", List.of(Map.of("defesa", 2f, "espinhos", 4f), Map.of("defesa", 3f, "espinhos", 6f), Map.of("defesa", 5f, "espinhos", 9f), Map.of("defesa", 7f, "espinhos", 12f)),
 			"ceifa_rubra", List.of(Map.of("dano", 2f, "roubo", 0.5f), Map.of("dano", 3f, "roubo", 0.5f), Map.of("dano", 4f, "roubo", 1f), Map.of("dano", 6f, "roubo", 1f)),
 			"orbe_laminas", List.of(Map.of("recarga", 2f, "mana", 10f), Map.of("recarga", 4f, "mana", 20f), Map.of("recarga", 6f, "mana", 35f), Map.of("recarga", 9f, "mana", 50f)),
+			"punhos_tigre", List.of(Map.of("dano", 2f, "desvio", 1f), Map.of("dano", 3f, "desvio", 2f), Map.of("dano", 5f, "desvio", 3f), Map.of("dano", 8f, "desvio", 4f)),
 			"vendaval", List.of(Map.of("flecha", 4f, "critico", 1f), Map.of("flecha", 8f, "critico", 2f), Map.of("flecha", 13f, "critico", 3f), Map.of("flecha", 20f, "critico", 4f)));
 	private static final Elemento[] SORTEIO = {FOGO, TERRA, RAIO, VENTO, GELO, AGUA, VENENO, SANGUE, LUZ, SOMBRA, ASTRAL, VAZIO, DRAGAO, WITHER};
 	private static final Map<Elemento, Float> FORCA = new HashMap<>();
@@ -82,6 +83,7 @@ public final class Magia {
 			case "sanguinario" -> "ceifa_rubra";
 			case "invocador" -> "orbe_laminas";
 			case "arqueira" -> "vendaval";
+			case "lutador" -> Lutador.ARMA;
 			case "especialista" -> "adaga_vento";
 			case "conjurador" -> "cajado_agua";
 			default -> "livro_magia_1";
@@ -611,6 +613,12 @@ public final class Magia {
 					}
 					p.heal(Math.min(10, l.size() * 2));
 				});
+			}
+			case "punhos_tigre0" -> {
+				return Lutador.garra(p, m, d);
+			}
+			case "punhos_tigre1" -> {
+				return Lutador.bote(p, m, d);
 			}
 			case "vendaval1" -> {
 				return Arqueira.rajada(p, m, d);

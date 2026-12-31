@@ -207,6 +207,7 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/lua.py',encoding='utf-8')
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/monarcas.py',encoding='utf-8').read(),dict(globals())) # 7.4
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/caminhos.py',encoding='utf-8').read(),dict(globals())) # 7.3
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/porte.py',encoding='utf-8').read(),dict(globals())) # 6.9
+exec(open(os.path.dirname(os.path.abspath(__file__))+'/lutador.py',encoding='utf-8').read(),dict(globals())) # 9.0
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/posturas.py',encoding='utf-8').read(),dict(globals())) # 7.2
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/livro.py',encoding='utf-8').read())
 for _k in pt: # as espadas de Água e de Raio também são katanas
@@ -217,3 +218,4 @@ for l,o in (('pt_br',pt),('pt_pt',pt),('en_us',en)):w(f'assets/{M}/lang/{l}.json
 shutil.copy(RP+'pack_icon.png',R+f'assets/{M}/icon.png')
 
 import subprocess;subprocess.run([sys.executable,os.path.dirname(os.path.abspath(__file__))+'/armas68.py'],check=True) # 6.8: todas as armas, por último
+subprocess.run([sys.executable,os.path.dirname(os.path.abspath(__file__))+'/samurai.py'],check=True) # 9.0: armaduras de samurai e luvas

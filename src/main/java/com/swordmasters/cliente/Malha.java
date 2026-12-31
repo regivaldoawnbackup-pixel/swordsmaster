@@ -61,10 +61,26 @@ public final class Malha {
 			return alto;
 		}
 
-		private Osso(DataInputStream d) throws IOException {
+		/** Armaduras e luvas: um osso solto, com os quadriláteros em números inteiros. */
+		private Osso(DataInputStream d, boolean curto) throws IOException {
+			nome = nome(d);
+			pai = -1;
+			px = d.readFloat();
+			py = d.readFloat();
+			pz = d.readFloat();
+			rx = ry = rz = 0;
+			acesos = d.readInt() * TAM;
+			dados = inteiros(d);
+		}
+
+		private static String nome(DataInputStream d) throws IOException {
 			byte[] n = new byte[d.readShort()];
 			d.readFully(n);
-			nome = new String(n, java.nio.charset.StandardCharsets.UTF_8);
+			return new String(n, java.nio.charset.StandardCharsets.UTF_8);
+		}
+
+		private Osso(DataInputStream d) throws IOException {
+			nome = nome(d);
 			pai = d.readShort();
 			px = d.readFloat();
 			py = d.readFloat();
@@ -82,12 +98,17 @@ public final class Malha {
 
 	/** Formato curto das armas: um osso só, tudo em números inteiros. */
 	private static Osso curto(DataInputStream d) throws IOException {
+		float[] q = inteiros(d);
+		return new Osso(q, d.available() >= 4 ? d.readInt() : 0);
+	}
+
+	private static float[] inteiros(DataInputStream d) throws IOException {
 		float[] q = new float[d.readInt() * TAM];
 		for (int i = 0; i < q.length; i += TAM) {
 			for (int k = 0; k < 20; k++) q[i + k] = d.readShort() / (k % 5 < 3 ? 800f : 8192f);
 			for (int k = 20; k < 23; k++) q[i + k] = d.readByte() / 127f;
 		}
-		return new Osso(q, d.available() >= 4 ? d.readInt() : 0);
+		return q;
 	}
 
 	private Malha(Osso[] ossos) {
@@ -98,6 +119,11 @@ public final class Malha {
 		return PRONTAS.computeIfAbsent(nome, k -> {
 			try (var d = new DataInputStream(new BufferedInputStream(MinecraftClient.getInstance().getResourceManager().open(SwordMasters.id("malhas/" + k + ".bin"))))) {
 				int n = d.readInt();
+				if (n == -2) {
+					Osso[] o = new Osso[d.readInt()];
+					for (int i = 0; i < o.length; i++) o[i] = new Osso(d, true);
+					return new Malha(o);
+				}
 				if (n < 0) return new Malha(new Osso[]{curto(d)});
 				Osso[] o = new Osso[n];
 				for (int i = 0; i < o.length; i++) o[i] = new Osso(d);

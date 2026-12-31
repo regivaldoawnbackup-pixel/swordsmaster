@@ -45,7 +45,7 @@ public class MagicoItem extends Item {
 		if (durabilidade > 0) s.maxDamage(durabilidade);
 		if (dano > 0) s.attributeModifiers(AttributeModifiersComponent.builder()
 				.add(EntityAttributes.GENERIC_ATTACK_DAMAGE, new EntityAttributeModifier(BASE_ATTACK_DAMAGE_MODIFIER_ID, dano, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND)
-				.add(EntityAttributes.GENERIC_ATTACK_SPEED, new EntityAttributeModifier(BASE_ATTACK_SPEED_MODIFIER_ID, id.startsWith("kunai") ? -1.8 : id.startsWith("martelo") ? -2.8 : -2.4, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND)
+				.add(EntityAttributes.GENERIC_ATTACK_SPEED, new EntityAttributeModifier(BASE_ATTACK_SPEED_MODIFIER_ID, id.startsWith("kunai") ? -1.8 : id.startsWith("punhos") ? -0.9 : id.startsWith("martelo") ? -2.8 : -2.4, EntityAttributeModifier.Operation.ADD_VALUE), AttributeModifierSlot.MAINHAND)
 				.build());
 		return s;
 	}
@@ -92,6 +92,7 @@ public class MagicoItem extends Item {
 
 	@Override
 	public boolean postHit(ItemStack s, LivingEntity alvo, LivingEntity quem) {
+		if (nome.equals(Lutador.ARMA) && quem instanceof PlayerEntity p && p.getWorld() instanceof ServerWorld w) Lutador.soco(p, w, alvo, com.swordmasters.Elemento.RAIO, Duplo.dano(s) * (1 + 0.01 * com.swordmasters.nivel.Niveis.de(p).nivel));
 		return true;
 	}
 

@@ -50,6 +50,9 @@ final class Icones {
 		lista("hc_maca_sagrada_", "maca_sagrada maca_sagrada_4");
 		lista("hc_ceifa_rubra_", "ceifa_rubra ceifa_rubra_4");
 		lista("hc_orbe_laminas_", "orbe_laminas orbe_laminas_3");
+		lista("hc_punhos_tigre_", "punhos_tigre punhos_tigre_4");
+		lista("hc_lutador_", "luva_raio :mace :blaze_powder punhos_tigre_4 luva_vento :lead");
+		lista("pa_lutador_", "luva_fogo :iron_chestplate :bell coracao_vida luva_raio_2");
 		lista("hc_magia_", ":firework_star :glistering_melon_slice :shield :ender_eye :chain :vine :beacon :fire_charge :clock");
 		lista("pet_lobo_", ":bone :wolf_armor :goat_horn");
 		lista("pet_fenix_", ":blaze_powder :golden_apple :fire_charge");

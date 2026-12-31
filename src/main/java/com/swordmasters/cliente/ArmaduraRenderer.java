@@ -30,13 +30,18 @@ class ArmaduraRenderer implements ArmorRenderer {
 				case "leftLeg" -> corpo.leftLeg;
 				default -> corpo.body;
 			};
-			p.push();
-			parte.rotate(p);
-			p.translate(-o.px / 16, -o.py / 16, -o.pz / 16);
-			float dobra = Dobravel.dobra(parte);
-			if (Math.abs(dobra) < 0.01f) Malha.desenhar(o, p.peek(), v, luz, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, -1);
-			else Malha.dobrado(o, p.peek(), v, luz, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, dobra, Dobravel.junta(parte));
-			p.pop();
+			preso(p, parte, o, v, luz);
 		}
+	}
+
+	/** Uma peça presa numa parte do corpo, dobrando junto no joelho e no cotovelo. */
+	static void preso(MatrixStack p, ModelPart parte, Malha.Osso o, VertexConsumer v, int luz) {
+		p.push();
+		parte.rotate(p);
+		p.translate(-o.px / 16, -o.py / 16, -o.pz / 16);
+		float dobra = Dobravel.dobra(parte);
+		if (Math.abs(dobra) < 0.01f) Malha.desenhar(o, p.peek(), v, luz, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, -1);
+		else Malha.dobrado(o, p.peek(), v, luz, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, dobra, Dobravel.junta(parte));
+		p.pop();
 	}
 }

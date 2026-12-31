@@ -147,7 +147,7 @@ public final class Corpo {
 		boolean vitrine = delta == 1; // o boneco do inventário: parado, olhando para o mouse
 		lembra(c, e, corpo, delta, vitrine);
 		float anda = vitrine ? 0 : c.anda, corre = c.corre, ar = vitrine ? 0 : c.ar, olha = MathHelper.wrapDegrees(MathHelper.lerpAngleDegrees(delta, e.prevHeadYaw, e.headYaw) - corpo);
-		boolean disparada = !vitrine && e.isSprinting() && anda > 0.5f, dupla = Pegada.segura(e.getOffHandStack().getItem());
+		boolean disparada = !vitrine && e.isSprinting() && anda > 0.5f, punhos = Luvas.veste(e), dupla = punhos || Pegada.segura(e.getOffHandStack().getItem());
 		Postura.Pose arma = Postura.arma(e, delta, c.dt / 20, disparada && ar < 0.5f, dupla);
 		boolean armado = arma != null, bate = armado && Postura.golpeando(e, delta) > 0;
 		float rola = Math.min(1, RolamentoCliente.mergulho(e, delta) * 1.6f), dano = 0;
@@ -231,13 +231,13 @@ public final class Corpo {
 		if (armado) {
 			Quaternionf mira = new Quaternionf().rotationY(rad(olha * 0.8f));
 			float leveza = bate ? 0 : c.ocio; // parado, a ponta desenha um oito bem devagar
-			Vector3f solto = new Vector3f((bate ? 0 : 0.5f * s * anda) + leveza * 0.5f * MathHelper.sin(idade * 0.045f), 0.5f * dois * anda + 0.28f * respira + leveza * 0.35f * MathHelper.sin(idade * 0.09f) - (bate ? 0 : 1.6f * cai) + c.amassa * 0.9f - ar * (1 - sobe) * (bate ? 0 : 1.2f), bate ? 0 : 0.6f * s * anda), polo = new Vector3f(-0.75f, 0.55f, 0.6f), poloE = new Vector3f(0.75f, 0.55f, 0.6f);
+			Vector3f solto = new Vector3f((bate ? 0 : 0.5f * s * anda) + leveza * 0.5f * MathHelper.sin(idade * 0.045f), 0.5f * dois * anda + 0.28f * respira + leveza * 0.35f * MathHelper.sin(idade * 0.09f) - (bate ? 0 : 1.6f * cai) + c.amassa * 0.9f - ar * (1 - sobe) * (bate ? 0 : 1.2f), bate ? 0 : (punhos ? mais(corre, 0.8f, 4.4f) : 0.6f) * s * anda), polo = new Vector3f(-0.75f, 0.55f, 0.6f), poloE = new Vector3f(0.75f, 0.55f, 0.6f);
 			alcanca(c.bracoD, ombroD, mira.transform(new Vector3f(arma.mao()).add(solto)), 4, 4.3f, -1, polo, -1);
 			c.armaD = new Quaternionf(mira).rotateX(leveza * 0.05f * MathHelper.sin(idade * 0.045f + 1)).rotateY(leveza * 0.05f * MathHelper.cos(idade * 0.045f)).mul(arma.giro());
 			c.vale = true;
 			boolean ocupada = !e.getOffHandStack().isEmpty();
 			if (dupla) {
-				Postura.Pose b = Postura.segunda(e, delta, disparada && ar < 0.5f);
+				Postura.Pose b = Postura.segunda(e, delta, c.dt / 20, disparada && ar < 0.5f);
 				alcanca(c.bracoE, ombroE, mira.transform(new Vector3f(b.mao()).add(-solto.x, solto.y, -solto.z)), 4, 4.3f, -1, poloE, 1);
 				c.armaE = new Quaternionf(mira).mul(b.giro());
 			} else if (!ocupada && Postura.naBoca(e, delta)) alcanca(c.bracoE, ombroE, torso.transform(new Vector3f(5.2f, 9.6f, -3.6f)), 4, 4.6f, -1, new Vector3f(0.6f, 0.2f, 0.9f), 1);
@@ -301,7 +301,7 @@ public final class Corpo {
 		float vento = MathHelper.sin(idade * 0.55f), lento = MathHelper.sin(idade * 0.13f), mergulha = Math.max(0, -c.sobe);
 		Quaternionf torso = new Quaternionf().rotationX(c.inclina);
 		Vector3f quadril = torso.transform(new Vector3f(0, 12, 0));
-		boolean arma = Pegada.segura(e.getMainHandStack().getItem()) && e.getMainArm() == Arm.RIGHT && !e.isUsingItem() && !Postura.naBainha(e, e.getMainHandStack().getItem()), dupla = arma && Pegada.segura(e.getOffHandStack().getItem());
+		boolean arma = Pegada.segura(e.getMainHandStack().getItem()) && e.getMainArm() == Arm.RIGHT && !e.isUsingItem() && !Postura.naBainha(e, e.getMainHandStack().getItem()), dupla = arma && (Luvas.veste(e) || Pegada.segura(e.getOffHandStack().getItem()));
 		c.vale = arma;
 		for (int i = 0; i < 2; i++) {
 			float l = i == 0 ? -1 : 1, treme = MathHelper.sin(idade * 0.55f + i * 2.1f) * 0.25f;

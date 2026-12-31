@@ -40,7 +40,8 @@ public final class Postura {
 		boolean batia, vale;
 		int antes, vez = -1;
 		float inicio = -1000, usou = -1000, visto = -2000, travou = -1, caiu = -3000;
-		Pose agora, de;
+		Pose agora, de, agoraE, deE;
+		float vistoE = -2000;
 	}
 
 	/** Quanto dura um golpe e quantos tiques sem lutar até guardar a katana. */
@@ -153,12 +154,36 @@ public final class Postura {
 					q(0.40f, -3, 6, -9, 0, 0, -1, -1, 0, 0, 0, 10, -30, 28),
 					q(0.56f, -8, 6, -5, -0.94f, 0, -0.30f, -0.30f, 0, 0.94f, 40, 8, -32, 30),
 					q(0.76f, -8, 6, -4.4f, -0.96f, 0, -0.20f, -0.20f, 0, 0.96f, 40, 8, -30, 28)}};
+	// ---------- os punhos: a mão direita e a esquerda têm cada uma o seu caminho ----------
+	private static final Pose PUNHO = s(0, -2.4f, 2.8f, -6.2f, 20, 8, 22, -22), PUNHO_E = s(0, 2.6f, 1.8f, -8.2f, 0, 0, 0, 0), PUNHO_CORRE = s(0, -5, 7, -3.6f, 6, 15, 0, 0), PUNHO_CORRE_E = s(0, 5, 7, -3.6f, 0, 0, 0, 0);
+	private static final Pose PUNHO_DEFESA = s(0, -1.6f, 0.4f, -6.6f, 4, 12, 24, -24), PUNHO_DEFESA_E = s(0, 1.6f, 0.2f, -6.8f, 0, 0, 0, 0), PUNHO_VARRE = s(0, -7.4f, 1.2f, -7, 30, 4, 24, -30), PUNHO_VARRE_E = s(0, 4.4f, 1.4f, -8, 0, 0, 0, 0);
+	private static final Pose PUNHO_CARGA = s(0, -7.6f, 4.4f, 4.2f, 56, 12, 32, -30), PUNHO_CARGA_E = s(0, 1.2f, 2, -9.6f, 0, 0, 0, 0);
+	/** Na ordem da sequência: direto de esquerda, direto de direita, gancho; depois a investida, o golpe do alto e o carregado. */
+	private static final Pose[][] SOCOS = {
+			{s(0.20f, -2.6f, 3, -5.8f, 10, 8, 20, -20), s(0.40f, -3.2f, 3.2f, -4.6f, 42, 13, 28, -36), s(0.60f, -3.2f, 3.2f, -4.8f, 40, 13, 28, -34)},
+			{s(0.20f, -5.6f, 3.6f, -2.8f, 38, 8, 26, -20), s(0.42f, -0.2f, 0.8f, -12.8f, -40, 17, -34, 30), s(0.60f, -0.2f, 1, -12.4f, -38, 17, -32, 28)},
+			{s(0.22f, -4.8f, 9.8f, -3, 44, 26, 34, -26), s(0.42f, -0.8f, 1, -9.6f, -18, 6, -20, 22), s(0.56f, 0.2f, -5.8f, -7.4f, -36, -8, -30, 26), s(0.78f, 0.2f, -5.4f, -7, -34, -7, -28, 24)},
+			{s(0.16f, -6.6f, 3.2f, 2.8f, 54, 22, 34, -34), s(0.38f, -0.4f, 1.6f, -13, -44, 30, -50, 42), s(0.74f, -0.4f, 1.8f, -12.4f, -42, 28, -46, 40)},
+			{s(0.24f, -1.8f, -7.8f, -1.6f, 6, -16, 30, -14), s(0.44f, -0.8f, 3, -10.4f, 2, 26, -24, 34), s(0.58f, -0.6f, 10.6f, -7.8f, 0, 40, -52, 46), s(0.84f, -0.6f, 10.8f, -7.4f, 0, 40, -50, 44)},
+			{s(0.12f, -7.4f, 4, 4.8f, 62, 14, 36, -32), s(0.34f, 0, 1, -13.4f, -50, 24, -54, 46), s(0.62f, 0, 1.2f, -13, -48, 24, -52, 44)}};
+	private static final Pose[][] SOCOS_E = {
+			{s(0.20f, 3.8f, 2.6f, -5.8f, 0, 0, 0, 0), s(0.40f, 0.2f, 0.8f, -13, 0, 0, 0, 0), s(0.60f, 0.2f, 1, -12.6f, 0, 0, 0, 0)},
+			{s(0.20f, 2.4f, 1.8f, -7.8f, 0, 0, 0, 0), s(0.42f, 3.4f, 3.4f, -4, 0, 0, 0, 0), s(0.60f, 3.4f, 3.4f, -4.2f, 0, 0, 0, 0)},
+			{s(0.22f, 2.4f, 2.2f, -7, 0, 0, 0, 0), s(0.42f, 3.6f, 3.6f, -4.6f, 0, 0, 0, 0), s(0.78f, 4, 4.6f, -4, 0, 0, 0, 0)},
+			{s(0.16f, 2, 2, -8, 0, 0, 0, 0), s(0.38f, 4.2f, 4.4f, -2.6f, 0, 0, 0, 0), s(0.74f, 4.2f, 4.4f, -3, 0, 0, 0, 0)},
+			{s(0.24f, 1.8f, -7.8f, -1.6f, 0, 0, 0, 0), s(0.44f, 0.8f, 3, -10.4f, 0, 0, 0, 0), s(0.58f, 0.6f, 10.6f, -7.8f, 0, 0, 0, 0), s(0.84f, 0.6f, 10.8f, -7.4f, 0, 0, 0, 0)},
+			{s(0.12f, 1.4f, 2, -9, 0, 0, 0, 0), s(0.34f, 4.6f, 4.8f, -1.6f, 0, 0, 0, 0), s(0.62f, 4.6f, 4.8f, -2, 0, 0, 0, 0)}};
 	private static final Map<Integer, Luta> LUTAS = new HashMap<>();
 
 	private Postura() {}
 
 	private static Pose q(float t, float x, float y, float z, float px, float py, float pz, float fx, float fy, float fz, float tronco, float inclina, float d, float e) {
 		return new Pose(t, new Vector3f(x, y, z), Pegada.giro(new Vector3f(px, py, pz), new Vector3f(fx, fy, fz)), tronco, inclina, d, e, 0);
+	}
+
+	/** Só o punho: para onde a arma aponta não importa. */
+	private static Pose s(float t, float x, float y, float z, float tronco, float inclina, float d, float e) {
+		return q(t, x, y, z, 0, 0, -1, 1, 0, 0, tronco, inclina, d, e);
 	}
 
 	private static Pose w(float t, float x, float y, float z, float px, float py, float pz, float fx, float fy, float fz, float tronco, float inclina, float d, float e, float volta) {
@@ -267,7 +292,7 @@ public final class Postura {
 				l.item = i;
 				l.inicio = l.usou = -1000;
 				l.vez = -1;
-				l.agora = null;
+				l.agora = l.agoraE = null;
 			}
 			boolean bate = p.handSwinging && p.preferredHand != Hand.OFF_HAND, novo = bate && (!l.batia || p.handSwingTicks < l.antes);
 			l.batia = bate;
@@ -334,14 +359,15 @@ public final class Postura {
 		}
 		boolean haste = haste(i), foice = foice(i);
 		Pose[] dela = foice ? null : CorpoMonstro.daArma(i, "luta");
-		boolean cajado = Pegada.cajado(i);
-		Pose parada = g > 0 ? BAINHA : corre ? foice ? CORRIDA_FOICE : CORRIDA : foice && !dupla ? FOICE : cajado ? CAJADO : dela != null && dela.length > 0 && !dupla ? dela[0] : haste ? HASTE : dupla ? DUPLA : pesada(i) ? PESADA : Pegada.curta(i) ? CURTA : GUARDA;
+		boolean cajado = Pegada.cajado(i), punhos = Luvas.eh(i);
+		Pose parada = punhos ? corre ? PUNHO_CORRE : PUNHO : g > 0 ? BAINHA : corre ? foice ? CORRIDA_FOICE : CORRIDA : foice && !dupla ? FOICE : cajado ? CAJADO : dela != null && dela.length > 0 && !dupla ? dela[0] : haste ? HASTE : dupla ? DUPLA : pesada(i) ? PESADA : Pegada.curta(i) ? CURTA : GUARDA;
 		float guarda = GuardaCliente.quanto(e, delta);
-		if (guarda > 0) parada = entre(parada, defesa(e, delta, haste || foice), guarda);
+		if (guarda > 0) parada = entre(parada, punhos ? entre(PUNHO_DEFESA, PUNHO_VARRE, GuardaCliente.varre(e, delta)) : defesa(e, delta, haste || foice), guarda);
 		float junta = GuardaCliente.carga(e, delta), tonto = GuardaCliente.tonto(e, delta);
 		if (junta >= 0) {
 			float treme = Math.min(1, junta / com.swordmasters.Carga.CHEIA) * 0.16f, x = e.age + delta;
-			parada = new Pose(0, new Vector3f(CARREGADA.mao).add(treme * MathHelper.sin(x * 5), treme * MathHelper.cos(x * 6.1f), 0), CARREGADA.giro, CARREGADA.tronco + Math.min(8, junta * 0.35f), CARREGADA.inclina + Math.min(6, junta * 0.25f), CARREGADA.direita, CARREGADA.esquerda, 0);
+			Pose c = punhos ? PUNHO_CARGA : CARREGADA;
+			parada = new Pose(0, new Vector3f(c.mao).add(treme * MathHelper.sin(x * 5), treme * MathHelper.cos(x * 6.1f), 0), c.giro, c.tronco + Math.min(8, junta * 0.35f), c.inclina + Math.min(6, junta * 0.25f), c.direita, c.esquerda, 0);
 			guarda = Math.max(guarda, 0.25f);
 		}
 		if (tonto > 0) parada = entre(parada, CAIDA, tonto);
@@ -351,7 +377,7 @@ public final class Postura {
 				l.visto = l.inicio;
 				l.de = l.agora;
 			}
-			Pose[] unico = foice ? l.vez == 6 ? CICLONE : l.vez == 4 ? INVESTIDA_FOICE : l.vez == 5 ? MERGULHO : CEIFAS[(l.vez + 2) % 3] : l.vez > 0 && l.vez < 4 ? CorpoMonstro.daArma(i, new String[]{"A", "B", "C"}[(l.vez - 1) % 3]) : null;
+			Pose[] unico = punhos ? SOCOS[Math.max(0, l.vez - 1)] : foice ? l.vez == 6 ? CICLONE : l.vez == 4 ? INVESTIDA_FOICE : l.vez == 5 ? MERGULHO : CEIFAS[(l.vez + 2) % 3] : l.vez > 0 && l.vez < 4 ? CorpoMonstro.daArma(i, new String[]{"A", "B", "C"}[(l.vez - 1) % 3]) : null;
 			l.agora = golpe(unico != null && unico.length > 0 ? unico : l.vez == 0 ? SAQUE : l.vez == 6 ? PESADO : cajado ? CONJURO : l.vez == 4 ? haste ? INVESTIDA_HASTE : INVESTIDA : l.vez == 5 ? MERGULHO : haste ? ESTOCADAS[(l.vez - 1) % 2] : CORTES[Pegada.batedor(i) ? new int[]{2, 1, 0}[(l.vez - 1) % 3] : (l.vez - 1) % 3], l.de, parada, u);
 		} else {
 			if (l.agora.volta != 0) l.agora = new Pose(0, l.agora.mao, l.agora.giro, l.agora.tronco, l.agora.inclina, l.agora.direita, l.agora.esquerda, 0); // completou a volta
@@ -384,8 +410,28 @@ public final class Postura {
 				curva(p.direita, a.direita, b.direita, q.direita, ini, acaba, t, x), curva(p.esquerda, a.esquerda, b.esquerda, q.esquerda, ini, acaba, t, x), MathHelper.lerp(x, a.volta, b.volta));
 	}
 
+	/** O punho esquerdo, no mesmo tempo do direito. */
+	private static Pose esquerdo(AbstractClientPlayerEntity e, float delta, float dt, boolean corre) {
+		Luta l = LUTAS.computeIfAbsent(e.getId(), k -> new Luta());
+		Pose base = corre ? PUNHO_CORRE_E : PUNHO_E;
+		float guarda = GuardaCliente.quanto(e, delta), u = tempo(e.age + delta - l.inicio, l.travou) / DURA, solta = e.preferredHand == Hand.OFF_HAND ? e.getHandSwingProgress(delta) : 0;
+		if (guarda > 0) base = entre(base, entre(PUNHO_DEFESA_E, PUNHO_VARRE_E, GuardaCliente.varre(e, delta)), guarda);
+		if (GuardaCliente.carga(e, delta) >= 0) base = PUNHO_CARGA_E;
+		if (l.agoraE == null) l.agoraE = base;
+		if (u >= 0 && u < 1 && l.vez > 0) {
+			if (l.vistoE != l.inicio) {
+				l.vistoE = l.inicio;
+				l.deE = l.agoraE;
+			}
+			l.agoraE = golpe(SOCOS_E[l.vez - 1], l.deE, base, u);
+		} else if (solta > 0) l.agoraE = golpe(SOCOS_E[0], base, base, solta);
+		else l.agoraE = entre(l.agoraE, base, 1 - (float) Math.exp(-dt * mais(guarda, 13, 60)));
+		return l.agoraE;
+	}
+
 	/** A segunda arma: em guarda do outro lado, ou no corte dela, tudo espelhado. */
-	static Pose segunda(AbstractClientPlayerEntity e, float delta, boolean corre) {
+	static Pose segunda(AbstractClientPlayerEntity e, float delta, float dt, boolean corre) {
+		if (Luvas.veste(e)) return esquerdo(e, delta, dt, corre);
 		float s = e.preferredHand == Hand.OFF_HAND ? e.getHandSwingProgress(delta) : 0;
 		Pose p = s > 0 ? golpe(CORTES[0], DUPLA, DUPLA, s) : corre ? CORRIDA : DUPLA;
 		float guarda = GuardaCliente.quanto(e, delta);

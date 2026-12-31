@@ -227,6 +227,9 @@ public final class Talentos {
 				if (tem(f, "marca") && (Arqueira.marcado(p, alvo) || alvo.hasStatusEffect(StatusEffects.SLOWNESS))) n *= 1.15f;
 				if (flecha && ligado(p, "t_matilha")) n *= 1.25f;
 			}
+			case "lutador" -> {
+				if (!Alvos.habilidade && ligado(p, "t_fluxo")) n *= 1.5f;
+			}
 			default -> {}
 		}
 		return n;
@@ -292,6 +295,14 @@ public final class Talentos {
 					for (LivingEntity q : perto(m, e.getPos(), 4)) seco(p, q, d);
 				});
 			}
+			case "lutador" -> {
+				if (!magia && tem(f, "impacto") && cada(p, "impacto", 6)) Agenda.depois(1, () -> {
+					onda(m, RAIO, e.getPos(), 4.5);
+					som(m, "item.mace.smash_ground", e.getPos(), 1, 1);
+					for (LivingEntity q : perto(m, e.getPos(), 4.5)) seco(p, q, d * 0.9);
+				});
+				if (!magia && tem(f, "ritmo") && cada(p, "ritmo", 5)) adiantar(p, 20);
+			}
 			default -> {}
 		}
 	}
@@ -321,6 +332,7 @@ public final class Talentos {
 		}
 		if (gastos(f) == 0) return n;
 		if (parte(p) < 0.5f && tem(f, "ferro")) n *= 0.8f;
+		if (tem(f, "corpo_aco")) n *= 1 - 0.05f * Math.min(4, monstros(p, 5).size());
 		if (tem(f, "elo") && (!Monarcas.tropa(p).isEmpty() || Companheiros.fora(p) != null)) n *= 0.88f;
 		if (tem(f, "inquebravel")) n = Math.min(n, p.getMaxHealth() * 0.35f);
 		return n;
@@ -360,6 +372,15 @@ public final class Talentos {
 	/** Renascido: false impede a morte. */
 	static boolean podeMorrer(PlayerEntity p, DamageSource fonte) {
 		Ficha f = Niveis.de(p);
+		if (tem(f, "nao_cai") && !ligado(p, "t_naocai") && !fonte.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY) && p.getWorld() instanceof ServerWorld w) {
+			ligar(p, "t_naocai", 120);
+			ligar(p, "intocavel", 2.5);
+			p.setHealth(Math.max(1, p.getMaxHealth() * 0.1f));
+			onda(w, RAIO, p.getPos(), 6);
+			som(w, "item.totem.use", p.getPos(), 1.3, 1);
+			avisar(p, "tl_naocai");
+			return false;
+		}
 		if (!tem(f, "renascido") || ligado(p, "t_renascido") || fonte.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY) || !(p.getWorld() instanceof ServerWorld m)) return true;
 		ligar(p, "t_renascido", 180);
 		p.setHealth(p.getMaxHealth() * 0.35f);
@@ -418,6 +439,7 @@ public final class Talentos {
 			ligar(p, "t_carga", 4);
 			efeito(p, StatusEffects.SPEED, 4, 1);
 		}
+		if (tem(f, "fluxo")) ligar(p, "t_fluxo", 3);
 		if (tem(f, "sobrecarga")) cada(p, "sobrecarga", 4);
 		if (tem(f, "pacto")) p.setHealth(Math.max(1, p.getHealth() - p.getMaxHealth() * 0.03f));
 		if (tem(f, "eco") && p.getRandom().nextFloat() < 0.2f) {

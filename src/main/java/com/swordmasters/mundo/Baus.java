@@ -44,7 +44,7 @@ public final class Baus {
 	/** Os outros materiais: nome, mínimo e máximo. A raridade é a do próprio item. */
 	private static final String[] OUTROS = {"moeda_alma 1 4", "graveto_divino 1 3", "elixir_vida 1 2", "elixir_mana 1 2", "pergaminho_xp 1 1", "orbe_xp 1 2", "poeira_alma 1 3", "laco_almas 1 1",
 			"chave_masmorra 1 1", "coracao_vida 1 1", "cristal_mana 1 1", "essencia 1 1"};
-	private static final Pattern ARMA = Pattern.compile("(espada|adaga|martelo|arco|cajado|escudo)_([a-z]+)(_\\d)?"),
+	private static final Pattern ARMA = Pattern.compile("(espada|adaga|martelo|luva|arco|cajado|escudo)_([a-z]+)(_\\d)?"),
 			ARMADURA = Pattern.compile("(elmo|peitoral|calcas|botas)_([a-z]+)(_\\d)?"), FERRAMENTA = Pattern.compile("(picareta|machado|pa|enxada)_([a-z]+)");
 
 	public static final Map<String, Bau> JOGO = new LinkedHashMap<>(), MOD = new LinkedHashMap<>();

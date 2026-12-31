@@ -1134,6 +1134,65 @@ public class Ensaio implements ClientModInitializer {
 				});
 			}, 4, 10, 12, 23, 25, 36, 38);
 		}
+		// ---------- 9.0: as armaduras de samurai, o Lutador e as luvas ----------
+		String[][] fila = {{"fogo_5", "gelo_5", "raio_5", "veneno_5", "vento_5"}, {"terra_5", "agua_5", "sombra_5", "luz_5", "sangue_5"}, {"astral_5", "vazio_5", "dragao_5", "caos_5", "wither_5"}, {"fogo", "fogo_2", "fogo_3", "fogo_4", "fogo_5"}, {"guerreiro", "assassino", "arcano", "guardiao"}, {"sanguinario", "invocador", "arqueira", "lutador"}};
+		for (int k = 0; k < fila.length; k++) for (int costas = 0; costas < 2; costas++) {
+			String[] q = fila[k];
+			float vira = costas == 0 ? 172 : -12;
+			corpo("sam-" + k + "-" + costas, 0, 4.6, 0.25, () -> {
+				for (int i = 0; i < q.length; i++) {
+					String t = q[i].equals("fogo") ? "minecraft:iron" : q[i];
+					com.swordmasters.cliente.Figuras.nova(t, null, null, PALCO.x + (q.length - 1) * 0.72 - i * 1.44, PALCO.y, PALCO.z, vira, (g, n) -> {});
+				}
+			}, 12);
+		}
+		corpo("luva-parada", 0, 3.2, 0.1, () -> {
+			String[][] q = {{"lutador", "punhos_tigre_4"}, {null, "luva_gelo_2"}, {"fogo_5", "luva_fogo_2"}};
+			for (int i = 0; i < 3; i++) com.swordmasters.cliente.Figuras.nova(q[i][0], q[i][1], null, PALCO.x + 1.5 - i * 1.5, PALCO.y, PALCO.z, 168, (g, n) -> {});
+		}, 12);
+		for (int v = 0; v < 2; v++) {
+			float lado = v == 0 ? 110 : 175;
+			corpo("luva-soco-" + v, 0, 3.4, 0.15, () -> {
+				com.swordmasters.cliente.Figuras.nova("lutador", "punhos_tigre_4", null, PALCO.x + 1.0, PALCO.y, PALCO.z, lado, (g, n) -> {
+					if (n % 11 == 6) g.bate(false);
+				});
+				com.swordmasters.cliente.Figuras.nova(null, "luva_raio_2", null, PALCO.x - 1.0, PALCO.y, PALCO.z, lado, (g, n) -> {
+					if (n % 11 == 6) g.bate(false);
+				});
+			}, 8, 10, 12, 14, 19, 21, 23, 25, 30, 32, 34, 36);
+		}
+		corpo("luva-corre", 0, 5, 0.2, () -> com.swordmasters.cliente.Figuras.nova("lutador", "punhos_tigre_4", null, PALCO.x + 3, PALCO.y, PALCO.z, 90, (g, n) -> {
+			g.x -= 0.26;
+			g.e.setSprinting(true);
+		}), 6, 9, 12, 15);
+		ataque("hud-luva-olho", 0, p -> {
+			heroi(p, "planicie", new int[]{9, 9}, "lutador", "punhos_tigre_4", null);
+			var f = Niveis.de(p);
+			f.classe = "lutador";
+			f.segunda = "";
+			Niveis.salvar(p);
+		}, p -> com.swordmasters.Agenda.repetir(60, 1, i -> {
+			if (i == 6 || i == 17 || i == 28) p.swingHand(net.minecraft.util.Hand.MAIN_HAND, true);
+			if (i == 42) MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(true));
+			if (i == 56) MinecraftClient.getInstance().execute(() -> com.swordmasters.cliente.SwordMastersCliente.APARAR.setPressed(false));
+		}), 2, 8, 10, 12, 19, 21, 23, 30, 32, 34, 52);
+		for (int k = 0; k < 3; k++) {
+			int q = k;
+			cena("tela-lut-" + k, olho, false, p -> {
+				var f = Niveis.de(p);
+				f.nivel = q == 0 ? 1 : 100;
+				f.classe = q == 0 ? "" : q == 1 ? "guerreiro" : "lutador";
+				f.segunda = "";
+				f.vocacao = "";
+				f.fez.add("arauto");
+				Niveis.salvar(p);
+				com.swordmasters.Agenda.depois(8, () -> MinecraftClient.getInstance().execute(() -> {
+					com.swordmasters.cliente.PainelScreen.irPara(com.swordmasters.cliente.PainelScreen.Aba.CLASSE, null);
+					if (q == 1) com.swordmasters.cliente.PainelScreen.verClasse(1, "");
+					MinecraftClient.getInstance().setScreen(new com.swordmasters.cliente.PainelScreen());
+				}));
+			});
+		}
 		// ---------- 9.0: cada arma, sozinha e em par, clicando de verdade ----------
 		String[] pares = {"guerreiro espada_luz", "guerreiro espada_fogo_5", "guardiao espada_vazio_5", "guardiao espada_wither_5", "arcano espada_astral_5", "guerreiro espada_supremo_5", "guerreiro trindade_fogo", "assassino adaga_fogo", "guerreiro martelo_terra", "guerreiro martelo_dragao_2",
 				"guerreiro lua_errante", "guardiao foice_estelar", "guerreiro punho_tita", "guerreiro quebra_eras", "assassino presa_hidra", "sanguinario ceifa_rubra_4", "guerreiro martelo_guerra_4", "guardiao maca_sagrada_4", "assassino kunai_sombria_4", "arcano cajado_fogo", "guerreiro lamina_brasas", "guerreiro oitava_lamina",
