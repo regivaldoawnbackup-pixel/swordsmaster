@@ -91,7 +91,7 @@ public class TesteVinteUm implements FabricGameTest {
 			Rede.agir(p, new Rede.AcaoPayload("classe", -1, 0));
 			vistas.add(f.classe);
 		}
-		c.assertTrue(vistas.size() == 3 && !vistas.contains(""), "sorteio: " + vistas);
+		c.assertTrue(vistas.size() == 4 && !vistas.contains(""), "sorteio: " + vistas);
 		c.complete();
 	}
 
