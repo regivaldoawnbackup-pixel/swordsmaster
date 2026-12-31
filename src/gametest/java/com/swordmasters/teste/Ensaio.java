@@ -2801,6 +2801,7 @@ public class Ensaio implements ClientModInitializer {
 					if (t == 1) f.bate(false);
 					f.e.setSprinting(t >= 66 && t < 106);
 					f.x += t >= 12 && t < 45 ? 0.216 : t >= 66 && t < 106 ? 0.28 : 0;
+					if (x0 < PALCO.x - 12 && (t > 24 && t < 45 || t > 78 && t < 106)) System.out.println("CENA pe " + t + " " + java.util.Arrays.toString(com.swordmasters.cliente.Corpo.pes(f.e)));
 				});
 			}
 		});

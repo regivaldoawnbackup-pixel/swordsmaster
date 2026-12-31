@@ -55,7 +55,8 @@ final class CorpoMonstro {
 	}
 
 	private static final class Vida {
-		float quando = -1, fase, anda, corre, frente = -1, lado, luta, peso = 1, golpe = -100, pega = 99, dt;
+		float quando = -1, fase, anda, corre, frente = -1, lado, luta, peso = 1, golpe = -100, pega = 99, dt, vel, gira;
+		Passada passada = Passada.de(0, 1);
 		int vez;
 		boolean batia;
 		Quadro agora;
@@ -146,6 +147,160 @@ final class CorpoMonstro {
 
 	private static float fim(List<Quadro> l) {
 		return l.get(l.size() - 1).t;
+	}
+
+	// ---------- quem não segura arma: bichos de quatro patas, de muitas patas, e os de duas pernas ----------
+
+	/** As animações antigas de andar que este corpo não usa mais. */
+	static final java.util.Set<String> SEM = java.util.Set.of("humano_andar", "golem_andar", "pata_andar");
+
+	private static boolean quadrupede(Malha a) {
+		Malha.Osso b = a.osso("braco_direito"), p = a.osso("perna_direita");
+		return b != null && p != null && Math.abs(b.pz) > 2 && Math.abs(p.pz) > 2;
+	}
+
+	static boolean anda(Malha a) {
+		return !Estado.ficha.semCorpo && (quadrupede(a) || emPe(a) || a.osso("pata0") != null);
+	}
+
+	/** Chamado depois das animações: as pernas passam a pisar de verdade. */
+	static void bicho(Monstro m, Malha a, float idade, boolean antiga) {
+		Vida v = VIDAS.computeIfAbsent(m, k -> new Vida());
+		float dt = v.quando < 0 || idade < v.quando || idade - v.quando > 20 ? 0 : idade - v.quando;
+		v.quando = idade;
+		v.dt = dt;
+		lembra(m, v, dt);
+		v.peso = mais(1 - (float) Math.exp(-dt * 0.45f), v.peso, antiga ? 0 : 1);
+		float h = m.getHandSwingProgress(net.minecraft.client.MinecraftClient.getInstance().getRenderTickCounter().getTickDelta(true)), bate = m.handSwingProgress > 0 || h > 0 ? MathHelper.sin(MathHelper.PI * (float) Math.sqrt(h)) : 0;
+		if (a.osso("pata0") != null) patas(m, a, v, idade, bate);
+		else if (quadrupede(a)) quatro(m, a, v, idade, bate);
+		else duas(m, a, v, idade);
+	}
+
+	/** Leva a pata até um ponto do modelo, seja qual for o movimento de quem a segura. */
+	private static void pisa(Malha a, String osso, Vector3f alvo, float s, Vector3f polo, float w) {
+		int n = a.indice(osso);
+		if (n < 0) return;
+		Malha.Osso o = a.ossos[n];
+		if (o.pai >= 0) {
+			org.joml.Matrix4f x = a.matriz(o.pai, new org.joml.Matrix4f()).invert();
+			alvo = x.transformPosition(new Vector3f(alvo).div(16)).mul(16);
+		}
+		float alto = 24 - o.py;
+		Corpo.Membro p = new Corpo.Membro();
+		Corpo.alcanca(p, pivo(o), alvo, alto / 2, alto / 2, s, polo, 0);
+		gira(o, p.giro, w);
+		dobra(o, p.dobra * w, alto / 2, alto / 14);
+	}
+
+	private static float suave(float x) {
+		x = MathHelper.clamp(x, 0, 1);
+		return x * x * (3 - 2 * x);
+	}
+
+	/** Passo, trote e galope, conforme a velocidade: muda a ordem em que as quatro patas tocam o chão. */
+	private static void quatro(Monstro m, Malha a, Vida v, float idade, float bate) {
+		Malha.Osso pd = a.osso("perna_direita"), corpo = a.osso("corpo"), raiz = a.osso("raiz"), cabeca = a.osso("cabeca");
+		float alto = 24 - pd.py, k = alto / 12, w = v.peso;
+		String id = m.especie.id();
+		boolean rasteiro = id.equals("salamandra") || id.equals("rastejante_cristal") || id.equals("hidra");
+		marcha(m, v, k, true);
+		Passada p = v.passada;
+		float ve = v.vel * Passada.PX / (0.0625f * m.especie.escala() * k), trota = suave((ve - 0.10f) / 0.08f), galopa = rasteiro ? 0 : suave((ve - 0.26f) / 0.09f), f = v.fase;
+		float[] ordem = {0, mais(galopa, mais(trota, 0.25f, 0.5f), 0.52f), mais(galopa, 0.5f, 0.12f), mais(galopa, mais(trota, 0.75f, 1), 0.64f)};
+		String[] nome = {"perna_direita", "braco_direito", "perna_esquerda", "braco_esquerdo"};
+		float respira = MathHelper.sin(idade * 0.075f), balanca = MathHelper.sin(MathHelper.TAU * (f - 0.10f)), abre = p.abre() * k;
+		// o tronco: sobe e desce a cada apoio; no galope empina e mergulha
+		float desce = alto - MathHelper.sqrt(Math.max(1, 0.985f * 0.985f * alto * alto - Math.min(abre * v.anda, 0.6f * alto) * Math.min(abre * v.anda, 0.6f * alto))) + 0.035f * alto + 0.10f * k * respira;
+		desce += v.anda * k * mais(galopa, 0.35f * p.baixo(f), 1.3f * balanca);
+		float empina = v.anda * galopa * 7 * MathHelper.cos(MathHelper.TAU * (f - 0.12f)), ondula = v.anda * (rasteiro ? 9 : 2.2f) * MathHelper.sin(MathHelper.TAU * f);
+		if (raiz != null) {
+			raiz.my += w * Math.max(0, desce);
+			raiz.mz -= w * 3.4f * k * bate;
+			raiz.mx += w * 0.35f * MathHelper.sin(idade * 0.031f) * (1 - v.anda);
+		}
+		if (corpo != null) {
+			corpo.ax += w * (empina - 7 * bate);
+			corpo.ay += w * ondula;
+			corpo.az += w * v.anda * (1 - galopa) * 1.6f * MathHelper.sin(MathHelper.TAU * f);
+		}
+		if (cabeca != null) { // a cabeça compensa o corpo e acena no passo
+			cabeca.ax += w * (-empina * 0.8f + v.anda * (1 - galopa) * 3 * p.baixo(f) + 7 * bate);
+			cabeca.ay -= w * ondula * 0.9f;
+		}
+		for (String c : new String[]{"rabo", "cauda", "cauda0", "cauda1", "cauda2", "cauda3"}) {
+			Malha.Osso o = a.osso(c);
+			if (o == null) continue;
+			int n = Character.isDigit(c.charAt(c.length() - 1)) ? c.charAt(c.length() - 1) - '0' : 0;
+			o.ay += w * (mais(v.anda, 5, rasteiro ? 0 : 9) * MathHelper.sin(idade * mais(v.anda, 0.09f, 0.28f) - n * 0.8f) - (rasteiro ? 1.6f * ondula * MathHelper.cos(n * 0.9f) : 0));
+		}
+		for (int i = 0; i < 4; i++) {
+			Malha.Osso o = a.osso(nome[i]);
+			if (o == null) continue;
+			boolean atras = i % 2 == 0;
+			float q = f + ordem[i], z = p.z(q) * k * v.anda, h = p.sobe(q) * k * (mais(galopa, mais(trota, 1.7f, 2.9f), 4.2f) * v.anda + 1.8f * v.gira), l = i < 2 ? -1 : 1;
+			Vector3f alvo = new Vector3f(o.px - z * v.lado * 0.6f - l * 0.3f * k * v.anda * galopa, 24 - h, o.pz + (atras ? 0.6f : -0.4f) * k - z * v.frente);
+			if (i == 1) alvo.add(0, -5.5f * k * bate, -6 * k * bate); // a pata que dá o bote
+			pisa(a, nome[i], alvo, atras ? -1 : 1, new Vector3f(l * 0.12f, 0, atras ? 1 : -1), w);
+		}
+	}
+
+	/** Aranhas, caranguejos e escorpiões: metade das patas firme enquanto a outra metade avança. */
+	private static void patas(Monstro m, Malha a, Vida v, float idade, float bate) {
+		float k = 0.62f, w = v.peso;
+		marcha(m, v, k, true);
+		Passada p = v.passada;
+		Malha.Osso corpo = a.osso("corpo");
+		if (corpo != null) {
+			corpo.my += w * (0.35f * v.anda * MathHelper.sin(2 * MathHelper.TAU * v.fase) - 1.4f * bate);
+			corpo.ay += w * v.anda * 2.4f * MathHelper.sin(MathHelper.TAU * v.fase);
+		}
+		int total = 0;
+		while (a.osso("pata" + total) != null) total++;
+		for (int i = 0; i < total; i++) {
+			Malha.Osso o = a.osso("pata" + i);
+			boolean direita = o.px < 0;
+			int n = i % Math.max(1, total / 2);
+			float r = 11.5f, f = v.fase + (n + (direita ? 0 : 1)) % 2 * 0.5f + n * 0.05f, z = p.z(f) * k * v.anda * -v.frente, h = p.sobe(f) * (2.6f * v.anda + 1.6f * v.gira), x = (float) Math.toDegrees(Math.asin(MathHelper.clamp(z / r, -0.8f, 0.8f))), y = (float) Math.toDegrees(Math.asin(MathHelper.clamp(h / r, 0, 0.7f)));
+			float treme = 1.2f * MathHelper.sin(idade * 0.09f + i * 1.7f) * (1 - v.anda);
+			o.ax = mais(w, o.ax, 0);
+			o.ay = mais(w, o.ay, (direita ? x : -x) + treme);
+			o.az = mais(w, o.az, direita ? y : -y);
+		}
+	}
+
+	/** De pé e sem arma: gente da caravana, cogumelos, e os golens, que jogam o peso todo de um lado para o outro. */
+	private static void duas(Monstro m, Malha a, Vida v, float idade) {
+		Malha.Osso pd = a.osso("perna_direita"), corpo = a.osso("corpo"), raiz = a.osso("raiz"), cabeca = a.osso("cabeca");
+		float alto = 24 - pd.py, k = alto / 12, w = v.peso, pesado = m.especie.animacoes().contains("golem_andar") ? 1 : 0;
+		marcha(m, v, k, false);
+		Passada p = v.passada;
+		float g = p.frente(v.fase), lado = p.peso(v.fase), avante = -v.frente, x = Math.abs(pd.px), longe = Math.min(p.abre() * k * v.anda, 0.62f * alto);
+		float desce = alto - MathHelper.sqrt(0.97f * alto * alto - longe * longe) + 0.05f * alto * (1 - v.anda) + mais(pesado, 0.5f, 1.1f) * k * p.baixo(v.fase) * v.anda + 0.12f * k * MathHelper.sin(idade * 0.06f), vai = mais(pesado, 0.6f, 1.5f) * k * lado * v.anda;
+		if (raiz != null) {
+			raiz.my += w * Math.max(0, desce);
+			raiz.mx -= w * vai;
+		}
+		if (corpo != null) {
+			corpo.ay += w * g * v.anda * avante * mais(pesado, 6, 9);
+			corpo.ax += w * v.anda * mais(v.corre, 3, 10) * avante;
+			corpo.az -= w * lado * v.anda * mais(pesado, 1.2f, 4);
+		}
+		if (cabeca != null) {
+			cabeca.ay -= w * g * v.anda * avante * mais(pesado, 5, 7);
+			cabeca.ax -= w * v.anda * mais(v.corre, 2, 8) * avante;
+			cabeca.az += w * lado * v.anda * mais(pesado, 0.8f, 2.6f);
+		}
+		for (int i = 0; i < 2; i++) {
+			float l = i == 0 ? -1 : 1, f = v.fase + i * 0.5f, z = p.z(f) * k * v.anda;
+			pisa(a, i == 0 ? "perna_direita" : "perna_esquerda", new Vector3f(l * x - z * v.lado, 24 - p.sobe(f) * k * (mais(v.corre, 2.6f, 5) * v.anda + 1.8f * v.gira), -z * v.frente), 1, new Vector3f(l * 0.28f, 0, -1), w);
+			Malha.Osso b = a.osso(i == 0 ? "braco_direito" : "braco_esquerdo");
+			if (b == null) continue;
+			float balanco = -l * g * v.anda * avante;
+			b.ax += w * balanco * mais(v.corre, mais(pesado, 26, 20), 44);
+			float comp = b.alcance() - 1;
+			dobra(b, -(0.18f + v.anda * (0.12f + 0.55f * v.corre) + 0.22f * Math.max(0, -balanco)), comp * 0.45f, comp / 10);
+		}
 	}
 
 	/** Os joelhos e cotovelos de quem segue as animações antigas: dobram conforme a perna e o braço vão. */
@@ -248,9 +403,24 @@ final class CorpoMonstro {
 			v.frente = mais(k, v.frente, (float) (vx * MathHelper.sin(g) - vz * MathHelper.cos(g)) / vel);
 			v.lado = mais(k, v.lado, (float) (vx * MathHelper.cos(g) + vz * MathHelper.sin(g)) / vel);
 		}
-		v.anda = mais(k, v.anda, vel < 0.01f ? 0 : Math.min(1, vel / 0.10f));
-		v.corre = mais(k, v.corre, MathHelper.clamp((vel - 0.2f) / 0.12f, 0, 1));
-		v.fase = (v.fase + dt * v.anda * MathHelper.clamp(0.018f + vel * 0.62f / m.especie.escala(), 0, 0.12f)) % 1;
+		// virar parado é pisar no lugar
+		v.gira = mais(k, v.gira, vel > 0.03f ? 0 : MathHelper.clamp((Math.abs(MathHelper.wrapDegrees(m.bodyYaw - m.prevBodyYaw)) - 1.5f) / 8, 0, 1));
+		v.anda = mais(k, v.anda, vel < 0.01f ? 0 : Math.min(1, vel / 0.04f));
+		v.vel = mais(k, v.vel, vel);
+	}
+
+	/** Avança a fase com o ritmo que não deixa o pé escorregar. k é o tamanho da perna em relação à do jogador. */
+	private static void marcha(Monstro m, Vida v, float k, boolean quatro) {
+		float ve = v.vel * Passada.PX / (0.0625f * m.especie.escala() * k);
+		v.passada = quatro ? Passada.quatro(ve) : Passada.de(ve, (1 - 0.45f * Math.abs(v.lado)) * (v.frente > 0 ? 0.85f : 1));
+		v.corre = mais(1 - (float) Math.exp(-v.dt * 0.35f), v.corre, MathHelper.clamp((ve - 0.22f) / 0.1f, 0, 1));
+		v.fase = (v.fase + v.dt * Math.max(v.passada.ritmo(), 0.07f * v.gira)) % 1;
+	}
+
+	/** Fase, apoio e velocidade deste monstro; para os testes. */
+	static float[] estado(Monstro m) {
+		Vida v = VIDAS.get(m);
+		return v == null ? null : new float[]{v.fase, v.passada.chao(), v.vel, v.anda, v.passada.ritmo()};
 	}
 
 	private static Vector3f pivo(Malha.Osso o) {
@@ -260,7 +430,10 @@ final class CorpoMonstro {
 	private static void monta(Monstro m, Malha a, Vida v, Quadro q, float idade) {
 		float w = v.peso;
 		Malha.Osso corpo = a.osso("corpo"), bd = a.osso("braco_direito"), be = a.osso("braco_esquerdo"), arma = a.osso("arma"), raiz = a.osso("raiz"), cabeca = a.osso("cabeca");
-		float respira = MathHelper.sin(idade * 0.07f), s = MathHelper.sin(MathHelper.TAU * (v.fase - 0.02f)), tr = q.tronco * MathHelper.RADIANS_PER_DEGREE + s * v.anda * 0.09f, inc = (q.inclina + v.anda * mais(v.corre, 3, 9) + respira * 0.8f) * MathHelper.RADIANS_PER_DEGREE;
+		Malha.Osso pd = a.osso("perna_direita"), pe = a.osso("perna_esquerda");
+		if (pd != null) marcha(m, v, (24 - pd.py) / 12, false);
+		Passada passo = v.passada;
+		float respira = MathHelper.sin(idade * 0.07f), s = passo.frente(v.fase), tr = q.tronco * MathHelper.RADIANS_PER_DEGREE + s * v.anda * -v.frente * 0.10f, inc = (q.inclina + v.anda * mais(v.corre, 3, 9) + respira * 0.8f) * MathHelper.RADIANS_PER_DEGREE;
 		Vector3f c = pivo(corpo);
 		Quaternionf torso = new Quaternionf().rotationYXZ(tr, inc, 0), desfaz = new Quaternionf(torso).conjugate();
 		corpo.ax += w * (inc * MathHelper.DEGREES_PER_RADIAN - corpo.rx);
@@ -272,30 +445,24 @@ final class CorpoMonstro {
 		Malha.Osso capa = a.osso("capa");
 		if (capa != null) capa.ax -= w * (Math.max(0, inc * MathHelper.DEGREES_PER_RADIAN) * 0.8f + v.anda * 15); // o pano cai, não acompanha o tronco inclinado
 		if (raiz != null) raiz.ay += w * q.volta;
-		Malha.Osso pd = a.osso("perna_direita"), pe = a.osso("perna_esquerda");
 		if (pd != null && pe != null && raiz != null) {
 			float alto = 24 - pd.py, k = alto / 12, x = Math.abs(pd.px), longe = 0;
 			Vector3f sai = torso.transform(new Vector3f(0, pd.py, 0).sub(c)).add(c).sub(0, pd.py, 0);
 			Vector3f[] pes = new Vector3f[2];
 			for (int i = 0; i < 2; i++) {
-				float l = i == 0 ? -1 : 1, f = (v.fase + i * 0.5f) % 1, chao = mais(v.corre, 0.54f, 0.42f), abre = mais(v.corre, 6.4f, 8.2f) * (v.frente > 0 ? 0.8f : 1) * (1 - 0.45f * Math.abs(v.lado)), z, h = 0;
-				if (f < chao) z = -abre + 2 * abre * f / chao;
-				else {
-					float u = (f - chao) / (1 - chao);
-					z = abre - 2 * abre * u * u * (3 - 2 * u);
-					h = mais(v.corre, 2.6f, 5.6f) * MathHelper.sin(MathHelper.PI * u);
-				}
+				float l = i == 0 ? -1 : 1, f = (v.fase + i * 0.5f) % 1, z = passo.z(f), h = mais(v.corre, 2.8f, 5.6f) * passo.sobe(f);
 				Vector3f b = new Vector3f(l * (x + 0.6f * k), 0, 11 * k * MathHelper.sin((i == 0 ? q.direita : q.esquerda) * MathHelper.RADIANS_PER_DEGREE));
 				float px = l * x - z * v.lado * k;
 				b.lerp(new Vector3f(l < 0 ? Math.min(px, -0.3f * x) : Math.max(px, 0.3f * x), h * k, -z * v.frente * k), v.anda);
+				b.y += v.gira * 1.8f * k * passo.sobe(f);
 				float perto = MathHelper.clamp(b.y / (3 * k), 0, 1);
 				longe = Math.max(longe, (float) Math.hypot(b.z, b.x - l * x) * (1 - perto));
 				pes[i] = b;
 			}
 			longe = Math.min(longe, 0.63f * alto);
-			float desce = alto - MathHelper.sqrt(0.97f * alto * alto - longe * longe) + 0.06f * alto * (1 - v.anda) + 0.1f * k * (1 + respira * 0.5f) + 0.5f * k * MathHelper.cos(2 * MathHelper.TAU * (v.fase - 0.12f)) * v.anda;
+			float desce = alto - MathHelper.sqrt(0.97f * alto * alto - longe * longe) + 0.06f * alto * (1 - v.anda) + 0.1f * k * (1 + respira * 0.5f) + 0.5f * k * passo.baixo(v.fase) * v.anda;
 			desce = Math.max(0, desce);
-			raiz.mx -= w * sai.x * 0.55f;
+			raiz.mx -= w * (sai.x * 0.55f + 0.6f * k * passo.peso(v.fase) * v.anda);
 			raiz.my += w * desce;
 			raiz.mz -= w * sai.z * 0.55f;
 			for (int i = 0; i < 2; i++) {
@@ -303,7 +470,7 @@ final class CorpoMonstro {
 				Malha.Osso o = i == 0 ? pd : pe;
 				Corpo.Membro p = new Corpo.Membro();
 				Vector3f de = new Vector3f(l * x + sai.x, pd.py, sai.z);
-				Corpo.alcanca(p, de, new Vector3f(pes[i].x + sai.x * 0.55f, 24 - desce - pes[i].y, pes[i].z + sai.z * 0.55f), alto / 2, alto / 2, 1, new Vector3f(l * 0.28f, 0, -1), 0);
+				Corpo.alcanca(p, de, new Vector3f(pes[i].x + sai.x * 0.55f + 0.6f * k * passo.peso(v.fase) * v.anda, 24 - desce - pes[i].y, pes[i].z + sai.z * 0.55f), alto / 2, alto / 2, 1, new Vector3f(l * 0.28f, 0, -1), 0);
 				gira(o, p.giro, w);
 				o.mx += w * (de.x - o.px);
 				o.my += w * (de.y - o.py);
@@ -346,7 +513,7 @@ final class CorpoMonstro {
 			case 'c', 'h' -> alvo = new Vector3f(cabo).mul(maoE != null ? v.pega : (q.modo == 'c' ? -3.4f : 9) * u).add(d.ponta);
 			case 'e' -> alvo = dentro(ponto(be, new Vector3f(-q.mao.x, q.mao.y, q.mao.z).add(-balanco.x, balanco.y, -balanco.z), 1, u), c, desfaz);
 			case 'p' -> alvo = dentro(ponto(be, new Vector3f(q.onde).add(0, 0.3f * respira, 0), 1, u), c, desfaz);
-			default -> alvo = new Vector3f(1.6f, 8.2f - Math.abs(s) * v.anda, -1.4f - 4 * s * v.anda).mul(u).add(pivo(be));
+			default -> alvo = new Vector3f(1.6f, 8.2f - Math.abs(s) * v.anda, -1.4f + 4 * s * v.anda * v.frente).mul(u).add(pivo(be));
 		}
 		Corpo.alcanca(e, pivo(be), alvo, lon * 0.42f, lon * 0.58f, -1, new Vector3f(0.75f, 0.55f, 0.6f), -(arma.px - bd.px));
 		gira(be, e.giro, w);

@@ -130,7 +130,8 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 			cena.olharX = m instanceof com.swordmasters.monstro.Montaria && mc.player != null && mc.player.getVehicle() == m && mc.options.getPerspective().isFirstPerson() ? 48 : cabecaX;
 			cena.olharY = cabecaY;
 			boolean nosso = !(m instanceof com.swordmasters.monstro.Tita) && CorpoMonstro.serve(especie, a);
-			for (String n : especie.animacoes()) if (!nosso || !n.equals("humano_andar") && !n.equals("atacar")) Animacao.aplicar(n, a, cena);
+			boolean pisa = !nosso && !(m instanceof com.swordmasters.monstro.Tita) && CorpoMonstro.anda(a);
+			for (String n : especie.animacoes()) if (nosso ? !n.equals("humano_andar") && !n.equals("atacar") : !pisa || !CorpoMonstro.SEM.contains(n)) Animacao.aplicar(n, a, cena);
 			if (m instanceof com.swordmasters.monstro.Tita t) {
 				Gigante.posar(t, a, idade, especie.escala());
 				return;
@@ -142,6 +143,7 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 				Animacao.aplicar(m.especial, a, cena);
 			}
 			if (nosso) CorpoMonstro.posa(m, a, idade, antiga);
+			else if (pisa) CorpoMonstro.bicho(m, a, idade, antiga);
 			else CorpoMonstro.solto(a, m.isAttacking());
 			CorpoMonstro.prepara(m, a, idade, nosso);
 		}
