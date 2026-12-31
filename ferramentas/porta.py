@@ -212,6 +212,12 @@ exec(open(os.path.dirname(os.path.abspath(__file__))+'/posturas.py',encoding='ut
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/livro.py',encoding='utf-8').read())
 for _k in pt: # as espadas de Água e de Raio também são katanas
     if re.match(rf'item\.{M}\.espada_(agua|raio)(_|$)',_k):pt[_k]=pt[_k].replace('Espada de','Katana de');en[_k]=re.sub(r'(Water|Lightning) Sword',r'\1 Katana',en[_k])
+# 9.2: capuz não é elmo; o nome acompanha o estilo da armadura (trajes.py)
+for _t0,_p0,_e0,_p1,_e1 in(('elmo','Elmo','Helmet','Capuz','Hood'),('peitoral','Peitoral','Chestplate','Manto','Robe')):
+    for _k in pt:
+        _m=re.match(rf'item\.{M}\.(?:traje_)?{_t0}_([a-z]+)',_k)
+        if _m and _m[1] in('astral arcano invocador'+(' sombra vento veneno assassino arqueira' if _t0=='elmo' else '')).split():pt[_k]=pt[_k].replace(_p0,_p1);en[_k]=en[_k].replace(_e0,_e1)
+        elif _m and _t0=='elmo' and _m[1]=='wither':pt[_k]=pt[_k].replace('Elmo','Caveira');en[_k]=en[_k].replace('Helmet','Skull')
 _sv=dict(globals());exec(open(os.path.dirname(os.path.abspath(__file__))+'/serventia.py',encoding='utf-8').read(),_sv) # textos do JEI
 _pd={**globals(),'EMB_':EMB};exec(open(os.path.dirname(os.path.abspath(__file__))+'/pedraria.py',encoding='utf-8').read(),_pd) # 8.1: texturas de bloco em 32x32
 exec(open(os.path.dirname(os.path.abspath(__file__))+'/vivos.py',encoding='utf-8').read(),_pd) # 9.1: placas entalhadas e blocos que se mexem
@@ -222,3 +228,4 @@ import subprocess;subprocess.run([sys.executable,os.path.dirname(os.path.abspath
 subprocess.run([sys.executable,os.path.dirname(os.path.abspath(__file__))+'/samurai.py'],check=True) # 9.0: armaduras de samurai e luvas
 import pickle;pickle.dump(_mats,open('/tmp/mats.pk','wb'));_pl={'__file__':os.path.dirname(os.path.abspath(__file__))+'/pele.py','__name__':'pele'};exec(open(_pl['__file__'],encoding='utf-8').read(),_pl)
 if not os.environ.get('SEM_PELE'):_pl['tudo'](_mats) # 9.1: a pele nova dos monstros
+if not os.environ.get('SEM_CORPO'):subprocess.run([sys.executable,'-W','ignore',os.path.dirname(os.path.abspath(__file__))+'/corpos.py'],check=True) # 9.2: o corpo esculpido dos monstros antigos

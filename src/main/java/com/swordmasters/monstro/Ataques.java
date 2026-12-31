@@ -22,48 +22,48 @@ import java.util.function.Consumer;
 
 /** Ataques especiais dos chefes: avisam no chão e só depois ferem. */
 final class Ataques {
-	private static final Consumer<LivingEntity> NADA = p -> {};
+	static final Consumer<LivingEntity> NADA = p -> {};
 
 	private Ataques() {}
 
-	private static Consumer<LivingEntity> poe(RegistryEntry<StatusEffect> id, int seg, int n) {
+	static Consumer<LivingEntity> poe(RegistryEntry<StatusEffect> id, int seg, int n) {
 		return p -> p.addStatusEffect(new StatusEffectInstance(id, seg * 20, n));
 	}
 
 	/** O chefe com a postura quebrada perde os ataques que ainda não caíram. */
-	private static boolean pode(Monstro c) {
+	static boolean pode(Monstro c) {
 		return Util.vale(c) && !c.parado();
 	}
 
 	/** Só atordoa quem levou o golpe de verdade. */
-	private static final Consumer<LivingEntity> ATORDOA = com.swordmasters.Atordoar::atordoar;
+	static final Consumer<LivingEntity> ATORDOA = com.swordmasters.Atordoar::atordoar;
 
 	private static List<PlayerEntity> alvos(Monstro c, ServerWorld m, double raio) {
 		return m.getEntitiesByClass(PlayerEntity.class, c.getBoundingBox().expand(raio), p -> p.isAlive() && !p.isCreative() && !p.isSpectator());
 	}
 
 	/** Quem pode se ferir: os jogadores e, nas vilas, quem ele estiver caçando. */
-	private static List<LivingEntity> vitimas(Monstro c, ServerWorld m, double raio) {
+	static List<LivingEntity> vitimas(Monstro c, ServerWorld m, double raio) {
 		List<LivingEntity> l = new java.util.ArrayList<>(alvos(c, m, raio));
 		LivingEntity t = c.getTarget();
 		if (t != null && t.isAlive() && !(t instanceof PlayerEntity)) l.add(t);
 		return l;
 	}
 
-	private static double plano(Vec3d a, Vec3d b) {
+	static double plano(Vec3d a, Vec3d b) {
 		return Math.hypot(a.x - b.x, a.z - b.z);
 	}
 
-	private static void bater(Monstro c, LivingEntity p, float dano) {
+	static void bater(Monstro c, LivingEntity p, float dano) {
 		if (pode(c) && Util.vale(p)) p.damage(c.getDamageSources().mobAttack(c), dano);
 	}
 
-	private static void zona(Monstro c, ServerWorld m, Elemento cor, Vec3d pos, double raio, float dano, int espera, Consumer<LivingEntity> extra) {
+	static void zona(Monstro c, ServerWorld m, Elemento cor, Vec3d pos, double raio, float dano, int espera, Consumer<LivingEntity> extra) {
 		zona(c, m, Golpes.forma(cor), cor, pos, raio, dano, espera, extra);
 	}
 
 	/** Avisa no chão e fere quem ainda estiver dentro. forma vazia: outro efeito já mostra o ataque. */
-	private static void zona(Monstro c, ServerWorld m, String forma, Elemento cor, Vec3d pos, double raio, float dano, int espera, Consumer<LivingEntity> extra) {
+	static void zona(Monstro c, ServerWorld m, String forma, Elemento cor, Vec3d pos, double raio, float dano, int espera, Consumer<LivingEntity> extra) {
 		if (!pode(c)) return;
 		if (!forma.isEmpty()) Golpes.zona(m, forma, cor, pos, raio, espera, c.getPos().add(0, c.getHeight() * 0.7, 0));
 		Agenda.depois(espera, () -> {
@@ -290,13 +290,13 @@ final class Ataques {
 	}
 
 	/** Em linha reta a partir dele; cada ponto sai um tique depois do anterior. */
-	private static void reta(Monstro c, ServerWorld m, String forma, Elemento cor, Vec3d o, double rumo, int quantas, double raio, float dano, int espera, Consumer<LivingEntity> e) {
+	static void reta(Monstro c, ServerWorld m, String forma, Elemento cor, Vec3d o, double rumo, int quantas, double raio, float dano, int espera, Consumer<LivingEntity> e) {
 		Vec3d v = new Vec3d(Math.cos(rumo), 0, Math.sin(rumo)).multiply(raio * 1.7);
 		Golpes.linha(m, forma, cor, o.add(v), v, raio, espera, 1, quantas);
 		for (int i = 1; i <= quantas; i++) zona(c, m, "", cor, o.add(v.multiply(i)), raio, dano, espera + i, e);
 	}
 
-	private static void roda(Monstro c, ServerWorld m, Elemento cor, Vec3d o, double r, float dano, int espera, Consumer<LivingEntity> e) {
+	static void roda(Monstro c, ServerWorld m, Elemento cor, Vec3d o, double r, float dano, int espera, Consumer<LivingEntity> e) {
 		Golpes.livre(m, "anel", cor, o, Vec3d.ZERO, r, espera, 14);
 		Agenda.depois(espera, () -> {
 			if (pode(c)) for (LivingEntity p : vitimas(c, m, 40)) if (Math.abs(plano(p.getPos(), o) - r) < 1.5 && Math.abs(p.getY() - o.y) < 1.2) { // pular na hora certa também escapa
@@ -973,7 +973,7 @@ final class Ataques {
 			}
 	}
 
-	private static void explosao(Monstro c, ServerWorld m, double raio, Elemento cor, float dano, Consumer<LivingEntity> e) {
+	static void explosao(Monstro c, ServerWorld m, double raio, Elemento cor, float dano, Consumer<LivingEntity> e) {
 		c.animar("golpe");
 		Vec3d pos = c.getPos();
 		Golpes.preso(m, "carga", cor, c, null, Vec3d.ZERO, c.getWidth(), 26, 0);
@@ -984,12 +984,12 @@ final class Ataques {
 		Agenda.depois(28, () -> Util.som(m, "entity.generic.explode", pos, 0.7, 2));
 	}
 
-	private static void investida(Monstro c, ServerWorld m, List<? extends LivingEntity> l, float dano) {
+	static void investida(Monstro c, ServerWorld m, List<? extends LivingEntity> l, float dano) {
 		investida(c, m, l, dano, Elemento.LUZ, NADA);
 	}
 
 	/** Mostra o caminho, dispara deixando vultos e corta no fim. */
-	private static void investida(Monstro c, ServerWorld m, List<? extends LivingEntity> l, float dano, Elemento cor, Consumer<LivingEntity> e) {
+	static void investida(Monstro c, ServerWorld m, List<? extends LivingEntity> l, float dano, Elemento cor, Consumer<LivingEntity> e) {
 		LivingEntity p = l.get(c.getRandom().nextInt(l.size()));
 		c.animar("investida");
 		if (c.especie.chefe()) Util.som(m, "entity.ravager.roar", c.getPos(), 1.3, 2);
@@ -1045,7 +1045,7 @@ final class Ataques {
 		for (PlayerEntity p : l) for (int i = 0; i < (furia ? 5 : 3); i++) Agenda.depois(i * 14 + 1, () -> meteoro(c, m, p, 3, 20));
 	}
 
-	private static void meteoro(Monstro c, ServerWorld m, LivingEntity p, double raio, float dano) {
+	static void meteoro(Monstro c, ServerWorld m, LivingEntity p, double raio, float dano) {
 		if (!Util.vale(p) || !pode(c)) return;
 		Vec3d pos = p.getPos();
 		zona(c, m, "meteoro", Elemento.FOGO, pos, raio, dano, 28, q -> q.setOnFireForTicks(80));
@@ -1056,11 +1056,11 @@ final class Ataques {
 		});
 	}
 
-	private static void linha(Monstro c, ServerWorld m, List<? extends LivingEntity> l, boolean furia, Elemento cor, float dano, Consumer<LivingEntity> e) {
+	static void linha(Monstro c, ServerWorld m, List<? extends LivingEntity> l, boolean furia, Elemento cor, float dano, Consumer<LivingEntity> e) {
 		linha(c, m, l, furia ? 9 : 7, cor, dano, e);
 	}
 
-	private static void linha(Monstro c, ServerWorld m, List<? extends LivingEntity> l, int quantas, Elemento cor, float dano, Consumer<LivingEntity> e) {
+	static void linha(Monstro c, ServerWorld m, List<? extends LivingEntity> l, int quantas, Elemento cor, float dano, Consumer<LivingEntity> e) {
 		if (!pode(c)) return;
 		c.animar("corte");
 		Vec3d o = c.getPos();
@@ -1101,11 +1101,11 @@ final class Ataques {
 		Agenda.depois(58, () -> Util.som(m, "entity.warden.sonic_boom", pos, 0.8, 2));
 	}
 
-	private static void passo(Monstro c, ServerWorld m, List<? extends LivingEntity> l, Elemento cor, float dano) {
+	static void passo(Monstro c, ServerWorld m, List<? extends LivingEntity> l, Elemento cor, float dano) {
 		passo(c, m, l, cor, dano, NADA);
 	}
 
-	private static void passo(Monstro c, ServerWorld m, List<? extends LivingEntity> l, Elemento cor, float dano, Consumer<LivingEntity> e) {
+	static void passo(Monstro c, ServerWorld m, List<? extends LivingEntity> l, Elemento cor, float dano, Consumer<LivingEntity> e) {
 		if (!pode(c)) return;
 		LivingEntity p = l.get(c.getRandom().nextInt(l.size()));
 		Golpes.livre(m, "portal", cor, c.getPos(), Vec3d.ZERO, c.getHeight(), 0, 20);
@@ -1485,7 +1485,7 @@ final class Ataques {
 	/** Alcance do ataque especial de cada um; 0 = não tem. */
 	static double alcance(String id) {
 		return switch (id) {
-			case "golem", "cogumelao", "carrasco", "forjado" -> 4.5;
+			case "golem", "cogumelao", "carrasco", "forjado", "mimico" -> 4.5;
 			case "basilisco", "cao_infernal", "salamandra", "mariposa" -> 6.5;
 			case "escorpiao", "ent", "planta", "viuva", "caranguejo" -> 9;
 			case "corvo", "lobo_gelo", "samurai", "javali_runico", "arraia", "yeti", "gargula", "armadura_vazia", "cervo_lamina", "enferrujado", "reflexo" -> 11;
@@ -1504,6 +1504,7 @@ final class Ataques {
 			case "cao_infernal", "salamandra" -> sopro(c, m, t, Elemento.FOGO, d, e -> e.setOnFireForTicks(60));
 			case "mariposa" -> sopro(c, m, t, Elemento.LUZ, d * 0.7f, poe(StatusEffects.BLINDNESS, 2, 0));
 			case "golem" -> explosao(c, m, 4, Elemento.TERRA, d, NADA);
+			case "mimico" -> salto(c, m, t, Elemento.VENENO, d, NADA);
 			case "cogumelao" -> explosao(c, m, 3.8, Elemento.VENENO, d * 0.8f, poe(StatusEffects.NAUSEA, 5, 0));
 			case "carrasco" -> {
 				c.animar("giro");
@@ -1556,14 +1557,14 @@ final class Ataques {
 		Util.som(m, "entity.evoker.prepare_attack", c.getPos(), 1.3, 0.7);
 	}
 
-	private static void brota(Monstro c, ServerWorld m, LivingEntity t, Elemento cor, float dano, Consumer<LivingEntity> e) {
+	static void brota(Monstro c, ServerWorld m, LivingEntity t, Elemento cor, float dano, Consumer<LivingEntity> e) {
 		c.animar("golpe");
 		Vec3d q = t.getPos();
 		zona(c, m, "espinhos", cor, q, 2.2, dano, 24, e);
 		Agenda.depois(24, () -> Util.som(m, "entity.evoker_fangs.attack", q, 0.8, 1));
 	}
 
-	private static void varias(Monstro c, ServerWorld m, LivingEntity t, int n, int passo, String forma, Elemento cor, float dano, Consumer<LivingEntity> e) {
+	static void varias(Monstro c, ServerWorld m, LivingEntity t, int n, int passo, String forma, Elemento cor, float dano, Consumer<LivingEntity> e) {
 		c.animar("invocar");
 		Golpes.preso(m, "carga", cor, c, null, Vec3d.ZERO, 0.6, 20, 0);
 		for (int i = 0; i < n; i++) Agenda.depois(i * passo + 1, () -> {
@@ -1572,7 +1573,7 @@ final class Ataques {
 	}
 
 	/** Leque na frente dele: saia para o lado. */
-	private static void sopro(Monstro c, ServerWorld m, LivingEntity t, Elemento cor, float dano, Consumer<LivingEntity> e) {
+	static void sopro(Monstro c, ServerWorld m, LivingEntity t, Elemento cor, float dano, Consumer<LivingEntity> e) {
 		c.animar("sopro");
 		Vec3d o = c.getPos(), v = new Vec3d(t.getX() - o.x, 0, t.getZ() - o.z).normalize();
 		double longe = 6;
@@ -1590,7 +1591,7 @@ final class Ataques {
 	}
 
 	/** Pula em cima de onde o alvo estava. */
-	private static void salto(Monstro c, ServerWorld m, LivingEntity t, Elemento cor, float dano, Consumer<LivingEntity> e) {
+	static void salto(Monstro c, ServerWorld m, LivingEntity t, Elemento cor, float dano, Consumer<LivingEntity> e) {
 		c.animar("salto");
 		Vec3d q = t.getPos(), v = q.subtract(c.getPos());
 		zona(c, m, "rachadura", cor, q, 2.8, dano, 26, p -> {
@@ -1606,7 +1607,7 @@ final class Ataques {
 	}
 
 	/** Mira por um instante e dispara um feixe reto: saia da linha quando ela parar de seguir você. */
-	private static void raio(Monstro c, ServerWorld m, LivingEntity t, Elemento cor, float dano) {
+	static void raio(Monstro c, ServerWorld m, LivingEntity t, Elemento cor, float dano) {
 		c.animar("feixe");
 		Agenda.depois(14, () -> {
 			if (!pode(c) || !Util.vale(t)) return;

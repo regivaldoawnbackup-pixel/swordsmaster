@@ -191,12 +191,41 @@ final class CorpoMonstro {
 		v.batia = bate;
 		float t = idade - m.especialDesde;
 		List<Quadro> unica = j.get("golpe");
-		if (m.especial.equals("arma") && unica != null && t >= 0 && t < fim(unica)) q = sequencia(unica, parada, parada, t, fim(unica));
+		if (m.especial.equals("prepara") && t >= 0 && t <= Monstro.aviso(m.especie) + 1 && idade - v.golpe > 12) {
+			float k = Math.min(1, t / (Monstro.aviso(m.especie) - 1.5f));
+			q = entre(parada, de("_").get(new String[]{"A", "B", "C"}[Math.floorMod(v.vez + 1, 3)]).get(0), k * k * (3 - 2 * k));
+		} else if (m.especial.equals("arma") && unica != null && t >= 0 && t < fim(unica)) q = sequencia(unica, parada, parada, t, fim(unica));
 		else if (idade - v.golpe < 13) q = sequencia(de("_").get(new String[]{"A", "B", "C"}[Math.floorMod(v.vez, 3)]), parada, parada, idade - v.golpe, 13);
 		if (v.agora != null && Math.abs(v.agora.volta - q.volta) < 200) q = entre(v.agora, q, dt <= 0 ? 0 : 1 - (float) Math.exp(-dt * 1.4f));
 		v.agora = q;
 		monta(m, a, v, q, idade);
 		solto(a, v, m);
+	}
+
+	/** O aviso do golpe de perto: recua, ergue os braços ou abre a boca, e solta o peso para a frente na hora de bater. */
+	static void prepara(Monstro m, Malha a, float idade, boolean armado) {
+		if (!m.especial.equals("prepara")) return;
+		float n = Monstro.aviso(m.especie), t = idade - m.especialDesde;
+		if (t < 0 || t > n + 8) return;
+		float k = t < n ? MathHelper.clamp(t / (n - 2), 0, 1) : Math.max(0, 1 - (t - n) / 1.6f), bate = t < n ? 0 : MathHelper.sin((t - n) / 8 * MathHelper.PI);
+		k = k * k * (3 - 2 * k);
+		boolean quatro = !emPe(a) && a.osso("braco_direito") != null && Math.abs(a.osso("braco_direito").pz) > 2;
+		gira(a, "corpo", armado ? 0 : -9 * k + 12 * bate, 0);
+		gira(a, "cabeca", armado ? -8 * k + 8 * bate : -16 * k + 20 * bate, 0);
+		gira(a, "queixo", 24 * k - 10 * bate, 0);
+		gira(a, "tampa", -20 * k + 16 * bate, 0);
+		for (String s : new String[]{"garra_d", "garra_e"}) gira(a, s, -30 * k + 18 * bate, 0);
+		if (!armado) for (int i = -1; i < 2; i += 2) gira(a, i < 0 ? "braco_direito" : "braco_esquerdo", (quatro ? -16 : -78) * k - (quatro ? 0 : 20) * bate, quatro ? 0 : i * -14 * k);
+		for (int i = -1; i < 2; i += 2) gira(a, i < 0 ? "asa_d" : "asa_e", 0, i * -26 * k + i * 18 * bate);
+		Malha.Osso o = a.osso("raiz");
+		if (o != null) o.mz += (1.9f * k - (armado ? 1.5f : 4) * bate) * (armado ? 0.6f : 1);
+	}
+
+	private static void gira(Malha a, String osso, float x, float z) {
+		Malha.Osso o = a.osso(osso);
+		if (o == null) return;
+		o.ax += x;
+		o.az += z;
 	}
 
 	/** Enquanto uma animação antiga vale, os joelhos e cotovelos dela aparecem aos poucos. */

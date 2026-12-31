@@ -152,6 +152,7 @@ def desenho(linhas,cores,fundo=None):
     return f
 # ---------- a escultura ----------
 class Peca:
+    leve=False # nos monstros: sem avesso e sem a beirada de cada pixel dos brasões, que ninguém vê
     def __init__(s,sem):s.r=np.random.RandomState(zlib.crc32(sem.encode())&0x7fffffff);s.Q=[];s.T=[];s.o='body'
     def em(s,o):s.o=o;return s
     def folha(s,G,mat,fora=None,luz=False,den=None,gira=False):
@@ -179,7 +180,7 @@ class Peca:
                 n=nz(n);N[i,j]=n if n@(G[i,j]-c)>=0 else -n
         if fora is None: # chapa quase plana: todas as normais para o mesmo lado
             m=nz(N.reshape(-1,3).mean(0));N=np.where((N@m)[...,None]<0,-N,N)
-        F=G+N*esp/2;B=G-N*esp/2;q=F.reshape(-1,3).mean(0);s.folha(F,mat,q-N.reshape(-1,3).mean(0)*50 if fora is None else fora,luz);av=avesso or lisa(np.array([[18,14,16],[30,24,26],[42,34,36]],float));s.folha(B,av,B.reshape(-1,3).mean(0)+N.reshape(-1,3).mean(0)*50 if fora is None else c+(B.reshape(-1,3).mean(0)-c)*50)
+        F=G+N*esp/2;B=G-N*esp/2;q=F.reshape(-1,3).mean(0);s.folha(F,mat,q-N.reshape(-1,3).mean(0)*50 if fora is None else fora,luz);av=avesso or lisa(np.array([[18,14,16],[30,24,26],[42,34,36]],float));s.leve or s.folha(B,av,B.reshape(-1,3).mean(0)+N.reshape(-1,3).mean(0)*50 if fora is None else c+(B.reshape(-1,3).mean(0)-c)*50)
         be=beira or av
         for f,b,o in((F[0],B[0],1),(F[-1],B[-1],-1)):s.folha([f,b],be,G.reshape(-1,3).mean(0),luz)
         for f,b in((F[:,0],B[:,0]),(F[:,-1],B[:,-1])):s.folha([f,b],be,G.reshape(-1,3).mean(0),luz)
@@ -213,7 +214,7 @@ class Peca:
             L=[''.join(ch if ok[j][i] else '.' for i,ch in enumerate(l)) for j,l in enumerate(linhas)];im=lambda r,h,w,L=L:np.asarray(desenho(L,cores)(r,H,W))
             for z,f in((-esp/2,1),(esp/2,-1)):
                 k=len(s.T);s.folha([[P(0,0,z),P(W,0,z)],[P(0,H,z),P(W,H,z)]],lambda r,h,w:np.zeros((h,w,3)),c+R@V(0,0,9*f),lz);s.T[k]=np.clip(im(None,H,W),0,255).astype(np.uint8)
-            for j in range(H):
+            for j in range(0 if s.leve else H):
                 for i in range(W):
                     if not ok[j][i]:continue
                     q=lambda a,b,o:s.folha([[a[0],a[1]],[b[0],b[1]]],lisa(np.array([cores[linhas[j][i]]])*.72,0),o,lz)
@@ -629,6 +630,8 @@ def boneco():
     return p.fecha()
 # ---------- tudo para o jogo ----------
 PEC=dict(elmo=elmo,peitoral=peitoral,calcas=calcas,botas=botas);PEC_L=dict(elmo=elmo_lut,peitoral=peitoral_lut,calcas=calcas_lut,botas=botas_lut)
+# 9.2: só Fogo e Sangue (e as luvas) seguem samurai; os outros estilos moram em trajes.py, que usa as ferramentas daqui
+exec(compile(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'trajes.py')).read(),'trajes.py','exec'));FAMILIA['lutador']=PEC_L
 ELEM='fogo gelo raio veneno vento terra agua sombra luz sangue astral vazio dragao caos wither'.split();CLAS='guerreiro assassino arcano guardiao sanguinario invocador arqueira lutador'.split()
 ICONE=dict(elmo=(-30,14,None),peitoral=(-26,14,None),calcas=(-28,12,None),botas=(-34,18,None),luva=(58,14,160))
 def icone(Q,im,tipo):
@@ -640,7 +643,7 @@ def png(im,p):p=AS+'textures/'+p;os.makedirs(os.path.dirname(p),exist_ok=True);(
 def faz(t):
     tipo,nome,arq,est,n,extra=t
     if tipo=='luva':Q,im=luva(ESTILO[est],n,est,extra).fecha()
-    else:Q,im=(PEC_L if est=='lutador' else PEC)[tipo](ESTILO[est],n,est).fecha()
+    else:Q,im=FAMILIA.get(est,PEC)[tipo](ESTILO[est],n,est).fecha()
     pasta='luva' if tipo=='luva' else 'armadura';grava(f'{pasta}/{arq}',Q);png(im,f'{pasta}/{arq}.png');png(icone(Q,im,tipo),f'item/{nome}.png');return len(Q)
 ESTILO['supremo']=E_('08040c 180a24 2e1244 4e1e70 8038b0 d08cf8','5c3c08 b07c18 f0c040 fff4b0',DOU,'10081a 201030 341a4c 502c74',('dragao',rampa('1a0c28 3c1c5c 6c3498 a860d8 e8b8ff'),rampa('d02890 ff78c8 ffffff')),'vazio',('3c0c60','c04dff','ffd850','ffffff'),'1a0c28 3c1c5c 6c3498 a860d8 e8b8ff')
 def tudo():
@@ -661,9 +664,9 @@ def tudo():
 if __name__=="__main__" and len(sys.argv)<2:tudo()
 if __name__=='__main__' and len(sys.argv)>1 and sys.argv[1]=='ver':
     import time
-    P=dict(elmo=elmo,peitoral=peitoral,calcas=calcas,botas=botas);T=[]
+    T=[]
     for e,n in(x.split(':') for x in sys.argv[3:]):
-        n=int(n);L=[boneco()];t=time.time();q=0
+        n=int(n);P=FAMILIA.get(e,PEC);L=[boneco()];t=time.time();q=0
         for k,f in P.items():Q,im=f(ESTILO[e],n,e).fecha();L.append((Q,im));q+=len(Q);print(e,n,k,len(Q),im.shape)
         g=[foto(L,460,a,10,esc=10,fundo=(104,110,122),centro=(0,22,0),larg=330) for a in(-32,150)];o=Image.new('RGB',(660,460));[o.paste(i.convert('RGB'),(330*j,0)) for j,i in enumerate(g)];T.append(o);print(time.time()-t)
     c=min(3,len(T));r=-(-len(T)//c);o=Image.new('RGB',(660*c,460*r));[o.paste(t,(660*(i%c),460*(i//c))) for i,t in enumerate(T)];o.save(sys.argv[2])

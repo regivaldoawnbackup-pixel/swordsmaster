@@ -52,6 +52,11 @@ public final class AjudaChefe {
 		Ataques.especial(m, (ServerWorld) m.getWorld(), t);
 	}
 
+	/** O segundo golpe especial. */
+	public static void segundo(Monstro m, net.minecraft.entity.LivingEntity t) {
+		Proprios.segundo(m, (ServerWorld) m.getWorld(), t);
+	}
+
 	public static double alcance(String id) {
 		return Ataques.alcance(id);
 	}

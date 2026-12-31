@@ -136,13 +136,14 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 				return;
 			}
 			float t = (idade - m.especialDesde) / 20;
-			boolean antiga = !m.especial.isEmpty() && !m.especial.equals("arma") && !m.especial.equals("nada") && t >= 0 && t < (m.especial.equals("tonto") ? 4.1f : m.especial.equals("cura") ? 5.1f : 2.1f);
+			boolean antiga = !m.especial.isEmpty() && !m.especial.equals("arma") && !m.especial.equals("nada") && !m.especial.equals("prepara") && t >= 0 && t < (m.especial.equals("tonto") ? 4.1f : m.especial.equals("cura") ? 5.1f : 2.1f);
 			if (antiga) {
 				cena.tempo = t;
 				Animacao.aplicar(m.especial, a, cena);
 			}
 			if (nosso) CorpoMonstro.posa(m, a, idade, antiga);
 			else CorpoMonstro.solto(a, m.isAttacking());
+			CorpoMonstro.prepara(m, a, idade, nosso);
 		}
 
 		@Override

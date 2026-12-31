@@ -1135,7 +1135,7 @@ public class Ensaio implements ClientModInitializer {
 			}, 4, 10, 12, 23, 25, 36, 38);
 		}
 		// ---------- 9.1: a pele dos monstros, os blocos que se mexem, o movimento novo e os quadros na tela ----------
-		for (String n : List.of("lobo_gelo", "golem", "basilisco", "ent", "cao_infernal", "caranguejo", "escorpiao", "viuva", "mimico", "cavaleiro_fogo", "samurai", "farao", "gargula", "espectro", "mercador", "salamandra", "javali_runico", "yeti", "cogumelao", "hidra", "medusa", "golem_cristal", "rastejante_cristal", "sentinela")) cena("pele-" + n, olho, false, p -> {
+		for (String n : List.of("lobo_gelo", "golem", "basilisco", "ent", "cao_infernal", "caranguejo", "escorpiao", "viuva", "mimico", "cavaleiro_fogo", "samurai", "farao", "gargula", "espectro", "mercador", "salamandra", "javali_runico", "yeti", "cogumelao", "hidra", "medusa", "golem_cristal", "rastejante_cristal", "sentinela", "corvo", "fenix", "planta", "vigia", "necromante", "soldado", "guarda_vila", "cavaleiro_gelo", "cavaleiro_veneno", "armadura_vazia", "enferrujado", "espantalho", "forjado", "carrasco", "cavaleiro_estelar", "cervo_lamina", "arraia", "mariposa", "brasalume", "lamina_viva", "caravaneiro", "iris", "pet_dragao", "montaria_cavalo", "montaria_lobo", "montaria_cervo", "pet_dragao_alado")) cena("pele-" + n, olho, false, p -> {
 			hora(p, 4000);
 			bicho(p, n);
 		});

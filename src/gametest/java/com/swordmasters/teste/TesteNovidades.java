@@ -216,6 +216,45 @@ public class TesteNovidades implements FabricGameTest {
 	/** Todo monstro com golpe especial tem de acertar quem fica parado, e nunca antes do aviso. */
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "especiais", tickLimit = 6000)
 	public void especiaisDosMonstros(TestContext c) {
+		especiais(c, false);
+	}
+
+	/** O segundo golpe segue a mesma regra. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "segundos", tickLimit = 6000)
+	public void segundoGolpeDosMonstros(TestContext c) {
+		especiais(c, true);
+	}
+
+	/** O golpe de perto avisa antes: nada nos primeiros tiques, e quem dá um passo para trás escapa. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "aviso", tickLimit = 400)
+	public void golpeDePertoAvisa(TestContext c) {
+		PlayerEntity p = jogador(c);
+		c.getWorld().spawnEntity(p);
+		Monstro[] m = {null};
+		int[] quando = {0};
+		com.swordmasters.teste.Passo.em(c, 5, () -> {
+			por(c, p);
+			p.setHealth(p.getMaxHealth());
+			m[0] = c.spawnEntity(Monstros.TIPOS.get("lobo_gelo"), BlockPos.ofFloored(c.getRelative(p.getPos())).add(1, 0, 0));
+			m[0].setTarget(p);
+		});
+		for (int d = 1; d < 90; d++) {
+			int k = d;
+			com.swordmasters.teste.Passo.em(c, 5 + d, () -> {
+				if (m[0].isAlive() && m[0].getTarget() == null) m[0].setTarget(p);
+				if (quando[0] == 0 && p.getHealth() < p.getMaxHealth()) quando[0] = k;
+			});
+		}
+		com.swordmasters.teste.Passo.em(c, 100, () -> {
+			System.out.println("AVISO o lobo mordeu no tique " + quando[0]);
+			m[0].discard();
+			p.discard();
+			c.assertTrue(quando[0] >= Monstro.aviso(Monstros.ESPECIES.get("lobo_gelo")), "mordeu sem avisar ou não mordeu: " + quando[0]);
+			c.complete();
+		});
+	}
+
+	private void especiais(TestContext c, boolean segundo) {
 		List<String> l = Monstros.TIPOS.keySet().stream().filter(n -> AjudaChefe.alcance(n) > 0).sorted().toList();
 		c.assertTrue(l.size() >= 30, "monstros com especial: " + l.size());
 		PlayerEntity p = jogador(c);
@@ -234,10 +273,11 @@ public class TesteNovidades implements FabricGameTest {
 				p.timeUntilRegen = 0;
 				m[0] = c.spawnEntity(Monstros.TIPOS.get(n), new BlockPos(5, 1, 4));
 				m[0].setAiDisabled(true);
-				AjudaChefe.especial(m[0], p);
+				if (segundo) AjudaChefe.segundo(m[0], p);
+				else AjudaChefe.especial(m[0], p);
 			});
 			// quem ataca correndo precisa das pernas
-			if (List.of("arraia", "corvo", "javali_runico", "lobo_gelo", "samurai", "armadura_vazia", "cervo_lamina", "enferrujado", "reflexo").contains(n)) com.swordmasters.teste.Passo.em(c, t + 15, () -> m[0].setAiDisabled(false));
+			if (segundo ? List.of("cao_infernal", "lamina_viva").contains(n) : List.of("arraia", "corvo", "javali_runico", "lobo_gelo", "samurai", "armadura_vazia", "cervo_lamina", "enferrujado", "reflexo").contains(n)) com.swordmasters.teste.Passo.em(c, t + 15, () -> m[0].setAiDisabled(false));
 			for (int d = 2; d < 80; d++) {
 				int k = d;
 				com.swordmasters.teste.Passo.em(c, t + d, () -> {
@@ -245,7 +285,7 @@ public class TesteNovidades implements FabricGameTest {
 				});
 			}
 			com.swordmasters.teste.Passo.em(c, t + 80, () -> {
-				System.out.println("ESPECIAL " + n + " acertou no tick " + quando[0]);
+				System.out.println((segundo ? "SEGUNDO " : "ESPECIAL ") + n + " acertou no tick " + quando[0]);
 				if (quando[0] < 8) erros.add(n + "=" + quando[0]);
 				c.getWorld().getEntitiesByClass(MobEntity.class, p.getBoundingBox().expand(60), x -> true).forEach(net.minecraft.entity.Entity::discard);
 			});

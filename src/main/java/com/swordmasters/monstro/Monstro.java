@@ -128,7 +128,7 @@ public class Monstro extends HostileEntity {
 	@Override
 	protected void initGoals() {
 		goalSelector.add(0, new SwimGoal(this));
-		goalSelector.add(2, new MeleeAttackGoal(this, 1.2, false));
+		goalSelector.add(2, new Bote());
 		goalSelector.add(6, new WanderAroundFarGoal(this, 0.8));
 		goalSelector.add(7, new LookAtEntityGoal(this, PlayerEntity.class, 12));
 		goalSelector.add(8, new LookAroundGoal(this));
@@ -171,6 +171,7 @@ public class Monstro extends HostileEntity {
 	@Override
 	protected void mobTick() {
 		super.mobTick();
+		bote();
 		if (getWorld() instanceof ServerWorld w) talvezEspecial(w);
 		if (barra == null) return;
 		barra.setPercent(getHealth() / getMaxHealth());
@@ -515,7 +516,7 @@ public class Monstro extends HostileEntity {
 	}
 
 	/** Poses de ataque que o cliente conhece; vão pelo número. */
-	private static final java.util.List<String> POSES = java.util.List.of("golpe", "invocar", "corte", "giro", "pisao", "investida", "feixe", "salto", "sopro", "tonto", "cura", "nada", "arma");
+	private static final java.util.List<String> POSES = java.util.List.of("golpe", "invocar", "corte", "giro", "pisao", "investida", "feixe", "salto", "sopro", "tonto", "cura", "nada", "arma", "prepara");
 	private static final int POSE = 90;
 
 	void animar(String pose) {
@@ -525,6 +526,76 @@ public class Monstro extends HostileEntity {
 	/** Onde ele estava nos últimos ticks, para os vultos da investida. */
 	public final Vec3d[] rastro = new Vec3d[6];
 
+	/** O golpe de perto dos monstros comuns: ele ergue o braço ou recua a cabeça, e só depois bate. */
+	private class Bote extends MeleeAttackGoal {
+		Bote() {
+			super(Monstro.this, 1.2, false);
+		}
+
+		@Override
+		protected void attack(LivingEntity t) {
+			if (especie.chefe()) {
+				super.attack(t);
+				return;
+			}
+			if (preparo > 0 || !canAttack(t)) return;
+			resetCooldown();
+			preparar(t);
+		}
+
+		@Override
+		public boolean shouldContinue() {
+			return preparo > 0 || super.shouldContinue();
+		}
+
+		@Override
+		public void tick() {
+			if (preparo <= 0) super.tick();
+		}
+
+		@Override
+		public void stop() {
+			super.stop();
+			preparo = 0;
+		}
+	}
+
+	private int preparo;
+	private LivingEntity presa;
+
+	/** Quanto dura o aviso: os grandes demoram mais. */
+	public static int aviso(Especie e) {
+		return e.altura() * e.escala() > 2.6 ? 13 : e.velocidade() > 0.33 ? 7 : 9;
+	}
+
+	void preparar(LivingEntity t) {
+		presa = t;
+		preparo = aviso(especie);
+		animar("prepara");
+	}
+
+	private void bote() {
+		if (preparo <= 0 || presa == null) return;
+		getNavigation().setSpeed(0.05);
+		getLookControl().lookAt(presa, 40, 40);
+		if (!presa.isAlive() || parado()) {
+			preparo = 0;
+			return;
+		}
+		if (--preparo > 0) return;
+		swingHand(net.minecraft.util.Hand.MAIN_HAND);
+		Vec3d v = presa.getPos().subtract(getPos()).multiply(1, 0, 1);
+		if (v.lengthSquared() > 0.04) addVelocity(v.normalize().multiply(Math.min(0.3, especie.velocidade())));
+		// quem saiu do alcance ou deu a volta escapou
+		boolean perto = getBoundingBox().expand(1.1, 0.3, 1.1).intersects(presa.getBoundingBox()), frente = v.length() < getWidth() || v.normalize().dotProduct(Vec3d.fromPolar(0, headYaw)) > 0.1;
+		if (perto && frente) tryAttack(presa);
+		else com.swordmasters.Util.som((ServerWorld) getWorld(), "entity.player.attack.nodamage", getPos(), 0.8, 0.8);
+		presa = null;
+	}
+
+	/** Os dois golpes especiais se revezam. */
+	private boolean outro = random.nextBoolean();
+
 	/** Ticks até o próximo golpe especial. */
 	private int descanso = 60;
 
@@ -532,7 +603,7 @@ public class Monstro extends HostileEntity {
 	private void talvezEspecial(ServerWorld m) {
 		if (especie.chefe() || getClass() != Monstro.class) return;
 		LivingEntity t = getTarget();
-		if (t == null || !t.isAlive() || --descanso > 0) return;
+		if (t == null || !t.isAlive() || --descanso > 0 || preparo > 0) return;
 		double longe = Ataques.alcance(especie.id());
 		if (longe == 0 || distanceTo(t) > longe || Math.abs(t.getY() - getY()) > 5 || !canSee(t)) {
 			descanso = 10;
@@ -541,7 +612,8 @@ public class Monstro extends HostileEntity {
 		descanso = 130 + random.nextInt(90);
 		getLookControl().lookAt(t, 60, 60);
 		getNavigation().stop();
-		Ataques.especial(this, m, t);
+		if (outro ^= true) Proprios.segundo(this, m, t);
+		else Ataques.especial(this, m, t);
 	}
 
 	@Override
