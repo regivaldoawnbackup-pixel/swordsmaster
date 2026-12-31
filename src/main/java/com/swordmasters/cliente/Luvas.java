@@ -169,12 +169,14 @@ public final class Luvas {
 	/** O braço com a pele do jogador e a luva por cima, no rumo do cotovelo para o punho. */
 	private static void punho(MatrixStack p, VertexConsumerProvider vcp, AbstractClientPlayerEntity e, ItemStack s, Vector3f onde, boolean esquerda, int luz) {
 		float l = esquerda ? -1 : 1;
-		Pegada.braco(p, vcp, e, new Vector3f(onde.x * l, onde.y, onde.z), esquerda, luz);
+		Pegada.braco(p, vcp, e, new Vector3f(onde.x * l, onde.y, onde.z), esquerda, luz, 12.2f);
 		Malha.Osso o = Malha.de("luva/" + nome(s)).osso(esquerda ? "leftArm" : "rightArm");
 		if (o == null) return;
 		Vector3f d = new Vector3f(onde.x * l, onde.y, onde.z).sub(Pegada.COTOVELO).normalize();
 		d.x *= l;
-		Vector3f x = new Vector3f(1, 0, 0).sub(new Vector3f(d).mul(d.x)).normalize();
+		// o dorso para cima e um pouco para fora: é o lado das placas, do emblema e das garras
+		Vector3f x = new Vector3f(-0.45f, -l * 0.9f, 0);
+		x.sub(new Vector3f(d).mul(d.dot(x))).normalize();
 		p.push();
 		p.translate(onde.x, onde.y, onde.z);
 		p.multiply(new Matrix3f(x, d, new Vector3f(x).cross(d)).getNormalizedRotation(new Quaternionf()));

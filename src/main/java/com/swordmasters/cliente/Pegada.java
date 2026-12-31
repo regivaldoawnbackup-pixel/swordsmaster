@@ -355,6 +355,11 @@ public final class Pegada {
 
 	/** O braço do jogador, com a pele dele, do cotovelo fora da tela até o cabo da arma. */
 	static void braco(MatrixStack p, VertexConsumerProvider vcp, AbstractClientPlayerEntity e, Vector3f punho, boolean esquerda, int luz) {
+		braco(p, vcp, e, punho, esquerda, luz, 10.3f);
+	}
+
+	/** @param ponta quantos pixels do braço ficam para cá do ponto da mão; com luva, a ponta não pode passar dela */
+	static void braco(MatrixStack p, VertexConsumerProvider vcp, AbstractClientPlayerEntity e, Vector3f punho, boolean esquerda, int luz, float ponta) {
 		if (!(MinecraftClient.getInstance().getEntityRenderDispatcher().getRenderer(e) instanceof PlayerEntityRenderer r)) return;
 		float l = esquerda ? -1 : 1;
 		Vector3f d = new Vector3f(punho).sub(COTOVELO);
@@ -366,7 +371,7 @@ public final class Pegada {
 		p.translate(punho.x * l, punho.y, punho.z);
 		p.multiply(new Matrix3f(x, d, new Vector3f(x).cross(d)).getNormalizedRotation(new Quaternionf()));
 		p.scale(BRACO, Math.max(BRACO, longe * 1.6f), BRACO);
-		p.translate(6f / 16 * l, -10.3f / 16, 0);
+		p.translate(6f / 16 * l, -ponta / 16, 0);
 		if (esquerda) r.renderLeftArm(p, vcp, luz, e);
 		else r.renderRightArm(p, vcp, luz, e);
 		p.pop();
