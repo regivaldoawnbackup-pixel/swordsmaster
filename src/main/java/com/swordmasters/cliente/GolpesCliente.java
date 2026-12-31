@@ -55,7 +55,7 @@ public final class GolpesCliente {
 				case "abrigo" -> r + 2;
 				default -> r * 1.6 + 2;
 			}) + 2, 3, 42);
-			semente = tick * 31 + (int) (g.pos().x * 7 + g.pos().z * 13);
+			semente = Math.floorMod(tick * 31 + (int) (g.pos().x * 7 + g.pos().z * 13), 9973); // pequena: ela entra em senos
 		}
 
 		float idade(float delta) {
