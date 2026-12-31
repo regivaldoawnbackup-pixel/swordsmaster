@@ -125,8 +125,8 @@ public final class Hud {
 				boolean forte = i == 1;
 				if (forte && (w2 != null || r != null)) break;
 				if (forte && m != null && m.tipo == com.swordmasters.classe.MagicoItem.Tipo.LIVRO) break;
-				String s = r != null ? "el_" + r.tipo.id() : w2 != null ? "el_" + w2.tipo.id() : e != null ? "el_" + e.tipo.id() : com.swordmasters.classe.Magia.icone(f, m, forte);
-				relogio(c, x + 12 + i * 27, h - 13, Estado.falta(forte), Estado.total(forte), forte ? 0xFFFF55FF : 0xFFFFAA00, SwordMastersCliente.curta(forte ? SwordMastersCliente.SUPER : SwordMastersCliente.PODER), s);
+				String s = r != null ? "re_" + r.jeito : w2 != null ? (w2.luva ? "lu_" : w2.martelo ? "ma_" : "ad_") + w2.tipo.id() : e != null ? (forte ? "su_" : "po_") + e.tipo.id() : com.swordmasters.classe.Magia.icone(f, m, forte);
+				relogio(c, i, x + 12 + i * 27, h - 13, Estado.falta(forte), Estado.total(forte), forte ? 0xFFFF55FF : 0xFFFFAA00, SwordMastersCliente.curta(forte ? SwordMastersCliente.SUPER : SwordMastersCliente.PODER), s);
 			}
 		}
 		// um relógio para cada um: classe principal, segunda classe e monarca; quem ainda não existe não aparece
@@ -137,8 +137,8 @@ public final class Hud {
 			if (a == null) continue;
 			boolean abriu = f.nivel >= a.nivel();
 			int cor = 0xFF000000 | Classes.cor(a.grupo()).cor;
-			relogio(c, hx - linha * 27, h - 13, abriu ? Estado.faltaHab(dono) : 0, Estado.totalHab(dono), abriu ? cor : 0xFF77747F, SwordMastersCliente.curta(SwordMastersCliente.DONOS[dono]), "hc_" + a.grupo() + "_" + a.i());
-			new Desenho(c).direita(a.nome(), hx + 12, h - 34 - linha * 8, 0.7f, cor);
+			relogio(c, 2 + dono, hx - linha * 27, h - 13, abriu ? Estado.faltaHab(dono) : 0, Estado.totalHab(dono), abriu ? cor : 0xFF77747F, SwordMastersCliente.curta(SwordMastersCliente.DONOS[dono]), "hc_" + a.grupo() + "_" + a.i());
+			new Desenho(c).direita(a.nome(), hx + 12, h - 38 - linha * 8, 0.7f, cor);
 			linha++;
 		}
 		long passou = Estado.agora() - Estado.xpQuando;
@@ -149,13 +149,27 @@ public final class Hud {
 		c.getMatrices().pop();
 	}
 
-	/** Slot com a habilidade; a recarga desce branca, como a da pérola do ender. A letra é a tecla. */
-	private static void relogio(DrawContext c, float x, float y, float falta, float total, int cor, String letra, String simbolo) {
+	private static final boolean[] GASTOU = new boolean[5];
+	private static final long[] VOLTOU = new long[5];
+
+	/** Slot do jogo com o desenho; a recarga desce branca, como a da pérola do ender, e ao voltar ele pula como item recém-pego. A tecla fica em cima. */
+	private static void relogio(DrawContext c, int qual, float x, float y, float falta, float total, int cor, String letra, String simbolo) {
 		Desenho d = new Desenho(c);
 		int x0 = Math.round(x) - 11, y0 = Math.round(y) - 10;
 		boolean pronto = falta <= 0;
 		d.jogo("hud/hotbar_offhand_left", x0 - 0, y0 - 1, 29, 24);
+		if (pronto && GASTOU[qual]) VOLTOU[qual] = Estado.agora();
+		GASTOU[qual] = !pronto;
+		float pulo = Math.max(0, 1 - (Estado.agora() - VOLTOU[qual]) / 300f);
+		c.getMatrices().push();
+		if (pulo > 0) {
+			float g = 1 + pulo;
+			c.getMatrices().translate(x0 + 11, y0 + 15, 0);
+			c.getMatrices().scale(1 / g, (g + 1) / 2, 1);
+			c.getMatrices().translate(-x0 - 11, -y0 - 15, 0);
+		}
 		d.habilidade(simbolo, x0 + 3, y0 + 3, 16);
+		c.getMatrices().pop();
 		c.draw();
 		c.getMatrices().push();
 		c.getMatrices().translate(0, 0, 200);
@@ -163,11 +177,12 @@ public final class Hud {
 			int h = Math.max(1, (int) Math.ceil(16 * Math.min(1, falta / total)));
 			c.fill(x0 + 3, y0 + 19 - h, x0 + 19, y0 + 19, 0x7FFFFFFF);
 			d.centro(Text.literal(falta >= 10 ? String.valueOf((int) Math.ceil(falta)) : String.format(java.util.Locale.ROOT, "%.1f", falta)), x0 + 11.5f, y0 + 7, 1, 0xFFFFFFFF);
-		} else if (!letra.isEmpty()) {
-			// etiqueta com a tecla, legível em cima de qualquer ícone
-			float t = letra.length() > 1 ? 0.75f : 1, lw = Desenho.largura(Text.literal(letra), t) + 3;
-			d.caixa(x0 + 22 - lw, y0 + 12, lw, 10, 0, 0xE0101010);
-			d.direita(Text.literal(letra), x0 + 21, y0 + (letra.length() > 1 ? 14 : 13), t, 0xFFFFFFFF);
+		}
+		if (!letra.isEmpty()) {
+			// a tecla num botão do jogo, montado na borda de cima do slot
+			float t = letra.length() > 1 ? 0.75f : 1, lw = Math.max(10, Math.round(Desenho.largura(Text.literal(letra), t)) + 5);
+			d.jogo(pronto ? "widget/button" : "widget/button_disabled", x0 + 11 - lw / 2, y0 - 8, lw, 11);
+			d.centro(Text.literal(letra), x0 + 11.5f, y0 - (letra.length() > 1 ? 5.5f : 6.5f), t, pronto ? 0xFFFFFFFF : 0xFFA0A0A0);
 		}
 		c.getMatrices().pop();
 	}

@@ -258,6 +258,21 @@ public class TesteLutador implements FabricGameTest {
 		c.complete();
 	}
 
+	/** 9.1: cada arma tem o próprio desenho nas teclas do poder e do superpoder. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+	public void teclas(TestContext c) {
+		List<String> sem = new ArrayList<>();
+		for (Item i : Registries.ITEM) {
+			List<String> l = i instanceof com.swordmasters.EspadaItem e ? List.of("po_" + e.tipo.id(), "su_" + e.tipo.id())
+					: i instanceof ArmaItem a ? List.of((a.luva ? "lu_" : a.martelo ? "ma_" : "ad_") + a.tipo.id())
+					: i instanceof com.swordmasters.classe.ReliquiaItem r ? List.of("re_" + r.jeito)
+					: i instanceof com.swordmasters.classe.MagicoItem m && m.tipo == com.swordmasters.classe.MagicoItem.Tipo.CAJADO ? List.of(com.swordmasters.classe.Magia.icone(null, m, false), com.swordmasters.classe.Magia.icone(null, m, true)) : List.of();
+			for (String n : l) if (abre("textures/habilidade/" + n + ".png") == null) sem.add(n);
+		}
+		c.assertTrue(sem.isEmpty(), "sem desenho: " + sem);
+		c.complete();
+	}
+
 	/** A receita das luvas usa o Graveto Divino, e a classe aparece na escolha com tudo no lugar. */
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
 	public void classe(TestContext c) {

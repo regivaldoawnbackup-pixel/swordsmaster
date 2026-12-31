@@ -216,7 +216,7 @@ public final class Magia {
 	/** Nome do símbolo desenhado para esta magia. */
 	public static String icone(Ficha f, MagicoItem x, boolean forte) {
 		return switch (x.tipo) {
-			case CAJADO -> forte ? "cajado_" + x.nome : "el_" + x.nome;
+			case CAJADO -> (forte ? "su_" : "po_") + x.nome;
 			case LIVRO -> "hc_magia_" + qual(f, x);
 			default -> "hc_" + x.nome + (forte ? "_1" : "_0");
 		};

@@ -80,7 +80,7 @@ public class TesteVinteUm implements FabricGameTest {
 			Rede.agir(p, new Rede.AcaoPayload("classe", -1, 1));
 			vistas.add(f.segunda);
 		}
-		c.assertTrue(vistas.size() == 6 && !vistas.contains("") && !vistas.contains("assassino"), "sorteio da segunda: " + vistas);
+		c.assertTrue(vistas.size() == 7 && !vistas.contains("") && !vistas.contains("assassino"), "sorteio da segunda: " + vistas);
 		f.segunda = "arcano";
 		Rede.agir(p, new Rede.AcaoPayload("classe", 0, 1));
 		c.assertTrue(f.segunda.equals("arcano"), "trocou a segunda classe");

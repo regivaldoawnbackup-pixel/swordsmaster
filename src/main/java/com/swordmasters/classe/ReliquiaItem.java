@@ -48,7 +48,7 @@ public class ReliquiaItem extends SwordItem {
 	private static final int[] COR_LUA = {0xC8CCD4, 0x5BE06A, 0x4F8CFF, 0xB45CFF, 0xFFB92E, 0xFF2844, 0xFFF2B8};
 	private final String nome;
 	/** O nome sem a fase: as sete luas lutam do mesmo jeito. */
-	private final String jeito;
+	public final String jeito;
 	/** De 1 (Comum) a 7 (Divina); 0 nas outras armas. */
 	public final int fase;
 	public final Elemento tipo;

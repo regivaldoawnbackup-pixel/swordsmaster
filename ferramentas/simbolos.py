@@ -563,6 +563,7 @@ def brasao(n):
         for w_,e in enumerate(('raio','verde','fogo','gelo')):
             z=(abs((g-w_*90+180)%360-180)<20)&(_n.hypot(s,r-26.5)<4.6);o[:,:64][z]=tuple(RP[e][2])+(255,);z&=(s<0);o[:,:64][z]=tuple(RP[e][3])+(255,)
     e=_n.kron(SB['voc_'+n],_n.ones((2,2,1),_n.uint8));o[16:48,80:112]=e;return _I.fromarray(o)
+exec(open(__import__('os').path.dirname(__import__('os').path.abspath(__file__))+'/teclas.py',encoding='utf-8').read())
 def salvar_simbolos():
     for k,a in SB.items():png(_I.fromarray(a),f'textures/habilidade/{k}.png')
     for n in _AROS:png(brasao(n),f'textures/brasao/{n}.png')
