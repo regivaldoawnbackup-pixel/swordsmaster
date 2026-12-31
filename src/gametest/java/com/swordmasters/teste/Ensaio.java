@@ -308,6 +308,7 @@ public class Ensaio implements ClientModInitializer {
 	}
 
 	private static void limpar(ServerPlayerEntity p) {
+		ATORES.forEach(Entity::discard);
 		ATORES.clear();
 		for (ServerWorld w : p.getServer().getWorlds()) {
 			var l = new ArrayList<Entity>();
