@@ -137,7 +137,7 @@ public class TesteEspadas implements FabricGameTest {
 	public void armadurasEArtefatos(TestContext c) {
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
 		Ficha f = Niveis.de(p);
-		c.assertTrue(Equipamentos.ARMADURAS.size() == 332 && Equipamentos.FERRAMENTAS.size() == 60 && Equipamentos.ARTEFATOS.size() == 72, "faltam itens");
+		c.assertTrue(Equipamentos.ARMADURAS.size() == 332 && Equipamentos.FERRAMENTAS.size() == 60 && Equipamentos.ARTEFATOS.size() == 73, "faltam itens");
 		String[] lugar = {"botas", "calcas", "peitoral", "elmo"};
 		for (int i = 0; i < 4; i++) {
 			ItemStack s = new ItemStack(item(lugar[i] + "_terra_3"));

@@ -185,5 +185,6 @@ orbe_xp
 aro_encantado
 fragmento_pesadelo
 graveto_divino
+elo_ouro
 coroa_vazia
 espelho_almas
