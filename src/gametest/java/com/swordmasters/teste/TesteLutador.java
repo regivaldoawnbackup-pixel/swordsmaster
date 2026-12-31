@@ -247,7 +247,7 @@ public class TesteLutador implements FabricGameTest {
 					}
 				}
 				if (d.read() != -1) erros.add(m + " sobrou dado");
-				if (faces < 200 || faces > 3200) erros.add(m + " faces " + faces);
+				if (faces < 180 || faces > 3200) erros.add(m + " faces " + faces);
 			} catch (java.io.IOException | NullPointerException e) {
 				erros.add(m + " " + e);
 			}

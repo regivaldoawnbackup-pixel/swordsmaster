@@ -74,7 +74,7 @@ public class TesteEspadas implements FabricGameTest {
 		c.complete();
 	}
 
-	private static final int RECEITAS = 2506;
+	private static final int RECEITAS = 2511;
 	private static final String[] SONS = {"block.beacon.activate", "block.fire.extinguish", "block.glass.break", "block.portal.travel", "block.respawn_anchor.deplete", "entity.blaze.shoot", "entity.ender_dragon.flap", "entity.ender_dragon.growl", "entity.enderman.teleport", "entity.experience_orb.pickup", "entity.firework_rocket.large_blast", "entity.firework_rocket.twinkle", "entity.generic.explode", "entity.lightning_bolt.thunder", "entity.player.levelup", "entity.player.splash.high_speed", "entity.ravager.roar", "entity.shulker.shoot", "entity.warden.sonic_boom", "entity.wither.shoot", "entity.wither.spawn", "item.totem.use"};
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
@@ -183,7 +183,7 @@ public class TesteEspadas implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "monstros", tickLimit = 200)
 	public void monstrosNascemEMorrem(TestContext c) {
-		c.assertTrue(Monstros.TIPOS.size() == 81, "monstros: " + Monstros.TIPOS.size());
+		c.assertTrue(Monstros.TIPOS.size() == 82, "monstros: " + Monstros.TIPOS.size());
 		PlayerEntity p = c.createMockPlayer(GameMode.SURVIVAL);
 		Niveis.de(p).dif = 0; // Tranquila: a vida não cresce com o nível
 		for (var e : Monstros.TIPOS.entrySet()) {

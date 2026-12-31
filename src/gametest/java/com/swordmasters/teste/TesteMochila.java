@@ -73,10 +73,15 @@ public class TesteMochila implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
 	public void sons(TestContext c) {
-		c.assertTrue(Sons.TODOS.size() == 35, "sons: " + Sons.TODOS.size());
+		c.assertTrue(Sons.TODOS.size() == 120, "sons: " + Sons.TODOS.size());
 		for (String n : Sons.TODOS) {
 			c.assertTrue(Registries.SOUND_EVENT.containsId(SwordMasters.id(n)), "som não registrado: " + n);
 			c.assertTrue(SwordMasters.class.getResource("/assets/swordmasters/sounds/" + n + ".ogg") != null, "arquivo ausente: " + n);
+		}
+		for (String l : com.swordmasters.Dados.linhas("sons_troca.txt")) {
+			String[] q = l.split("=");
+			c.assertTrue(Registries.SOUND_EVENT.containsId(net.minecraft.util.Identifier.ofVanilla(q[0])), "o jogo não tem o som " + q[0]);
+			c.assertTrue(Sons.acha(q[0]).getId().equals(SwordMasters.id(q[1])), "troca sem som: " + l);
 		}
 		for (var e : com.swordmasters.Elemento.values()) c.assertTrue(Sons.TODOS.contains("poder_" + e.id()), "sem som: " + e);
 		c.complete();

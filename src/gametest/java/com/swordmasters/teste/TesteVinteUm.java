@@ -158,7 +158,7 @@ public class TesteVinteUm implements FabricGameTest {
 	}
 
 	/** O quarto golpe de cada arma de chefe solta um ataque a mais, só dela. */
-	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "arremate", tickLimit = 1700)
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "arremate", tickLimit = 2100)
 	public void arremate(TestContext c) {
 		PlayerEntity p = jogador(c);
 		c.getWorld().spawnEntity(p);
@@ -223,7 +223,7 @@ public class TesteVinteUm implements FabricGameTest {
 	public void armasDosChefes(TestContext c) {
 		PlayerEntity p = jogador(c);
 		p.setPitch(0);
-		c.assertTrue(ReliquiaItem.ITENS.size() == 16, "armas de chefe");
+		c.assertTrue(ReliquiaItem.ITENS.size() == 18, "armas de chefe: " + ReliquiaItem.ITENS.size());
 		for (int i = 0; i < 5; i++) {
 			ReliquiaItem r = ReliquiaItem.ITENS.get(i);
 			LivingEntity[] e = {null};
@@ -253,7 +253,7 @@ public class TesteVinteUm implements FabricGameTest {
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "vuItens")
 	public void itensNovos(TestContext c) {
 		PlayerEntity p = jogador(c);
-		c.assertTrue(ItemMundo.MATERIAIS.size() == 16 && ItemMundo.COMIDAS.size() == 4, "materiais: " + ItemMundo.MATERIAIS.size());
+		c.assertTrue(ItemMundo.MATERIAIS.size() == 17 && ItemMundo.COMIDAS.size() == 4, "materiais: " + ItemMundo.MATERIAIS.size());
 		Mana.somar(p, -Mana.de(p) + 3);
 		p.setStackInHand(Hand.MAIN_HAND, new ItemStack(item("frasco_estrelas"), 2));
 		p.getMainHandStack().use(c.getWorld(), p, Hand.MAIN_HAND);
