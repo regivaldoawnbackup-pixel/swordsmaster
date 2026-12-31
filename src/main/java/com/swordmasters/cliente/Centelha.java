@@ -22,7 +22,7 @@ final class Centelha extends SpriteBillboardParticle {
 	static void registrar() {
 		Po.TIPOS.forEach((n, t) -> ParticleFactoryRegistry.getInstance().register(t, s -> {
 			if (n.equals("solido")) Caco.branco = s;
-			return (e, w, x, y, z, vx, vy, vz) -> Caco.tem(n) && (n.equals("trindade") || w.random.nextFloat() < 0.94f) ? new Caco(w, x, y, z, vx, vy, vz, n, e) : new Centelha(w, x, y, z, vx, vy, vz, s, n, e);
+			return (e, w, x, y, z, vx, vy, vz) -> Caco.tem(n) ? new Caco(w, x, y, z, vx, vy, vz, n, e) : new Centelha(w, x, y, z, vx, vy, vz, s, n, e);
 		}));
 	}
 

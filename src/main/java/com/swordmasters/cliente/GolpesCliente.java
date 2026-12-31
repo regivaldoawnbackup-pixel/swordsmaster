@@ -271,7 +271,7 @@ public final class GolpesCliente {
 			double a = w.random.nextDouble() * 6.283, r = Math.sqrt(w.random.nextDouble()) * raio, v = 0.05 + w.random.nextDouble() * 0.1;
 			w.addParticle(Po.de(e, 1.3f + raio * 0.06f), p.x + Math.cos(a) * r, p.y + 0.3, p.z + Math.sin(a) * r, Math.cos(a) * v, 0.08 + w.random.nextDouble() * 0.16, Math.sin(a) * v);
 		}
-		for (int i = 0; i < (3 + raio * 2) * vezes; i++) po(w, Po.de(i % 12 == 0 ? "runa" : "faisca", cor, 1.3f), p.add(0, 0.8, 0), raio * 0.5, 0.12);
+		for (int i = 0; i < (3 + raio * 2) * vezes; i++) po(w, Po.de("faisca", cor, 1.3f), p.add(0, 0.8, 0), raio * 0.5, 0.12);
 		if (forma.equals("espinhos") || forma.equals("rachadura") || forma.equals("meteoro") || forma.equals("cela") || forma.equals("espada")) {
 			BlockState s = w.getBlockState(BlockPos.ofFloored(p.x, p.y - 0.3, p.z));
 			if (!s.isAir()) for (int i = 0; i < (8 + raio * 6) * vezes; i++)
@@ -573,7 +573,7 @@ public final class GolpesCliente {
 						p.translate(MathHelper.cos(a) * q, y + 0.2f, MathHelper.sin(a) * q);
 						p.multiply(RotationAxis.POSITIVE_X.rotationDegrees(d * 31 + i * 40));
 						float z = 0.16f + acaso(i * 5 + s) * 0.18f;
-						caixa(duro(tex("m_meteoro")), 0, 0, 0, z, z, z, 0xFFFFFFFF);
+						rocha(z * 1.25f, s + i * 5);
 						p.pop();
 					}
 				}
@@ -1095,11 +1095,11 @@ public final class GolpesCliente {
 				}
 			}
 			case "mordida" -> { // duas arcadas de dentes de verdade que se fecham
-				float z = 0.42f + r * 0.24f, fecha = t < 3.2f ? 1 - entra(t / 3.2f) : 0, k = Math.max(0, some);
+				float z = 0.30f + r * 0.20f, fecha = t < 3.2f ? 1 - entra(t / 3.2f) : 0, k = Math.max(0, some);
 				if (k < 0.03f) break;
 				VertexConsumer b = duro(tex("ponta_osso"));
-				int tom = misto(cor, 0.72f) | 0xFF000000;
-				p.translate(0, 0, r * 0.62f);
+				int tom = misto(cor, 0.45f) | 0xFF000000;
+				p.translate(0, 0, r * 0.80f);
 				for (int cima = -1; cima < 2; cima += 2) {
 					p.push();
 					p.translate(0, cima * (0.10f + 0.10f * fecha) * z, 0);
@@ -1447,7 +1447,7 @@ public final class GolpesCliente {
 
 	private static final List<Ponta> FILA = new ArrayList<>();
 	/** Altura e largura de cada perfil, do pé à ponta. */
-	private static final float[] CRISTAL = {-0.06f, 0.62f, 0.16f, 1, 0.66f, 0.80f, 1, 0}, PEDRA = {-0.06f, 1.1f, 0.22f, 0.92f, 0.52f, 0.70f, 0.80f, 0.36f, 1, 0.05f}, GARRA = {-0.06f, 1, 0.2f, 0.88f, 0.42f, 0.68f, 0.64f, 0.45f, 0.84f, 0.22f, 1, 0}, LAMINA = {-0.06f, 0.92f, 0.70f, 1, 0.86f, 0.70f, 1, 0};
+	private static final float[] CRISTAL = {-0.06f, 0.62f, 0.16f, 1, 0.66f, 0.80f, 1, 0}, PEDRA = {-0.06f, 1.1f, 0.22f, 0.92f, 0.52f, 0.70f, 0.80f, 0.36f, 1, 0.05f}, GARRA = {-0.06f, 1, 0.2f, 0.88f, 0.42f, 0.68f, 0.64f, 0.45f, 0.84f, 0.22f, 1, 0}, DENTE = {-0.10f, 0, 0.04f, 0.90f, 0.28f, 0.92f, 0.58f, 0.62f, 0.84f, 0.26f, 1, 0}, LAMINA = {-0.06f, 0.92f, 0.70f, 1, 0.86f, 0.70f, 1, 0};
 	private static float idadeAgora;
 
 	private static Forma forma(Elemento e) {
@@ -1579,7 +1579,7 @@ public final class GolpesCliente {
 		MatrixStack.Entry m = p.peek();
 		int n = 8;
 		for (int c = 0; c < 2; c++) {
-			float[] h = {0, 0.18f, 0.45f, 0.74f, 0.92f, 1, 0.80f}, r = {1.45f, 0.90f, 0.70f, 0.74f, 0.95f, 1.35f, 1.75f};
+			float[] h = {0, 0.16f, 0.42f, 0.72f, 0.92f, 1, 0.90f}, r = {1.35f, 0.92f, 0.72f, 0.66f, 0.74f, 0.98f, 1.42f};
 			float z = c == 0 ? 1 : 0.62f;
 			for (int j = 0; j + 1 < h.length; j++) {
 				int a1 = argb(0xFFFFFF, j == 5 ? 200 : 235), a2 = argb(0xFFFFFF, j == 5 ? 0 : 235);
@@ -1657,7 +1657,7 @@ public final class GolpesCliente {
 
 	/** Um dente: marfim facetado, com a raiz mais escura. */
 	private static void dente(VertexConsumer b, float alto, float r, float curva, int s, int cor) {
-		prisma(b, GARRA, 6, alto, r, curva, 0.05f, 0.8f, s, cor);
+		prisma(b, DENTE, 6, alto, r, curva, 0.05f, 0.8f, s, cor);
 	}
 
 	/** Pedaços do próprio chão que o golpe arrancou: saltam, ficam de pé em volta da cratera e afundam. */
@@ -1785,11 +1785,11 @@ public final class GolpesCliente {
 		if (vestiu) cor = 0xFFFFFF;
 		MatrixStack.Entry m = p.peek();
 		boolean muro = r > 3;
-		int n = muro ? 32 : 12, partes = muro ? 1 : 7;
+		int n = muro ? 32 : 16, partes = muro ? 1 : 7;
 		float v = t * 0.07f, u = Math.max(1, Math.round(r * 6.28f)) / (float) n;
 		for (int j = 0; j < partes; j++) {
 			float k1 = (float) j / partes, k2 = (float) (j + 1) / partes, r1 = r * barriga(k1, t, muro), r2 = r * barriga(k2, t, muro), g1 = muro ? 0 : k1 * 0.9f - t * 0.05f, g2 = muro ? 0 : k2 * 0.9f - t * 0.05f;
-			int c1 = argb(cor, (int) (a * (1 - k1) * (1 + k1))), c2 = argb(cor, (int) (a * (1 - k2) * (1 + k2)));
+			int c1 = argb(cor, (int) (a * (1 - k1) * (1 + k1) * (j == 0 && !muro ? 0.45f : 1))), c2 = argb(cor, (int) (a * (1 - k2) * (1 + k2)));
 			for (int i = 0; i < n; i++) {
 				float q = i * 6.2832f / n, s = (i + 1) * 6.2832f / n;
 				ponto(b, m, MathHelper.cos(q + g1) * r1, alto * k1, MathHelper.sin(q + g1) * r1, i * u, v + alto * (1 - k1) / 3, c1, 0, 1, 0);

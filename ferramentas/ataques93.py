@@ -203,8 +203,10 @@ def corrente(H=24,W=16):
     y,x=np.mgrid[0:H,0:W];k=np.zeros((H,W));a=np.zeros((H,W))
     d=np.hypot((x-7.5)/5.6,np.maximum(np.abs(y-6)-3.4,0)/3.6);m=(d<1)&(d>.46);e=(d<1.18)&(d>.32);k=np.where(m,np.where(x<6,.92,np.where(x<9,.72,.48)),np.where(e,.10,k));a=np.where(e,1,a)
     m=(np.abs(x-7.5)<2)&(y>=9)&(y<24)|(np.abs(x-7.5)<2)&(y<3);e=(np.abs(x-7.5)<3)&((y>=8)|(y<4));k=np.where(m,np.where(x<7,.95,.60),np.where(e&(a==0),.10,k));a=np.where(e,1,a);o=cinza(k,a);o[...,0]=o[...,0]*.90;o[...,1]=o[...,1]*.94;return o
-def meteoro(n=32):
-    e,i,_=celulas(grao('met'),(n,n),16);t=grao('mett').rand(20)[i];b=soma('met',(n,n),(4,4),3);k=.10+.16*t+.1*b;q=e<1.6;o=tinta('fogo',np.where(q,.72+.28*b,0),np.ones((n,n))).astype(float);p=np.array([[34,22,24],[52,34,34],[74,50,46],[96,68,58]],float)[np.clip((t*2.2+b*1.6).astype(int),0,3)];o[...,:3]=np.where(q[...,None],o[...,:3],p);return o.astype(np.uint8)
+def meteoro(n=48):
+    """rocha queimada com poucas fendas acesas"""
+    e,i,_=celulas(grao('met'),(n,n),9);t=grao('mett').rand(20)[i];b=soma('met',(n,n),(6,6),3);b2=soma('met2',(n,n),(3,3),2);q=(e<1.5)&(b2>.42);h=(e<3.2)&(b2>.42)
+    P=np.array([[24,16,18],[38,25,26],[56,38,37],[78,55,51],[102,74,67]],float);p=P[np.clip((t*1.6+b*3.2).astype(int),0,4)];o=np.zeros((n,n,4));o[...,:3]=np.where(q[...,None],np.where((b>.5)[...,None],[255,186,70],[255,122,24]),np.where(h[...,None],[122,34,12],p));o[...,3]=255;return o.astype(np.uint8)
 def material(el,n=32):
     k,a=corpo(el,n,n,0,1,1.3);y,x=np.mgrid[0:n,0:n];b=(x<1)|(y<1);c=(x>=n-1)|(y>=n-1);k=np.where(b,k+.3,np.where(c,k-.25,k));return tinta(el,k,np.ones((n,n)))
 def cabo(ouro,n=32):

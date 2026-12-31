@@ -109,7 +109,7 @@ final class Auras {
 		if (ja != null && ja == m.age) return;
 		// o golpe de perto aparece quando o braço começa a descer
 		boolean desce = m.handSwingProgress > 0;
-		if (desce && !Boolean.TRUE.equals(BATE.put(m, true))) GolpesCliente.corteDe(m, bate(m.especie.id()), cor(m.especie.id()));
+		if (desce && !Boolean.TRUE.equals(BATE.put(m, true)) && !(bate(m.especie.id()).equals("arma") && Estado.ficha.efeitos < 2 && de(m.especie.id()).stream().anyMatch(Fonte::rastro))) GolpesCliente.corteDe(m, bate(m.especie.id()), cor(m.especie.id()));
 		else if (!desce) BATE.put(m, false);
 		List<Fonte> l = de(m.especie.id());
 		Vec3d cam = mc.gameRenderer.getCamera().getPos();
