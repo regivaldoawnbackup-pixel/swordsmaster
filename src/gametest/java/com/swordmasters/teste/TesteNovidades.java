@@ -213,6 +213,32 @@ public class TesteNovidades implements FabricGameTest {
 		});
 	}
 
+	/** 9.3: o pé apoiado anda para trás na mesma velocidade em que o corpo vai para a frente, e a passada não dá pulos. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+	public void oPeNaoEscorrega(TestContext c) {
+		for (boolean quatro : new boolean[]{false, true}) for (float v : new float[]{0.05f, 0.1f, 0.15f, 0.216f, 0.28f, 0.35f, 0.45f}) {
+			float[] p = com.swordmasters.cliente.AjudaPassada.pe(v, quatro);
+			c.assertTrue(Math.abs(p[0] - 1) < 0.02f, "escorrega a " + v + (quatro ? " de quatro: " : ": ") + p[0]);
+			c.assertTrue(p[1] < 0.05f && p[2] < 0.05f, "a passada pula a " + v + ": " + p[1] + " " + p[2]);
+		}
+		c.complete();
+	}
+
+	/** 9.3: nenhum ataque pode aparecer com a textura quadriculada de quem falta. */
+	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE)
+	public void texturasDosAtaques(TestContext c) {
+		List<String> falta = new java.util.ArrayList<>(), quer = new java.util.ArrayList<>(List.of("aviso", "miolo", "seta", "feixe", "rasgo", "rasgo_0", "rasgo_3", "cupula", "disco", "coroa", "garra", "mordida", "corrente", "rachadura", "m_ouro", "m_couro", "m_meteoro", "m_nada"));
+		for (var e : com.swordmasters.Elemento.values()) {
+			for (String n : List.of("feixe", "rasgo", "cupula")) for (int k = 0; k < 4; k++) quer.add(n + "_" + e.id() + "_" + k);
+			for (int k = 0; k < 8; k++) quer.add("chama_" + e.id() + "_" + k);
+			for (String n : List.of("miolo_", "rachadura_", "ponta_", "m_")) quer.add(n + e.id());
+			quer.add("ponta_" + e.id() + "_luz");
+		}
+		for (String n : quer) if (SwordMasters.class.getResource("/assets/swordmasters/textures/golpe/" + n + ".png") == null) falta.add(n);
+		c.assertTrue(falta.isEmpty(), "sem textura: " + falta);
+		c.complete();
+	}
+
 	/** Todo monstro com golpe especial tem de acertar quem fica parado, e nunca antes do aviso. */
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "especiais", tickLimit = 6000)
 	public void especiaisDosMonstros(TestContext c) {

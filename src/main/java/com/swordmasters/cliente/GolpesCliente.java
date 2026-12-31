@@ -451,7 +451,12 @@ public final class GolpesCliente {
 					chao(tex("aviso"), z, 0.07f, cor, (int) (150 * some), d * 0.8f);
 					for (int i = 0; i < 6; i++) { // bolhas que sobem e estouram
 						float s = d * 0.035f + i * 0.37f, q = s % 1, a = acaso(v.semente + i + (int) s * 7) * 6.283f, w = z * 0.75f * acaso(v.semente + i * 3), b = 0.16f * MathHelper.sin(q * 3.1416f) * some;
-						if (b >= 0.02f) caixa(duro(tex("m_" + g.elemento().id())), MathHelper.cos(a) * w, q * 0.35f, MathHelper.sin(a) * w, b, b, b, 0xFFFFFFFF);
+						if (b >= 0.02f) {
+							p.push();
+							p.translate(MathHelper.cos(a) * w, q * 0.35f, MathHelper.sin(a) * w);
+							bola(duro(tex("m_" + g.elemento().id())), b * 1.15f, 8, 5, -1, 0xFFFFFFFF, t * 3, 2);
+							p.pop();
+						}
 					}
 				}
 			}
@@ -1446,6 +1451,10 @@ public final class GolpesCliente {
 					if (passe == 0) corpoDe(q, duro(tex("ponta_" + el)), 1, 0xFFFFFFFF);
 					else if (passe == 1) {
 						if (q.e != Elemento.TERRA && q.e != Elemento.WITHER) corpoDe(q, luz(tex("ponta_" + el + "_luz")), 1.02f, argb(0xFFFFFF, (int) (205 + 50 * MathHelper.sin(q.idade * 0.7f + q.s))));
+					} else if (arde(q.e) && q.solta) { // no ar, o fogo fica para trás da ponta
+						p.translate(0, q.alto * 0.85f, 0);
+						p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180));
+						chama(q.e, q.largo * 1.7f, q.alto * (q.forma == Forma.LAMINA ? 1 : 1.5f), q.idade, q.s, q.forma == Forma.LAMINA ? 150 : 215);
 					} else if (arde(q.e)) chama(q.e, q.largo * (q.e == Elemento.FOGO ? 2.3f : 1.9f), q.alto * (q.e == Elemento.FOGO ? 1.45f : 1.1f), q.idade, q.s, q.e == Elemento.FOGO ? 245 : 170);
 				}
 			}
@@ -1496,7 +1505,7 @@ public final class GolpesCliente {
 			for (int i = 0; i < lados; i++) {
 				float a = i * 6.2832f / lados, c = (i + 1) * 6.2832f / lados, meio = (a + c) / 2;
 				float r1 = r * perfil[j + 1] * canto(s, i, j, torto, lados), r2 = r * perfil[j + 1] * canto(s, i + 1, j, torto, lados), r3 = r * perfil[j + 3] * canto(s, i + 1, j + 2, torto, lados), r4 = r * perfil[j + 3] * canto(s, i, j + 2, torto, lados);
-				float nx = MathHelper.cos(meio) * chato, nz = MathHelper.sin(meio), ny = r * (perfil[j + 1] - perfil[j + 3]) / Math.max(0.05f, h2 - h1), n = MathHelper.sqrt(nx * nx + ny * ny + nz * nz), u1 = (float) i / lados, u2 = (float) (i + 1) / lados;
+				float nx = MathHelper.cos(meio) * chato, nz = MathHelper.sin(meio), ny = 0.55f + r * (perfil[j + 1] - perfil[j + 3]) / Math.max(0.05f, h2 - h1), n = MathHelper.sqrt(nx * nx + ny * ny + nz * nz), u1 = (float) i / lados, u2 = (float) (i + 1) / lados;
 				nx /= n;
 				ny /= n;
 				nz /= n;
@@ -1518,7 +1527,7 @@ public final class GolpesCliente {
 		MatrixStack.Entry m = p.peek();
 		int n = 8;
 		for (int c = 0; c < 2; c++) {
-			float[] h = {0, 0.18f, 0.45f, 0.74f, 0.92f, 1, 0.80f}, r = {1.45f, 0.86f, 0.66f, 0.74f, 1.05f, 1.75f, 2.35f};
+			float[] h = {0, 0.18f, 0.45f, 0.74f, 0.92f, 1, 0.80f}, r = {1.45f, 0.90f, 0.70f, 0.74f, 0.95f, 1.35f, 1.75f};
 			float z = c == 0 ? 1 : 0.62f;
 			for (int j = 0; j + 1 < h.length; j++) {
 				int a1 = argb(0xFFFFFF, j == 5 ? 200 : 235), a2 = argb(0xFFFFFF, j == 5 ? 0 : 235);
@@ -1541,7 +1550,7 @@ public final class GolpesCliente {
 		int n = 10;
 		for (int c = 0; c < 2; c++) for (int j = 0; j < 5; j++) {
 			float k1 = j / 5f, k2 = (j + 1) / 5f, z = c == 0 ? 1 : 0.6f, w = q.idade * (c == 0 ? 0.55f : -0.8f) + q.s;
-			float r1 = q.largo * z * (0.35f + 1.75f * k1 * k1), r2 = q.largo * z * (0.35f + 1.75f * k2 * k2), x1 = 0.14f * k1 * MathHelper.sin(q.idade * 0.5f + k1 * 5), x2 = 0.14f * k2 * MathHelper.sin(q.idade * 0.5f + k2 * 5);
+			float r1 = q.largo * z * (0.6f + 2.5f * k1 * k1), r2 = q.largo * z * (0.6f + 2.5f * k2 * k2), x1 = 0.14f * k1 * MathHelper.sin(q.idade * 0.5f + k1 * 5), x2 = 0.14f * k2 * MathHelper.sin(q.idade * 0.5f + k2 * 5);
 			int a1 = argb(0xFFFFFF, (int) (250 * (1 - k1 * 0.75f))), a2 = argb(0xFFFFFF, (int) (250 * (1 - k2 * 0.95f)));
 			for (int i = 0; i < n; i++) { // a textura vai deitada: os riscos dão a volta no cone
 				float a = i * 6.2832f / n + w + k1 * 1.4f, d = a + 6.2832f / n, a3 = i * 6.2832f / n + w + k2 * 1.4f, d3 = a3 + 6.2832f / n, v1 = i / 5f, v2 = v1 + 0.2f;
@@ -1575,13 +1584,13 @@ public final class GolpesCliente {
 		p.multiply(RotationAxis.POSITIVE_Z.rotationDegrees(180));
 		guarda(e, Forma.LAMINA, 3.5f, 0.42f, 1, true);
 		p.pop();
-		VertexConsumer g = duro(tex("m_trindade"));
+		VertexConsumer g = duro(tex("m_ouro"));
 		caixa(g, 0, 3.4f, 0, 1.0f, 0.16f, 0.2f, 0xFFFFFFFF);
 		caixa(g, -1.02f, 3.52f, 0, 0.16f, 0.26f, 0.22f, 0xFFFFFFFF);
 		caixa(g, 1.02f, 3.52f, 0, 0.16f, 0.26f, 0.22f, 0xFFFFFFFF);
 		caixa(g, 0, 4.7f, 0, 0.22f, 0.2f, 0.22f, 0xFFFFFFFF);
 		// uma camada por vez: pedir outra fecha a anterior
-		caixa(duro(tex("m_terra")), 0, 4.05f, 0, 0.12f, 0.52f, 0.12f, 0xFFFFFFFF);
+		caixa(duro(tex("m_couro")), 0, 4.05f, 0, 0.12f, 0.52f, 0.12f, 0xFFFFFFFF);
 		p.pop();
 	}
 

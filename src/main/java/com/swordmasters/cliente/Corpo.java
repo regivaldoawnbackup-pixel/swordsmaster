@@ -218,7 +218,7 @@ public final class Corpo {
 			longe = Math.max(longe, (float) Math.hypot(b.z, b.x - l * 1.9f) * (1 - suave(b.y / 3)));
 			pes[i] = b;
 		}
-		longe = Math.min(longe, 7.6f);
+		longe = Math.min(longe, 8.2f);
 		float chao = 1 - ar, desce = (12 - MathHelper.sqrt(11.85f * 11.85f - longe * longe)) * chao + (armado ? 0.9f : 0.25f) * chao + c.agacha * 3.4f + c.amassa * 4.2f + dano * 1.2f + respira * 0.12f + 0.12f + mais(corre, 0.45f, 1.05f) * dois * anda * chao + tres * 6.4f * chao + GuardaCliente.quanto(e, delta) * 1.1f * chao + tonto * 2.2f * chao + Math.abs(peso) * 0.35f + boia * 0.7f * rema;
 		desce = Math.max(0.05f, mais(desliza, desce, 8.2f));
 		Vector3f quadril = torso.transform(new Vector3f(0, 12, 0));

@@ -2837,6 +2837,16 @@ public class Ensaio implements ClientModInitializer {
 				if (t == 86) f.bate(false);
 			}));
 		}
+		// 9.3: um elemento atrás do outro
+		com.swordmasters.Elemento[] ordem = {com.swordmasters.Elemento.FOGO, com.swordmasters.Elemento.GELO, com.swordmasters.Elemento.RAIO, com.swordmasters.Elemento.AGUA, com.swordmasters.Elemento.TERRA, com.swordmasters.Elemento.VENENO, com.swordmasters.Elemento.VENTO, com.swordmasters.Elemento.SOMBRA, com.swordmasters.Elemento.SANGUE, com.swordmasters.Elemento.DRAGAO};
+		anima("golpes", 0, 400, 2 / 3.0, (s, k) -> new Vec3d[]{PALCO.add(1.4 - 2.8 * k, 3.1, -5.4), PALCO.add(0.4 - 0.8 * k, 1.1, 0.8)}, null, () -> com.swordmasters.cliente.Figuras.nova(null, null, null, PALCO.x, PALCO.y - 30, PALCO.z, 0, (f, t) -> {
+			int n = t / 26;
+			if (n >= ordem.length) return;
+			Vec3d z = Vec3d.ZERO, c = PALCO.add(0, 0, 1.4);
+			if (t % 26 == 0) com.swordmasters.cliente.Figuras.golpe("zona", "espinhos", ordem[n], c.add(3.5, 0, 0), z, 1.6f, 10, 14, 0);
+			if (t % 26 == 3) com.swordmasters.cliente.Figuras.golpe("zona", n % 2 == 0 ? "pilar" : "queda", ordem[n], c, n % 2 == 0 ? z : c, 1.4f, 10, 14, 0);
+			if (t % 26 == 6) com.swordmasters.cliente.Figuras.golpe("zona", n % 3 == 0 ? "cupula" : n % 3 == 1 ? "espada" : "giro", ordem[n], c.add(-3.5, 0, 0), z, 1.6f, 10, 14, 0);
+		}));
 		// virar parado, cair de muito alto, escada, nadar em pé e voar
 		anima("resto", 0, 210, 2 / 3.0, (s, k) -> new Vec3d[]{PALCO.add(0, 1.9, -7.4), PALCO.add(0, 1.35, 0)}, w -> {
 			BlockPos c = BlockPos.ofFloored(PALCO);

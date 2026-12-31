@@ -211,7 +211,8 @@ final class CorpoMonstro {
 		String[] nome = {"perna_direita", "braco_direito", "perna_esquerda", "braco_esquerdo"};
 		float respira = MathHelper.sin(idade * 0.075f), balanca = MathHelper.sin(MathHelper.TAU * (f - 0.10f)), abre = p.abre() * k;
 		// o tronco: sobe e desce a cada apoio; no galope empina e mergulha
-		float desce = alto - MathHelper.sqrt(Math.max(1, 0.985f * 0.985f * alto * alto - Math.min(abre * v.anda, 0.6f * alto) * Math.min(abre * v.anda, 0.6f * alto))) + 0.035f * alto + 0.10f * k * respira;
+		float desce = alto - MathHelper.sqrt(Math.max(1, 0.985f * 0.985f * alto * alto - Math.min(abre * v.anda, 0.6f * alto) * Math.min(abre * v.anda, 0.6f * alto))) + 0.10f * k * respira;
+		desce = desce * 0.8f + 0.035f * alto; // na ponta do passo a pata já está saindo do chão
 		desce += v.anda * k * mais(galopa, 0.35f * p.baixo(f), 1.3f * balanca);
 		float empina = v.anda * galopa * 7 * MathHelper.cos(MathHelper.TAU * (f - 0.12f)), ondula = v.anda * (rasteiro ? 9 : 2.2f) * MathHelper.sin(MathHelper.TAU * f);
 		if (raiz != null) {
@@ -297,7 +298,7 @@ final class CorpoMonstro {
 			Malha.Osso b = a.osso(i == 0 ? "braco_direito" : "braco_esquerdo");
 			if (b == null) continue;
 			float balanco = -l * g * v.anda * avante;
-			b.ax += w * balanco * mais(v.corre, mais(pesado, 26, 20), 44);
+			b.ax += w * balanco * mais(v.corre, mais(pesado, 26, 20), mais(pesado, 40, 30));
 			float comp = b.alcance() - 1;
 			dobra(b, -(0.18f + v.anda * (0.12f + 0.55f * v.corre) + 0.22f * Math.max(0, -balanco)), comp * 0.45f, comp / 10);
 		}

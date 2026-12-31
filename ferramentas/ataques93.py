@@ -52,7 +52,7 @@ def corpo(el,H,W,f,nf,dens=1.):
     if el=='gelo':
         e,i,_=celulas(grao(el+str(H)),(H,W),max(6,int(H*W/90)));t=grao('t'+el).rand(400)[i];b=((X+Y*2+i*5)%11<2);return np.where(e<1.1,1,.28+.45*t+.2*b),np.where(e<1.1,1,.72)
     if el=='vento':
-        n=soma(el,(H,W),(max(1,cy//2),cx*2),2,f,nf);q=np.abs(n-.5);l=q<.05;return np.where(l,1,.45+.4*n),np.where(l,1,np.where(q<.14,.5,.14))
+        n=soma(el,(H,W),(max(1,cy//2),cx*2),2,f,nf);q=np.abs(n-.5);l=q<.065;return np.where(l,1,.45+.4*n),np.where(l,1,np.where(q<.16,.62,.26))
     if el=='terra':
         e,i,_=celulas(grao(el+str(H)),(H,W),max(6,int(H*W/60)));t=grao('t'+el).rand(400)[i];n=soma(el,(H,W),(cy*4,cx*2),2);return np.where(e<1,.0,.25+.4*t+.35*(n-.3)),np.where(e<1,.85,.95)
     if el=='veneno':
@@ -216,8 +216,14 @@ def meteoro(n=32):
     e,i,_=celulas(grao('met'),(n,n),16);t=grao('mett').rand(20)[i];b=soma('met',(n,n),(4,4),3);k=.10+.16*t+.1*b;q=e<1.6;o=tinta('fogo',np.where(q,.72+.28*b,0),np.ones((n,n))).astype(float);p=np.array([[34,22,24],[52,34,34],[74,50,46],[96,68,58]],float)[np.clip((t*2.2+b*1.6).astype(int),0,3)];o[...,:3]=np.where(q[...,None],o[...,:3],p);return o.astype(np.uint8)
 def material(el,n=32):
     k,a=corpo(el,n,n,0,1,1.3);y,x=np.mgrid[0:n,0:n];b=(x<1)|(y<1);c=(x>=n-1)|(y>=n-1);k=np.where(b,k+.3,np.where(c,k-.25,k));return tinta(el,k,np.ones((n,n)))
+def cabo(ouro,n=32):
+    """guarda e punho das espadas que caem do céu"""
+    y,x=np.mgrid[0:n,0:n];b=soma('cabo'+str(ouro),(n,n),(4,4),3)
+    if ouro:P=np.array([[92,52,14],[150,96,26],[206,150,46],[246,204,92],[255,240,176]],float);k=.45+.4*(b-.5)+.35*(1-y/(n-1.));k=np.where((y%16<1)|(x%16<1),k+.3,np.where((y%16>14)|(x%16>14),k-.35,k))
+    else:P=np.array([[38,20,14],[64,34,22],[96,52,32],[134,78,46],[168,108,66]],float);k=.45+.3*(b-.5)+.35*(((x+y)%8)<4)-.3*(((x+y)%8)==4)
+    o=np.zeros((n,n,4));o[...,:3]=P[np.clip((k*5).astype(int),0,4)];o[...,3]=255;return o.astype(np.uint8)
 def tudo():
-    q=0
+    q=0;grava(cabo(True),'m_ouro');grava(cabo(False),'m_couro')
     for el in EL:
         for f in range(4):
             grava(feixe(el,f),f'feixe_{el}_{f}');grava(rasgo(el,f),f'rasgo_{el}_{f}');grava(cupula(el,f),f'cupula_{el}_{f}');q+=3

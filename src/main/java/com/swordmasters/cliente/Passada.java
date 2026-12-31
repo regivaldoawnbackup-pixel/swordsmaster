@@ -11,8 +11,8 @@ record Passada(float chao, float abre, float ritmo) {
 	/** Um pixel do jogador, em blocos. */
 	static final float PX = 0.9375f / 16;
 	private static final float[] VEL = {0, 0.065f, 0.13f, 0.216f, 0.28f, 0.45f, 0.8f};
-	private static final float[] NO_CHAO = {0.64f, 0.60f, 0.54f, 0.46f, 0.38f, 0.31f, 0.27f}, ABRE = {2.6f, 4.4f, 5.8f, 7.0f, 7.8f, 8.8f, 9.4f};
-	private static final float[] CHAO4 = {0.70f, 0.66f, 0.60f, 0.50f, 0.42f, 0.33f, 0.28f}, ABRE4 = {2, 3.4f, 4.6f, 5.8f, 6.8f, 8, 8.6f};
+	private static final float[] NO_CHAO = {0.64f, 0.60f, 0.54f, 0.46f, 0.38f, 0.31f, 0.27f}, ABRE = {2.6f, 4.4f, 5.8f, 7.0f, 7.6f, 8.4f, 9.0f};
+	private static final float[] CHAO4 = {0.70f, 0.66f, 0.60f, 0.50f, 0.42f, 0.33f, 0.28f}, ABRE4 = {2, 3.4f, 4.6f, 5.6f, 6.2f, 6.8f, 7.2f};
 
 	private static float em(float[] t, float v) {
 		int i = 0;
@@ -30,7 +30,7 @@ record Passada(float chao, float abre, float ritmo) {
 	/** Quatro patas. */
 	static Passada quatro(float vel) {
 		float c = em(CHAO4, vel), a = em(ABRE4, vel);
-		return new Passada(c, a, Math.min(0.17f, vel * c / (2 * a * PX)));
+		return new Passada(c, a, Math.min(0.20f, vel * c / (2 * a * PX)));
 	}
 
 	/** Onde o pé está na fase f: -abre é o ponto mais à frente. No ar ele sai já indo para trás e volta recolhendo, sem tranco. */
