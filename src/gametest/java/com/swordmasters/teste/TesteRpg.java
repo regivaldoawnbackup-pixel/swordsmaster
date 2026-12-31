@@ -139,6 +139,10 @@ public class TesteRpg implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, tickLimit = 1200, batchId = "fenda")
 	public void fenda(TestContext c) {
+		Passo.acordado(c, () -> fendaAcordado(c));
+	}
+
+	private void fendaAcordado(TestContext c) {
 		ServerWorld m = c.getWorld();
 		Vec3d q = Vec3d.ofBottomCenter(c.getAbsolutePos(new BlockPos(4, 2, 4)));
 		for (int x = -4; x < 13; x++) for (int z = -4; z < 13; z++) c.setBlockState(new BlockPos(x, 1, z), net.minecraft.block.Blocks.STONE);

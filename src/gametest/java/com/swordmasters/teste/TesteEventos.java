@@ -141,6 +141,10 @@ public class TesteEventos implements FabricGameTest {
 
 	@GameTest(templateName = FabricGameTest.EMPTY_STRUCTURE, batchId = "ev_eclipse", tickLimit = 200)
 	public void sombra(TestContext c) {
+		Passo.acordado(c, () -> sombraAcordado(c));
+	}
+
+	private void sombraAcordado(TestContext c) {
 		ServerWorld m = c.getWorld();
 		PlayerEntity p = jogador(c);
 		m.spawnEntity(p);

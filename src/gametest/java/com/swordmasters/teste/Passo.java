@@ -18,7 +18,23 @@ public final class Passo {
 			m.setChunkForced(o.x + x, o.z + z, true);
 			m.getChunk(o.x + x, o.z + z);
 		}
-		c.createTimedTaskRunner().expectMinDurationAndRun(12, r);
+		c.waitAndRun(12, () -> {
+			// os tiques do teste passam mais depressa do que o mundo carrega: aqui se espera de verdade, sem gastar tique
+			boolean tudo = false;
+			for (int n = 0; n < 160 && !tudo; n++) {
+				int k = 0;
+				while (k++ < 2000 && m.getChunkManager().executeQueuedTasks()) ;
+				tudo = true;
+				for (int x = -2; x <= 2; x++) for (int z = -2; z <= 2; z++) tudo &= m.shouldTickEntity(new net.minecraft.util.math.ChunkPos(o.x + x, o.z + z).getCenterAtY(-50));
+				if (!tudo) try {
+					Thread.sleep(25);
+				} catch (InterruptedException e) {
+					Thread.currentThread().interrupt();
+				}
+			}
+			if (!tudo) System.out.println("PASSO o mundo não acordou em volta de " + o);
+			r.run();
+		});
 	}
 
 	public static void em(TestContext c, long t, Runnable r) {
