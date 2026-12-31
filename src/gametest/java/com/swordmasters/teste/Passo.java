@@ -18,7 +18,7 @@ public final class Passo {
 			m.setChunkForced(o.x + x, o.z + z, true);
 			m.getChunk(o.x + x, o.z + z);
 		}
-		c.waitAndRun(12, () -> {
+		c.createTimedTaskRunner().expectMinDurationAndRun(12, () -> {
 			// os tiques do teste passam mais depressa do que o mundo carrega: aqui se espera de verdade, sem gastar tique
 			boolean tudo = false;
 			for (int n = 0; n < 160 && !tudo; n++) {
