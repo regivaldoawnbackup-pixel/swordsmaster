@@ -1135,9 +1135,9 @@ public class Ensaio implements ClientModInitializer {
 			}, 4, 10, 12, 23, 25, 36, 38);
 		}
 		// ---------- 9.0: as armaduras de samurai, o Lutador e as luvas ----------
-		String[][] fila = {{"fogo_5", "gelo_5", "raio_5", "veneno_5", "vento_5"}, {"terra_5", "agua_5", "sombra_5", "luz_5", "sangue_5"}, {"astral_5", "vazio_5", "dragao_5", "caos_5", "wither_5"}, {"fogo", "fogo_2", "fogo_3", "fogo_4", "fogo_5"}, {"guerreiro", "assassino", "arcano", "guardiao"}, {"sanguinario", "invocador", "arqueira", "lutador"}};
-		for (int k = 0; k < fila.length; k++) for (int costas = 0; costas < 2; costas++) {
-			String[] q = fila[k];
+		String[][] samurais = {{"fogo_5", "gelo_5", "raio_5", "veneno_5", "vento_5"}, {"terra_5", "agua_5", "sombra_5", "luz_5", "sangue_5"}, {"astral_5", "vazio_5", "dragao_5", "caos_5", "wither_5"}, {"fogo", "fogo_2", "fogo_3", "fogo_4", "fogo_5"}, {"guerreiro", "assassino", "arcano", "guardiao"}, {"sanguinario", "invocador", "arqueira", "lutador"}};
+		for (int k = 0; k < samurais.length; k++) for (int costas = 0; costas < 2; costas++) {
+			String[] q = samurais[k];
 			float vira = costas == 0 ? 172 : -12;
 			corpo("sam-" + k + "-" + costas, 0, 4.6, 0.25, () -> {
 				for (int i = 0; i < q.length; i++) {

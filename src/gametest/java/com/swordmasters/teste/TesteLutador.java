@@ -70,7 +70,13 @@ public class TesteLutador implements FabricGameTest {
 
 	/** O mesmo caminho do jogo: o aviso do golpe e depois o golpe. */
 	private static void bate(PlayerEntity p, LivingEntity e) {
-		for (int i = 0; i < 40; i++) p.lastAttackedTicks++;
+		try {
+			var pronto = LivingEntity.class.getDeclaredField("lastAttackedTicks");
+			pronto.setAccessible(true);
+			pronto.setInt(p, 40);
+		} catch (ReflectiveOperationException x) {
+			throw new IllegalStateException(x);
+		}
 		AttackEntityCallback.EVENT.invoker().interact(p, p.getWorld(), Hand.MAIN_HAND, e, null);
 		p.attack(e);
 	}
