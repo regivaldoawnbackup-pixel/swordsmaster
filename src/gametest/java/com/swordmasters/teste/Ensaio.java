@@ -1139,7 +1139,7 @@ public class Ensaio implements ClientModInitializer {
 			hora(p, 4000);
 			bicho(p, n);
 		});
-		String[] muro = {"placa_aco", "placa_marmore", "placa_umbra", "placa_farao", "placa_fornalha", "placa_glacial", "placa_jade", "placa_ferrugem", "placa_carmim", "ferro_negro", "lamina_estatua", "tijolos_umbra", "tijolos_fornalha", "tijolos_aco", "meteorito", "brasa_viva", "cinza_viva", "chao_cristal", "cristal_agua", "cristal_sangue", "cristal_fogo", "cristal_sombra", "tabuas_prata", "tabuas_rubro"};
+		String[] muro = {"placa_aco", "placa_marmore", "placa_umbra", "placa_farao", "placa_fornalha", "placa_glacial", "placa_jade", "placa_ferrugem", "placa_carmim", "placa_partido", "entalhado_umbra", "tijolos_umbra", "tijolos_fornalha", "tijolos_aco", "meteorito", "brasa_viva", "cinza_viva", "chao_cristal", "cristal_agua", "cristal_sangue", "cristal_fogo", "cristal_sombra", "tabuas_prata", "tabuas_rubro"};
 		for (int v = 0; v < 2; v++) {
 			int noite = v;
 			ataque("bl-muro-" + v, 0, p -> {

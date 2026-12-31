@@ -42,8 +42,13 @@ class MonstroRenderer extends MobEntityRenderer<Monstro, MonstroRenderer.Modelo>
 		@Override
 		public void render(MatrixStack p, net.minecraft.client.render.VertexConsumerProvider v, int claridade, Monstro m, float andou, float passo, float delta, float idade, float y, float x) {
 			if (m.isInvisible()) return;
-			if (luz != null && m.squaredDistanceTo(net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getPos()) < (m.especie.id().equals("tita_eras") ? 128 * 128 : 64 * 64))
-				getContextModel().malha().comoEm(Malha.de("brilho/" + m.especie.id())).desenhar(p, v.getBuffer(RenderLayer.getEntityCutoutNoCull(luz)), 15728880, getOverlay(m, 0), -1);
+			double longe = m.squaredDistanceTo(net.minecraft.client.MinecraftClient.getInstance().gameRenderer.getCamera().getPos());
+			if (luz != null && longe < (m.especie.id().equals("tita_eras") ? 128 * 128 : 64 * 64)) {
+				Malha b = getContextModel().malha().comoEm(Malha.de("brilho/" + m.especie.id()));
+				b.desenhar(p, v.getBuffer(RenderLayer.getEntityCutoutNoCull(luz)), 15728880, getOverlay(m, 0), -1);
+				// a sombra de cada lado apagava os olhos: uma segunda camada, só de luz, acende por cima
+				if (longe < 40 * 40) b.desenhar(p, v.getBuffer(RenderLayer.getEyes(luz)), 15728880, net.minecraft.client.render.OverlayTexture.DEFAULT_UV, 0xFF6A6A6A);
+			}
 			vultos(p, v, m, delta);
 			Auras.monstro(m, getContextModel().malha(), p);
 		}
