@@ -2051,7 +2051,7 @@ public class Ensaio implements ClientModInitializer {
 			});
 		}
 		for (int k = 0; k < 6; k++) {
-			String base = com.swordmasters.classe.Caminhos.BASES.get(k / 2);
+			String base = List.of("guerreiro", "especialista", "conjurador").get(k / 2);
 			int q = k % 2;
 			cena("prova-eco-" + com.swordmasters.classe.Caminhos.ramos(base).get(q), olho, false, p -> {
 				heroi(p, "planicie", new int[]{12, 12}, "guerreiro", "espada_fogo", null);
